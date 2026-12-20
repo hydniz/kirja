@@ -5,7 +5,7 @@ import { tables } from './tables';
 export const outbox = sqliteTable(
   'outbox',
   {
-    /** Order of the first unconfirmed change, so that parents are sent before their children */
+    /** Order of the first unconfirmed change */
     seq: integer('seq').primaryKey({ autoIncrement: true }),
     /** Key of the entity */
     entity: text('entity').notNull(),

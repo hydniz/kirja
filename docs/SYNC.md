@@ -35,7 +35,7 @@ With merging by field, one person can check off the milk while another changes t
 
 ## Writing on the device
 
-A change and its entry in `outbox` are written in one transaction. The outbox has one entry per row. It keeps the position of the first change, so parents are sent before their children, and the clock of the last one.
+A change and its entry in `outbox` are written in one transaction. The outbox has one entry per row. It keeps the clock of the last change. Entries are sent in the order of the tables in the model, where parents come before their children, and within a table in the order of the first change.
 
 ## A sync run
 
@@ -61,7 +61,7 @@ Visibility is decided on every pull and never stored on the rows.
 
 ## Restored backups
 
-After a restore, the server knows fewer revisions than the devices. It recognizes a cursor from the future and starts over. The device then puts every row with a higher revision back into the outbox, parents first. What was lost on the server comes back from the devices.
+After a restore, the server knows fewer revisions than the devices. It recognizes a cursor from the future and starts over. The device then puts every row with a higher revision back into the outbox. What was lost on the server comes back from the devices.
 
 ## Upgrades
 

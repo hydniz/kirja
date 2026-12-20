@@ -12,6 +12,7 @@ import {
 import { mergeRows, type SyncedRow } from '@kirja/core';
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { RequestError, type ApiClient, type FailureCode } from './api-client';
+import { groupBy } from '@/lib/group-by';
 import type { LocalDatabase, Writer } from './database';
 import type { MediaQueue } from './media-queue';
 import { outbox } from './schema';
@@ -25,6 +26,15 @@ export interface SyncStatus {
 
 /** Keeps a request well below the limit of the server, even with very long recipes. */
 const MAX_PUSH_CHARS = 2_000_000;
+/** A photo can be older than its recipe, but the server has to know the recipe first. */
+const parentsFirst = sql.join(
+  [
+    sql`case ${outbox.entity}`,
+    ...entityKeys.map((key, rank) => sql`when ${key} then ${sql.raw(String(rank))}`),
+    sql`end`,
+  ],
+  sql` `,
+);
 const recipeTree = entityKeys.filter(
   (key) => key !== 'recipes' && ['recipe', 'media'].includes(entityByKey(key).scope),
 );
@@ -121,10 +131,10 @@ export class SyncEngine {
     const entries = await this.db.orm
       .select()
       .from(outbox)
-      .orderBy(asc(outbox.seq))
+      .orderBy(parentsFirst, asc(outbox.seq))
       .limit(MAX_PUSH_MUTATIONS);
     const rows = new Map<string, SyncedRow>();
-    for (const [key, list] of Map.groupBy(entries, (entry) => entry.entity as EntityKey)) {
+    for (const [key, list] of groupBy(entries, (entry) => entry.entity as EntityKey)) {
       const table = tableFor(key);
       const ids = list.map((entry) => entry.rowId);
       const found = await this.db.orm.select().from(table).where(inArray(table.id!, ids));
@@ -192,7 +202,7 @@ export class SyncEngine {
   private async applyChanges(tx: Writer, changes: PullResponse['changes']): Promise<void> {
     // A newer server may know tables this version does not.
     const known = changes.filter((change) => change.table in entities);
-    for (const [key, list] of Map.groupBy(known, (change) => change.table)) {
+    for (const [key, list] of groupBy(known, (change) => change.table)) {
       const rows = list.map((change) => change.row as SyncedRow);
       const pending = new Set(
         (await tx.orm.select({ id: outbox.rowId }).from(outbox).where(eq(outbox.entity, key))).map(
@@ -213,8 +223,6 @@ export class SyncEngine {
   /** The server was restored from a backup. This device still has what got lost there. */
   private async resendNewerThan(revision: number): Promise<void> {
     await this.db.write(async (tx) => {
-      const waiting = await tx.orm.delete(outbox).returning();
-      // Built anew, because lost rows must arrive before changes that were waiting already.
       for (const key of entityKeys) {
         const table = tableFor(key);
         const lost = entityByKey(key).serverManaged
@@ -224,9 +232,6 @@ export class SyncEngine {
               .from(table)
               .where(gt(table.serverRev!, revision));
         for (const row of lost) await tx.enqueue(key, row as { id: string; hlc: string });
-        for (const { entity, rowId, hlc } of waiting) {
-          if (entity === key) await tx.enqueue(key, { id: rowId, hlc });
-        }
       }
     });
   }
