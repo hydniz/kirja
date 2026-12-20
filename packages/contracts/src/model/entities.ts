@@ -197,7 +197,7 @@ export const recipeTranslations = defineEntity('recipe_translations', {
     recipeId,
     versionId: f.id('Version that is translated', 'recipe_versions'),
     language: language('Language of this translation'),
-    title: f.name('Title'),
+    title: f.text('Title, empty while it has no translation', 200),
     description: f.longText('Short introduction'),
     notes: f.longText('Notes of the author'),
     yieldText: f.nullable(f.text('What the recipe makes', 80)),

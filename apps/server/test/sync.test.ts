@@ -1,6 +1,9 @@
 import { api } from '@kirja/contracts';
-import { formatHlc, parseHlc } from '@kirja/core';
+import { builtInCategories, formatHlc, parseHlc } from '@kirja/core';
+import { eq, gt } from 'drizzle-orm';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { categories, syncState } from '../src/db/schema';
+import { prepareDatabase } from '../src/db/setup';
 import { pull } from '../src/sync/pull';
 import { createPeople, createTestServer, id, recipeRows, type TestDevice } from './support';
 
@@ -168,4 +171,32 @@ describe('pull', () => {
     expect(result.restart).toBe(true);
     expect(result.changes.length).toBeGreaterThan(0);
   });
+});
+
+test('built-in categories reach every user, and changes to them as well', async () => {
+  const categoriesSince = async (cursor: number) => {
+    const page = await pull(server.db, anna.userId, { cursor, epoch: 0 }, 10_000);
+    const rows = page.changes.filter((c) => c.table === 'categories').map((c) => c.row);
+    return { cursor: page.cursor, rows };
+  };
+  const first = await categoriesSince(0);
+  expect(first.rows).toHaveLength(builtInCategories.length);
+
+  const [{ rev }] = (await server.db.select({ rev: syncState.rev }).from(syncState)) as [
+    { rev: number },
+  ];
+  await prepareDatabase(server.db);
+  expect(await server.db.select({ rev: syncState.rev }).from(syncState)).toEqual([{ rev }]);
+
+  const { id: categoryId, names } = builtInCategories[0]!;
+  await server.db
+    .update(categories)
+    .set({ names: { de: 'Alt', en: 'Old' } })
+    .where(eq(categories.id, categoryId));
+  await prepareDatabase(server.db);
+  const changed = await server.db
+    .select({ id: categories.id, names: categories.names })
+    .from(categories)
+    .where(gt(categories.serverRev, rev));
+  expect(changed).toEqual([{ id: categoryId, names }]);
 });

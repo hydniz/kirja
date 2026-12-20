@@ -162,7 +162,7 @@ export class LocalDatabase {
 
   private emit(changed: ReadonlySet<string>): void {
     for (const [listener, names] of [...this.listeners]) {
-      if (!names.isDisjointFrom(changed)) listener();
+      if ([...changed].some((name) => names.has(name))) listener();
     }
   }
 }

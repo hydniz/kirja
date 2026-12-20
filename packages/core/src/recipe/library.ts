@@ -1,0 +1,132 @@
+import type { DietTag, Origin } from '@kirja/contracts';
+import { normalize } from '../text';
+
+/** What lists, search and filters need to know about a recipe. */
+export interface RecipeSummary {
+  id: string;
+  libraryId: string;
+  title: string;
+  coverMediaId: string | null;
+  languages: readonly string[];
+  categoryIds: readonly string[];
+  tags: readonly string[];
+  origin: Origin;
+  difficulty: 'easy' | 'medium' | 'hard' | null;
+  totalMin: number | null;
+  variantCount: number;
+  dietTags: readonly DietTag[];
+  /** Normalized ingredient names. */
+  ingredients: readonly string[];
+  /** Normalized titles, ingredients, notes and tags in all languages the user reads. */
+  searchText: string;
+  createdAt: number;
+  rating: number | null;
+  lastCookedAt: number | null;
+  cookCount: number;
+  likedBy: readonly string[];
+  dislikedBy: readonly string[];
+}
+
+export interface RecipeFilter {
+  search: string;
+  /** Null shows all libraries. */
+  libraryIds: readonly string[] | null;
+  categoryIds: readonly string[];
+  /** Null shows all languages. */
+  languages: readonly string[] | null;
+  difficulties: readonly ('easy' | 'medium' | 'hard')[];
+  origin: 'all' | 'without_ai' | 'humans';
+  tags: readonly string[];
+  dietTags: readonly DietTag[];
+  maxMinutes: number | null;
+  minRating: number | null;
+  cooked: 'all' | 'never' | 'not_recently';
+  withIngredients: readonly string[];
+  withoutIngredients: readonly string[];
+  likedBy: string | null;
+  notDislikedBy: string | null;
+}
+
+export const noFilter: RecipeFilter = {
+  search: '',
+  libraryIds: null,
+  categoryIds: [],
+  languages: null,
+  difficulties: [],
+  origin: 'all',
+  tags: [],
+  dietTags: [],
+  maxMinutes: null,
+  minRating: null,
+  cooked: 'all',
+  withIngredients: [],
+  withoutIngredients: [],
+  likedBy: null,
+  notDislikedBy: null,
+};
+
+export const recipeSorts = ['added', 'cooked', 'rating', 'name'] as const;
+export type RecipeSort = (typeof recipeSorts)[number];
+
+const NOT_RECENTLY = 60 * 24 * 60 * 60 * 1000;
+const primary = (language: string) => language.split('-')[0];
+const isAi = (origin: Origin) => origin === 'ai' || origin === 'ai_edited';
+
+/** Categories are combined with "or" within a facet and with "and" across facets. */
+export function matchesFilter(
+  recipe: RecipeSummary,
+  filter: RecipeFilter,
+  facetOf: ReadonlyMap<string, string>,
+  now: number,
+): boolean {
+  const words = normalize(filter.search).split(' ').filter(Boolean);
+  if (!words.every((word) => recipe.searchText.includes(word))) return false;
+  if (filter.libraryIds && !filter.libraryIds.includes(recipe.libraryId)) return false;
+
+  for (const facet of new Set(filter.categoryIds.map((id) => facetOf.get(id)))) {
+    const ids = filter.categoryIds.filter((id) => facetOf.get(id) === facet);
+    if (!ids.some((id) => recipe.categoryIds.includes(id))) return false;
+  }
+  if (filter.languages) {
+    const read = new Set(filter.languages.map(primary));
+    if (!recipe.languages.some((language) => read.has(primary(language)))) return false;
+  }
+  if (filter.difficulties.length > 0) {
+    if (!recipe.difficulty || !filter.difficulties.includes(recipe.difficulty)) return false;
+  }
+  if (filter.origin === 'without_ai' && isAi(recipe.origin)) return false;
+  if (filter.origin === 'humans' && !['user', 'community'].includes(recipe.origin)) return false;
+  if (!filter.tags.every((tag) => recipe.tags.includes(tag))) return false;
+  if (!filter.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
+  if (filter.maxMinutes !== null && (recipe.totalMin ?? Infinity) > filter.maxMinutes) return false;
+  if (filter.minRating !== null && (recipe.rating ?? 0) < filter.minRating) return false;
+  if (filter.cooked === 'never' && recipe.lastCookedAt !== null) return false;
+  if (filter.cooked === 'not_recently') {
+    if (recipe.lastCookedAt === null || now - recipe.lastCookedAt < NOT_RECENTLY) return false;
+  }
+  const has = (name: string) => {
+    const text = normalize(name);
+    return text !== '' && recipe.ingredients.some((ingredient) => ingredient.includes(text));
+  };
+  if (!filter.withIngredients.every(has)) return false;
+  if (filter.withoutIngredients.some(has)) return false;
+  if (filter.likedBy && !recipe.likedBy.includes(filter.likedBy)) return false;
+  return !(filter.notDislikedBy && recipe.dislikedBy.includes(filter.notDislikedBy));
+}
+
+export function compareRecipes(sort: RecipeSort, language: string) {
+  const byName = new Intl.Collator(language, { numeric: true });
+  const name = (a: RecipeSummary, b: RecipeSummary) => byName.compare(a.title, b.title);
+  return (a: RecipeSummary, b: RecipeSummary): number => {
+    switch (sort) {
+      case 'added':
+        return b.createdAt - a.createdAt || name(a, b);
+      case 'cooked':
+        return (b.lastCookedAt ?? 0) - (a.lastCookedAt ?? 0) || name(a, b);
+      case 'rating':
+        return (b.rating ?? 0) - (a.rating ?? 0) || name(a, b);
+      case 'name':
+        return name(a, b);
+    }
+  };
+}

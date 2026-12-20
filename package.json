@@ -14,7 +14,7 @@
     "build:web": "pnpm --filter @kirja/app export:web",
     "build:server": "pnpm --filter @kirja/server build",
     "typecheck": "pnpm -r --parallel typecheck && tsc -p tsconfig.scripts.json",
-    "lint": "eslint . && prettier --check . && pnpm check:copy && pnpm check:i18n && pnpm check:contrast",
+    "lint": "eslint . && prettier --check . && pnpm check:copy && pnpm check:i18n && pnpm check:contrast && pnpm docs:schema --check",
     "format": "prettier --write .",
     "check:copy": "tsx scripts/check-copy.ts",
     "check:i18n": "tsx scripts/check-i18n.ts",
@@ -23,7 +23,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test --grep-invert @screens",
     "screenshots": "playwright test --grep @screens",
-    "db:generate": "pnpm -r db:generate"
+    "db:generate": "pnpm -r db:generate",
+    "docs:schema": "tsx scripts/generate-schema-docs.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
