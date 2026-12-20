@@ -22,7 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --grep-invert @screens",
-    "screenshots": "playwright test --grep @screens"
+    "screenshots": "playwright test --grep @screens",
+    "db:generate": "pnpm -r db:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

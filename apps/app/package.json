@@ -11,7 +11,8 @@
     "ios": "expo run:ios",
     "export:web": "expo export -p web",
     "prebuild": "expo prebuild --clean",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
+    "db:generate": "drizzle-kit generate && tsx ../../scripts/bundle-migrations.ts"
   },
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",
