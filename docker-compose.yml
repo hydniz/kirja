@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${PORT:-3000}:3000'
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+      DATABASE_URL: postgres://kirja:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/kirja
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SERVER_NAME: ${SERVER_NAME:-}
+      REGISTRATION_MODE: ${REGISTRATION_MODE:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+    volumes:
+      - media:/data/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Not published to the host on purpose: only the app talks to the database.
+  postgres:
+    image: docker.io/library/postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kirja
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: kirja
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U kirja -d kirja']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  media:
+  postgres:

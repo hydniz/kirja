@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useTheme } from '@/theme/theme';
+import { radius, space, touch, type as typeScale } from '@/theme/tokens';
+import { Icon, type IconName } from './Icon';
+import { Text } from './Text';
+
+export interface InputProps extends Omit<TextInputProps, 'style'> {
+  label: string;
+  /** Search fields show the label as placeholder and to screen readers only. */
+  hideLabel?: boolean;
+  icon?: IconName;
+  error?: string;
+}
+
+export function Input({ label, hideLabel, icon, error, multiline, ...props }: InputProps) {
+  const { colors, scheme } = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={styles.field}>
+      {hideLabel ? null : (
+        <Text variant="meta" color="inkMuted">
+          {label}
+        </Text>
+      )}
+      <View
+        style={[
+          styles.box,
+          {
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.accent : focused ? colors.ink : colors.line,
+          },
+          multiline && styles.multiline,
+        ]}
+      >
+        {icon ? <Icon name={icon} size={18} color="inkMuted" /> : null}
+        <TextInput
+          aria-label={label}
+          placeholder={hideLabel ? label : undefined}
+          placeholderTextColor={colors.inkMuted}
+          keyboardAppearance={scheme}
+          multiline={multiline}
+          {...props}
+          onFocus={(event) => {
+            setFocused(true);
+            props.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            props.onBlur?.(event);
+          }}
+          style={[typeScale.body, styles.input, { color: colors.ink }]}
+        />
+      </View>
+      {error ? (
+        <Text variant="meta" color="accent" role="alert">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: { gap: space.xs },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: touch,
+    paddingHorizontal: 14,
+    borderRadius: radius.control,
+    borderWidth: 1,
+  },
+  multiline: { alignItems: 'flex-start', paddingVertical: 10 },
+  // The surrounding box shows the focus, the browser outline would double it.
+  input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineWidth: 0 },
+});

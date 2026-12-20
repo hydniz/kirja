@@ -1,0 +1,39 @@
+{
+  "name": "kirja",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "dev:server": "pnpm --filter @kirja/server dev",
+    "dev:app": "pnpm --filter @kirja/app start",
+    "build:web": "pnpm --filter @kirja/app export:web",
+    "build:server": "pnpm --filter @kirja/server build",
+    "typecheck": "pnpm -r --parallel typecheck && tsc -p tsconfig.scripts.json",
+    "lint": "eslint . && prettier --check . && pnpm check:copy && pnpm check:i18n && pnpm check:contrast",
+    "format": "prettier --write .",
+    "check:copy": "tsx scripts/check-copy.ts",
+    "check:i18n": "tsx scripts/check-i18n.ts",
+    "check:contrast": "tsx scripts/check-contrast.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --grep-invert @screens",
+    "screenshots": "playwright test --grep @screens"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

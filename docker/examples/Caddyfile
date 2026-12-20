@@ -1,0 +1,4 @@
+# Caddy sets the X-Forwarded headers itself. Set TRUST_PROXY=true in .env.
+kirja.example.com {
+	reverse_proxy app:3000
+}

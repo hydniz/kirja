@@ -1,0 +1,24 @@
+{
+  "common": { "back": "Back", "close": "Close" },
+  "nav": {
+    "label": "Main navigation",
+    "recipes": "Recipes",
+    "plan": "Plan",
+    "shopping": "Shopping",
+    "pantry": "Pantry",
+    "settings": "Settings"
+  },
+  "recipes": { "title": "My recipes", "empty": "No recipes yet." },
+  "plan": { "title": "Plan", "empty": "Nothing planned." },
+  "shopping": { "title": "Shopping", "empty": "Nothing to buy." },
+  "pantry": { "title": "Pantry", "empty": "The pantry is empty." },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Appearance",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "notFound": { "title": "Page not found", "home": "To my recipes" }
+}

@@ -1,0 +1,24 @@
+{
+  "common": { "back": "Zurück", "close": "Schließen" },
+  "nav": {
+    "label": "Hauptnavigation",
+    "recipes": "Rezepte",
+    "plan": "Plan",
+    "shopping": "Einkauf",
+    "pantry": "Vorrat",
+    "settings": "Einstellungen"
+  },
+  "recipes": { "title": "Meine Rezepte", "empty": "Noch keine Rezepte." },
+  "plan": { "title": "Plan", "empty": "Nichts geplant." },
+  "shopping": { "title": "Einkauf", "empty": "Nichts einzukaufen." },
+  "pantry": { "title": "Vorrat", "empty": "Der Vorrat ist leer." },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "theme": "Darstellung",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "notFound": { "title": "Seite nicht gefunden", "home": "Zu meinen Rezepten" }
+}

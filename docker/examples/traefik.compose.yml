@@ -1,0 +1,17 @@
+# Use together with the main file:
+#   docker compose -f docker-compose.yml -f docker/examples/traefik.compose.yml up -d
+# Set TRUST_PROXY=true in .env.
+services:
+  app:
+    networks: [default, traefik]
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: traefik
+      traefik.http.routers.kirja.rule: Host(`kirja.example.com`)
+      traefik.http.routers.kirja.entrypoints: websecure
+      traefik.http.routers.kirja.tls.certresolver: letsencrypt
+      traefik.http.services.kirja.loadbalancer.server.port: '3000'
+
+networks:
+  traefik:
+    external: true

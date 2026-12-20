@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist
+.expo
+docs/SPEC.md
+docs/*.generated.md
+apps/app/ios
+apps/app/android
+**/migrations
+**/drizzle
+coverage
+LICENSE

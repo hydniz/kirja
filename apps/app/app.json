@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Kirja",
+    "slug": "kirja",
+    "scheme": "kirja",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F3EC",
+    "ios": { "bundleIdentifier": "app.kirja", "supportsTablet": true },
+    "android": { "package": "app.kirja" },
+    "web": { "bundler": "metro", "output": "single", "lang": "en" },
+    "plugins": ["expo-router", "expo-localization", "expo-font", "expo-splash-screen"],
+    "experiments": { "typedRoutes": true }
+  }
+}
