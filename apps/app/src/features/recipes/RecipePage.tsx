@@ -103,7 +103,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
       <View style={styles.page}>
         <View style={styles.head}>
           <View style={styles.titleRow}>
-            <Text variant="display" style={styles.grow} aria-level={1}>
+            <Text variant="display" style={styles.grow}>
               {content.title}
             </Text>
             {data.versions.length > 1 ? (
@@ -181,7 +181,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
         <View style={styles.columns}>
           <View style={styles.ingredients}>
             <View style={styles.sectionHead}>
-              <Text variant="heading" aria-level={2} style={styles.grow}>
+              <Text variant="heading" style={styles.grow}>
                 {t('recipe.ingredients')}
               </Text>
               {version.pan ? (
@@ -204,8 +204,8 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                         amount: formatNumber(round(servings), i18n.language, true),
                       })
                 }
-                decreaseLabel={t('recipe.less')}
-                increaseLabel={t('recipe.moreServings')}
+                decreaseLabel={t('recipe.decrease')}
+                increaseLabel={t('recipe.increase')}
               />
             </View>
             <IngredientList
@@ -234,9 +234,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
           </View>
           <View style={styles.steps}>
             <View style={styles.sectionHead}>
-              <Text variant="heading" aria-level={2}>
-                {t('recipe.steps')}
-              </Text>
+              <Text variant="heading">{t('recipe.steps')}</Text>
             </View>
             <StepList
               steps={content.steps}

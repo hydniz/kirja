@@ -6,6 +6,7 @@ import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { useUser } from '@/features/session/AppProvider';
+import { useSettings } from '@/features/settings/use-settings';
 import { loadRecipe, type RecipeData } from './queries';
 import { baseIndex, FIRST_VARIANT, type Author } from './store';
 
@@ -45,11 +46,17 @@ export function useIngredientFacts(): (line: IngredientLine) => IngredientFacts 
 /** Name of a variant in the language the recipe is shown in. */
 export function useVariantName(data: RecipeData | null | undefined) {
   const { t } = useTranslation();
-  return (variant: RecipeVariant, language: string): string => {
-    const translated = data?.variantTranslations.find(
-      (row) => row.variantId === variant.id && row.language === language,
+  const preferred = useSettings()?.recipeLanguages ?? [];
+  /** Without a language: the first recipe language of the reader that has a name for it. */
+  return (variant: RecipeVariant, language?: string): string => {
+    const names = (data?.variantTranslations ?? []).filter(
+      (row) => row.variantId === variant.id && row.name,
     );
-    if (translated?.name) return translated.name;
+    const wanted = language ? [language] : preferred;
+    for (const candidate of wanted) {
+      const translated = names.find((row) => row.language === candidate);
+      if (translated) return translated.name;
+    }
     return variant.name === FIRST_VARIANT ? t('recipe.original') : variant.name;
   };
 }

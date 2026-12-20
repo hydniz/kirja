@@ -13,7 +13,7 @@ import { mergeRows, type SyncedRow } from '@kirja/core';
 import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { RequestError, type ApiClient, type FailureCode } from './api-client';
 import { groupBy } from '@/lib/group-by';
-import type { LocalDatabase, Writer } from './database';
+import { UNSENT, type LocalDatabase, type Writer } from './database';
 import type { MediaQueue } from './media-queue';
 import { outbox } from './schema';
 import { tableFor } from './tables';
@@ -59,15 +59,20 @@ export class SyncEngine {
     if (!this.stopped) this.timer = setTimeout(() => void this.run(), delayMs);
   }
 
+  /** Syncs a moment after each change, also when it is made during a run. */
+  followChanges(delayMs: number, isSignedIn: () => boolean = () => true): () => void {
+    return this.db.subscribe(new Set([UNSENT]), () => {
+      if (isSignedIn()) this.request(delayMs);
+    });
+  }
+
   /** Never rejects, problems are part of the status. */
   run(): Promise<void> {
     if (this.active) {
       this.again = true;
       return this.active;
     }
-    this.active = this.runUntilDone().finally(() => {
-      this.active = null;
-    });
+    this.active = this.runUntilDone();
     return this.active;
   }
 
@@ -94,10 +99,13 @@ export class SyncEngine {
         // Photos need their row on the server first, and their result arrives with a pull.
         const uploaded = await this.media.uploadPending();
         if (pushed || uploaded) await this.pull();
+        await this.db.write((tx) => tx.setMeta('lastSyncedAt', this.db.platform.now()));
       } while (this.again && !this.stopped);
-      await this.db.write((tx) => tx.setMeta('lastSyncedAt', this.db.platform.now()));
+      // No waiting between the check above and here, or a call in that gap would be lost.
+      this.active = null;
       this.setState({ running: false, failure: null });
     } catch (error) {
+      this.active = null;
       const failure = error instanceof RequestError ? error.code : 'internal';
       if (!(error instanceof RequestError)) console.error('Sync failed', error);
       this.setState({ running: false, failure });

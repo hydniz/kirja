@@ -34,6 +34,9 @@ export interface MetaValues {
   setupDone: boolean;
 }
 
+/** Not a table: announces new changes to send. The outbox also changes when sent ones leave it. */
+export const UNSENT = 'unsent';
+
 /** SQLite allows 32766 parameters per statement, recipes have fewer than 40 columns. */
 const ROWS_PER_INSERT = 200;
 
@@ -272,6 +275,7 @@ export class Writer {
       .values({ entity: key, rowId: id, hlc })
       .onConflictDoUpdate({ target: [outbox.entity, outbox.rowId], set: { hlc } });
     this.touch('outbox');
+    this.touch(UNSENT);
   }
 
   touch(tableName: string): void {

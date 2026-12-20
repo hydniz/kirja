@@ -26,6 +26,8 @@ pnpm build:web && pnpm build:server
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
+`pnpm seed:demo` registers a demo account on a running server and fills it with eight recipes in German and English, variants, versions, a gallery, cook logs and tasters. It uses the public API like a phone would. `KIRJA_URL` (default `http://localhost:3000`), `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_LANGUAGE` (`de` or `en`) change the defaults, a password is generated when none is given. The server has to allow registration. Never run it against a server people use.
+
 | Folder               | Content                                   |
 | -------------------- | ----------------------------------------- |
 | `apps/app`           | Expo app for iOS, iPadOS, Android and web |

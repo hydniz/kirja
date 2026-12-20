@@ -7,13 +7,17 @@ export interface TextProps extends NativeTextProps {
   color?: keyof Palette;
 }
 
-const headings: TypeVariant[] = ['display', 'title', 'heading'];
+/** Level of the variants that are headings. */
+const levels: Partial<Record<TypeVariant, number>> = { display: 1, title: 1, heading: 2 };
 
 export function Text({ variant = 'body', color = 'ink', style, ...props }: TextProps) {
   const { colors } = useTheme();
+  const level = levels[variant];
   return (
     <NativeText
-      role={headings.includes(variant) ? 'heading' : undefined}
+      {...(level && (props.role ?? 'heading') === 'heading'
+        ? { role: 'heading', 'aria-level': level }
+        : null)}
       {...props}
       style={[typeScale[variant], { color: colors[color], fontVariant: ['tabular-nums'] }, style]}
     />

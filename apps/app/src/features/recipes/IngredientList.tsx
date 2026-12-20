@@ -44,7 +44,13 @@ export function IngredientList({ groups, checked, onToggle, ...options }: Ingred
       {groups.map((group, index) => (
         <View key={index}>
           {group.name ? (
-            <Text variant="meta" color="inkMuted" role="heading" style={styles.group}>
+            <Text
+              variant="meta"
+              color="inkMuted"
+              role="heading"
+              aria-level={3}
+              style={styles.group}
+            >
               {group.name}
             </Text>
           ) : null}

@@ -21,14 +21,14 @@ export default function CompareScreen() {
   const nameOf = useVariantName(data);
   const [choosing, setChoosing] = useState<'from' | 'to' | null>(null);
   if (!data) return null;
-  const { versions, variants, recipe } = data;
+  const { versions, variants } = data;
   const after = versions.find((row) => row.id === to) ?? versions[0];
   const before = versions.find((row) => row.id === from) ?? versions[1] ?? after;
   if (!after || !before) return null;
 
   const labelOf = (version: RecipeVersion) => {
     const variant = variants.find((row) => row.id === version.variantId);
-    const name = variant && variants.length > 1 ? nameOf(variant, recipe.originalLanguage) : null;
+    const name = variant && variants.length > 1 ? nameOf(variant) : null;
     return [name, `V${version.number}`].filter(Boolean).join(' ');
   };
   const changes = diffContent(inLanguage(data, before, after.language), contentOf(after));

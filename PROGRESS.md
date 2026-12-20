@@ -24,9 +24,19 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Browser tests for accounts, invites, offline use and a second tab
 - Checked: container with Postgres 18, debug build for Android
 
+**M2 Recipes**
+
+- Libraries (personal, household, archive), switcher, categories with built-in values and own ones, filter, search, sorting, selection with move, copy and delete
+- Recipe page with gallery, variants, scaling by servings and pan, metric and imperial, oven modes, times and temperatures in the text, diet warnings, translations in the order of the reader's recipe languages
+- Editor that reads pasted text line by line, highlights amounts and ingredients, finds timers, reorders by drag or keyboard, asks before changes get lost
+- Every save is a version with a change note, minor corrections, best version, comparison of any two versions, variants with diets and excluded ingredients
+- Translation editor, editing in a translated language, Markdown export and sharing
+- `pnpm seed:demo` and `docs/DATA_MODEL.md` with a tested JSON example
+- Fixed on the way: changes made during a running sync waited up to a minute
+
 ## Next
 
-M2 Recipes.
+M2b Starter collection: 12 recipe files, JSON Schema, validation and import.
 
 ## Environment notes
 

@@ -1,6 +1,6 @@
 import { and, eq, gt } from 'drizzle-orm';
 import type { ApiClient } from './api-client';
-import type { LocalDatabase } from './database';
+import { UNSENT, type LocalDatabase } from './database';
 import { localMedia } from './schema';
 import { tables } from './tables';
 
@@ -92,6 +92,8 @@ export class MediaQueue {
     await this.db.write(async (tx) => {
       await tx.orm.update(localMedia).set({ state, code }).where(eq(localMedia.mediaId, mediaId));
       tx.touch('local_media');
+      // A photo tried again waits for the next sync like any other change.
+      if (state === 'pending') tx.touch(UNSENT);
     });
   }
 }

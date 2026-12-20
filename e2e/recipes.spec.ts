@@ -1,0 +1,270 @@
+import type { Page } from '@playwright/test';
+import sharp from 'sharp';
+import { expect, PASSWORD, signUp, test, watchForProblems } from './support';
+
+test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+const sheet = (page: Page) => page.getByRole('dialog');
+const back = (page: Page) => button(page, 'Back').last().click();
+
+/** Pastes text the way a person would, with all line breaks at once. */
+async function paste(page: Page, label: string, text: string) {
+  await page.getByLabel(label, { exact: true }).focus();
+  await page.evaluate((value) => {
+    const field = document.activeElement as HTMLTextAreaElement;
+    const data = new DataTransfer();
+    data.setData('text/plain', value);
+    const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true });
+    if (field.dispatchEvent(event)) document.execCommand('insertText', false, value);
+  }, text);
+}
+
+async function writePancakes(page: Page) {
+  await button(page, 'New').click();
+  await page.getByLabel('Title').fill('Pancakes');
+  await page.getByLabel('Amount').fill('4');
+  await paste(page, 'Ingredient 1', '200 g wheat flour\n300 ml milk\n2 eggs\nTopping:\n50 g sugar');
+  await paste(
+    page,
+    'Step 1',
+    'Whisk flour, milk and eggs. Let rest for 10 minutes.\nFry in a hot pan for 2 minutes on each side.',
+  );
+  await button(page, 'Save').click();
+  await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+}
+
+test('writes a recipe from pasted text and scales it', async ({ page }) => {
+  const problems = watchForProblems(page);
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await expect(page.getByText('200 g')).toBeVisible();
+  await expect(page.getByText('Topping')).toBeVisible();
+  await button(page, 'Increase amount').click();
+  await expect(page.getByText('250 g')).toBeVisible();
+  await expect(page.getByText('5 servings')).toBeVisible();
+  await page.getByRole('radio', { name: 'Imperial' }).click();
+  await expect(page.getByText('250 g')).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+  await expect(page.getByText('Let rest for', { exact: false })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('keeps every change as a version and compares them', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Edit').click();
+  await page.getByLabel('Ingredient 2', { exact: true }).fill('350 ml milk');
+  await button(page, 'Save').click();
+  await expect(sheet(page).getByText('350 ml')).toBeVisible();
+  await sheet(page).getByLabel('Note on the change').fill('Batter was too thick');
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(page.getByRole('checkbox', { name: '350 ml milk' })).toBeVisible();
+
+  await button(page, /Version 2/).click();
+  await expect(page.getByText('Batter was too thick')).toBeVisible();
+  await button(page, 'Compare').click();
+  await expect(page.getByText('300 ml').last()).toBeVisible();
+  await back(page);
+
+  // The first version can be the best one again.
+  await page.getByText('Version 1', { exact: true }).click();
+  await button(page, 'Mark as best').click();
+  await expect(page.getByText('300 ml')).toBeVisible();
+  await expect(button(page, 'Mark as best')).toBeHidden();
+});
+
+test('asks before changes get lost', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Edit').click();
+  await page.getByLabel('Title').fill('Crepes');
+  await back(page);
+  await expect(sheet(page).getByText('Discard changes')).toBeVisible();
+  await sheet(page).getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByLabel('Title')).toHaveValue('Crepes');
+  await back(page);
+  await sheet(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+});
+
+test('edits rows with the keyboard alone', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Edit').click();
+  const line = (number: number) => page.getByLabel(`Ingredient ${number}`, { exact: true });
+  await line(2).press('End');
+  await line(2).press('Enter');
+  await expect(line(3)).toBeFocused();
+  await page.keyboard.type('1 pinch salt');
+  await expect(line(3)).toHaveValue('1 pinch salt');
+  await button(page, 'Move').nth(2).press('ArrowUp');
+  await expect(line(2)).toHaveValue('1 pinch salt');
+  await line(2).fill('');
+  await line(2).press('Backspace');
+  await expect(line(2)).toHaveValue('300 ml milk');
+});
+
+test('drags a row to another place', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Edit').click();
+  const handle = (await button(page, 'Move').first().boundingBox())!;
+  const [x, y] = [handle.x + handle.width / 2, handle.y + handle.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 20, { steps: 4 });
+  await page.mouse.move(x, y + 92, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByLabel('Ingredient 3', { exact: true })).toHaveValue('200 g wheat flour');
+  await expect(page.getByLabel('Ingredient 1', { exact: true })).toHaveValue('300 ml milk');
+});
+
+test('branches off a variant and warns when it breaks its promise', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'More').click();
+  await button(page, 'New variant').click();
+  await sheet(page).getByRole('checkbox', { name: 'Vegan' }).click();
+  await sheet(page).getByRole('button', { name: 'Add' }).click();
+  // Only the milk is replaced, the eggs stay.
+  await page.getByLabel('Ingredient 2', { exact: true }).fill('300 ml oat drink');
+  await button(page, 'Save').click();
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('radio', { name: 'Vegan' })).toBeChecked();
+  await expect(page.getByText('oat drink')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('eggs');
+  await page.getByRole('radio', { name: 'Original' }).click();
+  await expect(page.getByText('oat drink')).toBeHidden();
+});
+
+test('translates a recipe and shows it in the language of the reader', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'More').click();
+  await button(page, 'Translate').click();
+  await sheet(page).getByText('German', { exact: true }).click();
+  await page.getByLabel('Title').fill('Pfannkuchen');
+  await button(page, 'Save').click();
+  await page.getByRole('radio', { name: 'German' }).click();
+  await expect(page.getByRole('heading', { name: 'Pfannkuchen' })).toBeVisible();
+  await expect(page.getByText('Translation incomplete')).toBeVisible();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+});
+
+test('sorts recipes into libraries and categories, finds and deletes them', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await back(page);
+  await button(page, 'My recipes').click();
+  await sheet(page).getByRole('button', { name: 'New library' }).click();
+  await sheet(page).getByLabel('Name').fill('Sunday');
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('heading', { name: 'Sunday' })).toBeVisible();
+  await expect(page.getByText('This library is empty.')).toBeVisible();
+  await button(page, 'Sunday').click();
+  await sheet(page).getByText('My recipes').click();
+
+  await button(page, 'Select').click();
+  await page.getByText('Pancakes').click();
+  await button(page, 'Move').click();
+  await sheet(page).getByText('Sunday').click();
+  await expect(page.getByText('Pancakes')).toBeHidden();
+  await button(page, 'My recipes').click();
+  await sheet(page).getByText('Sunday').click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(page.getByText('Pancakes')).toBeVisible();
+
+  await page.getByLabel('Search').fill('milk');
+  await expect(page.getByText('Pancakes')).toBeVisible();
+  await page.getByLabel('Search').fill('salmon');
+  await expect(page.getByText('Nothing found.')).toBeVisible();
+  await page.getByLabel('Search').fill('');
+
+  await page.getByText('Pancakes').click();
+  await button(page, 'More').click();
+  await button(page, 'Delete').click();
+  await sheet(page).getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText('Pancakes')).toBeHidden();
+});
+
+test('photos appear on the second device of a person', async ({ page, browser }) => {
+  const email = await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'More').click();
+  await button(page, 'Photos').click();
+  const color = { r: 200, g: 120, b: 40 };
+  const buffer = await sharp({
+    create: { width: 900, height: 700, channels: 3, background: color },
+  })
+    .jpeg()
+    .toBuffer();
+  // The second device only sees the photo once the first one has uploaded it.
+  const uploaded = page.waitForResponse(
+    (response) => response.url().endsWith('/api/media') && response.request().method() === 'POST',
+  );
+  const chooser = page.waitForEvent('filechooser');
+  await button(page, 'Choose').click();
+  await (await chooser).setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer });
+  await expect(page.getByLabel('Caption')).toBeVisible();
+  await page.getByLabel('Caption').fill('First try');
+  await page.getByLabel('Caption').blur();
+  await back(page);
+  await expect(button(page, /Photo 1 of 1/)).toBeVisible();
+  expect((await uploaded).ok()).toBe(true);
+
+  const other = await browser.newContext({ locale: 'en-GB' });
+  const second = await other.newPage();
+  await second.goto('/');
+  await second.getByLabel('Email').fill(email);
+  await second.getByLabel('Password').fill(PASSWORD);
+  await second.getByRole('button', { name: 'Sign in' }).click();
+  await second.getByText('Pancakes').first().click();
+  const image = button(second, /Photo 1 of 1/)
+    .locator('img')
+    .first();
+  await expect
+    .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+    .toBeGreaterThan(300);
+  await other.close();
+});
+
+test('works offline and catches up later', async ({ page, context }) => {
+  await signUp(page, 'Cook', 'en');
+  await context.setOffline(true);
+  await writePancakes(page);
+  await back(page);
+  await button(page, 'Settings').click();
+  await expect(page.getByText(/changes? waiting/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText(/changes? waiting/)).toBeHidden();
+  await page.reload();
+  await page.goto('/');
+  await expect(page.getByText('Pancakes')).toBeVisible();
+});
+
+test.describe('with a keyboard', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('slash searches, n starts a recipe, list and recipe stand side by side', async ({
+    page,
+  }) => {
+    await signUp(page, 'Cook', 'en');
+    await writePancakes(page);
+    await expect(page.getByLabel('Search')).toBeVisible();
+    await page.keyboard.press('/');
+    await expect(page.getByLabel('Search')).toBeFocused();
+    await page.keyboard.type('nn');
+    await expect(page.getByLabel('Search')).toHaveValue('nn');
+    await page.getByLabel('Search').fill('');
+    await page.getByLabel('Search').blur();
+    await page.keyboard.press('n');
+    await expect(page.getByLabel('Title')).toBeFocused();
+    await expect(page.getByLabel('Title')).toHaveValue('');
+  });
+});

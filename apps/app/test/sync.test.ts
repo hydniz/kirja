@@ -249,6 +249,37 @@ describe('two devices', () => {
     expect(await find(ben, 'shoppingItems', rice.id)).toMatchObject({ quantity: 8 });
   });
 
+  test('a change made while a sync is running is sent without waiting for the next one', async () => {
+    const oats = await anna.db.write((tx) => tx.insert('shoppingItems', item('Oats')));
+    const stop = anna.sync.followChanges(0);
+    // The pull after the push is the last step of a run.
+    let pushed = false;
+    anna.onAnswer = async (path) => {
+      if (path.endsWith('/push')) pushed = true;
+      else if (pushed && path.includes('/pull')) {
+        anna.onAnswer = null;
+        await anna.db.write((tx) => tx.update('shoppingItems', oats.id, { quantity: 3 }));
+      }
+    };
+    await anna.sync.run();
+    await expect.poll(() => countPending(anna.db.orm)).toBe(0);
+    stop();
+    await ben.settle();
+    expect(await find(ben, 'shoppingItems', oats.id)).toMatchObject({ quantity: 3 });
+  });
+
+  test('changes are followed from the moment somebody signs in', async () => {
+    let signedIn = false;
+    const stop = anna.sync.followChanges(0, () => signedIn);
+    const tea = await anna.db.write((tx) => tx.insert('shoppingItems', item('Tea')));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await countPending(anna.db.orm)).toBe(1);
+    signedIn = true;
+    await anna.db.write((tx) => tx.update('shoppingItems', tea.id, { quantity: 2 }));
+    await expect.poll(() => countPending(anna.db.orm)).toBe(0);
+    stop();
+  });
+
   test('a wrong clock is corrected, the last change still wins', async () => {
     const salt = await anna.db.write((tx) => tx.insert('shoppingItems', item('Salt')));
     await anna.settle();

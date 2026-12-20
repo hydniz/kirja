@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
+import { isWeb } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { useWideLayout } from './useWideLayout';
@@ -30,6 +31,7 @@ export function Sheet({ open, onClose, title, action, children }: SheetProps) {
       transparent
       animationType={reducedMotion ? 'none' : wide ? 'fade' : 'slide'}
       onRequestClose={onClose}
+      aria-label={title}
     >
       <View style={[styles.root, wide && styles.rootWide]}>
         <Pressable
@@ -38,8 +40,9 @@ export function Sheet({ open, onClose, title, action, children }: SheetProps) {
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }]}
         />
         <View
-          role="dialog"
-          aria-label={title}
+          // In the browser the modal around it is the dialog.
+          role={isWeb ? undefined : 'dialog'}
+          aria-label={isWeb ? undefined : title}
           style={[
             styles.sheet,
             { backgroundColor: colors.surface, paddingBottom: insets.bottom + space.xl },

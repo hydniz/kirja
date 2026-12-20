@@ -34,7 +34,7 @@ export function LibraryList() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
-  const { recipes, inLibrary, selection, setSelection } = useLibrary();
+  const { recipes, library, inLibrary, selection, setSelection } = useLibrary();
 
   function toggle(id: string) {
     const next = new Set(selection);
@@ -58,7 +58,13 @@ export function LibraryList() {
         ListHeaderComponent={<Header />}
         ListEmptyComponent={
           <Text color="inkMuted" style={styles.empty}>
-            {t(inLibrary.length === 0 ? 'recipes.empty' : 'recipes.nothingFound')}
+            {t(
+              inLibrary.length > 0
+                ? 'recipes.nothingFound'
+                : library !== null
+                  ? 'recipes.emptyLibrary'
+                  : 'recipes.empty',
+            )}
           </Text>
         }
         keyboardShouldPersistTaps="handled"
@@ -154,7 +160,7 @@ function Header() {
       <CategoryChips />
       {isFiltered || selection ? null : <CookAgain />}
       <View style={styles.listHeader}>
-        <Text variant="overline" color="inkMuted" role="heading" style={styles.grow}>
+        <Text variant="overline" color="inkMuted" role="heading" aria-level={2} style={styles.grow}>
           {isFiltered ? t('recipes.found', { count: recipes.length }) : t('recipes.allRecipes')}
         </Text>
         {isFiltered ? null : (
@@ -230,7 +236,7 @@ function CookAgain() {
   if (favorites.length === 0) return null;
   return (
     <View style={styles.favorites}>
-      <Text variant="overline" color="inkMuted" role="heading">
+      <Text variant="overline" color="inkMuted" role="heading" aria-level={2}>
         {t('recipes.cookAgain')}
       </Text>
       <View style={styles.favoriteRow}>

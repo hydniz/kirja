@@ -7,6 +7,7 @@ One entry per decision: context, decision, alternatives. Newest at the bottom.
 - **Cook logs follow the library.** Logs of recipes in a household library are visible to all members, with the cook's name. Logs of recipes in a personal library are private.
 - **Planning a private recipe shows only its title.** Other household members see title, servings and the shopping items, not the recipe. The plan entry offers to copy it into the household library.
 - **Three verdict buttons.** Heart, thumbs up, thumbs down, as in the design draft. A taster who ate along without a verdict counts as neutral.
+- **Pantry from photos (added by the owner, part of M5).** Photos of the fridge, freezer or cupboard are recognized by AI and shown in a review list before anything changes. At the top the person chooses to add to the pantry or to replace it. Replacing only affects the place that was photographed (fridge, freezer or cupboard), everything elsewhere stays. For every recognized item that is already in the pantry the person chooses per line between replacing the amount (preselected, the photo shows what is there now) and adding to it. Items not in the pantry yet are added. Nothing is written before the person confirms the list.
 
 ## Licenses
 
@@ -76,8 +77,45 @@ The access token carries the session, and the server looks it up on every reques
 
 Many home servers have no certificate. Android and iOS are configured to allow http, and the app warns when the address is outside of a private network.
 
+## Built-in categories are written at every start
+
+The server writes the built-in categories with fixed ids when it starts, instead of a SQL migration. New categories in a later release then need no migration, and all servers agree on the ids, which recipe files of the collection refer to.
+
+## The catalog learns from private recipes of the active household
+
+Saving a recipe adds unknown ingredient names to the catalog of the active household, also when the recipe is private. Only the name, aisle and conversions reach the household, not the recipe. Otherwise the shopping list would not know where to find ingredients of private recipes that are planned for everyone.
+
+## The pinned best version follows its corrections
+
+A minor correction of the pinned version moves the pin to the correction. Fixing a typo should not make an older text the best one again.
+
+## Copies keep all versions
+
+Copying a recipe into another library keeps every variant and version, so the history goes along. Copies out of the collection start from the version that was shown, because the history of the collection is not the person's own.
+
+## The outbox sends parents first
+
+Changes are sent in the order of the model (recipes before variants before versions, photos last), not in the order they were made. A photo added before its recipe was saved would otherwise be refused.
+
+## Editing in a translated language
+
+When a recipe is edited in a language it was translated into, the save dialog asks which language stays the original. Either the translation is updated and only amounts and structure change in the original, or the edited language becomes the original and the old one becomes a translation. Nothing is translated automatically.
+
+## Photos are not part of versions
+
+The gallery belongs to the recipe. A version can say which one a picture shows, but adding a photo creates no version.
+
+## New changes and confirmed changes are told apart
+
+The local database announces new changes separately from the outbox, which also changes when sent rows are confirmed. Sync starts a moment after every new change, also during a running sync, which then runs once more. Before, a change made during a sync waited for the next regular sync, up to a minute.
+
+## Demo data uses the app itself
+
+`pnpm seed:demo` and the browser tests run the data layer of the app in Node, against the public API. The demo pictures are drawn with SVG and turned into photos with sharp, so they belong to nobody else.
+
 ## Packages
 
 - `blurhash`: short preview of photos while they load, rendered by expo-image.
 - `expo-build-properties`: the only way to allow http on Android without editing generated files.
 - `@electric-sql/pglite`: Postgres inside of tests, no container needed.
+- `expo-sharing`: share a recipe as a Markdown file on phones. Browsers download it.

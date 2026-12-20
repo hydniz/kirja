@@ -1,12 +1,12 @@
 import { defineConfig } from '@playwright/test';
 
-const port = 4173;
+const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results/playwright',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 6,
+  workers: process.env.CI ? 2 : 8,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list']],
   use: {
@@ -14,10 +14,12 @@ export default defineConfig({
     // PLAYWRIGHT_CHANNEL=chrome uses the installed browser instead of a downloaded one.
     channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: 'retain-on-failure',
+    actionTimeout: 10_000,
   },
   webServer: {
     command: 'tsx --tsconfig apps/app/tsconfig.json apps/server/test/e2e-server.ts',
     url: `http://localhost:${port}/api/health`,
+    reuseExistingServer: !process.env.CI,
     env: {
       PORT: String(port),
       WEB_ROOT: 'apps/app/dist',

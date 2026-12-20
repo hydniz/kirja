@@ -49,7 +49,7 @@ export default function VersionsScreen() {
             <Chip
               key={row.id}
               single
-              label={nameOf(row, data.recipe.originalLanguage)}
+              label={nameOf(row)}
               selected={row.id === variant.id}
               onPress={() => router.setParams({ variant: row.id })}
             />

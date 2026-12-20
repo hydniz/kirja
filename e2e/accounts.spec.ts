@@ -131,7 +131,7 @@ test('an admin blocks an account and invites to the server', async ({ page, brow
   await admin.getByLabel('E-Mail').fill('admin@example.com');
   await admin.getByLabel('Passwort').fill(PASSWORD);
   await admin.getByRole('button', { name: 'Anmelden' }).click();
-  await admin.getByRole('heading', { name: 'Meine Rezepte' }).waitFor();
+  await admin.getByRole('heading', { name: 'My recipes' }).waitFor();
   await admin.goto('/settings/users');
   await admin.getByRole('button', { name: 'Blocked' }).first().click();
   await admin.getByRole('button', { name: 'Sperren' }).click();
