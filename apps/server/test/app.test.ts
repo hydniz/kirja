@@ -7,6 +7,7 @@ import { createApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import type { Db } from '../src/db/database';
 import { DiskStorage } from '../src/media/storage';
+import { createTestServer } from './support';
 
 const env = { AUTH_SECRET: 'x'.repeat(32) };
 const reachable = { execute: async () => ({}) } as unknown as Db;
@@ -42,7 +43,11 @@ describe('public routes', () => {
   });
 
   test('meta matches the contract and reports disabled AI', async () => {
-    const response = await appWith().request('/api/meta');
+    const server = await createTestServer({ REGISTRATION_MODE: 'invite' });
+    const fresh = metaResponseSchema.parse(await (await server.app.request('/api/meta')).json());
+    expect(fresh.features.registration).toBe('open');
+    await server.signUp('First');
+    const response = await server.app.request('/api/meta');
     const meta = metaResponseSchema.parse(await response.json());
     expect(meta.features).toMatchObject({ ai: false, registration: 'invite' });
     expect(response.headers.get('x-kirja-api')).toBe('1');
@@ -79,6 +84,9 @@ describe('web app', () => {
     expect(script.headers.get('content-type')).toContain('text/javascript');
     expect(script.headers.get('cross-origin-embedder-policy')).toBe('require-corp');
     expect(await (await app.request('/recipes/123')).text()).toContain('Kirja');
+    await writeFile(path.join(root, 'large.js'), 'let a;'.repeat(1000));
+    const compressed = await app.request('/large.js', { headers: { 'Accept-Encoding': 'gzip' } });
+    expect(compressed.headers.get('content-encoding')).toBe('gzip');
     expect((await app.request('/missing.js')).status).toBe(404);
     expect(await (await app.request('/..%2fsecret.json')).text()).not.toContain('secret":true');
   });

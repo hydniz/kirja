@@ -1,5 +1,14 @@
 {
-  "common": { "back": "Back", "close": "Close" },
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "delete": "Delete",
+    "retry": "Try again",
+    "ok": "OK"
+  },
   "nav": {
     "label": "Main navigation",
     "recipes": "Recipes",
@@ -8,17 +17,177 @@
     "pantry": "Pantry",
     "settings": "Settings"
   },
-  "recipes": { "title": "My recipes", "empty": "No recipes yet." },
-  "plan": { "title": "Plan", "empty": "Nothing planned." },
-  "shopping": { "title": "Shopping", "empty": "Nothing to buy." },
-  "pantry": { "title": "Pantry", "empty": "The pantry is empty." },
+  "recipes": {
+    "title": "My recipes",
+    "empty": "No recipes yet."
+  },
+  "plan": {
+    "title": "Plan",
+    "empty": "Nothing planned."
+  },
+  "shopping": {
+    "title": "Shopping",
+    "empty": "Nothing to buy."
+  },
+  "pantry": {
+    "title": "Pantry",
+    "empty": "The pantry is empty."
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",
     "theme": "Appearance",
     "system": "System",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "units": "Units",
+    "metric": "Metric",
+    "imperial": "Imperial",
+    "oven": "Oven"
   },
-  "notFound": { "title": "Page not found", "home": "To my recipes" }
+  "notFound": {
+    "title": "Page not found",
+    "home": "To my recipes"
+  },
+  "start": {
+    "elsewhere": "Kirja is open in another tab",
+    "useHere": "Use here",
+    "failed": "Storage not available",
+    "failedHint": "Kirja keeps recipes in the browser. Private windows often do not allow that."
+  },
+  "server": {
+    "title": "Server",
+    "address": "Server address",
+    "test": "Connect",
+    "use": "Use",
+    "change": "Change server",
+    "invalid": "This is not a valid address.",
+    "unreachable": "Server not reachable.",
+    "notKirja": "There is no Kirja at this address.",
+    "unprotected": "Without https anyone on the network can read along.",
+    "withAi": "AI available",
+    "withoutAi": "No AI",
+    "updateApp": "This app is too old for the server. Please update it.",
+    "updateServer": "The server is too old for this app.",
+    "loseLocal": "The data of this server will be removed from the device.",
+    "losePending": "Changes that were not sent are lost if the server cannot be reached."
+  },
+  "account": {
+    "mode": "Account",
+    "signIn": "Sign in",
+    "register": "Register",
+    "create": "Create account",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "invite": "Invite code",
+    "tooShort": "At least {{count}} characters.",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out everywhere",
+    "signOutText": "The data is removed from this device and stays on the server.",
+    "signOutPending": "{{count}} changes were not sent yet and are lost without a connection.",
+    "signOutAllText": "All devices have to sign in again.",
+    "delete": "Delete account",
+    "deleteText": "Your private recipes, photos and settings are deleted for good. Recipes in shared households stay.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "wrongPassword": "The password is not correct.",
+    "passwordChanged": "Saved. Other devices were signed out."
+  },
+  "setup": {
+    "title": "Your kitchen",
+    "skip": "Skip",
+    "done": "Done",
+    "eaters": "Who do you cook for?"
+  },
+  "household": {
+    "title": "Household",
+    "name": "Household name",
+    "members": "Members",
+    "owner": "Owner",
+    "member": "Member",
+    "role": "Role",
+    "leave": "Leave household",
+    "leaveAction": "Leave",
+    "leaveText": "Plan, shopping and shared recipes will be gone.",
+    "removeMember": "Remove member",
+    "removeText": "This person will no longer see the plan, shopping and shared recipes.",
+    "others": "Other households",
+    "join": "Join",
+    "create": "New household"
+  },
+  "invites": {
+    "title": "Invite",
+    "create": "Invite",
+    "join": "Join household",
+    "accept": "Join",
+    "until": "Valid until {{date}}",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "open": "Open invite",
+    "revoke": "Withdraw"
+  },
+  "tasters": {
+    "title": "Eaters",
+    "add": "Person",
+    "new": "New person",
+    "name": "Name",
+    "diet": "Diet",
+    "avoid": "Avoids",
+    "preferences": "Preferences"
+  },
+  "diet": {
+    "vegetarian": "Vegetarian",
+    "vegan": "Vegan",
+    "gluten_free": "Gluten-free",
+    "lactose_free": "Lactose-free",
+    "nut_free": "Nut-free",
+    "low_carb": "Low carb"
+  },
+  "oven": {
+    "top_bottom": "Conventional",
+    "fan": "Fan"
+  },
+  "users": {
+    "title": "Accounts",
+    "admin": "Admin",
+    "blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin rights"
+  },
+  "sync": {
+    "title": "Sync",
+    "now": "Sync now",
+    "never": "Never",
+    "pending_one": "{{count}} change waiting",
+    "pending_other": "{{count}} changes waiting",
+    "rejected_one": "The server refused {{count}} change.",
+    "rejected_other": "The server refused {{count}} changes.",
+    "signInAgain": "The session has expired.",
+    "last": "Last at {{time}}"
+  },
+  "errors": {
+    "offline": "Offline. Changes are synced later.",
+    "bad_request": "That did not work.",
+    "validation_failed": "Please check what you entered.",
+    "unauthorized": "Please sign in.",
+    "session_expired": "Session expired.",
+    "invalid_credentials": "Email or password is wrong.",
+    "weak_password": "This password is too easy to guess.",
+    "email_taken": "There is already an account for this email.",
+    "registration_closed": "Registration is closed.",
+    "invite_required": "You need an invite.",
+    "invite_invalid": "This invite is no longer valid.",
+    "last_owner": "Someone has to stay owner.",
+    "forbidden": "You are not allowed to do this.",
+    "not_found": "Not found.",
+    "conflict": "This does not fit the current state.",
+    "payload_too_large": "The file is too large.",
+    "unsupported_image": "This image format is not supported.",
+    "rate_limited": "Too many attempts. Please wait a moment.",
+    "internal": "That did not work."
+  }
 }

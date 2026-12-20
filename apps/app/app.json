@@ -7,10 +7,58 @@
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#F7F3EC",
-    "ios": { "bundleIdentifier": "app.kirja", "supportsTablet": true },
-    "android": { "package": "app.kirja" },
-    "web": { "bundler": "metro", "output": "single", "lang": "en" },
-    "plugins": ["expo-router", "expo-localization", "expo-font", "expo-splash-screen"],
-    "experiments": { "typedRoutes": true }
+    "ios": {
+      "bundleIdentifier": "app.kirja",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
+    },
+    "android": {
+      "package": "app.kirja"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "lang": "en"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          },
+          "asyncRoutes": false
+        }
+      ],
+      "expo-localization",
+      "expo-font",
+      "expo-splash-screen",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kirja adds the photos you choose to your recipes.",
+          "cameraPermission": "Kirja adds the photos you take to your recipes.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

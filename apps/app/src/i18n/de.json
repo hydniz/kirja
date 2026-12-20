@@ -1,5 +1,14 @@
 {
-  "common": { "back": "Zurück", "close": "Schließen" },
+  "common": {
+    "back": "Zurück",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "delete": "Löschen",
+    "retry": "Erneut versuchen",
+    "ok": "OK"
+  },
   "nav": {
     "label": "Hauptnavigation",
     "recipes": "Rezepte",
@@ -8,17 +17,177 @@
     "pantry": "Vorrat",
     "settings": "Einstellungen"
   },
-  "recipes": { "title": "Meine Rezepte", "empty": "Noch keine Rezepte." },
-  "plan": { "title": "Plan", "empty": "Nichts geplant." },
-  "shopping": { "title": "Einkauf", "empty": "Nichts einzukaufen." },
-  "pantry": { "title": "Vorrat", "empty": "Der Vorrat ist leer." },
+  "recipes": {
+    "title": "Meine Rezepte",
+    "empty": "Noch keine Rezepte."
+  },
+  "plan": {
+    "title": "Plan",
+    "empty": "Nichts geplant."
+  },
+  "shopping": {
+    "title": "Einkauf",
+    "empty": "Nichts einzukaufen."
+  },
+  "pantry": {
+    "title": "Vorrat",
+    "empty": "Der Vorrat ist leer."
+  },
   "settings": {
     "title": "Einstellungen",
     "language": "Sprache",
     "theme": "Darstellung",
     "system": "System",
     "light": "Hell",
-    "dark": "Dunkel"
+    "dark": "Dunkel",
+    "units": "Einheiten",
+    "metric": "Metrisch",
+    "imperial": "Imperial",
+    "oven": "Backofen"
   },
-  "notFound": { "title": "Seite nicht gefunden", "home": "Zu meinen Rezepten" }
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "home": "Zu meinen Rezepten"
+  },
+  "start": {
+    "elsewhere": "Kirja ist in einem anderen Tab offen",
+    "useHere": "Hier verwenden",
+    "failed": "Speicher nicht verfügbar",
+    "failedHint": "Kirja speichert Rezepte im Browser. Im privaten Modus geht das oft nicht."
+  },
+  "server": {
+    "title": "Server",
+    "address": "Adresse des Servers",
+    "test": "Verbinden",
+    "use": "Verwenden",
+    "change": "Server wechseln",
+    "invalid": "Das ist keine gültige Adresse.",
+    "unreachable": "Server nicht erreichbar.",
+    "notKirja": "Dort läuft kein Kirja.",
+    "unprotected": "Ohne https kann jeder im Netz mitlesen.",
+    "withAi": "KI verfügbar",
+    "withoutAi": "Ohne KI",
+    "updateApp": "Diese App ist zu alt für den Server. Bitte aktualisieren.",
+    "updateServer": "Der Server ist zu alt für diese App.",
+    "loseLocal": "Die Daten dieses Servers werden vom Gerät entfernt.",
+    "losePending": "Nicht gesendete Änderungen gehen verloren, wenn der Server nicht erreichbar ist."
+  },
+  "account": {
+    "mode": "Konto",
+    "signIn": "Anmelden",
+    "register": "Registrieren",
+    "create": "Konto anlegen",
+    "name": "Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "invite": "Einladungscode",
+    "tooShort": "Mindestens {{count}} Zeichen.",
+    "signOut": "Abmelden",
+    "signOutAll": "Überall abmelden",
+    "signOutText": "Die Daten werden von diesem Gerät entfernt und bleiben auf dem Server.",
+    "signOutPending": "{{count}} Änderungen sind noch nicht gesendet und gehen ohne Verbindung verloren.",
+    "signOutAllText": "Alle Geräte müssen sich neu anmelden.",
+    "delete": "Konto löschen",
+    "deleteText": "Deine privaten Rezepte, Fotos und Einstellungen werden endgültig gelöscht. Rezepte in geteilten Haushalten bleiben.",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "wrongPassword": "Das Passwort stimmt nicht.",
+    "passwordChanged": "Gespeichert. Andere Geräte wurden abgemeldet."
+  },
+  "setup": {
+    "title": "Deine Küche",
+    "skip": "Überspringen",
+    "done": "Fertig",
+    "eaters": "Für wen kochst du?"
+  },
+  "household": {
+    "title": "Haushalt",
+    "name": "Name des Haushalts",
+    "members": "Mitglieder",
+    "owner": "Verwaltung",
+    "member": "Mitglied",
+    "role": "Rolle",
+    "leave": "Haushalt verlassen",
+    "leaveAction": "Verlassen",
+    "leaveText": "Plan, Einkauf und geteilte Rezepte sind danach nicht mehr da.",
+    "removeMember": "Mitglied entfernen",
+    "removeText": "Die Person sieht Plan, Einkauf und geteilte Rezepte nicht mehr.",
+    "others": "Weitere Haushalte",
+    "join": "Beitreten",
+    "create": "Neuer Haushalt"
+  },
+  "invites": {
+    "title": "Einladung",
+    "create": "Einladen",
+    "join": "Haushalt beitreten",
+    "accept": "Beitreten",
+    "until": "Gültig bis {{date}}",
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "share": "Teilen",
+    "open": "Offene Einladung",
+    "revoke": "Zurückziehen"
+  },
+  "tasters": {
+    "title": "Mitesser",
+    "add": "Person",
+    "new": "Neue Person",
+    "name": "Name",
+    "diet": "Ernährung",
+    "avoid": "Meidet",
+    "preferences": "Vorlieben"
+  },
+  "diet": {
+    "vegetarian": "Vegetarisch",
+    "vegan": "Vegan",
+    "gluten_free": "Glutenfrei",
+    "lactose_free": "Laktosefrei",
+    "nut_free": "Nussfrei",
+    "low_carb": "Low Carb"
+  },
+  "oven": {
+    "top_bottom": "Ober-/Unterhitze",
+    "fan": "Umluft"
+  },
+  "users": {
+    "title": "Konten",
+    "admin": "Admin",
+    "blocked": "Gesperrt",
+    "block": "Sperren",
+    "unblock": "Entsperren",
+    "makeAdmin": "Zum Admin machen",
+    "removeAdmin": "Adminrechte entziehen"
+  },
+  "sync": {
+    "title": "Synchronisierung",
+    "now": "Synchronisieren",
+    "never": "Noch nie",
+    "pending_one": "{{count}} Änderung wartet",
+    "pending_other": "{{count}} Änderungen warten",
+    "rejected_one": "{{count}} Änderung wurde vom Server abgelehnt.",
+    "rejected_other": "{{count}} Änderungen wurden vom Server abgelehnt.",
+    "signInAgain": "Die Sitzung ist abgelaufen.",
+    "last": "Zuletzt {{time}}"
+  },
+  "errors": {
+    "offline": "Offline. Änderungen werden später synchronisiert.",
+    "bad_request": "Das hat nicht geklappt.",
+    "validation_failed": "Bitte prüf die Eingaben.",
+    "unauthorized": "Bitte melde dich an.",
+    "session_expired": "Sitzung abgelaufen.",
+    "invalid_credentials": "E-Mail oder Passwort falsch.",
+    "weak_password": "Dieses Passwort ist zu leicht zu erraten.",
+    "email_taken": "Für diese E-Mail gibt es schon ein Konto.",
+    "registration_closed": "Die Registrierung ist geschlossen.",
+    "invite_required": "Du brauchst eine Einladung.",
+    "invite_invalid": "Diese Einladung gilt nicht mehr.",
+    "last_owner": "Jemand muss die Verwaltung behalten.",
+    "forbidden": "Dafür fehlt dir die Berechtigung.",
+    "not_found": "Nicht gefunden.",
+    "conflict": "Das passt nicht zum aktuellen Stand.",
+    "payload_too_large": "Die Datei ist zu groß.",
+    "unsupported_image": "Dieses Bildformat wird nicht unterstützt.",
+    "rate_limited": "Zu viele Versuche. Bitte warte etwas.",
+    "internal": "Das hat nicht geklappt."
+  }
 }

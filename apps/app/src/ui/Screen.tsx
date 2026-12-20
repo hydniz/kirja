@@ -43,5 +43,6 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44 },
-  title: { flex: 1 },
+  // The serif sits high in its line, this centers it next to buttons.
+  title: { flex: 1, paddingTop: 4 },
 });

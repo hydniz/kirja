@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   },
   multiline: { alignItems: 'flex-start', paddingVertical: 10 },
   // The surrounding box shows the focus, the browser outline would double it.
-  input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineWidth: 0 },
+  input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' as 'solid' },
 });

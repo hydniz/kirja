@@ -8,8 +8,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useCallback, useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -22,28 +24,50 @@ export default function RootLayout() {
     Newsreader_400Regular,
     Newsreader_500Medium,
   });
-  const ready = loaded || error !== null;
+  const fontsReady = loaded || error !== null;
+  const [opened, setOpened] = useState(false);
+  const markOpened = useCallback(() => setOpened(true), []);
 
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    if (fontsReady && opened) void SplashScreen.hideAsync();
+  }, [fontsReady, opened]);
 
-  if (!ready) return null;
+  if (!fontsReady) return null;
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <Navigation />
+        <Background />
+        <AppProvider onReady={markOpened}>
+          <Navigation />
+        </AppProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
-function Navigation() {
+/** Status bar and page color, also behind screens that do not fill everything. */
+function Background() {
   const { colors, scheme } = useTheme();
+  useEffect(() => void SystemUI.setBackgroundColorAsync(colors.bg), [colors.bg]);
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
+function Navigation() {
+  const { colors } = useTheme();
+  const { user, setupDone } = useSession();
   return (
-    <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
-    </>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Protected guard={user !== null && setupDone}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+      <Stack.Protected guard={user !== null && !setupDone}>
+        <Stack.Screen name="setup" />
+      </Stack.Protected>
+      <Stack.Protected guard={user === null}>
+        <Stack.Screen name="welcome" />
+      </Stack.Protected>
+      <Stack.Screen name="invite/[code]" />
+    </Stack>
   );
 }

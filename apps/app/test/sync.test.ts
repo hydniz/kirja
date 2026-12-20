@@ -137,16 +137,21 @@ describe('local database', () => {
   });
 
   test('only tells listeners of tables that changed, after the change is visible', async () => {
-    const { tables: read } = await anna.db.track((orm) => orm.select().from(tables.shoppingItems));
-    expect([...read]).toEqual(['shopping_items']);
-    let calls = 0;
-    const stop = anna.db.subscribe(read, () => (calls += 1));
+    const seen: string[][] = [];
+    const stop = anna.db.watch(
+      (orm) => orm.select({ text: tables.shoppingItems.text }).from(tables.shoppingItems),
+      (result) => seen.push(result.map((row) => row.text)),
+    );
+    await expect.poll(() => seen.length).toBe(1);
     await anna.db.write((tx) => tx.insert('shoppingItems', item('Eggs')));
-    expect(calls).toBe(1);
+    await expect.poll(() => seen.length).toBe(2);
+    expect(seen[1]).toContain('Eggs');
     const [taster] = await rows(anna, 'tasters');
     await anna.db.write((tx) => tx.update('tasters', taster!.id, { preferencesText: 'salty' }));
-    expect(calls).toBe(1);
     stop();
+    await anna.db.write((tx) => tx.insert('shoppingItems', item('Flour')));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(seen).toHaveLength(2);
   });
 });
 

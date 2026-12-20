@@ -27,6 +27,13 @@ const icons = {
       <Path d="M4 10h16M9 3v4M15 3v4" />
     </>
   ),
+  home: <Path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-6h4v6" />,
+  people: (
+    <>
+      <Circle cx="9" cy="8.5" r="3.5" />
+      <Path d="M2.5 20c1-3.6 3.6-5.2 6.5-5.2s5.5 1.6 6.5 5.2M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 15.3c1.8.8 3 2.3 3.5 4.7" />
+    </>
+  ),
   minus: <Path d="M5 12h14" />,
   plus: <Path d="M12 5v14M5 12h14" />,
   recipes: (

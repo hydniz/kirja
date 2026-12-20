@@ -38,7 +38,7 @@ type Args<E extends Endpoint> = E['body'] extends z.ZodType ? [Input<E>] : [Inpu
 
 export interface ApiClientOptions {
   /** Empty in browsers, where app and server share one address. */
-  baseUrl: string;
+  baseUrl?: string;
   /** Null in browsers, they keep the session in cookies the app cannot read. */
   tokens: TokenStore | null;
   fetch?: typeof fetch;
@@ -53,7 +53,12 @@ export class ApiClient {
   private loading: Promise<void> | null = null;
   private refreshing: Promise<void> | null = null;
 
-  constructor(private readonly options: ApiClientOptions) {}
+  /** Changes when a person connects the app to another server. */
+  baseUrl: string;
+
+  constructor(private readonly options: ApiClientOptions) {
+    this.baseUrl = options.baseUrl ?? '';
+  }
 
   async call<E extends Endpoint>(
     endpoint: E,
@@ -135,13 +140,13 @@ export class ApiClient {
       ...init
     }: RequestInit & { timeoutMs?: number; signal?: AbortSignal },
   ): Promise<unknown> {
-    const { baseUrl, tokens, fetch: run = fetch } = this.options;
+    const { tokens, fetch: run = fetch } = this.options;
     const controller = new AbortController();
     const abort = () => controller.abort();
     const timer = setTimeout(abort, timeoutMs);
     signal?.addEventListener('abort', abort);
     try {
-      const response = await run(baseUrl + path, {
+      const response = await run(this.baseUrl + path, {
         ...init,
         signal: controller.signal,
         credentials: tokens ? 'omit' : 'same-origin',

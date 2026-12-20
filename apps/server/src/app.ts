@@ -2,9 +2,11 @@ import { api, API_VERSION } from '@kirja/contracts';
 import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { compress } from 'hono/compress';
 import { SessionService } from './auth/sessions';
 import type { Config } from './config';
 import type { Db } from './db/database';
+import { users } from './db/schema';
 import { errorJson, handleError } from './errors';
 import { createRouter } from './http';
 import type { MediaStorage } from './media/storage';
@@ -32,6 +34,7 @@ export function createApp({ config, db, storage }: AppDeps) {
   const app = new Hono();
   app.onError(handleError);
   app.use(securityHeaders);
+  app.use(compress());
   app.use('/api/*', async (c, next) => {
     await next();
     c.header('X-Kirja-Api', String(API_VERSION));
@@ -56,7 +59,9 @@ export function createApp({ config, db, storage }: AppDeps) {
     handle: createRouter(app, { db, config, sessions }),
   };
 
-  deps.handle(api.meta, () => {
+  deps.handle(api.meta, async () => {
+    // The first account needs no invite, nobody could have sent one.
+    const isFresh = (await db.$count(users)) === 0;
     const ai = config.AI_PROVIDER !== 'none';
     return {
       name: config.SERVER_NAME,
@@ -67,7 +72,7 @@ export function createApp({ config, db, storage }: AppDeps) {
         aiPhotoImport: ai,
         aiVariants: ai,
         aiNutrition: ai,
-        registration: config.REGISTRATION_MODE,
+        registration: isFresh ? 'open' : config.REGISTRATION_MODE,
       },
       minClientVersion: MIN_CLIENT_VERSION,
     };

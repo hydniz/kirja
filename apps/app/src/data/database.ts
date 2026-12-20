@@ -99,18 +99,41 @@ export class LocalDatabase {
     return this.lastStamp;
   }
 
-  /** Runs a query and reports which tables it reads. */
-  async track<T>(query: (orm: Orm) => Promise<T>): Promise<{ result: T; tables: Set<string> }> {
+  subscribe(tableNames: ReadonlySet<string>, listener: () => void): () => void {
+    this.listeners.set(listener, tableNames);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Runs a query now and again whenever one of the tables it reads has changed. */
+  watch<T>(query: (orm: Orm) => Promise<T>, onResult: (result: T) => void): () => void {
     const read = new Set<string>();
     const orm = createOrm(this.driver, (text) => {
       for (const [, name] of text.matchAll(/(?:from|join) "(\w+)"/g)) read.add(name!);
     });
-    return { result: await query(orm), tables: read };
-  }
-
-  subscribe(tableNames: ReadonlySet<string>, listener: () => void): () => void {
-    this.listeners.set(listener, tableNames);
-    return () => this.listeners.delete(listener);
+    let stopped = false;
+    let running = false;
+    let outdated = false;
+    const load = async () => {
+      // `read` fills before the first answer, so changes during a query are noticed as well.
+      outdated = true;
+      if (running) return;
+      running = true;
+      try {
+        while (outdated && !stopped) {
+          outdated = false;
+          const result = await query(orm);
+          if (!stopped && !outdated) onResult(result);
+        }
+      } finally {
+        running = false;
+      }
+    };
+    const unsubscribe = this.subscribe(read, () => void load());
+    void load();
+    return () => {
+      stopped = true;
+      unsubscribe();
+    };
   }
 
   readMeta<K extends keyof MetaValues>(key: K): Promise<MetaValues[K] | null> {

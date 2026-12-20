@@ -29,6 +29,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="plan" options={{ title: t('nav.plan') }} />
       <Tabs.Screen name="shopping" options={{ title: t('nav.shopping') }} />
       <Tabs.Screen name="pantry" options={{ title: t('nav.pantry') }} />
+      <Tabs.Screen name="settings" options={{ title: t('nav.settings') }} />
     </Tabs>
   );
 }

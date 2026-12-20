@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -90,8 +89,8 @@ function Sidebar({ active, onSelect }: NavBarProps) {
       <SidebarItem
         icon="person"
         label={t('nav.settings')}
-        selected={false}
-        onPress={() => router.push('/settings')}
+        selected={active === 'settings'}
+        onPress={() => onSelect('settings')}
       />
     </View>
   );

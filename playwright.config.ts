@@ -16,12 +16,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'node apps/server/dist/main.js',
+    command: 'tsx apps/server/test/e2e-server.ts',
     url: `http://localhost:${port}/api/health`,
     env: {
       PORT: String(port),
       WEB_ROOT: 'apps/app/dist',
-      AUTH_SECRET: 'only-for-local-end-to-end-tests-0123456789',
     },
   },
 });
