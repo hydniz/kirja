@@ -1,12 +1,18 @@
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { metaResponseSchema } from '@kirja/contracts';
+import { api, metaResponseSchema } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { createApp } from '../src/app';
 import { loadConfig } from '../src/config';
+import type { Db } from '../src/db/database';
+import { DiskStorage } from '../src/media/storage';
 
 const env = { AUTH_SECRET: 'x'.repeat(32) };
+const reachable = { execute: async () => ({}) } as unknown as Db;
+const unreachable = { execute: () => Promise.reject(new Error('down')) } as unknown as Db;
+const appWith = (extra: Record<string, string> = {}, db = reachable) =>
+  createApp({ config: loadConfig({ ...env, ...extra }), db, storage: new DiskStorage('unused') });
 
 describe('configuration', () => {
   test('refuses a missing, short or example secret', () => {
@@ -31,24 +37,31 @@ describe('configuration', () => {
 
 describe('public routes', () => {
   test('health reflects the database', async () => {
-    const config = loadConfig(env);
-    const ok = await createApp({ config, checkDatabase: async () => {} }).request('/api/health');
-    expect(ok.status).toBe(200);
-    const down = createApp({ config, checkDatabase: () => Promise.reject(new Error('down')) });
-    expect((await down.request('/api/health')).status).toBe(503);
+    expect((await appWith().request('/api/health')).status).toBe(200);
+    expect((await appWith({}, unreachable).request('/api/health')).status).toBe(503);
   });
 
   test('meta matches the contract and reports disabled AI', async () => {
-    const response = await createApp({ config: loadConfig(env) }).request('/api/meta');
+    const response = await appWith().request('/api/meta');
     const meta = metaResponseSchema.parse(await response.json());
     expect(meta.features).toMatchObject({ ai: false, registration: 'invite' });
     expect(response.headers.get('x-kirja-api')).toBe('1');
   });
 
   test('unknown API routes answer with an error code', async () => {
-    const response = await createApp({ config: loadConfig(env) }).request('/api/nope');
+    const response = await appWith().request('/api/nope');
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ code: 'not_found' });
+  });
+
+  test('the OpenAPI document describes every route', async () => {
+    const document = (await (await appWith().request('/api/openapi.json')).json()) as {
+      paths: Record<string, Record<string, { operationId: string }>>;
+    };
+    const documented = Object.values(document.paths)
+      .flatMap((methods) => Object.values(methods))
+      .map((operation) => operation.operationId);
+    expect(documented.sort()).toEqual(Object.keys(api).sort());
   });
 });
 
@@ -60,7 +73,7 @@ describe('web app', () => {
     await writeFile(path.join(parent, 'secret.json'), '{"secret":true}');
     await writeFile(path.join(root, 'index.html'), '<title>Kirja</title>');
     await writeFile(path.join(root, 'app.js'), 'let a;');
-    const app = createApp({ config: loadConfig({ ...env, WEB_ROOT: root }) });
+    const app = appWith({ WEB_ROOT: root });
 
     const script = await app.request('/app.js');
     expect(script.headers.get('content-type')).toContain('text/javascript');

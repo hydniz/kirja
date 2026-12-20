@@ -1,0 +1,223 @@
+import { api, type AuthResponse } from '@kirja/contracts';
+import { count, eq } from 'drizzle-orm';
+import type { Context } from 'hono';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { consumeInvite, createAccount, deleteAccount, toUser } from '../accounts';
+import { hashPassword, isWeakPassword, verifyPassword } from '../auth/password';
+import { FailureLimiter, RequestLimiter } from '../auth/rate-limit';
+import { ACCESS_SECONDS, REFRESH_SECONDS, type SessionTokens } from '../auth/sessions';
+import { syncState, users } from '../db/schema';
+import { ApiError } from '../errors';
+import {
+  ACCESS_COOKIE,
+  clientAddress,
+  isNativeClient,
+  isSecureRequest,
+  OK,
+  REFRESH_COOKIE,
+} from '../http';
+import { logEvent } from '../log';
+import type { RouteDeps } from './deps';
+
+const invalidCredentials = () =>
+  new ApiError('invalid_credentials', 'E-mail address or password is wrong');
+
+export function authRoutes({ handle, db, config, sessions, storage, notifier }: RouteDeps) {
+  const perAddress = new FailureLimiter(20);
+  const perAccount = new FailureLimiter(5);
+  const registrations = new RequestLimiter(20, 60 * 60 * 1000);
+
+  function respond(c: Context, user: AuthResponse['user'], tokens: SessionTokens): AuthResponse {
+    if (isNativeClient(c)) return { user, tokens: { ...tokens, expiresIn: ACCESS_SECONDS } };
+    const options = {
+      httpOnly: true,
+      secure: isSecureRequest(c, config),
+      sameSite: 'Lax',
+    } as const;
+    setCookie(c, ACCESS_COOKIE, tokens.accessToken, {
+      ...options,
+      path: '/api',
+      maxAge: ACCESS_SECONDS,
+    });
+    setCookie(c, REFRESH_COOKIE, tokens.refreshToken, {
+      ...options,
+      path: '/api/auth',
+      maxAge: REFRESH_SECONDS,
+    });
+    return { user, tokens: null };
+  }
+
+  function clearCookies(c: Context) {
+    deleteCookie(c, ACCESS_COOKIE, { path: '/api' });
+    deleteCookie(c, REFRESH_COOKIE, { path: '/api/auth' });
+  }
+
+  const clientName = (c: Context) => (isNativeClient(c) ? 'native' : 'web');
+
+  handle(api.register, async ({ c, body }) => {
+    registrations.hit(clientAddress(c, config));
+    const email = body.email.toLowerCase();
+    if (isWeakPassword(body.password, email)) {
+      throw new ApiError('weak_password', 'This password is very common');
+    }
+    const passwordHash = await hashPassword(body.password);
+
+    const user = await db.transaction(async (tx) => {
+      // Two people registering at once on a fresh server must not both become admin.
+      await tx.select().from(syncState).for('update');
+      const [existing] = await tx.select({ total: count() }).from(users);
+      const isFirst = existing!.total === 0;
+      if (!isFirst && config.REGISTRATION_MODE === 'closed') {
+        throw new ApiError('registration_closed', 'Registration is closed');
+      }
+      if (!isFirst && config.REGISTRATION_MODE === 'invite' && !body.inviteCode) {
+        throw new ApiError('invite_required', 'An invite is needed');
+      }
+      const invite = body.inviteCode ? await consumeInvite(tx, body.inviteCode) : null;
+      const [taken] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email));
+      if (taken) throw new ApiError('email_taken', 'There is already an account');
+      return createAccount(tx, {
+        email,
+        passwordHash,
+        displayName: body.displayName,
+        locale: body.locale,
+        isAdmin: isFirst,
+        householdName: body.householdName,
+        joinHouseholdId: invite?.householdId ?? null,
+      });
+    });
+    notifier.notify();
+    logEvent('registered', { userId: user.id, admin: user.isAdmin });
+    return respond(c, toUser(user), await sessions.create(db, user.id, clientName(c)));
+  });
+
+  handle(api.login, async ({ c, body }) => {
+    const email = body.email.toLowerCase();
+    const address = clientAddress(c, config);
+    perAddress.check(address);
+    perAccount.check(email);
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    const valid = await verifyPassword(body.password, user?.passwordHash ?? null);
+    if (!user || !valid || user.disabledAt !== null) {
+      perAddress.fail(address);
+      perAccount.fail(email);
+      logEvent('login_failed');
+      throw invalidCredentials();
+    }
+    perAccount.succeed(email);
+    logEvent('login', { userId: user.id });
+    return respond(c, toUser(user), await sessions.create(db, user.id, clientName(c)));
+  });
+
+  handle(api.refresh, async ({ c, body }) => {
+    const token = isNativeClient(c) ? body.refreshToken : getCookie(c, REFRESH_COOKIE);
+    if (!token) throw new ApiError('unauthorized', 'No refresh token');
+    try {
+      const { userId, ...tokens } = await sessions.rotate(db, token);
+      const [user] = await db.select().from(users).where(eq(users.id, userId));
+      if (!user || user.disabledAt !== null) {
+        throw new ApiError('session_expired', 'Sign in again');
+      }
+      return respond(c, toUser(user), tokens);
+    } catch (error) {
+      if (error instanceof ApiError) clearCookies(c);
+      throw error;
+    }
+  });
+
+  handle(api.logout, async ({ c, sessionId }) => {
+    await sessions.end(db, sessionId);
+    clearCookies(c);
+    return OK;
+  });
+
+  handle(api.logoutAll, async ({ c, userId }) => {
+    await sessions.endAll(db, userId);
+    clearCookies(c);
+    logEvent('logout_all', { userId });
+    return OK;
+  });
+
+  handle(api.sessions, async ({ userId, sessionId }) => ({
+    sessions: (await sessions.list(db, userId)).map((session) => ({
+      id: session.id,
+      client: session.client,
+      createdAt: session.createdAt,
+      lastUsedAt: session.lastUsedAt,
+      current: session.id === sessionId,
+    })),
+  }));
+
+  async function requirePassword(userId: string, password: string) {
+    perAccount.check(userId);
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      perAccount.fail(userId);
+      throw invalidCredentials();
+    }
+    perAccount.succeed(userId);
+    return user;
+  }
+
+  handle(api.changePassword, async ({ body, userId, sessionId }) => {
+    const user = await requirePassword(userId, body.currentPassword);
+    if (isWeakPassword(body.newPassword, user.email ?? '')) {
+      throw new ApiError('weak_password', 'This password is very common');
+    }
+    const passwordHash = await hashPassword(body.newPassword);
+    await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
+    await sessions.endAll(db, userId, sessionId);
+    logEvent('password_changed', { userId });
+    return OK;
+  });
+
+  handle(api.deleteAccount, async ({ c, body, userId }) => {
+    const user = await requirePassword(userId, body.password);
+    if (user.isAdmin) await requireAnotherAdmin(userId);
+    const orphans = await deleteAccount(db, userId);
+    await Promise.all(orphans.map((key) => storage.remove(key)));
+    notifier.notify();
+    clearCookies(c);
+    logEvent('account_deleted', { userId });
+    return OK;
+  });
+
+  async function requireAnotherAdmin(userId: string) {
+    const others = await db
+      .select({ id: users.id, isAdmin: users.isAdmin, email: users.email })
+      .from(users);
+    const active = others.filter((user) => user.id !== userId && user.email !== null);
+    if (active.length > 0 && !active.some((user) => user.isAdmin)) {
+      throw new ApiError('last_owner', 'Make someone else admin first');
+    }
+  }
+
+  handle(api.adminUsers, async () => ({
+    users: (await db.select().from(users))
+      .filter((user) => user.email !== null)
+      .map((user) => ({
+        ...toUser(user),
+        createdAt: user.createdAt,
+        disabledAt: user.disabledAt,
+      })),
+  }));
+
+  handle(api.adminUpdateUser, async ({ params, body, userId }) => {
+    if (params.id === userId) throw new ApiError('conflict', 'Not possible for the own account');
+    const changes = {
+      ...(body.isAdmin === undefined ? {} : { isAdmin: body.isAdmin }),
+      ...(body.disabled === undefined ? {} : { disabledAt: body.disabled ? Date.now() : null }),
+    };
+    if (Object.keys(changes).length > 0) {
+      const changed = await db
+        .update(users)
+        .set(changes)
+        .where(eq(users.id, params.id))
+        .returning({ id: users.id });
+      if (changed.length === 0) throw new ApiError('not_found', 'No such user');
+    }
+    if (body.disabled) await sessions.endAll(db, params.id);
+    logEvent('user_changed_by_admin', { userId: params.id });
+    return OK;
+  });
+}

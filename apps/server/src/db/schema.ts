@@ -1,0 +1,170 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+import { entityTables } from './entity-tables';
+
+const millis = (name: string) => bigint(name, { mode: 'number' });
+
+/** Accounts. Deleted ones stay as an empty shell, because cook logs of households refer to them. */
+export const users = pgTable(
+  'users',
+  {
+    /** UUIDv7 */
+    id: text('id').primaryKey(),
+    /** Lower case, null once the account is deleted */
+    email: text('email'),
+    /** Argon2id with its parameters, null once the account is deleted */
+    passwordHash: text('password_hash'),
+    /** Name other members see */
+    displayName: text('display_name').notNull(),
+    /** May manage the users of this server */
+    isAdmin: boolean('is_admin').notNull().default(false),
+    /** Goes up when the user gains access to older rows, the next pull then starts over */
+    syncEpoch: integer('sync_epoch').notNull().default(1),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+    /** Set while an admin has blocked the account */
+    disabledAt: millis('disabled_at'),
+  },
+  (t) => [uniqueIndex('users_email').on(t.email)],
+);
+
+/** One row per signed-in device. The refresh token rotates within the row. */
+export const authSessions = pgTable(
+  'auth_sessions',
+  {
+    /** UUIDv7, part of the access token */
+    id: text('id').primaryKey(),
+    /** Who is signed in */
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** SHA-256 of the current refresh token */
+    refreshHash: text('refresh_hash').notNull(),
+    /** SHA-256 of the one before, to notice stolen tokens */
+    previousHash: text('previous_hash'),
+    /** When the current token was issued */
+    rotatedAt: millis('rotated_at').notNull(),
+    /** "native" or "web" */
+    client: text('client').notNull(),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+    /** Last refresh */
+    lastUsedAt: millis('last_used_at').notNull(),
+    /** Moves forward with every refresh */
+    expiresAt: millis('expires_at').notNull(),
+  },
+  (t) => [
+    index('auth_sessions_user').on(t.userId),
+    index('auth_sessions_refresh').on(t.refreshHash),
+    index('auth_sessions_previous').on(t.previousHash),
+  ],
+);
+
+/** Invites to the server or to a household. */
+export const invites = pgTable(
+  'invites',
+  {
+    /** UUIDv7 */
+    id: text('id').primaryKey(),
+    /** SHA-256 of the code */
+    codeHash: text('code_hash').notNull(),
+    /** Household to join, null lets the new user start an own one */
+    householdId: text('household_id').references(() => entityTables.households.id),
+    /** Who created it */
+    createdByUserId: text('created_by_user_id')
+      .notNull()
+      .references(() => users.id),
+    /** How often it can be used */
+    maxUses: integer('max_uses').notNull(),
+    /** How often it was used */
+    uses: integer('uses').notNull().default(0),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+    /** After this it no longer works */
+    expiresAt: millis('expires_at').notNull(),
+    /** Set when it was withdrawn */
+    revokedAt: millis('revoked_at'),
+  },
+  (t) => [uniqueIndex('invites_code').on(t.codeHash)],
+);
+
+/** Which stored file belongs to a media row. Copied recipes share the file. */
+export const mediaFiles = pgTable(
+  'media_files',
+  {
+    /** Id of the media row */
+    mediaId: text('media_id').primaryKey(),
+    /** Random folder name in the storage */
+    fileKey: text('file_key').notNull(),
+  },
+  (t) => [index('media_files_key').on(t.fileKey)],
+);
+
+/** Access a user lost. Devices remove the rows when they pull this. */
+export const revocations = pgTable(
+  'revocations',
+  {
+    /** Revision within the same order as all synced rows */
+    serverRev: millis('server_rev').primaryKey(),
+    /** Who lost access */
+    userId: text('user_id').notNull(),
+    /** "household", "library" or "recipe" */
+    scope: text('scope', { enum: ['household', 'library', 'recipe'] }).notNull(),
+    /** Id of that household, library or recipe */
+    scopeId: text('scope_id').notNull(),
+  },
+  (t) => [index('revocations_user').on(t.userId, t.serverRev)],
+);
+
+/**
+ * The revision counter, a single row. Updating it locks the row until the end of the transaction,
+ * so revisions become visible in order and a pull can never skip one.
+ */
+export const syncState = pgTable(
+  'sync_state',
+  {
+    /** Always 1 */
+    id: integer('id').primaryKey(),
+    /** Highest revision given out */
+    rev: millis('rev').notNull(),
+  },
+  (t) => [check('sync_state_single_row', sql`${t.id} = 1`)],
+);
+
+// drizzle-kit only sees tables that are exported by name.
+export const {
+  households,
+  householdMembers,
+  libraries,
+  userSettings,
+  tasters,
+  categories,
+  recipes,
+  recipeVariants,
+  recipeVersions,
+  recipeTranslations,
+  variantTranslations,
+  recipeCategories,
+  versionNutrition,
+  media,
+  recipeMedia,
+  ingredients,
+  cookSessions,
+  tasterFeedback,
+  sessionMedia,
+  timers,
+  mealPlanEntries,
+  shoppingLists,
+  shoppingItems,
+  pantryItems,
+  stores,
+} = entityTables;

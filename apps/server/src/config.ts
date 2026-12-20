@@ -21,6 +21,8 @@ const envSchema = z.object({
   SERVER_NAME: optional(z.string().max(60).default('Kirja')),
   REGISTRATION_MODE: optional(registrationModeSchema.default('invite')),
   WEB_ROOT: optional(z.string().optional()),
+  MEDIA_ROOT: optional(z.string().default('./data/media')),
+  MAX_UPLOAD_MB: optional(z.coerce.number().int().min(1).max(200).default(15)),
   AI_PROVIDER: optional(
     z.enum(['anthropic', 'openai', 'openai-compatible', 'none']).default('none'),
   ),

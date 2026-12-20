@@ -1,24 +1,37 @@
-import { API_VERSION, type MetaResponse } from '@kirja/contracts';
+import { api, API_VERSION } from '@kirja/contracts';
+import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { SessionService } from './auth/sessions';
 import type { Config } from './config';
+import type { Db } from './db/database';
 import { errorJson, handleError } from './errors';
+import { createRouter } from './http';
+import type { MediaStorage } from './media/storage';
+import { openApiDocument } from './openapi';
+import { authRoutes } from './routes/auth';
+import type { RouteDeps } from './routes/deps';
+import { householdRoutes } from './routes/households';
+import { mediaRoutes } from './routes/media';
+import { syncRoutes } from './routes/sync';
 import { securityHeaders } from './security-headers';
+import { ChangeNotifier } from './sync/notifier';
 import { serveWeb } from './web';
 
 export const SERVER_VERSION = '0.1.0';
 const MIN_CLIENT_VERSION = '0.1.0';
+const MAX_JSON_BYTES = 8 * 1024 * 1024;
 
 export interface AppDeps {
   config: Config;
-  /** Rejects when the database cannot be reached. */
-  checkDatabase?: () => Promise<void>;
+  db: Db;
+  storage: MediaStorage;
 }
 
-export function createApp({ config, checkDatabase }: AppDeps) {
+export function createApp({ config, db, storage }: AppDeps) {
   const app = new Hono();
   app.onError(handleError);
   app.use(securityHeaders);
-
   app.use('/api/*', async (c, next) => {
     await next();
     c.header('X-Kirja-Api', String(API_VERSION));
@@ -26,16 +39,26 @@ export function createApp({ config, checkDatabase }: AppDeps) {
 
   app.get('/api/health', async (c) => {
     try {
-      await checkDatabase?.();
+      await db.execute(sql`select 1`);
     } catch {
       return c.json({ status: 'unavailable' }, 503);
     }
     return c.json({ status: 'ok' });
   });
 
-  app.get('/api/meta', (c) => {
+  const sessions = new SessionService(config.AUTH_SECRET);
+  const deps: RouteDeps = {
+    config,
+    db,
+    storage,
+    sessions,
+    notifier: new ChangeNotifier(),
+    handle: createRouter(app, { db, config, sessions }),
+  };
+
+  deps.handle(api.meta, () => {
     const ai = config.AI_PROVIDER !== 'none';
-    const meta: MetaResponse = {
+    return {
       name: config.SERVER_NAME,
       version: SERVER_VERSION,
       apiVersion: API_VERSION,
@@ -48,9 +71,23 @@ export function createApp({ config, checkDatabase }: AppDeps) {
       },
       minClientVersion: MIN_CLIENT_VERSION,
     };
-    return c.json(meta);
   });
 
+  // Before the limit for JSON, photos are larger.
+  mediaRoutes(app, deps);
+  app.use(
+    '/api/*',
+    bodyLimit({
+      maxSize: MAX_JSON_BYTES,
+      onError: (c) => errorJson(c, 'payload_too_large', 'Request is too large'),
+    }),
+  );
+  authRoutes(deps);
+  householdRoutes(deps);
+  syncRoutes(deps);
+
+  const document = openApiDocument(SERVER_VERSION);
+  app.get('/api/openapi.json', (c) => c.json(document));
   app.all('/api/*', (c) => errorJson(c, 'not_found', 'No such route'));
 
   if (config.WEB_ROOT) app.get('*', serveWeb(config.WEB_ROOT));

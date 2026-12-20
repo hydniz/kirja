@@ -14,10 +14,11 @@ RUN pnpm --filter @kirja/server deploy --legacy --prod /out
 
 FROM docker.io/library/node:26-alpine
 WORKDIR /app
-ENV NODE_ENV=production PORT=3000 WEB_ROOT=/app/web
+ENV NODE_ENV=production PORT=3000 WEB_ROOT=/app/web MEDIA_ROOT=/data/media
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /out/package.json ./
 COPY --from=build /repo/apps/server/dist ./dist
+COPY --from=build /repo/apps/server/migrations ./migrations
 COPY --from=build /repo/apps/app/dist ./web
 COPY --from=build /repo/LICENSE ./
 RUN mkdir -p /data/media && chown node:node /data/media

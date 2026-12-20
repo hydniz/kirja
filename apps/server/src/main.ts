@@ -1,23 +1,52 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import pg from 'pg';
 import { createApp } from './app';
+import { SessionService } from './auth/sessions';
 import { ConfigError, loadConfig } from './config';
+import type { Db } from './db/database';
+import { prepareDatabase } from './db/setup';
+import { logEvent } from './log';
+import { DiskStorage } from './media/storage';
 
-function start() {
+const DAY = 24 * 60 * 60 * 1000;
+
+async function start() {
   const config = loadConfig(process.env);
-  const app = createApp({ config });
-  const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
-    console.log(`Kirja listens on port ${port}`);
-  });
+  if (!config.DATABASE_URL)
+    throw new ConfigError('Invalid configuration\n  DATABASE_URL: is missing');
 
+  const pool = new pg.Pool({ connectionString: config.DATABASE_URL });
+  pool.on('error', (error) => logEvent('database_connection_lost', { reason: error.name }));
+  const database = drizzle(pool);
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  await migrate(database, { migrationsFolder: path.join(here, '../migrations') });
+  const db = database as unknown as Db;
+  await prepareDatabase(db);
+
+  const sessions = new SessionService(config.AUTH_SECRET);
+  const cleanUp = () =>
+    sessions.removeExpired(db).catch(() => logEvent('cleanup_failed', { task: 'sessions' }));
+  void cleanUp();
+  setInterval(cleanUp, DAY).unref();
+
+  const app = createApp({ config, db, storage: new DiskStorage(config.MEDIA_ROOT) });
+  const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
+    logEvent('started', { port });
+  });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-    process.once(signal, () => server.close(() => process.exit(0)));
+    process.once(signal, () => {
+      server.close(() => void pool.end().then(() => process.exit(0)));
+      // Waiting pulls would keep the server open for up to half a minute.
+      if ('closeAllConnections' in server) server.closeAllConnections();
+    });
   }
 }
 
-try {
-  start();
-} catch (error) {
-  if (!(error instanceof ConfigError)) throw error;
-  console.error(error.message);
+start().catch((error: unknown) => {
+  console.error(error instanceof ConfigError ? error.message : error);
   process.exit(1);
-}
+});

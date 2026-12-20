@@ -1,17 +1,27 @@
 import { z } from 'zod';
 
 /** Stable codes. Clients translate them, so a code is never renamed once released. */
-export const errorCodeSchema = z.enum([
+export const errorCodes = [
   'bad_request',
   'validation_failed',
   'unauthorized',
+  'session_expired',
+  'invalid_credentials',
+  'weak_password',
+  'email_taken',
+  'registration_closed',
+  'invite_required',
+  'invite_invalid',
+  'last_owner',
   'forbidden',
   'not_found',
   'conflict',
   'payload_too_large',
+  'unsupported_image',
   'rate_limited',
   'internal',
-]);
+] as const;
+export const errorCodeSchema = z.enum(errorCodes);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 export const errorResponseSchema = z.object({

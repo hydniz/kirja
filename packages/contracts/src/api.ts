@@ -1,0 +1,265 @@
+import { z } from 'zod';
+import { healthResponseSchema, metaResponseSchema } from './meta';
+import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
+
+export const MIN_PASSWORD_LENGTH = 10;
+/** `native` gets tokens in the response body, `web` gets httpOnly cookies. */
+export const CLIENT_HEADER = 'X-Kirja-Client';
+
+const email = z.email().max(254).describe('E-mail address, only used to sign in');
+const newPassword = z.string().min(MIN_PASSWORD_LENGTH).max(200).describe('New password');
+const displayName = z.string().trim().min(1).max(80).describe('Name other members see');
+const locale = z.enum(['de', 'en']).describe('Language for names the server creates');
+const inviteCode = z.string().trim().min(8).max(80).describe('Invite code');
+
+export const userSchema = z.object({
+  id: z.uuid(),
+  email: z.string(),
+  displayName: z.string(),
+  isAdmin: z.boolean().describe('May manage users of this server'),
+});
+export type User = z.infer<typeof userSchema>;
+
+export const tokensSchema = z.object({
+  accessToken: z.string().describe('Sent as bearer token, valid for a few minutes'),
+  refreshToken: z.string().describe('Exchanged once for a new pair'),
+  expiresIn: z.number().describe('Seconds until the access token expires'),
+});
+export type Tokens = z.infer<typeof tokensSchema>;
+
+export const authResponseSchema = z.object({
+  user: userSchema,
+  tokens: tokensSchema.nullable().describe('Only for native apps, browsers get cookies'),
+});
+export type AuthResponse = z.infer<typeof authResponseSchema>;
+
+const ok = z.object({ ok: z.literal(true) });
+const byId = z.object({ id: z.uuid() });
+
+export const inviteSchema = z.object({
+  id: z.uuid(),
+  householdId: z.uuid().nullable().describe('Household to join, null for an own one'),
+  maxUses: z.number().int(),
+  uses: z.number().int(),
+  expiresAt: z.number().describe('Milliseconds since 1970'),
+});
+export type Invite = z.infer<typeof inviteSchema>;
+
+export const adminUserSchema = userSchema.extend({
+  createdAt: z.number(),
+  disabledAt: z.number().nullable(),
+});
+
+export interface Endpoint {
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  path: string;
+  summary: string;
+  /** Who may call it. Finer rules are checked by the policy module of the server. */
+  access: 'public' | 'user' | 'admin';
+  params?: z.ZodObject;
+  query?: z.ZodObject;
+  body?: z.ZodType;
+  response: z.ZodType;
+}
+
+const define = <const T extends Record<string, Endpoint>>(endpoints: T) => endpoints;
+
+/** Every JSON route of the server. The OpenAPI document and both sides are derived from this. */
+export const api = define({
+  health: {
+    method: 'GET',
+    path: '/api/health',
+    summary: 'Whether the server can handle requests',
+    access: 'public',
+    response: healthResponseSchema,
+  },
+  meta: {
+    method: 'GET',
+    path: '/api/meta',
+    summary: 'Name, version and features of this server',
+    access: 'public',
+    response: metaResponseSchema,
+  },
+  register: {
+    method: 'POST',
+    path: '/api/auth/register',
+    summary: 'Create an account, with its own household or by joining one through an invite',
+    access: 'public',
+    body: z.object({
+      email,
+      password: newPassword,
+      displayName,
+      locale,
+      householdName: z.string().trim().min(1).max(200).optional(),
+      inviteCode: inviteCode.optional(),
+    }),
+    response: authResponseSchema,
+  },
+  login: {
+    method: 'POST',
+    path: '/api/auth/login',
+    summary: 'Sign in',
+    access: 'public',
+    body: z.object({ email, password: z.string().max(200) }),
+    response: authResponseSchema,
+  },
+  refresh: {
+    method: 'POST',
+    path: '/api/auth/refresh',
+    summary: 'Exchange the refresh token for a new pair',
+    access: 'public',
+    body: z.object({ refreshToken: z.string().max(200).optional() }),
+    response: authResponseSchema,
+  },
+  logout: {
+    method: 'POST',
+    path: '/api/auth/logout',
+    summary: 'End this session',
+    access: 'user',
+    response: ok,
+  },
+  logoutAll: {
+    method: 'POST',
+    path: '/api/auth/logout-all',
+    summary: 'End all sessions of the user',
+    access: 'user',
+    response: ok,
+  },
+  sessions: {
+    method: 'GET',
+    path: '/api/auth/sessions',
+    summary: 'Devices the user is signed in on',
+    access: 'user',
+    response: z.object({
+      sessions: z.array(
+        z.object({
+          id: z.uuid(),
+          client: z.string(),
+          createdAt: z.number(),
+          lastUsedAt: z.number(),
+          current: z.boolean(),
+        }),
+      ),
+    }),
+  },
+  changePassword: {
+    method: 'POST',
+    path: '/api/auth/password',
+    summary: 'Change the password and end all other sessions',
+    access: 'user',
+    body: z.object({ currentPassword: z.string().max(200), newPassword }),
+    response: ok,
+  },
+  deleteAccount: {
+    method: 'POST',
+    path: '/api/auth/delete-account',
+    summary: 'Delete the account with all private data',
+    access: 'user',
+    body: z.object({ password: z.string().max(200) }),
+    response: ok,
+  },
+  createInvite: {
+    method: 'POST',
+    path: '/api/invites',
+    summary: 'Create an invite. The code is returned once and cannot be read again',
+    access: 'user',
+    body: z.object({
+      householdId: z.uuid().nullable(),
+      maxUses: z.number().int().min(1).max(50).default(1),
+      expiresInDays: z.number().int().min(1).max(90).default(7),
+    }),
+    response: inviteSchema.extend({ code: z.string() }),
+  },
+  invites: {
+    method: 'GET',
+    path: '/api/invites',
+    summary: 'Open invites the user may manage',
+    access: 'user',
+    response: z.object({ invites: z.array(inviteSchema) }),
+  },
+  revokeInvite: {
+    method: 'DELETE',
+    path: '/api/invites/:id',
+    summary: 'Withdraw an invite',
+    access: 'user',
+    params: byId,
+    response: ok,
+  },
+  redeemInvite: {
+    method: 'POST',
+    path: '/api/invites/redeem',
+    summary: 'Join a household with an existing account',
+    access: 'user',
+    body: z.object({ code: inviteCode }),
+    response: z.object({ householdId: z.uuid() }),
+  },
+  createHousehold: {
+    method: 'POST',
+    path: '/api/households',
+    summary: 'Create another household',
+    access: 'user',
+    body: z.object({ name: z.string().trim().min(1).max(200), locale }),
+    response: z.object({ householdId: z.uuid() }),
+  },
+  updateMember: {
+    method: 'PATCH',
+    path: '/api/households/:id/members/:userId',
+    summary: 'Change the role of a member',
+    access: 'user',
+    params: z.object({ id: z.uuid(), userId: z.uuid() }),
+    body: z.object({ role: z.enum(['owner', 'member']) }),
+    response: ok,
+  },
+  removeMember: {
+    method: 'DELETE',
+    path: '/api/households/:id/members/:userId',
+    summary: 'Remove a member, or leave the household',
+    access: 'user',
+    params: z.object({ id: z.uuid(), userId: z.uuid() }),
+    response: ok,
+  },
+  pull: {
+    method: 'GET',
+    path: '/api/sync/pull',
+    summary: 'Rows that changed since the cursor',
+    access: 'user',
+    query: pullQuerySchema,
+    response: pullResponseSchema,
+  },
+  push: {
+    method: 'POST',
+    path: '/api/sync/push',
+    summary: 'Send local changes',
+    access: 'user',
+    body: pushRequestSchema,
+    response: pushResponseSchema,
+  },
+  adminUsers: {
+    method: 'GET',
+    path: '/api/admin/users',
+    summary: 'All accounts on this server',
+    access: 'admin',
+    response: z.object({ users: z.array(adminUserSchema) }),
+  },
+  adminUpdateUser: {
+    method: 'PATCH',
+    path: '/api/admin/users/:id',
+    summary: 'Block or unblock an account, or change its admin role',
+    access: 'admin',
+    params: byId,
+    body: z.object({ disabled: z.boolean().optional(), isAdmin: z.boolean().optional() }),
+    response: ok,
+  },
+});
+export type Api = typeof api;
+
+/** Widths the server keeps of every photo. */
+export const mediaVariants = ['320', '960', '1920'] as const;
+export const mediaVariantSchema = z.enum(mediaVariants);
+export type MediaVariant = z.infer<typeof mediaVariantSchema>;
+
+/** Result of `POST /api/media`, a multipart request with one part per photo, named by media id. */
+export const uploadResponseSchema = z.object({
+  results: z.array(z.object({ id: z.string(), ok: z.boolean(), code: z.string().nullable() })),
+});
+export type UploadResponse = z.infer<typeof uploadResponseSchema>;
