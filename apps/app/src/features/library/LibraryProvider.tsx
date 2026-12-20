@@ -1,0 +1,148 @@
+import type { Library } from '@kirja/contracts';
+import {
+  compareRecipes,
+  matchesFilter,
+  noFilter,
+  type RecipeFilter,
+  type RecipeSort,
+  type RecipeSummary,
+} from '@kirja/core';
+import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useLive } from '@/data/use-live';
+import { loadSummaries } from '@/features/recipes/queries';
+import { useSettings } from '@/features/settings/use-settings';
+import { readPreference, writePreference } from '@/lib/preferences';
+import { useNow } from '@/lib/use-now';
+import { useCategories, useLibraries, type CategoryList } from './use-libraries';
+
+export const ALL_LIBRARIES = 'all';
+
+interface LibraryState {
+  libraries: Library[];
+  categories: CategoryList;
+  /** Null shows all libraries at once. */
+  library: Library | null;
+  selectLibrary: (id: string) => void;
+  /** Every recipe on this device that is not archived. */
+  all: RecipeSummary[];
+  /** Recipes of the chosen library, before any filter. */
+  inLibrary: RecipeSummary[];
+  /** What the list shows. */
+  recipes: RecipeSummary[];
+  filter: RecipeFilter;
+  changeFilter: (changes: Partial<RecipeFilter>) => void;
+  resetFilter: () => void;
+  /** Number of filters apart from search and categories. */
+  activeFilters: number;
+  sort: RecipeSort;
+  setSort: (sort: RecipeSort) => void;
+  showAllLanguages: boolean;
+  setShowAllLanguages: (value: boolean) => void;
+  /** Ids of chosen recipes, null while nothing can be chosen. */
+  selection: ReadonlySet<string> | null;
+  setSelection: (selection: ReadonlySet<string> | null) => void;
+}
+
+const LibraryContext = createContext<LibraryState | null>(null);
+
+/** The recipe list and how it is filtered. Lives above list and detail, so going back keeps it. */
+export function LibraryProvider({ children }: { children: ReactNode }) {
+  const { i18n } = useTranslation();
+  const settings = useSettings();
+  const libraries = useLibraries();
+  const categories = useCategories();
+  const languages = settings?.recipeLanguages;
+  const summaries = useLive(['summaries', languages?.join()], (orm) =>
+    loadSummaries(orm, languages ?? []),
+  );
+  const [libraryId, setLibraryId] = useState(() => readPreference('library'));
+  const [filter, setFilter] = useState(noFilter);
+  const [sort, setSort] = useState<RecipeSort>('added');
+  const [showAllLanguages, setShowAllLanguages] = useState(false);
+  const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
+
+  const now = useNow(60 * 60 * 1000);
+
+  const state = useMemo((): LibraryState | null => {
+    if (!settings || !languages || !libraries || !categories || !summaries) return null;
+    const library =
+      libraryId === ALL_LIBRARIES
+        ? null
+        : (libraries.find((candidate) => candidate.id === libraryId) ??
+          libraries.find((candidate) => candidate.id === settings.defaultLibraryId) ??
+          libraries[0] ??
+          null);
+    const shown = library
+      ? [library.id]
+      : libraries
+          .filter((candidate) => candidate.kind !== 'collection' || settings.showCollectionInAll)
+          .map((candidate) => candidate.id);
+    const isReadable = (recipe: RecipeSummary) =>
+      matchesFilter(
+        recipe,
+        { ...noFilter, languages: showAllLanguages ? null : languages },
+        categories.facetOf,
+        0,
+      );
+    const inLibrary = summaries.filter(
+      (recipe) => shown.includes(recipe.libraryId) && isReadable(recipe),
+    );
+    return {
+      libraries,
+      categories,
+      library,
+      selectLibrary: (id) => {
+        setLibraryId(id);
+        writePreference('library', id);
+        setFilter(noFilter);
+        setSelection(null);
+      },
+      all: summaries,
+      inLibrary,
+      recipes: inLibrary
+        .filter((recipe) => matchesFilter(recipe, filter, categories.facetOf, now))
+        .sort(compareRecipes(sort, i18n.language)),
+      filter,
+      changeFilter: (changes) => setFilter((current) => ({ ...current, ...changes })),
+      resetFilter: () => setFilter(noFilter),
+      activeFilters: countActive(filter),
+      sort,
+      setSort,
+      showAllLanguages,
+      setShowAllLanguages,
+      selection,
+      setSelection,
+    };
+  }, [
+    settings,
+    languages,
+    libraries,
+    categories,
+    summaries,
+    libraryId,
+    filter,
+    sort,
+    showAllLanguages,
+    selection,
+    now,
+    i18n.language,
+  ]);
+  // Local data is there within milliseconds, an empty frame is calmer than a spinner.
+  if (!state) return null;
+  return <LibraryContext value={state}>{children}</LibraryContext>;
+}
+
+function countActive(filter: RecipeFilter): number {
+  const { search: _search, categoryIds: _categoryIds, ...rest } = filter;
+  return Object.entries(rest).filter(([key, value]) => {
+    if (Array.isArray(value)) return value.length > 0;
+    return value !== noFilter[key as keyof RecipeFilter];
+  }).length;
+}
+
+export function useLibrary(): LibraryState {
+  const state = use(LibraryContext);
+  if (!state) throw new Error('useLibrary needs a LibraryProvider');
+  return state;
+}

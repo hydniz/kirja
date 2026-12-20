@@ -1,4 +1,6 @@
+import type { StepTimer } from '@kirja/contracts';
 import type { RecipeContent, RecipeTranslation } from './content';
+import { detectDurations, timerLabel } from './detect';
 
 export type TranslatedTexts = Pick<
   RecipeTranslation,
@@ -105,6 +107,109 @@ export function carryTranslation(
       }),
     ),
   };
+}
+
+/** All texts of a recipe, in the form a translation has. */
+export function textsOf(content: RecipeContent): TranslatedTexts {
+  const { title, description, notes, yieldText } = content;
+  return {
+    title,
+    description,
+    notes,
+    yieldText,
+    groups: Object.fromEntries(
+      content.ingredientGroups.flatMap(({ name }, index) => (name ? [[String(index), name]] : [])),
+    ),
+    ingredients: Object.fromEntries(
+      content.ingredientGroups.flatMap(({ items }) =>
+        items.map(({ id, displayName, preparation, note }) => [
+          id,
+          { displayName, preparation, note },
+        ]),
+      ),
+    ),
+    steps: Object.fromEntries(
+      content.steps.map(({ id, text, timers }) => [
+        id,
+        { text, timerLabels: Object.fromEntries(timers.map((timer) => [timer.id, timer.label])) },
+      ]),
+    ),
+  };
+}
+
+/**
+ * Splits a recipe that was edited in a translation: amounts, order and times belong to the recipe
+ * itself, texts to the translation. Only lines that are new have no text in the original yet, they
+ * keep what was typed.
+ */
+export function splitTranslatedEdit(
+  original: RecipeContent,
+  translation: TranslatedTexts & { language: string },
+  edited: RecipeContent,
+): { content: RecipeContent; texts: TranslatedTexts } {
+  const shown = applyTranslation(original, translation);
+  const items = new Map(
+    original.ingredientGroups.flatMap((group) => group.items.map((item) => [item.id, item])),
+  );
+  const steps = new Map(original.steps.map((step) => [step.id, step]));
+  const content: RecipeContent = {
+    ...edited,
+    language: original.language,
+    title: original.title,
+    description: original.description,
+    notes: original.notes,
+    yieldText: edited.yieldText && (original.yieldText ?? edited.yieldText),
+    ingredientGroups: edited.ingredientGroups.map((group) => {
+      const index = shown.ingredientGroups.findIndex(({ name }) => name === group.name);
+      return {
+        name: group.name && (original.ingredientGroups[index]?.name ?? group.name),
+        items: group.items.map((item) => {
+          const old = items.get(item.id);
+          if (!old) return item;
+          return {
+            ...item,
+            ingredientId: old.ingredientId,
+            displayName: old.displayName,
+            preparation: item.preparation && (old.preparation ?? item.preparation),
+            note: item.note && (old.note ?? item.note),
+          };
+        }),
+      };
+    }),
+    steps: edited.steps.map((step) => {
+      const old = steps.get(step.id);
+      if (!old) return step;
+      const labels = new Map(old.timers.map((timer) => [timer.id, timer.label]));
+      return {
+        ...step,
+        text: old.text,
+        timers: step.timers.map((timer) => ({
+          ...timer,
+          label: labels.get(timer.id) ?? timer.label,
+        })),
+      };
+    }),
+  };
+  return { content, texts: textsOf(edited) };
+}
+
+/** Short names for the timers of a translated step, found by their duration. */
+export function translateTimerLabels(
+  timers: readonly StepTimer[],
+  text: string,
+  language: string,
+): Record<string, string> {
+  const found = detectDurations(text);
+  return Object.fromEntries(
+    timers.flatMap((timer) => {
+      const match = found.find(
+        ({ value }) =>
+          value.seconds === timer.durationSec && value.maxSeconds === timer.maxDurationSec,
+      );
+      const label = match && timerLabel(text, match, language);
+      return label ? [[timer.id, label]] : [];
+    }),
+  );
 }
 
 /** The first language a person reads, otherwise the original. */

@@ -7,16 +7,20 @@ import type {
   Origin,
   Recipe,
   RecipeVariant,
+  RecipeTranslation,
   RecipeVersion,
   Source,
 } from '@kirja/contracts';
 import {
+  applyTranslation,
   baseIngredients,
   carryTranslation,
   diffContent,
   IngredientIndex,
-  textLanguage,
   type RecipeContent,
+  splitTranslatedEdit,
+  textLanguage,
+  textsOf,
   type TranslatedTexts,
 } from '@kirja/core';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
@@ -121,6 +125,7 @@ export function createRecipe(db: LocalDatabase, author: Author, input: NewRecipe
     });
     await setCategories(tx, recipe.id, input.categoryIds);
     await attachPhotos(tx, recipe.id, photoIds);
+    await claimStepPhotos(tx, recipe.id, content);
     await tx.update('recipes', recipe.id, {
       defaultVariantId: variant.id,
       coverMediaId: photoIds[0] ?? null,
@@ -164,6 +169,7 @@ export function saveVersion(
       createdFromSessionId: input.createdFromSessionId ?? null,
       createdByUserId: author.userId,
     });
+    await claimStepPhotos(tx, base.recipeId, content);
     await carryTranslations(tx, author, base, version);
     // A corrected typo belongs to the pinned version, other changes have to prove themselves.
     if (input.isMinor && variant.bestVersionId === base.id) {
@@ -171,6 +177,9 @@ export function saveVersion(
     }
     const origin = editedOrigin(recipe);
     if (origin.origin !== recipe.origin) await tx.update('recipes', recipe.id, origin);
+    if (content.language !== recipe.originalLanguage && variant.id === recipe.defaultVariantId) {
+      await tx.update('recipes', recipe.id, { originalLanguage: content.language });
+    }
     await refreshTitle(tx, base.recipeId);
     return version.id;
   });
@@ -193,17 +202,34 @@ async function carryTranslations(
     .select()
     .from(recipeTranslations)
     .where(and(eq(recipeTranslations.versionId, before.id), isNull(recipeTranslations.deletedAt)));
-  for (const translation of existing) {
-    // The texts were rewritten in this language, the old original becomes the translation.
-    if (translation.language === after.language) continue;
+  const inNewLanguage = existing.find((row) => row.language === after.language);
+  const source = inNewLanguage
+    ? applyTranslation(contentOf(before), inNewLanguage)
+    : contentOf(before);
+  const carried = existing
+    .filter((row) => row.language !== after.language)
+    .map(({ language, origin, aiModel, translatedFromLanguage, ...texts }) => ({
+      ...carryTranslation(source, contentOf(after), texts),
+      language,
+      origin,
+      aiModel,
+      translatedFromLanguage,
+    }));
+  if (before.language !== after.language) {
+    // The recipe is now written in another language, the old original becomes a translation.
+    carried.push({
+      ...carryTranslation(source, contentOf(after), textsOf(contentOf(before))),
+      language: before.language,
+      origin: 'user',
+      aiModel: null,
+      translatedFromLanguage: after.language,
+    });
+  }
+  for (const texts of carried) {
     await tx.insert('recipeTranslations', {
-      ...carryTranslation(contentOf(before), contentOf(after), translation),
+      ...texts,
       recipeId: after.recipeId,
       versionId: after.id,
-      language: translation.language,
-      origin: translation.origin,
-      aiModel: translation.aiModel,
-      translatedFromLanguage: translation.translatedFromLanguage,
       createdByUserId: author.userId,
     });
   }
@@ -344,6 +370,24 @@ export function saveTranslation(
   });
 }
 
+/**
+ * Saves a recipe that was edited in a translation without making that the original language.
+ * Returns the version the translation now belongs to.
+ */
+export async function saveTranslatedEdit(
+  db: LocalDatabase,
+  author: Author,
+  base: RecipeVersion,
+  translation: RecipeTranslation,
+  input: NewVersion,
+): Promise<string> {
+  const { content, texts } = splitTranslatedEdit(contentOf(base), translation, input.content);
+  const versionId = (await saveVersion(db, author, base.id, { ...input, content })) ?? base.id;
+  const version = await one<RecipeVersion>(db.orm, recipeVersions, versionId);
+  await saveTranslation(db, author, version, translation.language, texts);
+  return versionId;
+}
+
 export function setVariantName(
   db: LocalDatabase,
   variant: RecipeVariant,
@@ -438,6 +482,17 @@ export async function attachPhotos(tx: Writer, recipeId: string, photoIds: reado
       versionId: null,
     });
   }
+}
+
+/** Photos added to a step while writing belong to the recipe once it is saved. */
+async function claimStepPhotos(tx: Writer, recipeId: string, { steps }: RecipeContent) {
+  const ids = steps.flatMap((step) => step.mediaIds);
+  if (ids.length === 0) return;
+  const rows = await tx.orm
+    .select({ id: media.id })
+    .from(media)
+    .where(and(inArray(media.id, ids), isNull(media.recipeId)));
+  for (const { id } of rows) await tx.update('media', id, { recipeId });
 }
 
 export function addPhotos(db: LocalDatabase, recipeId: string, photoIds: readonly string[]) {
@@ -662,7 +717,7 @@ function withoutSync<T extends Record<SyncFields, unknown>>(row: T): Omit<T, Syn
 
 /* Ingredient catalog */
 
-const baseIndex = new IngredientIndex(
+export const baseIndex = new IngredientIndex(
   baseIngredients.map((entry) => ({
     ...entry,
     names: { de: entry.de, en: entry.en, aliases: entry.aliases },

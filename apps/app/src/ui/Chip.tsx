@@ -7,14 +7,18 @@ export interface ChipProps {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** One of several where exactly one is chosen. */
+  single?: boolean;
+  /** Proposed by Kirja and not chosen yet. */
+  suggested?: boolean;
 }
 
 /** A choice that can be switched on and off on its own. */
-export function Chip({ label, selected, onPress }: ChipProps) {
+export function Chip({ label, selected, onPress, single, suggested }: ChipProps) {
   const { colors } = useTheme();
   return (
     <Pressable
-      role="checkbox"
+      role={single ? 'radio' : 'checkbox'}
       aria-checked={selected}
       hitSlop={{ top: 4, bottom: 4 }}
       onPress={onPress}
@@ -22,6 +26,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
         styles.chip,
         { borderColor: selected ? colors.ink : colors.line },
         selected && { backgroundColor: colors.ink },
+        suggested && { borderStyle: 'dashed', borderColor: colors.lineStrong },
       ]}
     >
       <Text variant="small" color={selected ? 'bg' : 'ink'}>

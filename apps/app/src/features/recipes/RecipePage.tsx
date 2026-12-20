@@ -1,0 +1,524 @@
+import type { IngredientLine, Pan } from '@kirja/contracts';
+import {
+  checkDiet,
+  formatDuration,
+  formatNumber,
+  ingredientLines,
+  panFactor,
+  totalMinutes,
+  type DietWarning,
+} from '@kirja/core';
+import { router } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCategories } from '@/features/library/use-libraries';
+import { OriginTag } from '@/features/library/RecipeRow';
+import { useApp } from '@/features/session/AppProvider';
+import { useChangeSettings, useSettings } from '@/features/settings/use-settings';
+import { formatDate } from '@/lib/format';
+import { useTheme } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
+import {
+  BackButton,
+  Button,
+  Chip,
+  Icon,
+  IconButton,
+  Notice,
+  Section,
+  Stepper,
+  Tabs,
+  Tag,
+  Text,
+  useSplitLayout,
+} from '@/ui';
+import { Gallery } from './Gallery';
+import { amountOf, IngredientList } from './IngredientList';
+import { languageName } from './languages';
+import { formatPan, PanSheet } from './PanSheet';
+import type { RecipeData, RecipeView } from './queries';
+import { RecipeMenu } from './RecipeMenu';
+import { StepList } from './StepList';
+import { setBestVersion } from './store';
+import { useIngredientFacts, useVariantName } from './use-recipe';
+
+interface RecipePageProps {
+  data: RecipeData;
+  view: RecipeView;
+  onSelect: (selection: { variant?: string; version?: string; language?: string }) => void;
+}
+
+export function RecipePage({ data, view, onSelect }: RecipePageProps) {
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const split = useSplitLayout();
+  const { db } = useApp();
+  const settings = useSettings();
+  const changeSettings = useChangeSettings();
+  const factsOf = useIngredientFacts();
+  const nameOf = useVariantName(data);
+  const { recipe, library, variants, photos, sessionPhotos } = data;
+  const { variant, version, content, missing } = view;
+  const [menu, setMenu] = useState(false);
+  const [choosingPan, setChoosingPan] = useState(false);
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const [scale, setScale] = useState<{ factor: number; pan: Pan | null }>({ factor: 1, pan: null });
+
+  const system = settings?.units ?? 'metric';
+  const options = { factor: scale.factor, system, language: content.language, factsOf };
+  const lines = ingredientLines(content);
+  const warnings = checkDiet(variant, ingredientLines(version), (line) => factsOf(line).flags);
+  const pictures = [
+    ...photos.filter((photo) => photo.role === 'gallery'),
+    ...sessionPhotos.filter((photo) => !photos.some(({ mediaId }) => mediaId === photo.mediaId)),
+  ];
+  const readOnly = library.kind === 'collection';
+  const edit = () =>
+    router.push({
+      pathname: '/recipe/[id]/edit',
+      params: { id: recipe.id, version: version.id, language: content.language },
+    });
+  const servings = version.servings * scale.factor;
+
+  const buttons = (
+    <>
+      {split ? <View style={styles.grow} /> : <BackButton />}
+      {split ? null : <View style={styles.grow} />}
+      {readOnly ? null : <IconButton icon="edit" label={t('common.edit')} onPress={edit} />}
+      <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
+    </>
+  );
+  return (
+    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+      {pictures.length > 0 ? (
+        <View>
+          <Gallery key={recipe.id} photos={pictures} title={content.title} />
+          <View style={[styles.floating, { top: insets.top + space.md }]}>{buttons}</View>
+        </View>
+      ) : (
+        <View style={[styles.bar, { paddingTop: insets.top + space.md }]}>{buttons}</View>
+      )}
+      <View style={styles.page}>
+        <View style={styles.head}>
+          <View style={styles.titleRow}>
+            <Text variant="display" style={styles.grow} aria-level={1}>
+              {content.title}
+            </Text>
+            {data.versions.length > 1 ? (
+              <VersionButton
+                number={version.number}
+                isBest={view.isBest}
+                onPress={() =>
+                  router.push({
+                    pathname: '/recipe/[id]/versions',
+                    params: { id: recipe.id, variant: variant.id },
+                  })
+                }
+              />
+            ) : null}
+          </View>
+          <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
+          {content.description ? <Text>{content.description}</Text> : null}
+        </View>
+
+        {missing > 0 && !readOnly ? (
+          <Notice text={t('recipe.incomplete')}>
+            <Button
+              label={t('recipe.translate')}
+              onPress={() =>
+                router.push({
+                  pathname: '/recipe/[id]/translate',
+                  params: { id: recipe.id, version: version.id, language: content.language },
+                })
+              }
+            />
+          </Notice>
+        ) : null}
+        {view.isBest ? null : (
+          <Notice text={t('recipe.version', { number: version.number })}>
+            <Button
+              label={t('recipe.showBest')}
+              onPress={() => onSelect({ variant: variant.id })}
+            />
+            {readOnly ? null : (
+              <Button
+                label={t('recipe.makeBest')}
+                onPress={() =>
+                  void setBestVersion(db, variant, version.id).then(() =>
+                    onSelect({ variant: variant.id }),
+                  )
+                }
+              />
+            )}
+          </Notice>
+        )}
+
+        {variants.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            role="radiogroup"
+            aria-label={t('recipe.variants')}
+            style={styles.variants}
+            contentContainerStyle={styles.variantRow}
+          >
+            {variants.map((item) => (
+              <Chip
+                key={item.id}
+                single
+                label={nameOf(item, content.language)}
+                selected={item.id === variant.id}
+                onPress={() => onSelect({ variant: item.id })}
+              />
+            ))}
+          </ScrollView>
+        ) : null}
+        {variant.description ? <Text color="inkMuted">{variant.description}</Text> : null}
+        <DietWarnings warnings={warnings} />
+
+        <View style={styles.columns}>
+          <View style={styles.ingredients}>
+            <View style={styles.sectionHead}>
+              <Text variant="heading" aria-level={2} style={styles.grow}>
+                {t('recipe.ingredients')}
+              </Text>
+              {version.pan ? (
+                <Button
+                  label={formatPan(scale.pan ?? version.pan, i18n.language)}
+                  onPress={() => setChoosingPan(true)}
+                />
+              ) : null}
+              <Stepper
+                value={servings}
+                min={stepFor(servings, -1)}
+                max={999}
+                step={stepFor(servings, 1)}
+                onChange={(value) => setScale({ factor: value / version.servings, pan: null })}
+                text={
+                  content.yieldText
+                    ? `${formatNumber(round(servings), i18n.language, true)} ${content.yieldText}`
+                    : t('recipe.servings', {
+                        count: Math.ceil(servings),
+                        amount: formatNumber(round(servings), i18n.language, true),
+                      })
+                }
+                decreaseLabel={t('recipe.less')}
+                increaseLabel={t('recipe.moreServings')}
+              />
+            </View>
+            <IngredientList
+              groups={content.ingredientGroups}
+              checked={checked}
+              onToggle={(id) => {
+                const next = new Set(checked);
+                if (!next.delete(id)) next.add(id);
+                setChecked(next);
+              }}
+              {...options}
+            />
+            {lines.some((line) => line.unit !== null) ? (
+              <View style={styles.units}>
+                <Tabs
+                  label={t('settings.units')}
+                  value={system}
+                  options={[
+                    { value: 'metric', label: t('settings.metric') },
+                    { value: 'imperial', label: t('settings.imperial') },
+                  ]}
+                  onChange={(units) => void changeSettings({ units })}
+                />
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.steps}>
+            <View style={styles.sectionHead}>
+              <Text variant="heading" aria-level={2}>
+                {t('recipe.steps')}
+              </Text>
+            </View>
+            <StepList
+              steps={content.steps}
+              lines={lines}
+              title={content.title}
+              system={system}
+              ovenMode={settings?.ovenMode ?? 'top_bottom'}
+              amountFor={(line: IngredientLine) => amountOf(line, options).text}
+            />
+          </View>
+        </View>
+
+        {content.notes ? (
+          <Section title={t('recipe.notes')}>
+            <Text selectable>{content.notes}</Text>
+          </Section>
+        ) : null}
+        <Source version={version} scans={photos.filter((photo) => photo.role === 'source_scan')} />
+      </View>
+      {version.pan ? (
+        <PanSheet
+          open={choosingPan}
+          onClose={() => setChoosingPan(false)}
+          pan={scale.pan ?? version.pan}
+          clearLabel={t('pan.reset')}
+          onChange={(pan) => setScale({ factor: pan ? panFactor(version.pan!, pan) : 1, pan })}
+        />
+      ) : null}
+      <RecipeMenu
+        open={menu}
+        onClose={() => setMenu(false)}
+        data={data}
+        view={view}
+        onSelect={onSelect}
+      />
+    </ScrollView>
+  );
+}
+
+const round = (value: number) => Math.round(value * 4) / 4;
+/** Small numbers of servings change by halves. */
+const stepFor = (servings: number, direction: 1 | -1) =>
+  servings > 1 || (servings === 1 && direction === 1) ? 1 : 0.5;
+
+function VersionButton({
+  number,
+  isBest,
+  onPress,
+}: {
+  number: number;
+  isBest: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const name = t('recipe.version', { number });
+  return (
+    <Pressable
+      role="button"
+      aria-label={isBest ? `${name}, ${t('recipe.best')}` : name}
+      hitSlop={6}
+      onPress={onPress}
+      style={[styles.version, { borderColor: colors.line }]}
+    >
+      {isBest ? <Icon name="star" size={14} color="accent" /> : null}
+      <Text variant="small">{`V${number}`}</Text>
+    </Pressable>
+  );
+}
+
+/** Time, difficulty, categories, origin, library and languages in quiet small type. */
+function Facts({
+  data,
+  view,
+  onLanguage,
+}: {
+  data: RecipeData;
+  view: RecipeView;
+  onLanguage: (language: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const names = useCategories();
+  const [showTimes, setShowTimes] = useState(false);
+  const [showOrigin, setShowOrigin] = useState(false);
+  const { recipe, library, categories } = data;
+  const { version, content, languages } = view;
+  const { times } = version;
+  const total = totalMinutes(times);
+  const minutes = (value: number) => formatDuration(value * 60, i18n.language);
+  const parts = (['prep', 'active', 'passive'] as const).flatMap((key) => {
+    const value = times[`${key}Min`];
+    return value === null ? [] : [{ key, value }];
+  });
+  return (
+    <View style={styles.facts}>
+      <View style={styles.factRow}>
+        {total === null ? null : (
+          <Pressable
+            role={parts.length > 0 ? 'button' : undefined}
+            disabled={parts.length === 0}
+            aria-expanded={parts.length > 0 ? showTimes : undefined}
+            hitSlop={10}
+            onPress={() => setShowTimes(!showTimes)}
+            style={styles.time}
+          >
+            <Icon name="clock" size={15} color="inkMuted" />
+            <Text variant="small" color="inkMuted">
+              {minutes(total)}
+            </Text>
+          </Pressable>
+        )}
+        {version.difficulty ? (
+          <Text variant="small" color="inkMuted">
+            {t(`difficulty.${version.difficulty}`)}
+          </Text>
+        ) : null}
+        {categories.map((category) => (
+          <Tag key={category.id} label={names?.nameOf(category) ?? ''} />
+        ))}
+        {recipe.tags.map((tag) => (
+          <Tag key={tag} label={tag} />
+        ))}
+        <OriginTag origin={version.origin} onPress={() => setShowOrigin(!showOrigin)} />
+      </View>
+      {showTimes ? (
+        <View style={styles.factRow}>
+          {parts.map(({ key, value }) => (
+            <Text key={key} variant="small" color="inkMuted">
+              {`${t(`recipe.${key}`)} ${minutes(value)}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {showOrigin ? (
+        <Text variant="small" color="inkMuted">
+          {[t('origin.ai'), version.aiModel, formatDate(version.createdAt)]
+            .filter(Boolean)
+            .join(', ')}
+        </Text>
+      ) : null}
+      <View style={styles.factRow}>
+        <Text variant="small" color="inkMuted">
+          {library.name}
+        </Text>
+        {languages.length > 1 ? (
+          <View role="radiogroup" aria-label={t('recipe.language')} style={styles.languages}>
+            {languages.map((language) => {
+              const current = language === content.language;
+              return (
+                <Pressable
+                  key={language}
+                  role="radio"
+                  aria-checked={current}
+                  aria-label={languageName(language, i18n.language)}
+                  hitSlop={12}
+                  onPress={() => onLanguage(language)}
+                >
+                  <Text
+                    variant={current ? 'overline' : 'small'}
+                    color={current ? 'ink' : 'inkMuted'}
+                  >
+                    {language.toUpperCase()}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** One line per broken promise: the diet, then what breaks it. */
+export function DietWarnings({ warnings }: { warnings: readonly DietWarning[] }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const groups = new Map<string, string[]>();
+  for (const { dietTag, excluded, name } of warnings) {
+    const title = dietTag ? t(`diet.${dietTag}`) : t('recipe.without', { name: excluded });
+    groups.set(title, [...(groups.get(title) ?? []), name]);
+  }
+  return [...groups].map(([title, names]) => (
+    <View
+      key={title}
+      role="status"
+      style={[styles.warning, { backgroundColor: colors.warningSoft }]}
+    >
+      <Icon name="warning" size={18} color="warningSoftInk" />
+      <View style={styles.grow}>
+        <Text variant="bodyBold" color="warningSoftInk">
+          {title}
+        </Text>
+        <Text variant="small" color="warningSoftInk">
+          {names.join(', ')}
+        </Text>
+      </View>
+    </View>
+  ));
+}
+
+function Source({
+  version,
+  scans,
+}: {
+  version: RecipeView['version'];
+  scans: RecipeData['photos'];
+}) {
+  const { t } = useTranslation();
+  const { url, attribution } = version.source;
+  if (!url && !attribution && scans.length === 0) return null;
+  const host = url ? url.replace(/^https?:\/\/(?:www\.)?/, '').split('/')[0] : null;
+  return (
+    <Section title={t('recipe.source')}>
+      {attribution ? <Text>{attribution}</Text> : null}
+      {url ? (
+        <Text role="link" color="accent" onPress={() => void Linking.openURL(url)}>
+          {host}
+        </Text>
+      ) : null}
+      {scans.length > 0 ? <Gallery photos={scans} title={t('recipe.source')} /> : null}
+    </Section>
+  );
+}
+
+export function Centered({ children }: { children: ReactNode }) {
+  return <View style={styles.centered}>{children}</View>;
+}
+
+const styles = StyleSheet.create({
+  grow: { flex: 1 },
+  bar: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
+  floating: {
+    position: 'absolute',
+    left: space.lg,
+    right: space.lg,
+    flexDirection: 'row',
+    gap: space.sm,
+    pointerEvents: 'box-none',
+  },
+  page: {
+    width: '100%',
+    maxWidth: 960,
+    alignSelf: 'center',
+    paddingHorizontal: space.xl,
+    paddingTop: space.xl,
+    gap: space.xl,
+  },
+  head: { gap: space.md },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  version: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 32,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderRadius: radius.control,
+  },
+  facts: { gap: space.sm },
+  factRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  languages: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  variants: { flexGrow: 0, marginHorizontal: -space.xl },
+  variantRow: { gap: 6, paddingHorizontal: space.xl },
+  // Side by side where both have room, below each other otherwise.
+  columns: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xxxl, rowGap: space.xxl },
+  ingredients: { flexGrow: 1, flexShrink: 1, flexBasis: 300, gap: space.md },
+  steps: { flexGrow: 2, flexShrink: 1, flexBasis: 340, gap: space.xs },
+  sectionHead: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 40,
+  },
+  units: { maxWidth: 240 },
+  warning: {
+    flexDirection: 'row',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.control,
+  },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+});

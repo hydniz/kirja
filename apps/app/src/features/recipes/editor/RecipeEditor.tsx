@@ -1,0 +1,479 @@
+import {
+  detectLanguage,
+  ingredientToText,
+  suggestCategories,
+  type RecipeContent,
+} from '@kirja/core';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CategoryPicker } from '@/features/library/CategoryPicker';
+import { LibraryPicker } from '@/features/library/LibrarySheets';
+import { useCategories } from '@/features/library/use-libraries';
+import { AddPhotos, PhotoRows } from '@/features/photos/PhotoRows';
+import { platform } from '@/lib/platform';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
+import { space } from '@/theme/tokens';
+import {
+  BackButton,
+  Button,
+  Chip,
+  DiscardDialog,
+  Field,
+  IconButton,
+  Input,
+  Section,
+  Tabs,
+  Text,
+} from '@/ui';
+import { LanguagePicker } from '../LanguagePicker';
+import { languageName } from '../languages';
+import { formatPan, PanSheet } from '../PanSheet';
+import {
+  emptyIngredient,
+  emptyStep,
+  setStep,
+  toContent,
+  writeStep,
+  type Draft,
+  type IngredientRow,
+} from './draft';
+import { highlightIngredient, highlightStep } from './highlight';
+import { LineEditor } from './LineEditor';
+import { StepSheet } from './StepSheet';
+
+const { newId } = platform;
+
+/** What belongs to the recipe and not to one of its versions. */
+export interface Place {
+  libraryId: string;
+  tags: string[];
+  categoryIds: string[];
+  photoIds: string[];
+}
+
+interface RecipeEditorProps {
+  heading: string;
+  initial: Draft;
+  place: Place;
+  isNew: boolean;
+  /** Name of the library a place points to. */
+  libraryName: (id: string) => string;
+  /** The gallery of a saved recipe. New recipes keep their photos in the draft. */
+  photos?: ReactNode;
+  /** Saves and leaves the page. `leave` lifts the guard against losing changes. */
+  onSave: (content: RecipeContent, place: Place, leave: (go: () => void) => void) => Promise<void>;
+}
+
+const difficulties = ['easy', 'medium', 'hard'] as const;
+const timeFields = [
+  ['prepMin', 'recipe.prep'],
+  ['activeMin', 'recipe.active'],
+  ['passiveMin', 'recipe.passive'],
+  ['totalMin', 'edit.total'],
+] as const;
+
+export function RecipeEditor(props: RecipeEditorProps) {
+  const { heading, initial, isNew, libraryName, photos, onSave } = props;
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const categories = useCategories();
+  const [draft, setDraft] = useState(initial);
+  const [place, setPlace] = useState(props.place);
+  const [tags, setTags] = useState(props.place.tags.join(', '));
+  const [saving, setSaving] = useState(false);
+  const [titleMissing, setTitleMissing] = useState(false);
+  const [sheet, setSheet] = useState<'categories' | 'library' | 'language' | 'pan' | null>(null);
+  const [openStep, setOpenStep] = useState<string | null>(null);
+  const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }));
+  const changePlace = (changes: Partial<Place>) =>
+    setPlace((current) => ({ ...current, ...changes }));
+
+  const isDirty =
+    draft !== initial || place !== props.place || tags !== props.place.tags.join(', ');
+  const { leave, ...guard } = useLeaveGuard(isDirty);
+
+  const { language } = draft;
+  const content = useMemo(() => toContent(draft, newId), [draft]);
+  const lines = content.ingredientGroups.flatMap((group) => group.items);
+  const detected = useMemo(
+    () =>
+      detectLanguage(
+        [draft.title, ...draft.ingredients, ...draft.steps]
+          .map((part) => (typeof part === 'string' ? part : part.text))
+          .join('\n'),
+      ),
+    [draft.title, draft.ingredients, draft.steps],
+  );
+  const suggested = isNew
+    ? (categories?.offered ?? []).filter(
+        ({ key, id, householdId }) =>
+          householdId === null &&
+          !place.categoryIds.includes(id) &&
+          suggestCategories(
+            draft.title,
+            lines.map((line) => line.displayName),
+          ).includes(key),
+      )
+    : [];
+
+  async function save() {
+    if (content.title === '') return setTitleMissing(true);
+    setSaving(true);
+    try {
+      const list = tags.split(',').map((tag) => tag.trim().slice(0, 60));
+      await onSave(content, { ...place, tags: [...new Set(list.filter(Boolean))] }, leave);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** "Teig:" at the end of a line starts a group, the same as when it is pasted. */
+  function asGroup(row: IngredientRow): IngredientRow {
+    const name = /^(?:#+\s*(.+)|(\D.*):)\s*$/.exec(row.text);
+    return name && !row.isGroup ? { ...row, text: name[1] ?? name[2]!, isGroup: true } : row;
+  }
+
+  const step = draft.steps.find(({ id }) => id === openStep) ?? null;
+  return (
+    <KeyboardAvoidingView behavior="padding" style={styles.grow}>
+      <View style={[styles.bar, { paddingTop: insets.top + space.md }]}>
+        <BackButton />
+        <Text variant="heading" aria-level={1} numberOfLines={1} style={styles.heading}>
+          {heading}
+        </Text>
+        <Button
+          kind="primary"
+          label={t('common.save')}
+          disabled={saving}
+          onPress={() => void save()}
+        />
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxxl }]}
+      >
+        <Input
+          label={t('edit.title')}
+          value={draft.title}
+          autoFocus={isNew}
+          maxLength={200}
+          error={titleMissing ? t('edit.titleMissing') : undefined}
+          onChangeText={(title) => {
+            setTitleMissing(false);
+            change({ title });
+          }}
+        />
+        <View style={styles.row}>
+          <View style={styles.small}>
+            <Input
+              label={t('edit.servings')}
+              value={draft.servings}
+              inputMode="decimal"
+              onChangeText={(servings) => change({ servings })}
+            />
+          </View>
+          <View style={styles.grow}>
+            <Input
+              label={t('edit.yield')}
+              value={draft.yieldText}
+              placeholder={t('edit.yieldHint')}
+              maxLength={80}
+              onChangeText={(yieldText) => change({ yieldText })}
+            />
+          </View>
+          <Field label={t('pan.title')}>
+            <View style={styles.tall}>
+              <Button
+                label={draft.pan ? formatPan(draft.pan, i18n.language) : t('pan.none')}
+                onPress={() => setSheet('pan')}
+              />
+            </View>
+          </Field>
+        </View>
+
+        <Section
+          title={t('recipe.ingredients')}
+          action={
+            <Button
+              icon="plus"
+              label={t('edit.group')}
+              onPress={() =>
+                change({
+                  ingredients: [
+                    ...draft.ingredients,
+                    emptyIngredient(newId(), true),
+                    emptyIngredient(newId()),
+                  ],
+                })
+              }
+            />
+          }
+        >
+          <LineEditor
+            rows={draft.ingredients}
+            onChange={(ingredients) => change({ ingredients })}
+            write={(row, text) => ({ ...row, text })}
+            create={(text) => asGroup({ ...emptyIngredient(newId()), text })}
+            onBlur={(row) => {
+              const next = asGroup(row);
+              if (next === row) return;
+              change({
+                ingredients: draft.ingredients.map((other) => (other.id === row.id ? next : other)),
+              });
+            }}
+            spansOf={(row) =>
+              row.isGroup
+                ? [{ text: row.text, kind: null }]
+                : highlightIngredient(row.text, language)
+            }
+            isBold={(row) => row.isGroup}
+            labelOf={(index, row) =>
+              `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
+            }
+            placeholder={t('edit.ingredient')}
+          />
+        </Section>
+
+        <Section title={t('recipe.steps')}>
+          <LineEditor
+            rows={draft.steps}
+            onChange={(steps) => change({ steps })}
+            write={(row, text) => writeStep(row, text, language, newId)}
+            create={(text) => writeStep(emptyStep(newId()), text, language, newId)}
+            spansOf={(row) => highlightStep(row.step, lines)}
+            labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
+            placeholder={t('edit.step')}
+            before={(_, index) => (
+              <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
+                {index + 1}
+              </Text>
+            )}
+            after={(row) => (
+              <View style={styles.rowButton}>
+                <IconButton
+                  kind="quiet"
+                  icon={row.step.timers.length > 0 ? 'clock' : 'more'}
+                  label={`${t('edit.options')} ${draft.steps.indexOf(row) + 1}`}
+                  onPress={() => setOpenStep(row.id)}
+                />
+              </View>
+            )}
+          />
+        </Section>
+
+        <Section title={t('recipe.photos')}>
+          {photos ?? (
+            <>
+              <PhotoRows
+                photos={place.photoIds.map((mediaId) => ({ id: mediaId, mediaId }))}
+                coverId={place.photoIds[0] ?? null}
+                onOrder={(next) => changePlace({ photoIds: next.map(({ mediaId }) => mediaId) })}
+                onCover={({ mediaId }) =>
+                  changePlace({
+                    photoIds: [mediaId, ...place.photoIds.filter((id) => id !== mediaId)],
+                  })
+                }
+                onRemove={({ mediaId }) =>
+                  changePlace({ photoIds: place.photoIds.filter((id) => id !== mediaId) })
+                }
+              />
+              <AddPhotos
+                recipeId={null}
+                onAdded={(ids) =>
+                  setPlace((now) => ({ ...now, photoIds: [...now.photoIds, ...ids] }))
+                }
+              />
+            </>
+          )}
+        </Section>
+
+        <Section title={t('categories.title')}>
+          <View style={styles.chips}>
+            {(categories?.all ?? [])
+              .filter(({ id }) => place.categoryIds.includes(id))
+              .map((category) => (
+                <Chip
+                  key={category.id}
+                  selected
+                  label={categories!.nameOf(category)}
+                  onPress={() =>
+                    changePlace({
+                      categoryIds: place.categoryIds.filter((id) => id !== category.id),
+                    })
+                  }
+                />
+              ))}
+            {suggested.map((category) => (
+              <Chip
+                key={category.id}
+                suggested
+                selected={false}
+                label={categories!.nameOf(category)}
+                onPress={() => changePlace({ categoryIds: [...place.categoryIds, category.id] })}
+              />
+            ))}
+            <Button
+              icon="plus"
+              label={t('categories.add')}
+              onPress={() => setSheet('categories')}
+            />
+          </View>
+          <Input label={t('edit.tags')} value={tags} onChangeText={setTags} autoCapitalize="none" />
+        </Section>
+
+        <View style={styles.row}>
+          <View style={styles.grow}>
+            <Field label={t('edit.library')}>
+              <View style={styles.start}>
+                <Button label={libraryName(place.libraryId)} onPress={() => setSheet('library')} />
+              </View>
+            </Field>
+          </View>
+          <View style={styles.grow}>
+            <Field label={t('edit.language')}>
+              <View style={styles.chips}>
+                <Button
+                  label={languageName(language, i18n.language)}
+                  onPress={() => setSheet('language')}
+                />
+                {isNew && detected && detected !== language ? (
+                  <Chip
+                    suggested
+                    selected={false}
+                    label={languageName(detected, i18n.language)}
+                    onPress={() => change({ language: detected })}
+                  />
+                ) : null}
+              </View>
+            </Field>
+          </View>
+        </View>
+        <Field label={t('difficulty.title')}>
+          <Tabs
+            label={t('difficulty.title')}
+            value={draft.difficulty}
+            options={difficulties.map((value) => ({ value, label: t(`difficulty.${value}`) }))}
+            onChange={(value) => change({ difficulty: value === draft.difficulty ? null : value })}
+          />
+        </Field>
+        <Section title={t('edit.times')}>
+          <View style={styles.row}>
+            {timeFields.map(([key, label]) => (
+              <View key={key} style={styles.grow}>
+                <Input
+                  label={t(label)}
+                  value={draft.times[key]}
+                  inputMode="numeric"
+                  onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
+                />
+              </View>
+            ))}
+          </View>
+        </Section>
+        <Input
+          label={t('recipe.description')}
+          value={draft.description}
+          multiline
+          onChangeText={(description) => change({ description })}
+        />
+        <Input
+          label={t('recipe.notes')}
+          value={draft.notes}
+          multiline
+          onChangeText={(notes) => change({ notes })}
+        />
+      </ScrollView>
+
+      <CategoryPicker
+        open={sheet === 'categories'}
+        onClose={() => setSheet(null)}
+        selected={place.categoryIds}
+        onChange={(categoryIds) => changePlace({ categoryIds })}
+      />
+      <LibraryPicker
+        open={sheet === 'library'}
+        onClose={() => setSheet(null)}
+        title={t('edit.library')}
+        onPick={({ id }) => {
+          changePlace({ libraryId: id });
+          setSheet(null);
+        }}
+      />
+      <LanguagePicker
+        open={sheet === 'language'}
+        onClose={() => setSheet(null)}
+        title={t('edit.language')}
+        selected={language}
+        onPick={(next) => {
+          change({
+            language: next,
+            ingredients: draft.ingredients.map(inLanguage(language, next)),
+          });
+          setSheet(null);
+        }}
+      />
+      <PanSheet
+        open={sheet === 'pan'}
+        onClose={() => setSheet(null)}
+        pan={draft.pan}
+        clearLabel={t('pan.none')}
+        onChange={(pan) => change({ pan })}
+      />
+      <StepSheet
+        row={step}
+        rows={draft.steps}
+        language={language}
+        onClose={() => setOpenStep(null)}
+        onChange={(next) =>
+          setDraft((current) => ({
+            ...current,
+            steps: current.steps.map((row) => (row.id === next.id ? next : row)),
+          }))
+        }
+        onRemove={() => {
+          const rest = draft.steps.filter(({ id }) => id !== openStep);
+          change({ steps: rest.length > 0 ? rest : [setStep(emptyStep(newId()), {})] });
+        }}
+      />
+      <DiscardDialog {...guard} />
+    </KeyboardAvoidingView>
+  );
+}
+
+/** Untouched lines are written in the units of the new language, typed ones stay. */
+const inLanguage = (from: string, to: string) => (row: IngredientRow) =>
+  row.line && ingredientToText(row.line, from) === row.text
+    ? { ...row, text: ingredientToText(row.line, to) }
+    : row;
+
+const styles = StyleSheet.create({
+  grow: { flex: 1 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+    paddingHorizontal: space.xl,
+    paddingBottom: space.md,
+  },
+  heading: { flex: 1, paddingTop: 3 },
+  content: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+    paddingHorizontal: space.xl,
+    paddingTop: space.sm,
+    gap: space.lg,
+  },
+  row: { flexDirection: 'row', gap: space.md },
+  small: { width: 92 },
+  tall: { minHeight: 44, justifyContent: 'center' },
+  number: { width: 24, lineHeight: 24, paddingVertical: 10 },
+  rowButton: { paddingTop: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+  start: { alignItems: 'flex-start' },
+});

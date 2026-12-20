@@ -236,18 +236,24 @@ export function timersForStep(
     detectDurations(previousText).map(({ value }) => `${value.seconds}/${value.maxSeconds}`),
   );
   const key = (timer: StepTimer) => `${timer.durationSec}/${timer.maxDurationSec}`;
-  const found = detectDurations(text).map((match): StepTimer => {
+  const known = new Set(previous.map(key));
+  const found = detectDurations(text).flatMap((match): StepTimer[] => {
     const { seconds, maxSeconds } = match.value;
-    const index = unused.findIndex((timer) => key(timer) === `${seconds}/${maxSeconds}`);
-    if (index >= 0) return unused.splice(index, 1)[0]!;
+    const wanted = `${seconds}/${maxSeconds}`;
+    const index = unused.findIndex((timer) => key(timer) === wanted);
+    if (index >= 0) return [unused.splice(index, 1)[0]!];
+    // Someone removed the timer although the text mentions the time.
+    if (wasMentioned.has(wanted) && !known.has(wanted)) return [];
     const clause = clauseAround(text, match);
-    return {
-      id: newId(),
-      label: timerLabel(text, match, language),
-      durationSec: seconds,
-      maxDurationSec: maxSeconds,
-      kind: activeWork[textLanguage(language)].test(clause) ? 'active' : 'passive',
-    };
+    return [
+      {
+        id: newId(),
+        label: timerLabel(text, match, language),
+        durationSec: seconds,
+        maxDurationSec: maxSeconds,
+        kind: activeWork[textLanguage(language)].test(clause) ? 'active' : 'passive',
+      },
+    ];
   });
   return [...found, ...unused.filter((timer) => !wasMentioned.has(key(timer)))];
 }

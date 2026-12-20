@@ -55,7 +55,8 @@
           "cameraPermission": "Kirja adds the photos you take to your recipes.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

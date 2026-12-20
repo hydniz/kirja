@@ -1,0 +1,375 @@
+import type { RecipeSummary } from '@kirja/core';
+import { router, useGlobalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useActiveHousehold } from '@/features/household/use-household';
+import { Photo } from '@/features/photos/Photo';
+import { copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
+import { useApp, useUser } from '@/features/session/AppProvider';
+import { useShortcut } from '@/lib/use-shortcut';
+import { useTheme } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
+import {
+  Button,
+  Chip,
+  Confirm,
+  Icon,
+  IconButton,
+  Input,
+  Text,
+  useWideLayout,
+  type InputHandle,
+} from '@/ui';
+import { FilterSheet } from './FilterSheet';
+import { useLibrary } from './LibraryProvider';
+import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
+import { RecipeRow } from './RecipeRow';
+
+const FAVORITES = 3;
+
+/** The list of recipes with everything to find one. */
+export function LibraryList() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { id: openId } = useGlobalSearchParams<{ id?: string }>();
+  const { recipes, inLibrary, selection, setSelection } = useLibrary();
+
+  function toggle(id: string) {
+    const next = new Set(selection);
+    if (!next.delete(id)) next.add(id);
+    setSelection(next);
+  }
+  return (
+    <View style={styles.page}>
+      <FlatList
+        data={recipes}
+        keyExtractor={(recipe) => recipe.id}
+        renderItem={({ item }) => (
+          <RecipeRow
+            recipe={item}
+            isOpen={item.id === openId}
+            selected={selection?.has(item.id)}
+            onPress={() => (selection ? toggle(item.id) : router.push(`/recipe/${item.id}`))}
+            onLongPress={() => toggle(item.id)}
+          />
+        )}
+        ListHeaderComponent={<Header />}
+        ListEmptyComponent={
+          <Text color="inkMuted" style={styles.empty}>
+            {t(inLibrary.length === 0 ? 'recipes.empty' : 'recipes.nothingFound')}
+          </Text>
+        }
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        initialNumToRender={12}
+        contentContainerStyle={{
+          paddingTop: insets.top + space.xl,
+          paddingBottom: space.xxl,
+        }}
+      />
+      {selection ? <SelectionBar selection={selection} /> : null}
+    </View>
+  );
+}
+
+function Header() {
+  const { t } = useTranslation();
+  const wide = useWideLayout();
+  const state = useLibrary();
+  const { library, filter, changeFilter, recipes, activeFilters, selection } = state;
+  const search = useRef<InputHandle>(null);
+  useShortcut('/', () => search.current?.focus());
+  useShortcut('n', () => router.push('/recipe/new'));
+  const [switching, setSwitching] = useState(false);
+  const [filtering, setFiltering] = useState(false);
+  const isFiltered = activeFilters > 0 || filter.search !== '' || filter.categoryIds.length > 0;
+  return (
+    <View style={styles.header}>
+      {selection ? (
+        <View style={styles.titleRow}>
+          <Text variant="title" style={styles.grow} numberOfLines={1}>
+            {t('recipes.selected', { count: selection.size })}
+          </Text>
+          <IconButton
+            icon="close"
+            label={t('common.cancel')}
+            onPress={() => state.setSelection(null)}
+          />
+        </View>
+      ) : (
+        <View style={styles.titleRow}>
+          <Pressable
+            role="button"
+            aria-haspopup="dialog"
+            onPress={() => setSwitching(true)}
+            style={styles.switcher}
+          >
+            <Text variant="title" numberOfLines={1} style={styles.libraryName}>
+              {library?.name ?? t('recipes.allRecipes')}
+            </Text>
+            <Icon name="chevronDown" size={18} color="inkMuted" />
+          </Pressable>
+          <Button
+            kind="strong"
+            icon="plus"
+            label={t('recipes.new')}
+            onPress={() => router.push('/recipe/new')}
+          />
+          {wide ? null : (
+            <IconButton
+              icon="person"
+              label={t('nav.settings')}
+              onPress={() => router.push('/settings')}
+            />
+          )}
+        </View>
+      )}
+      <View style={styles.searchRow}>
+        <View style={styles.grow}>
+          <Input
+            ref={search}
+            label={t('recipes.search')}
+            hideLabel
+            icon="search"
+            value={filter.search}
+            onChangeText={(search) => changeFilter({ search })}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            inputMode="search"
+          />
+        </View>
+        <IconButton
+          size="field"
+          icon="filter"
+          kind={activeFilters > 0 ? 'strong' : 'outline'}
+          label={
+            activeFilters > 0 ? t('filter.active', { count: activeFilters }) : t('filter.title')
+          }
+          onPress={() => setFiltering(true)}
+        />
+      </View>
+      <CategoryChips />
+      {isFiltered || selection ? null : <CookAgain />}
+      <View style={styles.listHeader}>
+        <Text variant="overline" color="inkMuted" role="heading" style={styles.grow}>
+          {isFiltered ? t('recipes.found', { count: recipes.length }) : t('recipes.allRecipes')}
+        </Text>
+        {isFiltered ? null : (
+          <Text variant="small" color="inkMuted">
+            {recipes.length}
+          </Text>
+        )}
+        {recipes.length > 0 && !selection ? (
+          <Pressable role="button" hitSlop={12} onPress={() => state.setSelection(new Set())}>
+            <Text variant="small">{t('recipes.select')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <LibrarySwitcher open={switching} onClose={() => setSwitching(false)} />
+      <FilterSheet open={filtering} onClose={() => setFiltering(false)} />
+    </View>
+  );
+}
+
+/** Taste first, as in "something sweet", then everything else that is used. */
+const chipOrder = ['flavor', 'course', 'type', 'occasion', 'cuisine', 'custom'];
+
+function CategoryChips() {
+  const { t } = useTranslation();
+  const { categories, inLibrary, filter, changeFilter } = useLibrary();
+  const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));
+  const shown = categories.offered
+    .filter(({ id }) => used.has(id) || filter.categoryIds.includes(id))
+    .sort((a, b) => chipOrder.indexOf(a.facet) - chipOrder.indexOf(b.facet));
+  if (shown.length === 0) return null;
+  const { categoryIds } = filter;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.chipScroll}
+      contentContainerStyle={styles.chips}
+    >
+      <Chip
+        label={t('recipes.all')}
+        selected={categoryIds.length === 0}
+        onPress={() => changeFilter({ categoryIds: [] })}
+      />
+      {shown.map((category) => {
+        const selected = categoryIds.includes(category.id);
+        return (
+          <Chip
+            key={category.id}
+            label={categories.nameOf(category)}
+            selected={selected}
+            onPress={() =>
+              changeFilter({
+                categoryIds: selected
+                  ? categoryIds.filter((id) => id !== category.id)
+                  : [...categoryIds, category.id],
+              })
+            }
+          />
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** Good dishes, the one that was cooked longest ago first. */
+function CookAgain() {
+  const { t } = useTranslation();
+  const { inLibrary } = useLibrary();
+  const favorites = inLibrary
+    .filter((recipe) => recipe.lastCookedAt !== null && (recipe.rating ?? 0) >= 4)
+    .sort((a, b) => a.lastCookedAt! - b.lastCookedAt!)
+    .slice(0, FAVORITES);
+  if (favorites.length === 0) return null;
+  return (
+    <View style={styles.favorites}>
+      <Text variant="overline" color="inkMuted" role="heading">
+        {t('recipes.cookAgain')}
+      </Text>
+      <View style={styles.favoriteRow}>
+        {Array.from({ length: FAVORITES }, (_, i) => {
+          const recipe = favorites[i];
+          return recipe ? (
+            <Favorite key={recipe.id} recipe={recipe} />
+          ) : (
+            <View key={i} style={styles.grow} />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function Favorite({ recipe }: { recipe: RecipeSummary }) {
+  return (
+    <Pressable
+      role="link"
+      onPress={() => router.push(`/recipe/${recipe.id}`)}
+      style={styles.favorite}
+    >
+      <Photo
+        mediaId={recipe.coverMediaId}
+        size="320"
+        title={recipe.title}
+        letterSize={40}
+        style={styles.favoritePhoto}
+      />
+      <Text variant="small" numberOfLines={2}>
+        {recipe.title}
+      </Text>
+    </Pressable>
+  );
+}
+
+function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { db } = useApp();
+  const user = useUser();
+  const household = useActiveHousehold();
+  const { library, setSelection } = useLibrary();
+  const [action, setAction] = useState<'move' | 'copy' | 'delete' | null>(null);
+  const ids = [...selection];
+  const disabled = ids.length === 0;
+  const finish = () => {
+    setAction(null);
+    setSelection(null);
+  };
+  const readOnly = library?.kind === 'collection';
+  return (
+    <View style={[styles.bar, { borderTopColor: colors.line, backgroundColor: colors.bg }]}>
+      {readOnly ? null : (
+        <Button
+          grow
+          label={t('common.move')}
+          disabled={disabled}
+          onPress={() => setAction('move')}
+        />
+      )}
+      <Button
+        grow
+        label={t('recipes.copy')}
+        disabled={disabled}
+        onPress={() => setAction('copy')}
+      />
+      {readOnly ? null : (
+        <Button
+          grow
+          label={t('common.delete')}
+          disabled={disabled}
+          onPress={() => setAction('delete')}
+        />
+      )}
+      <LibraryPicker
+        open={action === 'move' || action === 'copy'}
+        onClose={() => setAction(null)}
+        title={t(action === 'copy' ? 'recipes.copyTo' : 'recipes.moveTo')}
+        except={action === 'move' ? library?.id : undefined}
+        onPick={(target) => {
+          const author = { userId: user.id, householdId: household?.id ?? null };
+          void (async () => {
+            if (action === 'move') await moveRecipes(db, ids, target.id);
+            else for (const id of ids) await copyRecipe(db, author, id, target.id);
+            finish();
+          })();
+        }}
+      />
+      <Confirm
+        open={action === 'delete'}
+        onClose={() => setAction(null)}
+        title={t('recipes.deleteTitle', { count: ids.length })}
+        text={t('recipes.deleteText')}
+        action={t('common.delete')}
+        onConfirm={async () => {
+          await deleteRecipes(db, ids);
+          finish();
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  grow: { flex: 1 },
+  header: { gap: space.lg, paddingBottom: space.xs },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 44,
+    paddingHorizontal: space.xl,
+  },
+  switcher: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  // The serif sits high in its line, this centers it next to buttons.
+  libraryName: { flexShrink: 1, paddingTop: 4, fontSize: 27 },
+  searchRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl },
+  chipScroll: { flexGrow: 0 },
+  chips: { gap: space.sm, paddingHorizontal: space.xl },
+  favorites: { gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xs },
+  favoriteRow: { flexDirection: 'row', gap: space.md },
+  favorite: { flex: 1, gap: space.sm },
+  favoritePhoto: { width: '100%', aspectRatio: 1, borderRadius: radius.sheet },
+  listHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+    paddingHorizontal: space.xl,
+    paddingTop: space.xs,
+  },
+  empty: { padding: space.xl },
+  bar: {
+    flexDirection: 'row',
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.md,
+    borderTopWidth: 1,
+  },
+});

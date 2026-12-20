@@ -1,19 +1,32 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type as typeScale } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
+export type InputHandle = ComponentRef<typeof TextInput>;
+
 export interface InputProps extends Omit<TextInputProps, 'style'> {
   label: string;
+  ref?: Ref<InputHandle>;
   /** Search fields show the label as placeholder and to screen readers only. */
   hideLabel?: boolean;
   icon?: IconName;
   error?: string;
+  /** Room for longer texts. */
+  minHeight?: number;
 }
 
-export function Input({ label, hideLabel, icon, error, multiline, ...props }: InputProps) {
+export function Input({
+  label,
+  hideLabel,
+  icon,
+  error,
+  multiline,
+  minHeight,
+  ...props
+}: InputProps) {
   const { colors, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -31,6 +44,7 @@ export function Input({ label, hideLabel, icon, error, multiline, ...props }: In
             borderColor: error ? colors.accent : focused ? colors.ink : colors.line,
           },
           multiline && styles.multiline,
+          minHeight !== undefined && { minHeight },
         ]}
       >
         {icon ? <Icon name={icon} size={18} color="inkMuted" /> : null}
@@ -49,7 +63,12 @@ export function Input({ label, hideLabel, icon, error, multiline, ...props }: In
             setFocused(false);
             props.onBlur?.(event);
           }}
-          style={[typeScale.body, styles.input, { color: colors.ink }]}
+          style={[
+            typeScale.body,
+            styles.input,
+            multiline && styles.multilineInput,
+            { color: colors.ink },
+          ]}
         />
       </View>
       {error ? (
@@ -73,6 +92,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   multiline: { alignItems: 'flex-start', paddingVertical: 10 },
+  multilineInput: { alignSelf: 'stretch', minHeight: 69 },
   // The surrounding box shows the focus, the browser outline would double it.
   input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' as 'solid' },
 });

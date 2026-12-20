@@ -125,6 +125,13 @@ describe('timers of a step', () => {
     expect(after.map((timer) => timer.durationSec)).toEqual([600, 420]);
     expect(build('12 Minuten backen.', before, [bake!])[0]!.id).not.toBe(bake!.id);
   });
+
+  it('does not bring back a timer that was removed by hand', () => {
+    const before = '10 Minuten backen, 5 Minuten ruhen lassen.';
+    const [bake] = build(before);
+    const after = build(`${before} Servieren.`, before, [bake!]);
+    expect(after).toEqual([bake]);
+  });
 });
 
 it.each([

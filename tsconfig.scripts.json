@@ -2,7 +2,10 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
-    "lib": ["ES2023", "DOM"]
+    "lib": ["ES2023", "DOM"],
+    "paths": {
+      "@/*": ["./apps/app/src/*"]
+    }
   },
-  "include": ["scripts/**/*.ts", "e2e/**/*.ts", "*.config.ts"]
+  "include": ["scripts/**/*.ts", "e2e/**/*.ts", "*.config.ts", "apps/server/test/e2e-server.ts"]
 }

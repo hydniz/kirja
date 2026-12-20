@@ -216,6 +216,7 @@ export interface GalleryPhoto {
   id: string;
   mediaId: string;
   caption: string | null;
+  sortOrder: number;
   role: RecipeMedia['role'];
 }
 
@@ -274,6 +275,7 @@ export async function loadRecipe(orm: Orm, recipeId: string): Promise<RecipeData
           id: recipeMedia.id,
           mediaId: recipeMedia.mediaId,
           caption: recipeMedia.caption,
+          sortOrder: recipeMedia.sortOrder,
           role: recipeMedia.role,
         })
         .from(recipeMedia)

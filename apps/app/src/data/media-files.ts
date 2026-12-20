@@ -11,6 +11,10 @@ export const mediaFiles: MediaFiles = {
     // The path of the app folder changes with updates on iOS, so only the name is stored.
     return target.name;
   },
+  async show(name) {
+    const file = new File(folder, name);
+    return file.exists ? file.uri : null;
+  },
   async append(form, mediaId, name) {
     const file = new File(folder, name);
     if (!file.exists) return false;

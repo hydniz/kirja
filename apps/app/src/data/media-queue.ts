@@ -8,6 +8,8 @@ import { tables } from './tables';
 export interface MediaFiles {
   /** Copies a picked or taken photo to a place that lasts, and returns its address. */
   keep(mediaId: string, source: string): Promise<string>;
+  /** Address an image can be shown from, null if the file is gone. */
+  show(uri: string): Promise<string | null>;
   /** Adds the file to an upload. False if it is gone. */
   append(form: FormData, mediaId: string, uri: string): Promise<boolean>;
   remove(uri: string): Promise<void>;

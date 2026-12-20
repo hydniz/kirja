@@ -24,7 +24,8 @@
     "test:e2e": "playwright test --grep-invert @screens",
     "screenshots": "playwright test --grep @screens",
     "db:generate": "pnpm -r db:generate",
-    "docs:schema": "tsx scripts/generate-schema-docs.ts"
+    "docs:schema": "tsx scripts/generate-schema-docs.ts",
+    "seed:demo": "tsx --tsconfig apps/app/tsconfig.json scripts/seed-demo.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

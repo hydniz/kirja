@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ingredientsToText,
   ingredientToText,
   parseIngredient,
   parseIngredientText,
-  toIngredientGroups,
+  updateIngredient,
   UNSURE,
   type ParsedIngredient,
 } from './parse-ingredient';
@@ -182,39 +181,48 @@ it.each([
   expect(parseIngredient(line, language).confidence).toBeLessThan(UNSURE);
 });
 
-describe('groups', () => {
-  const text = 'Teig:\n500 g Mehl\n250 ml Milch\n\nFür die Füllung\n100 g Butter\n# Glasur\n1 Ei';
+describe('edited ingredients', () => {
+  const newId = () => 'new';
+  const line = (text: string) => ({
+    ...updateIngredient(null, text, 'de', newId),
+    id: 'line',
+    ingredientId: 'catalog',
+  });
 
+  it('does not touch a line that says the same', () => {
+    const butter = line('75 g Butter, weich');
+    expect(updateIngredient(butter, '75 g Butter, weich', 'de', newId)).toBe(butter);
+  });
+
+  it.each([
+    ['another amount', '100 g Butter', 'line', 'catalog'],
+    ['another thing', '75 g Margarine', 'line', null],
+  ])('keeps what still fits with %s', (_, text, id, ingredientId) => {
+    expect(updateIngredient(line('75 g Butter'), text, 'de', newId)).toMatchObject({
+      id,
+      ingredientId,
+    });
+  });
+
+  it('gives new lines an id', () => {
+    expect(updateIngredient(null, '2 EL Zucker', 'de', newId)).toMatchObject({
+      id: 'new',
+      ingredientId: null,
+      quantity: 2,
+      unit: 'tbsp',
+      displayName: 'Zucker',
+    });
+  });
+});
+
+describe('groups', () => {
   it('splits at headings', () => {
+    const text = 'Teig:\n500 g Mehl\n250 ml Milch\n\nFür die Füllung\n100 g Butter\n# Glasur\n1 Ei';
     const groups = parseIngredientText(text, 'de');
     expect(groups.map((group) => [group.name, group.items.length])).toEqual([
       ['Teig', 2],
       ['Für die Füllung', 1],
       ['Glasur', 1],
     ]);
-  });
-
-  let counter = 0;
-  const newId = () => `line${(counter += 1)}`;
-  const build = (value: string, previous: ReturnType<typeof toIngredientGroups> = []) =>
-    toIngredientGroups(parseIngredientText(value, 'de'), previous, 'de', newId);
-  const ids = (groups: ReturnType<typeof build>) =>
-    Object.fromEntries(groups.flatMap(({ items }) => items.map((i) => [i.displayName, i.id])));
-
-  it('keeps ids when amounts, order and names change', () => {
-    const before = build(text);
-    const after = build('100 g Mehl\nTeig:\n300 ml Vollmilch\n120 g Butter\n2 EL Zucker', before);
-    const [old, now] = [ids(before), ids(after)];
-    expect(now.Mehl).toBe(old.Mehl);
-    expect(now.Butter).toBe(old.Butter);
-    expect(now.Vollmilch).toBe(old.Milch);
-    expect(Object.values(old)).not.toContain(now.Zucker);
-  });
-
-  it('does not touch lines that were not edited', () => {
-    const before = build(text);
-    before[0]!.items[0]!.ingredientId = 'catalog';
-    const again = build(ingredientsToText(before, 'de'), before);
-    expect(again).toEqual(before);
   });
 });

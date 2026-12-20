@@ -1,14 +1,23 @@
 import { serve } from '@hono/node-server';
-import { createTestServer, TestDevice } from './support';
+import { Device } from '../../app/test/device';
+import { seedDemo } from '../../../scripts/demo/seed';
+import { createTestServer, PASSWORD, TestDevice } from './support';
 
 /** The real server with a database in memory, for browser tests. Nothing is kept. */
-/** The first account becomes admin. Tests that need one sign in with it. */
-const ADMIN = 'admin@example.com';
-
 const { app } = await createTestServer({
   WEB_ROOT: process.env.WEB_ROOT!,
   // Tests pretend to come from different addresses, otherwise they share one rate limit.
   TRUST_PROXY: 'true',
 });
-await new TestDevice(app, 'Alex').register({ email: ADMIN });
+// The first account becomes admin. Tests that need one sign in with it.
+await new TestDevice(app, 'Alex').register({ email: 'admin@example.com' });
+// Screenshots show a kitchen that is in use, once in each language.
+for (const [locale, displayName] of [
+  ['de', 'Mia'],
+  ['en', 'Emma'],
+] as const) {
+  const email = `demo-${locale}@example.com`;
+  const device = await Device.register(app, { email, password: PASSWORD, displayName, locale });
+  await seedDemo(device, locale);
+}
 serve({ fetch: app.fetch, port: Number(process.env.PORT) });

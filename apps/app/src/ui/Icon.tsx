@@ -6,7 +6,73 @@ import type { Palette } from '@/theme/tokens';
 /** Line icons on a 24 px grid, taken from the design draft so that all of them share one hand. */
 const icons = {
   back: <Path d="m15 6-6 6 6 6" />,
+  camera: (
+    <>
+      <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <Circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
   check: <Path d="m5 12 5 5 9-10" />,
+  clock: (
+    <>
+      <Circle cx="12" cy="12" r="8" />
+      <Path d="M12 8v4l3 2" />
+    </>
+  ),
+  copy: (
+    <>
+      <Rect x="8" y="8" width="12" height="12" rx="1.5" />
+      <Path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" />
+    </>
+  ),
+  document: (
+    <>
+      <Path d="M6 3.5h8l4 4v13H6z" />
+      <Path d="M14 3.5v4h4M9 12h6M9 16h6" />
+    </>
+  ),
+  edit: <Path d="M4 20h4L19 9l-4-4L4 16z" />,
+  filter: (
+    <>
+      <Path d="M4 8h9M17 8h3M4 16h3M11 16h9" />
+      <Circle cx="15" cy="8" r="2" />
+      <Circle cx="9" cy="16" r="2" />
+    </>
+  ),
+  forward: <Path d="m9 6 6 6-6 6" />,
+  grid: (
+    <>
+      <Rect x="4" y="4" width="7" height="7" rx="1" />
+      <Rect x="13" y="4" width="7" height="7" rx="1" />
+      <Rect x="4" y="13" width="7" height="7" rx="1" />
+      <Rect x="13" y="13" width="7" height="7" rx="1" />
+    </>
+  ),
+  grip: <Path d="M5 9h14M5 15h14" />,
+  heart: <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  image: (
+    <>
+      <Rect x="4" y="5" width="16" height="14" rx="1.5" />
+      <Path d="m4 16 4.5-4.5L13 16l3-3 4 4" />
+      <Circle cx="15.5" cy="9" r="1.2" />
+    </>
+  ),
+  lock: (
+    <>
+      <Rect x="5" y="11" width="14" height="9" rx="1.5" />
+      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  more: <Path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={2.6} />,
+  share: <Path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8" />,
+  thermometer: <Path d="M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0M12 9v7.5" />,
+  trash: <Path d="M4.5 7h15M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />,
+  warning: (
+    <>
+      <Path d="M12 4 3 20h18z" />
+      <Path d="M12 10v4M12 17h.01" />
+    </>
+  ),
   chevronDown: <Path d="m6 9 6 6 6-6" />,
   close: <Path d="M6 6l12 12M18 6 6 18" />,
   pantry: (
@@ -57,7 +123,10 @@ const icons = {
   ),
 } satisfies Record<string, ReactNode>;
 
-export type IconName = keyof typeof icons;
+/** Filled shapes, used for ratings and the best version. */
+const starShape = 'm12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z';
+
+export type IconName = keyof typeof icons | 'star' | 'starOutline';
 
 export interface IconProps {
   name: IconName;
@@ -68,6 +137,20 @@ export interface IconProps {
 /** Decorative by default. The control around it carries the accessible name. */
 export function Icon({ name, size = 20, color = 'ink' }: IconProps) {
   const { colors } = useTheme();
+  if (name === 'star' || name === 'starOutline') {
+    const filled = name === 'star';
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+        <Path
+          d={starShape}
+          fill={filled ? colors[color] : 'none'}
+          stroke={filled ? undefined : colors[color]}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+        />
+      </Svg>
+    );
+  }
   return (
     <Svg
       width={size}

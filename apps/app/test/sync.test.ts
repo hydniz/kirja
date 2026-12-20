@@ -11,7 +11,14 @@ import { countPending } from '@/data/sync-engine';
 import { tableFor, tables } from '@/data/tables';
 import { bundleMigrations, target } from '../../../scripts/bundle-migrations';
 import { recipes as serverRecipes, recipeVariants, syncState } from '../../server/src/db/schema';
-import { createTestServer, Device, nodeDriver, type Server } from './support';
+import {
+  createTestServer,
+  type Device,
+  nodeDriver,
+  secondDevice,
+  type Server,
+  signUp,
+} from './support';
 
 let server: Server;
 let anna: Device;
@@ -82,10 +89,10 @@ async function addRecipe(device: Device, libraryId: string, title: string) {
 
 beforeAll(async () => {
   server = await createTestServer();
-  anna = await Device.create(server, 'Anna');
+  anna = await signUp(server, 'Anna');
   householdId = (await rows(anna, 'households'))[0]!.id;
   const { code } = await anna.api.call(api.createInvite, { body: { householdId } });
-  ben = await Device.create(server, 'Ben', { inviteCode: code });
+  ben = await signUp(server, 'Ben', { inviteCode: code });
   const list = await anna.db.write((tx) =>
     tx.insert('shoppingLists', {
       householdId,
@@ -289,7 +296,7 @@ describe('access', () => {
   });
 
   test('leaving a household removes its data, joining again brings it back', async () => {
-    const carl = await Device.create(server, 'Carl');
+    const carl = await signUp(server, 'Carl');
     const join = async () => {
       const { code } = await anna.api.call(api.createInvite, { body: { householdId } });
       await carl.api.call(api.redeemInvite, { body: { code } });
@@ -315,7 +322,7 @@ describe('access', () => {
   });
 
   test('an expired access token is renewed without the user noticing', async () => {
-    const other = await Device.sharing(server, anna);
+    const other = await secondDevice(server, anna);
     await other.api.setTokens({ ...other.tokens!, accessToken: 'expired' });
     await Promise.all([other.api.call(api.sessions), other.api.call(api.sessions)]);
     await other.settle();

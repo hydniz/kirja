@@ -7,7 +7,7 @@ import { localMedia } from '@/data/schema';
 import { tables } from '@/data/tables';
 import { loadRecipe, loadSummaries, viewRecipe } from '@/features/recipes/queries';
 import * as store from '@/features/recipes/store';
-import { createTestServer, Device, type Server } from './support';
+import { createTestServer, type Device, type Server, signUp } from './support';
 
 let server: Server;
 let anna: Device;
@@ -77,7 +77,7 @@ const summary = async (device: Device, id: string, languages = ['de']) =>
 
 beforeAll(async () => {
   server = await createTestServer();
-  anna = await Device.create(server, 'Anna');
+  anna = await signUp(server, 'Anna');
   const libraries = await anna.db.orm.select().from(tables.libraries);
   personal = libraries.find((row) => row.kind === 'personal')!.id;
   const household = libraries.find((row) => row.kind === 'household')!;
@@ -86,7 +86,66 @@ beforeAll(async () => {
   const { code } = await anna.api.call(api.createInvite, {
     body: { householdId: household.householdId! },
   });
-  ben = await Device.create(server, 'Ben', { inviteCode: code });
+  ben = await signUp(server, 'Ben', { inviteCode: code });
+});
+
+describe('editing in a translation', () => {
+  const english = {
+    ...emptyTranslation,
+    title: 'Cinnamon buns',
+    yieldText: 'pieces',
+    ingredients: {
+      m: { displayName: 'Milk', preparation: null, note: null },
+      f: { displayName: 'Flour', preparation: null, note: null },
+      b: { displayName: 'Butter', preparation: null, note: null },
+    },
+    steps: {
+      '1': { text: 'Knead the dough.', timerLabels: {} },
+      '2': { text: 'Bake.', timerLabels: {} },
+    },
+  };
+  async function start() {
+    const { recipeId, versionId } = await create(anna, author);
+    const { versions } = await load(anna, recipeId);
+    await store.saveTranslation(anna.db, author, versions[0]!, 'en', english);
+    const data = await load(anna, recipeId);
+    const shown = viewRecipe(data, { language: 'en' }, ['en'])!;
+    const edited = store.contentOf(withButter(shown.content, 100));
+    edited.title = 'Finnish buns';
+    return { recipeId, versionId, base: shown.version, translation: shown.translation!, edited };
+  }
+
+  test('keeps the original and updates the translation', async () => {
+    const { recipeId, base, translation, edited } = await start();
+    const input = { content: edited, isMinor: false, changeNote: null };
+    const id = await store.saveTranslatedEdit(anna.db, author, base, translation, input);
+    const data = await load(anna, recipeId);
+    const german = viewRecipe(data, {}, ['de'])!;
+    expect(german.version.id).toBe(id);
+    expect(german.content).toMatchObject({ title: 'Zimtschnecken', language: 'de' });
+    expect(german.content.ingredientGroups[0]!.items[2]).toMatchObject({
+      displayName: 'Butter',
+      quantity: 100,
+    });
+    const shown = viewRecipe(data, { language: 'en' }, ['en'])!;
+    expect(shown).toMatchObject({ missing: 0, content: { title: 'Finnish buns' } });
+  });
+
+  test('can become the new original, the old one turns into a translation', async () => {
+    const { recipeId, versionId, edited } = await start();
+    await store.saveVersion(anna.db, author, versionId, {
+      content: edited,
+      isMinor: false,
+      changeNote: null,
+    });
+    const data = await load(anna, recipeId);
+    expect(data.recipe).toMatchObject({ originalLanguage: 'en', titleCache: 'Finnish buns' });
+    const german = viewRecipe(data, { language: 'de' }, ['de'])!;
+    expect(german.version.language).toBe('en');
+    // Only the title changed, so only that has no German text.
+    expect(german.missing).toBe(1);
+    expect(german.content.steps[0]!.text).toBe('Teig kneten.');
+  });
 });
 
 describe('versions', () => {

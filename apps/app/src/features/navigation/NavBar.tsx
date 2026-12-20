@@ -6,7 +6,7 @@ import { radius, space } from '@/theme/tokens';
 import { Icon, Text, useWideLayout, type IconName } from '@/ui';
 
 const items = [
-  { name: 'index', icon: 'recipes', label: 'nav.recipes' },
+  { name: '(recipes)', icon: 'recipes', label: 'nav.recipes' },
   { name: 'plan', icon: 'plan', label: 'nav.plan' },
   { name: 'shopping', icon: 'shopping', label: 'nav.shopping' },
   { name: 'pantry', icon: 'pantry', label: 'nav.pantry' },

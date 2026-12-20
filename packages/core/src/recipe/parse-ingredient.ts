@@ -1,5 +1,5 @@
 import type { IngredientGroup, IngredientLine, Quantity, Unit } from '@kirja/contracts';
-import { normalize, similarity, textLanguage } from '../text';
+import { normalize, textLanguage } from '../text';
 import {
   NUMBER,
   parseNumber,
@@ -257,54 +257,27 @@ export function ingredientsToText(groups: readonly IngredientGroup[], language: 
 }
 
 /**
- * Turns an edited text back into ingredient lines. Lines that are still there keep their id and
- * catalog entry, so that versions stay comparable.
+ * Turns an edited line of text back into an ingredient. It keeps its id, so that versions stay
+ * comparable, and its catalog entry as long as it is the same thing.
  */
-export function toIngredientGroups(
-  parsed: readonly ParsedGroup[],
-  previous: readonly IngredientGroup[],
+export function updateIngredient(
+  old: IngredientLine | null,
+  text: string,
   language: string,
   newId: () => string,
-): IngredientGroup[] {
-  const unused = previous.flatMap((group) => group.items);
-  const claim = (matches: (line: IngredientLine) => boolean) => {
-    const index = unused.findIndex(matches);
-    return index < 0 ? undefined : unused.splice(index, 1)[0];
+): IngredientLine {
+  if (old && ingredientToText(old, language) === text) return old;
+  const { quantity, unit, name, preparation, optional, note } = parseIngredient(text, language);
+  return {
+    id: old?.id ?? newId(),
+    quantity,
+    unit,
+    ingredientId: old && normalize(old.displayName) === normalize(name) ? old.ingredientId : null,
+    displayName: name,
+    preparation,
+    optional,
+    note,
   };
-  const all = parsed.flatMap((group) => group.items);
-  const found = new Map<ParsedGroup['items'][number], IngredientLine>();
-  // Certain matches first, so that a renamed line cannot take the id of an unchanged one.
-  const rules: ((item: ParsedGroup['items'][number], line: IngredientLine) => boolean)[] = [
-    (item, line) => ingredientToText(line, language) === item.text,
-    (item, line) => normalize(line.displayName) === normalize(item.parsed.name),
-    (item, line) => similarity(line.displayName, item.parsed.name) > 0.6,
-  ];
-  for (const rule of rules) {
-    for (const item of all) {
-      if (found.has(item)) continue;
-      const line = claim((candidate) => rule(item, candidate));
-      if (line) found.set(item, line);
-    }
-  }
-  return parsed.map(({ name, items }) => ({
-    name,
-    items: items.map((item) => {
-      const old = found.get(item);
-      if (old && ingredientToText(old, language) === item.text) return old;
-      const { quantity, unit, name: displayName, preparation, optional, note } = item.parsed;
-      const sameThing = old && normalize(old.displayName) === normalize(displayName);
-      return {
-        id: old?.id ?? newId(),
-        quantity,
-        unit,
-        ingredientId: sameThing ? old.ingredientId : null,
-        displayName,
-        preparation,
-        optional,
-        note,
-      };
-    }),
-  }));
 }
 
 /** Whether the text is a plain number, for fields that accept "1½". */

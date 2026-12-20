@@ -11,6 +11,7 @@ import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
 import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
+import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
 import { languageChoices, setLanguage, storedLanguage } from '@/i18n';
 import { formatMoment } from '@/lib/format';
 import { isWeb } from '@/lib/platform';
@@ -89,6 +90,7 @@ export default function SettingsScreen() {
         </Field>
         <CookingPreferences />
       </View>
+      <RecipeLanguages />
       <SyncSection />
       {isWeb ? null : <ServerSection />}
     </Screen>

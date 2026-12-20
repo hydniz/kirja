@@ -16,7 +16,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'tsx apps/server/test/e2e-server.ts',
+    command: 'tsx --tsconfig apps/app/tsconfig.json apps/server/test/e2e-server.ts',
     url: `http://localhost:${port}/api/health`,
     env: {
       PORT: String(port),

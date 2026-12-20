@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, type PressableProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
-import { radius, space, type Palette } from '@/theme/tokens';
+import { radius, space, touch, type Palette } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -11,7 +11,12 @@ interface BaseProps extends Omit<PressableProps, 'children' | 'style'> {
   size?: 'small' | 'large';
 }
 type ButtonProps = BaseProps & { label: string; icon?: IconName; grow?: boolean };
-type IconButtonProps = BaseProps & { label: string; icon: IconName };
+type IconButtonProps = Omit<BaseProps, 'size'> & {
+  label: string;
+  icon: IconName;
+  /** `field` is as high as an input. */
+  size?: 'small' | 'field' | 'large';
+};
 
 const textColor: Record<Kind, keyof Palette> = {
   primary: 'accentInk',
@@ -74,13 +79,13 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   const frame = useFrame(kind);
-  const side = size === 'large' ? 52 : 40;
+  const side = { small: 40, field: touch, large: 52 }[size];
   return (
     <Pressable
       role="button"
       aria-label={label}
       disabled={disabled}
-      hitSlop={size === 'large' ? 0 : 2}
+      hitSlop={size === 'small' ? 2 : 0}
       {...props}
       style={({ pressed }) => [
         styles.base,

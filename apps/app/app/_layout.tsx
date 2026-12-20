@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
@@ -34,14 +35,16 @@ export default function RootLayout() {
 
   if (!fontsReady) return null;
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
-        <Background />
-        <AppProvider onReady={markOpened}>
-          <Navigation />
-        </AppProvider>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Background />
+          <AppProvider onReady={markOpened}>
+            <Navigation />
+          </AppProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

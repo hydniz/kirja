@@ -26,11 +26,23 @@ async function run<T>(
   });
 }
 
+/** Addresses of photos in memory. They are kept, because lists show the same few again and again. */
+const shown = new Map<string, string>();
+
 export const mediaFiles: MediaFiles = {
   async keep(mediaId, source) {
     const blob = await (await fetch(source)).blob();
     await run('readwrite', (store) => store.put(blob, mediaId));
     return mediaId;
+  },
+  async show(uri) {
+    const known = shown.get(uri);
+    if (known) return known;
+    const blob = await run<Blob | undefined>('readonly', (store) => store.get(uri));
+    if (!blob) return null;
+    const address = URL.createObjectURL(blob);
+    shown.set(uri, address);
+    return address;
   },
   async append(form, mediaId, uri) {
     const blob = await run<Blob | undefined>('readonly', (store) => store.get(uri));
@@ -41,6 +53,8 @@ export const mediaFiles: MediaFiles = {
     await run('readwrite', (store) => store.delete(uri));
   },
   async clear() {
+    for (const address of shown.values()) URL.revokeObjectURL(address);
+    shown.clear();
     await run('readwrite', (store) => store.clear());
   },
 };

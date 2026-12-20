@@ -60,3 +60,26 @@ export function recipeToMarkdown(
   ];
   return `${blocks.filter(Boolean).join('\n\n')}\n`;
 }
+
+/** For messengers: the recipe without any formatting. */
+export function recipeToText(content: RecipeContent): string {
+  const { language } = content;
+  const label = labels[textLanguage(language)];
+  const blocks = [
+    content.title,
+    content.yieldText
+      ? `${formatNumber(content.servings, language, true)} ${content.yieldText}`
+      : `${label.servings}: ${formatNumber(content.servings, language, true)}`,
+    label.ingredients,
+    ...content.ingredientGroups.map(({ name, items }) =>
+      [
+        ...(name ? [`${name}:`] : []),
+        ...items.map((item) => ingredientToText(item, language)),
+      ].join('\n'),
+    ),
+    label.steps,
+    ...content.steps.map((step, index) => `${index + 1}. ${step.text}`),
+    content.notes,
+  ];
+  return blocks.filter(Boolean).join('\n\n');
+}

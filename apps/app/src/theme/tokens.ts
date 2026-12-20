@@ -28,7 +28,19 @@ export interface Palette {
   dockTrack: string;
   dockUrgent: string;
   backdrop: string;
+  /** Behind buttons that float on photos. */
+  onPhoto: string;
 }
+
+/** Paper tints for dishes without a photo, as background and ink. */
+export const placeholderTints = [
+  ['#E9D9C4', '#7B5D3C'],
+  ['#DCE2CF', '#4F5E39'],
+  ['#EBD3C6', '#8E452D'],
+  ['#D9DCE6', '#4C5A7A'],
+  ['#E3D6CF', '#6E4A3A'],
+  ['#E9DFC4', '#6B5722'],
+] as const;
 
 export const light: Palette = {
   bg: '#F7F3EC',
@@ -55,6 +67,7 @@ export const light: Palette = {
   dockTrack: '#3A332D',
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(31,27,22,0.36)',
+  onPhoto: '#FFFDF9',
 };
 
 export const dark: Palette = {
@@ -83,14 +96,17 @@ export const dark: Palette = {
   dockTrack: '#453C35',
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(0,0,0,0.56)',
+  onPhoto: '#1E1A17',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const;
 export const radius = { control: 6, sheet: 10 } as const;
 /** Smallest comfortable touch target. Smaller looking controls extend it with hitSlop. */
 export const touch = 44;
-/** From this width on there is a sidebar and lists sit next to their detail. */
+/** From this width on there is a sidebar. */
 export const wideLayout = 820;
+/** From this width on lists sit next to their detail. */
+export const splitLayout = 1100;
 
 export const fonts = {
   serif: 'Newsreader_400Regular',

@@ -3,6 +3,7 @@ import {
   CLIENT_HEADER,
   type Endpoint,
   type ErrorCode,
+  type MediaVariant,
   type Tokens,
   type UploadResponse,
 } from '@kirja/contracts';
@@ -89,6 +90,23 @@ export class ApiClient {
     const request = () =>
       this.send('/api/media', { method: 'POST', body: form, timeoutMs: UPLOAD_TIMEOUT_MS });
     return (await this.withSession(request)) as UploadResponse;
+  }
+
+  /** Where a photo can be loaded from. Browsers send their cookies along, apps need a header. */
+  async photoSource(mediaId: string, variant: MediaVariant) {
+    await this.loadTokens();
+    const uri = `${this.baseUrl}/api/media/${mediaId}/${variant}`;
+    if (!this.current) return { uri };
+    return {
+      uri,
+      headers: { Authorization: `Bearer ${this.current.accessToken}` },
+      cacheKey: `${mediaId}-${variant}`,
+    };
+  }
+
+  /** For requests this client does not make itself, after they were refused. */
+  renewSession(): Promise<void> {
+    return this.refresh();
   }
 
   async setTokens(tokens: StoredTokens | null): Promise<void> {

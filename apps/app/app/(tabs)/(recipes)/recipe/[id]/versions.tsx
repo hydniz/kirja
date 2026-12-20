@@ -1,0 +1,131 @@
+import type { RecipeVersion } from '@kirja/contracts';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { OriginTag } from '@/features/library/RecipeRow';
+import { isWritable } from '@/features/library/use-libraries';
+import { ChangeList } from '@/features/recipes/ChangeList';
+import { setBestVersion, shownVersion } from '@/features/recipes/store';
+import { useRecipe, useVariantName } from '@/features/recipes/use-recipe';
+import { useApp } from '@/features/session/AppProvider';
+import { formatDate } from '@/lib/format';
+import { useTheme } from '@/theme/theme';
+import { space } from '@/theme/tokens';
+import { BackButton, Button, Chip, IconButton, Screen, Tag, Text } from '@/ui';
+
+export default function VersionsScreen() {
+  const { t } = useTranslation();
+  const { db } = useApp();
+  const { id, variant: variantId } = useLocalSearchParams<{ id: string; variant?: string }>();
+  const data = useRecipe(id);
+  const nameOf = useVariantName(data);
+  const variant =
+    data?.variants.find((row) => row.id === variantId) ??
+    data?.variants.find((row) => row.id === data.recipe.defaultVariantId);
+  if (!data || !variant) return null;
+  const versions = data.versions.filter((row) => row.variantId === variant.id);
+  const best = shownVersion(variant, versions);
+  return (
+    <Screen
+      title={t('recipe.versions')}
+      before={<BackButton fallback={`/recipe/${id}`} />}
+      actions={
+        data.versions.length > 1 ? (
+          <Button
+            label={t('compare.title')}
+            onPress={() =>
+              router.push({
+                pathname: '/recipe/[id]/compare',
+                params: { id, from: versions[1]?.id ?? best?.id, to: versions[0]?.id },
+              })
+            }
+          />
+        ) : null
+      }
+    >
+      {data.variants.length > 1 ? (
+        <View role="radiogroup" aria-label={t('recipe.variants')} style={styles.variants}>
+          {data.variants.map((row) => (
+            <Chip
+              key={row.id}
+              single
+              label={nameOf(row, data.recipe.originalLanguage)}
+              selected={row.id === variant.id}
+              onPress={() => router.setParams({ variant: row.id })}
+            />
+          ))}
+        </View>
+      ) : null}
+      <View>
+        {versions.map((version) => (
+          <VersionRow
+            key={version.id}
+            version={version}
+            isBest={version.id === best?.id}
+            onOpen={() =>
+              router.dismissTo({
+                pathname: '/recipe/[id]',
+                params: { id, variant: variant.id, version: version.id },
+              })
+            }
+            onPin={
+              isWritable(data.library)
+                ? () => void setBestVersion(db, variant, version.id)
+                : undefined
+            }
+          />
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+function VersionRow({
+  version,
+  isBest,
+  onOpen,
+  onPin,
+}: {
+  version: RecipeVersion;
+  isBest: boolean;
+  onOpen: () => void;
+  onPin?: () => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+      <Pressable role="link" onPress={onOpen} style={styles.main}>
+        <View style={styles.head}>
+          <Text variant="listTitle">{t('recipe.version', { number: version.number })}</Text>
+          <Text variant="meta" color="inkMuted">
+            {formatDate(version.createdAt)}
+          </Text>
+          {version.isMinor ? <Tag kind="quiet" label={t('compare.minor')} /> : null}
+          <OriginTag origin={version.origin} />
+        </View>
+        {version.changeNote ? <Text color="inkMuted">{version.changeNote}</Text> : null}
+        {version.changeSummary.length > 0 ? (
+          <ChangeList changes={version.changeSummary} language={version.language} />
+        ) : version.parentVersionId === null ? (
+          <Text color="inkMuted">{t('compare.first')}</Text>
+        ) : null}
+      </Pressable>
+      <IconButton
+        icon={isBest ? 'star' : 'starOutline'}
+        kind={isBest ? 'strong' : 'quiet'}
+        label={t(isBest ? 'recipe.best' : 'recipe.makeBest')}
+        aria-pressed={isBest}
+        disabled={!onPin}
+        onPress={onPin}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  variants: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  row: { flexDirection: 'row', gap: space.md, paddingVertical: space.lg, borderBottomWidth: 1 },
+  main: { flex: 1, gap: space.sm },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md },
+});

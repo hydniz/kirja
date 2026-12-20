@@ -1,0 +1,175 @@
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { useApp } from '@/features/session/AppProvider';
+import { isWeb } from '@/lib/platform';
+import { choosePhotos, MAX_PHOTOS, takePhoto } from '@/lib/photos';
+import { useTheme } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
+import { Button, IconButton, moveItem, SortableList, Text } from '@/ui';
+import { Photo } from './Photo';
+import { usePhoto } from './PhotoProvider';
+
+export interface PhotoItem {
+  /** Stable key of the row. */
+  id: string;
+  mediaId: string;
+}
+
+interface PhotoRowsProps<T extends PhotoItem> {
+  photos: readonly T[];
+  coverId: string | null;
+  onOrder: (photos: T[]) => void;
+  onCover: (photo: T) => void;
+  onRemove: (photo: T) => void;
+  /** Shown between the picture and the buttons. */
+  details?: (photo: T) => ReactNode;
+}
+
+/** Photos of a recipe in their order, with the one shown in lists marked. */
+export function PhotoRows<T extends PhotoItem>(props: PhotoRowsProps<T>) {
+  const { photos, coverId, onOrder, onCover, onRemove, details } = props;
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <SortableList
+      items={photos}
+      keyOf={(photo) => photo.id}
+      onMove={(from, to) => onOrder(moveItem(photos, from, to))}
+      renderItem={(photo, handle, index) => {
+        const isCover = photo.mediaId === coverId;
+        return (
+          <View style={[styles.row, { borderBottomColor: colors.line }]}>
+            <Photo
+              mediaId={photo.mediaId}
+              size="320"
+              title=""
+              label={t('recipe.photo', { number: index + 1, count: photos.length })}
+              style={styles.photo}
+            />
+            <View style={styles.details}>
+              {details?.(photo)}
+              <Status mediaId={photo.mediaId} />
+            </View>
+            <IconButton
+              icon={isCover ? 'star' : 'starOutline'}
+              kind={isCover ? 'strong' : 'quiet'}
+              label={t(isCover ? 'photos.cover' : 'photos.makeCover')}
+              aria-pressed={isCover}
+              onPress={() => onCover(photo)}
+            />
+            <IconButton
+              icon="trash"
+              kind="quiet"
+              label={t('common.remove')}
+              onPress={() => onRemove(photo)}
+            />
+            {handle}
+          </View>
+        );
+      }}
+    />
+  );
+}
+
+function Status({ mediaId }: { mediaId: string }) {
+  const { t } = useTranslation();
+  const photo = usePhoto(mediaId);
+  if (!photo?.failure) return null;
+  return (
+    <Text variant="meta" color="accent">
+      {t('photos.failed')}
+    </Text>
+  );
+}
+
+/** Adds photos from the device, the camera, or dropped on the page. */
+export function AddPhotos({
+  recipeId,
+  onAdded,
+}: {
+  recipeId: string | null;
+  onAdded: (mediaIds: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const { media } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [denied, setDenied] = useState(false);
+
+  async function add(uris: readonly string[]) {
+    if (uris.length === 0) return;
+    setBusy(true);
+    try {
+      const ids: string[] = [];
+      for (const uri of uris) ids.push(await media.add(uri, recipeId));
+      onAdded(ids);
+    } finally {
+      setBusy(false);
+    }
+  }
+  usePhotoDrop((uris) => void add(uris));
+  return (
+    <View style={styles.add}>
+      <Button
+        icon="image"
+        label={t('photos.choose')}
+        disabled={busy}
+        onPress={() => void choosePhotos().then(add)}
+      />
+      <Button
+        icon="camera"
+        label={t('photos.camera')}
+        disabled={busy}
+        onPress={() =>
+          void takePhoto().then((uris) => {
+            setDenied(uris === null);
+            return add(uris ?? []);
+          })
+        }
+      />
+      {denied ? (
+        <Text variant="meta" color="accent" role="alert">
+          {t('photos.noCamera')}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** Browsers: pictures can be dropped anywhere on the page. */
+function usePhotoDrop(onDrop: (uris: string[]) => void) {
+  const drop = useEffectEvent(onDrop);
+  useEffect(() => {
+    if (!isWeb) return;
+    const allow = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+    };
+    const take = (event: DragEvent) => {
+      const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
+        file.type.startsWith('image/'),
+      );
+      if (files.length === 0) return;
+      event.preventDefault();
+      drop(files.slice(0, MAX_PHOTOS).map((file) => URL.createObjectURL(file)));
+    };
+    window.addEventListener('dragover', allow);
+    window.addEventListener('drop', take);
+    return () => {
+      window.removeEventListener('dragover', allow);
+      window.removeEventListener('drop', take);
+    };
+  }, []);
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingVertical: space.sm,
+    borderBottomWidth: 1,
+  },
+  photo: { width: 72, height: 72, borderRadius: radius.control },
+  details: { flex: 1, gap: space.xs, paddingHorizontal: space.sm },
+  add: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+});

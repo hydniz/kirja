@@ -12,11 +12,13 @@ export interface SheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Next to the title. */
+  action?: ReactNode;
   children: ReactNode;
 }
 
 /** Slides up from the bottom on phones and sits centered on wide screens. */
-export function Sheet({ open, onClose, title, children }: SheetProps) {
+export function Sheet({ open, onClose, title, action, children }: SheetProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -45,8 +47,15 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
           ]}
         >
           {wide ? null : <View style={[styles.grip, { backgroundColor: colors.lineStrong }]} />}
-          <Text variant="heading">{title}</Text>
-          <ScrollView bounces={false}>{children}</ScrollView>
+          <View style={styles.header}>
+            <Text variant="heading" style={styles.title}>
+              {title}
+            </Text>
+            {action}
+          </View>
+          <ScrollView bounces={false} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -65,5 +74,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
   },
   sheetWide: { width: 480, paddingTop: space.xl, borderRadius: radius.sheet },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36 },
+  title: { flex: 1 },
   grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: space.xs },
 });
