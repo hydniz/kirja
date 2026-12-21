@@ -1,0 +1,699 @@
+{
+  "title": "Kirja recipe",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "original_language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "description": "Language the recipe was written in"
+    },
+    "origin": {
+      "type": "string",
+      "enum": ["ai", "human", "ai_reviewed"],
+      "description": "ai: written by AI. ai_reviewed: written by AI, checked by a person."
+    },
+    "authors": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "For AI the model, for example \"AI (model-name)\""
+          },
+          "github": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}$" }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      }
+    },
+    "license": { "type": "string", "const": "CC-BY-4.0" },
+    "source": {
+      "description": "Only for recipes the author may share. Never copied from books or websites.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "attribution": { "type": "string", "minLength": 1, "maxLength": 300 }
+      },
+      "required": ["attribution"],
+      "additionalProperties": false
+    },
+    "categories": {
+      "minItems": 1,
+      "type": "array",
+      "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" },
+      "description": "Keys of built-in categories"
+    },
+    "tags": {
+      "maxItems": 20,
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+    "servings": { "type": "number", "exclusiveMinimum": 0 },
+    "times": {
+      "type": "object",
+      "properties": {
+        "prep_min": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "active_min": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "passive_min": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "total_min": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      },
+      "additionalProperties": false
+    },
+    "pan": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "shape": { "type": "string", "const": "round" },
+            "diameter_cm": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["shape", "diameter_cm"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape": { "type": "string", "const": "rect" },
+            "width_cm": { "type": "number", "exclusiveMinimum": 0 },
+            "length_cm": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["shape", "width_cm", "length_cm"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shape": { "type": "string", "const": "square" },
+            "side_cm": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "required": ["shape", "side_cm"],
+          "additionalProperties": false
+        }
+      ],
+      "description": "Baking pan the amounts are for"
+    },
+    "diet_tags": {
+      "description": "Diets the main variant fits",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["vegan", "vegetarian", "gluten_free", "lactose_free", "nut_free", "low_carb"]
+      }
+    },
+    "ingredient_groups": {
+      "minItems": 1,
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Gives the group a name, the texts then need groups.<id>",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$",
+                  "description": "Stays the same when the file changes. Texts refer to it."
+                },
+                "amount": {
+                  "anyOf": [
+                    { "type": "number", "minimum": 0 },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": { "type": "number", "minimum": 0 },
+                        "max": { "type": "number", "minimum": 0 }
+                      },
+                      "required": ["min", "max"],
+                      "additionalProperties": false,
+                      "description": "From min to max, for example 15 to 20 minutes"
+                    }
+                  ],
+                  "description": "A number or a range. Leave it out for \"to taste\"."
+                },
+                "unit": {
+                  "description": "Unit code. Leave it out for counts such as 3 eggs.",
+                  "type": "string",
+                  "enum": [
+                    "g",
+                    "kg",
+                    "mg",
+                    "ml",
+                    "cl",
+                    "dl",
+                    "l",
+                    "oz",
+                    "lb",
+                    "fl_oz",
+                    "cup",
+                    "pint",
+                    "quart",
+                    "tbsp",
+                    "tsp",
+                    "knife_tip",
+                    "pinch",
+                    "dash",
+                    "drop",
+                    "handful",
+                    "piece",
+                    "bunch",
+                    "clove",
+                    "can",
+                    "pack",
+                    "cube",
+                    "tub",
+                    "slice",
+                    "sprig",
+                    "stalk",
+                    "leaf",
+                    "head",
+                    "sheet",
+                    "bottle",
+                    "jar",
+                    "cm"
+                  ]
+                },
+                "optional": { "description": "Can be left out", "type": "boolean" }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      }
+    },
+    "steps": {
+      "minItems": 1,
+      "maxItems": 120,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "description": "Stays the same when the file changes. Texts refer to it."
+          },
+          "uses": {
+            "description": "Ingredients used in this step",
+            "maxItems": 60,
+            "type": "array",
+            "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+          },
+          "timers": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$",
+                  "description": "Unique in the recipe. Texts need timers.<id> as its label."
+                },
+                "minutes": {
+                  "anyOf": [
+                    { "type": "number", "exclusiveMinimum": 0 },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": { "type": "number", "minimum": 0 },
+                        "max": { "type": "number", "minimum": 0 }
+                      },
+                      "required": ["min", "max"],
+                      "additionalProperties": false,
+                      "description": "From min to max, for example 15 to 20 minutes"
+                    }
+                  ],
+                  "description": "Duration in minutes, a range such as { min: 15, max: 20 } or 0.5"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["passive", "active"],
+                  "description": "Whether the cook is busy meanwhile"
+                }
+              },
+              "required": ["id", "minutes", "kind"],
+              "additionalProperties": false
+            }
+          },
+          "temperature": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "number" },
+              "unit": {
+                "type": "string",
+                "enum": ["C", "F"],
+                "description": "As the recipe was written. The app converts."
+              },
+              "oven_mode": {
+                "description": "Only for the oven",
+                "type": "string",
+                "enum": ["top_bottom", "fan", "grill"]
+              }
+            },
+            "required": ["value", "unit"],
+            "additionalProperties": false
+          },
+          "depends_on": {
+            "description": "Earlier steps that must be done first. Without it: the step before.",
+            "maxItems": 60,
+            "type": "array",
+            "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+          },
+          "can_hold_min": {
+            "description": "Minutes the result can wait",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "equipment": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["oven", "burner", "mixer", "grill", "fridge", "freezer"]
+            }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
+          "notes": { "type": "string", "minLength": 1, "maxLength": 5000 },
+          "yield": {
+            "description": "What the recipe makes, for example \"pieces\"",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "variant": {
+            "description": "Name of the main variant, \"Original\" when left out",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "ingredients": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 200 },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+                    "preparation": {
+                      "description": "For example \"finely chopped\"",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "note": { "type": "string", "minLength": 1, "maxLength": 500 }
+                  },
+                  "required": ["name"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "description": "Name of every ingredient, or { name, preparation, note }"
+          },
+          "steps": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 4000 },
+            "description": "Text of every step"
+          },
+          "timers": {
+            "description": "Short label of every timer",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 80 }
+          },
+          "groups": {
+            "description": "Name of every group with an id",
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[a-z0-9][a-z0-9_]*$"
+            },
+            "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 120 }
+          }
+        },
+        "required": ["title", "ingredients", "steps"],
+        "additionalProperties": false
+      },
+      "description": "Texts per language. German and English are required."
+    },
+    "variants": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" },
+          "diet_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["vegan", "vegetarian", "gluten_free", "lactose_free", "nut_free", "low_carb"]
+            }
+          },
+          "excluded_ingredients": {
+            "description": "Ingredients it must not contain, in the original language",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+          },
+          "ingredients": {
+            "description": "An ingredient with a known id replaces it, a new id adds one",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$",
+                  "description": "Stays the same when the file changes. Texts refer to it."
+                },
+                "amount": {
+                  "anyOf": [
+                    { "type": "number", "minimum": 0 },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "min": { "type": "number", "minimum": 0 },
+                        "max": { "type": "number", "minimum": 0 }
+                      },
+                      "required": ["min", "max"],
+                      "additionalProperties": false,
+                      "description": "From min to max, for example 15 to 20 minutes"
+                    }
+                  ],
+                  "description": "A number or a range. Leave it out for \"to taste\"."
+                },
+                "unit": {
+                  "description": "Unit code. Leave it out for counts such as 3 eggs.",
+                  "type": "string",
+                  "enum": [
+                    "g",
+                    "kg",
+                    "mg",
+                    "ml",
+                    "cl",
+                    "dl",
+                    "l",
+                    "oz",
+                    "lb",
+                    "fl_oz",
+                    "cup",
+                    "pint",
+                    "quart",
+                    "tbsp",
+                    "tsp",
+                    "knife_tip",
+                    "pinch",
+                    "dash",
+                    "drop",
+                    "handful",
+                    "piece",
+                    "bunch",
+                    "clove",
+                    "can",
+                    "pack",
+                    "cube",
+                    "tub",
+                    "slice",
+                    "sprig",
+                    "stalk",
+                    "leaf",
+                    "head",
+                    "sheet",
+                    "bottle",
+                    "jar",
+                    "cm"
+                  ]
+                },
+                "optional": { "description": "Can be left out", "type": "boolean" },
+                "group": {
+                  "description": "Group of a new ingredient, the last one when left out",
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$"
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            }
+          },
+          "remove_ingredients": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+          },
+          "steps": {
+            "description": "A step with a known id replaces it, a new id adds one",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$",
+                  "description": "Stays the same when the file changes. Texts refer to it."
+                },
+                "uses": {
+                  "description": "Ingredients used in this step",
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+                },
+                "timers": {
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "pattern": "^[a-z0-9][a-z0-9_]*$",
+                        "description": "Unique in the recipe. Texts need timers.<id> as its label."
+                      },
+                      "minutes": {
+                        "anyOf": [
+                          { "type": "number", "exclusiveMinimum": 0 },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "min": { "type": "number", "minimum": 0 },
+                              "max": { "type": "number", "minimum": 0 }
+                            },
+                            "required": ["min", "max"],
+                            "additionalProperties": false,
+                            "description": "From min to max, for example 15 to 20 minutes"
+                          }
+                        ],
+                        "description": "Duration in minutes, a range such as { min: 15, max: 20 } or 0.5"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["passive", "active"],
+                        "description": "Whether the cook is busy meanwhile"
+                      }
+                    },
+                    "required": ["id", "minutes", "kind"],
+                    "additionalProperties": false
+                  }
+                },
+                "temperature": {
+                  "type": "object",
+                  "properties": {
+                    "value": { "type": "number" },
+                    "unit": {
+                      "type": "string",
+                      "enum": ["C", "F"],
+                      "description": "As the recipe was written. The app converts."
+                    },
+                    "oven_mode": {
+                      "description": "Only for the oven",
+                      "type": "string",
+                      "enum": ["top_bottom", "fan", "grill"]
+                    }
+                  },
+                  "required": ["value", "unit"],
+                  "additionalProperties": false
+                },
+                "depends_on": {
+                  "description": "Earlier steps that must be done first. Without it: the step before.",
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+                },
+                "can_hold_min": {
+                  "description": "Minutes the result can wait",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "equipment": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["oven", "burner", "mixer", "grill", "fridge", "freezer"]
+                  }
+                },
+                "after": {
+                  "description": "Where a new step goes",
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9][a-z0-9_]*$"
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            }
+          },
+          "remove_steps": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+          },
+          "servings": { "type": "number", "exclusiveMinimum": 0 },
+          "texts": {
+            "type": "object",
+            "propertyNames": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "description": { "type": "string", "minLength": 1, "maxLength": 5000 },
+                "notes": { "type": "string", "minLength": 1, "maxLength": 5000 },
+                "ingredients": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_]*$"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "string", "minLength": 1, "maxLength": 200 },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+                          "preparation": {
+                            "description": "For example \"finely chopped\"",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "note": { "type": "string", "minLength": 1, "maxLength": 500 }
+                        },
+                        "required": ["name"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "description": "Name of every ingredient, or { name, preparation, note }"
+                },
+                "steps": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_]*$"
+                  },
+                  "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                  "description": "Text of every step"
+                },
+                "timers": {
+                  "description": "Short label of every timer",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_]*$"
+                  },
+                  "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 80 }
+                },
+                "groups": {
+                  "description": "Name of every group with an id",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9_]*$"
+                  },
+                  "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 120 }
+                }
+              },
+              "required": ["name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["id", "texts"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "original_language",
+    "origin",
+    "authors",
+    "license",
+    "categories",
+    "difficulty",
+    "servings",
+    "times",
+    "ingredient_groups",
+    "steps",
+    "texts"
+  ],
+  "additionalProperties": false
+}

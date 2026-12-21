@@ -8,6 +8,7 @@ import { createApp } from './app';
 import { SessionService } from './auth/sessions';
 import { ConfigError, loadConfig } from './config';
 import type { Db } from './db/database';
+import { importCollections } from './collection/import';
 import { prepareDatabase } from './db/setup';
 import { logEvent } from './log';
 import { DiskStorage } from './media/storage';
@@ -33,7 +34,15 @@ async function start() {
   void cleanUp();
   setInterval(cleanUp, DAY).unref();
 
-  const app = createApp({ config, db, storage: new DiskStorage(config.MEDIA_ROOT) });
+  const storage = new DiskStorage(config.MEDIA_ROOT);
+  if (config.COLLECTIONS_ENABLED) {
+    const folders = config.COLLECTION_PATHS.length
+      ? config.COLLECTION_PATHS
+      : [path.join(here, '../../../collection')];
+    await importCollections(db, storage, folders);
+  }
+
+  const app = createApp({ config, db, storage });
   const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
     logEvent('started', { port });
   });

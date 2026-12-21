@@ -23,6 +23,18 @@ const envSchema = z.object({
   WEB_ROOT: optional(z.string().optional()),
   MEDIA_ROOT: optional(z.string().default('./data/media')),
   MAX_UPLOAD_MB: optional(z.coerce.number().int().min(1).max(200).default(15)),
+  COLLECTIONS_ENABLED: optional(flag.default(true)),
+  COLLECTION_PATHS: optional(
+    z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((folder) => folder.trim())
+          .filter(Boolean),
+      ),
+  ),
   AI_PROVIDER: optional(
     z.enum(['anthropic', 'openai', 'openai-compatible', 'none']).default('none'),
   ),

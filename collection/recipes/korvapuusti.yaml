@@ -1,0 +1,273 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: fi
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [dessert, snack, sweet, baking, finnish, nordic]
+difficulty: medium
+servings: 30
+times: { prep_min: 30, active_min: 40, passive_min: 90, total_min: 150 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: milk, amount: 500, unit: ml }
+      - { id: yeast, amount: 50, unit: g }
+      - { id: egg, amount: 1 }
+      - { id: sugar, amount: 170, unit: g }
+      - { id: cardamom, amount: 1, unit: tbsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: flour, amount: { min: 850, max: 900 }, unit: g }
+      - { id: butter, amount: 150, unit: g }
+  - id: filling
+    items:
+      - { id: filling_butter, amount: 100, unit: g }
+      - { id: filling_sugar, amount: 80, unit: g }
+      - { id: cinnamon, amount: 2, unit: tbsp }
+  - id: brush
+    items:
+      - { id: brush_egg, amount: 1 }
+      - { id: pearl_sugar, amount: { min: 2, max: 3 }, unit: tbsp }
+
+steps:
+  - id: yeast
+    uses: [milk, yeast]
+  - id: knead
+    uses: [egg, sugar, cardamom, salt, flour]
+    timers:
+      - { id: knead, minutes: 10, kind: active }
+    equipment: [mixer]
+  - id: butter
+    uses: [butter]
+    timers:
+      - { id: butter, minutes: 5, kind: active }
+    equipment: [mixer]
+  - id: rise
+    timers:
+      - { id: rise, minutes: { min: 45, max: 60 }, kind: passive }
+  - id: roll
+    uses: [filling_butter, filling_sugar, cinnamon]
+  - id: shape
+    timers:
+      - { id: shape, minutes: 10, kind: active }
+  - id: proof
+    timers:
+      - { id: proof, minutes: { min: 20, max: 30 }, kind: passive }
+  - id: preheat
+    depends_on: [shape]
+    temperature: { value: 225, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: brush
+    depends_on: [proof]
+    uses: [brush_egg, pearl_sugar]
+  - id: bake
+    depends_on: [brush, preheat]
+    timers:
+      - { id: bake, minutes: { min: 8, max: 10 }, kind: passive }
+    temperature: { value: 225, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+
+texts:
+  fi:
+    title: Korvapuustit
+    variant: Alkuperäinen
+    description: >-
+      Kardemummalla maustettu pullataikina, voita, sokeria ja kanelia. Tuoreena uunista ja kupin
+      kahvin kanssa parhaimmillaan.
+    yield: kpl
+    ingredients:
+      milk: { name: maito, preparation: kädenlämpöinen }
+      yeast: tuorehiiva
+      egg: kananmuna
+      sugar: sokeri
+      cardamom: { name: kardemumma, preparation: rouhittu }
+      salt: suola
+      flour: vehnäjauhot
+      butter: { name: voi, preparation: pehmeä }
+      filling_butter: { name: voi, preparation: pehmeä }
+      filling_sugar: sokeri
+      cinnamon: kaneli
+      brush_egg: { name: kananmuna, note: voiteluun }
+      pearl_sugar: raesokeri
+    groups: { dough: Taikina, filling: Täyte, brush: Pinnalle }
+    steps:
+      yeast: Liuota hiiva kädenlämpöiseen maitoon isossa kulhossa.
+      knead: >-
+        Lisää muna, sokeri, kardemumma ja suola. Lisää jauhot vähitellen ja vaivaa taikinaa noin 10
+        minuuttia, kunnes se irtoaa kulhon reunoista.
+      butter: Vaivaa pehmeä voi taikinaan 5 minuutin ajan, kunnes taikina on kiiltävää.
+      rise: Anna taikinan kohota liinan alla lämpimässä 45-60 minuuttia, kunnes se on kaksinkertainen.
+      roll: >-
+        Kauli taikina jauhotetulla pöydällä noin 40 x 60 cm levyksi. Levitä pinnalle pehmeä voi ja
+        ripottele päälle sokeri ja kaneli.
+      shape: >-
+        Kääri levy pitkältä sivulta tiukaksi rullaksi. Leikkaa rulla vinottain kolmioiksi ja paina
+        kolmiot kapeasta kärjestä pystyyn pellille, jolloin kierteet levähtävät sivuille.
+      proof: Anna puustien kohota liinan alla 20-30 minuuttia.
+      preheat: Lämmitä uuni 225 asteeseen.
+      brush: Voitele puustit vatkatulla munalla ja ripottele päälle raesokeria.
+      bake: Paista uunin keskitasolla 8-10 minuuttia, kunnes pinta on kauniin ruskea.
+    timers:
+      knead: Vaivaaminen
+      butter: Voi taikinaan
+      rise: Kohotus
+      shape: Muotoilu
+      proof: Puustien kohotus
+      bake: Paisto
+  de:
+    title: Korvapuusti
+    description: >-
+      Finnische Zimtschnecken aus Hefeteig mit Kardamom, gefüllt mit Butter, Zucker und Zimt. Am
+      besten frisch aus dem Ofen zu einer Tasse Kaffee.
+    yield: Stück
+    ingredients:
+      milk: { name: Milch, preparation: lauwarm }
+      yeast: frische Hefe
+      egg: Ei
+      sugar: Zucker
+      cardamom: { name: Kardamom, preparation: frisch gemahlen }
+      salt: Salz
+      flour: Weizenmehl Type 550
+      butter: { name: Butter, preparation: weich }
+      filling_butter: { name: Butter, preparation: weich }
+      filling_sugar: Zucker
+      cinnamon: Zimt
+      brush_egg: { name: Ei, note: zum Bestreichen }
+      pearl_sugar: Hagelzucker
+    groups: { dough: Teig, filling: Füllung, brush: Zum Bestreichen }
+    steps:
+      yeast: Die Hefe in einer großen Schüssel in der lauwarmen Milch auflösen.
+      knead: >-
+        Ei, Zucker, Kardamom und Salz zugeben. Das Mehl nach und nach einarbeiten und den Teig etwa
+        10 Minuten kneten, bis er sich vom Schüsselrand löst.
+      butter: Die weiche Butter 5 Minuten unterkneten, bis der Teig glänzt.
+      rise: Zugedeckt an einem warmen Ort 45-60 Minuten gehen lassen, bis er sich verdoppelt hat.
+      roll: >-
+        Den Teig auf einer bemehlten Fläche zu einem Rechteck von etwa 40 x 60 cm ausrollen. Mit der
+        weichen Butter bestreichen, Zucker und Zimt darüberstreuen.
+      shape: >-
+        Von der langen Seite her fest aufrollen. Die Rolle schräg in Dreiecke schneiden, jedes
+        Dreieck mit der schmalen Seite nach oben aufs Blech setzen und mit zwei Fingern kräftig
+        eindrücken, sodass die Schnecken seitlich herausdrücken.
+      proof: Zugedeckt noch einmal 20-30 Minuten gehen lassen.
+      preheat: Den Backofen auf 225 °C Ober- und Unterhitze vorheizen.
+      brush: Mit verquirltem Ei bestreichen und mit Hagelzucker bestreuen.
+      bake: Auf mittlerer Schiene 8-10 Minuten goldbraun backen.
+    timers:
+      knead: Teig kneten
+      butter: Butter einkneten
+      rise: Teig gehen lassen
+      shape: Formen
+      proof: Schnecken gehen
+      bake: Backen
+  en:
+    title: Korvapuusti
+    description: >-
+      Finnish cinnamon buns made from a cardamom yeast dough with a butter, sugar and cinnamon
+      swirl. Best warm from the oven with a cup of coffee.
+    yield: buns
+    ingredients:
+      milk: { name: milk, preparation: lukewarm }
+      yeast: fresh yeast
+      egg: egg
+      sugar: sugar
+      cardamom: { name: cardamom, preparation: freshly ground }
+      salt: salt
+      flour: strong white flour
+      butter: { name: butter, preparation: softened }
+      filling_butter: { name: butter, preparation: softened }
+      filling_sugar: sugar
+      cinnamon: ground cinnamon
+      brush_egg: { name: egg, note: for brushing }
+      pearl_sugar: pearl sugar
+    groups: { dough: Dough, filling: Filling, brush: Topping }
+    steps:
+      yeast: Dissolve the yeast in the lukewarm milk in a large bowl.
+      knead: >-
+        Add the egg, sugar, cardamom and salt. Work in the flour little by little and knead for about
+        10 minutes until the dough comes away from the sides of the bowl.
+      butter: Knead in the soft butter for 5 minutes until the dough is glossy.
+      rise: Cover and leave somewhere warm for 45-60 minutes until doubled in size.
+      roll: >-
+        Roll the dough out on a floured surface to a rectangle of about 40 x 60 cm. Spread with the
+        soft butter and sprinkle over the sugar and cinnamon.
+      shape: >-
+        Roll up tightly from the long side. Cut the roll at an angle into triangles, stand each one
+        on the baking sheet narrow side up and press down firmly with two fingers so the swirls
+        fan out to the sides.
+      proof: Cover and leave to rise again for 20-30 minutes.
+      preheat: Heat the oven to 225 °C, top and bottom heat.
+      brush: Brush with beaten egg and sprinkle with pearl sugar.
+      bake: Bake on the middle shelf for 8-10 minutes until golden brown.
+    timers:
+      knead: Knead dough
+      butter: Knead in butter
+      rise: First rise
+      shape: Shape buns
+      proof: Second rise
+      bake: Bake
+
+variants:
+  - id: vegan
+    diet_tags: [vegan]
+    remove_ingredients: [egg]
+    ingredients:
+      - { id: brush_egg, amount: 3, unit: tbsp }
+    steps:
+      - {
+          id: knead,
+          uses: [sugar, cardamom, salt, flour],
+          timers: [{ id: knead, minutes: 10, kind: active }],
+          equipment: [mixer],
+        }
+    texts:
+      fi:
+        name: Vegaaninen
+        ingredients:
+          milk: { name: kaurajuoma, preparation: kädenlämpöinen }
+          butter: { name: vegaaninen margariini, preparation: pehmeä }
+          filling_butter: { name: vegaaninen margariini, preparation: pehmeä }
+          brush_egg: { name: kaurajuoma, note: voiteluun }
+        steps:
+          knead: >-
+            Lisää sokeri, kardemumma ja suola. Lisää jauhot vähitellen ja vaivaa taikinaa noin 10
+            minuuttia, kunnes se irtoaa kulhon reunoista.
+          butter: Vaivaa pehmeä margariini taikinaan 5 minuutin ajan, kunnes taikina on kiiltävää.
+          roll: >-
+            Kauli taikina jauhotetulla pöydällä noin 40 x 60 cm levyksi. Levitä pinnalle margariini
+            ja ripottele päälle sokeri ja kaneli.
+          brush: Voitele puustit kaurajuomalla ja ripottele päälle raesokeria.
+      de:
+        name: Vegan
+        ingredients:
+          milk: { name: Haferdrink, preparation: lauwarm }
+          butter: { name: vegane Margarine, preparation: weich }
+          filling_butter: { name: vegane Margarine, preparation: weich }
+          brush_egg: { name: Haferdrink, note: zum Bestreichen }
+        steps:
+          knead: >-
+            Zucker, Kardamom und Salz zugeben. Das Mehl nach und nach einarbeiten und den Teig etwa
+            10 Minuten kneten, bis er sich vom Schüsselrand löst.
+          butter: Die weiche Margarine 5 Minuten unterkneten, bis der Teig glänzt.
+          roll: >-
+            Den Teig auf einer bemehlten Fläche zu einem Rechteck von etwa 40 x 60 cm ausrollen. Mit
+            der Margarine bestreichen, Zucker und Zimt darüberstreuen.
+          brush: Mit Haferdrink bestreichen und mit Hagelzucker bestreuen.
+      en:
+        name: Vegan
+        ingredients:
+          milk: { name: oat drink, preparation: lukewarm }
+          butter: { name: vegan margarine, preparation: softened }
+          filling_butter: { name: vegan margarine, preparation: softened }
+          brush_egg: { name: oat drink, note: for brushing }
+        steps:
+          knead: >-
+            Add the sugar, cardamom and salt. Work in the flour little by little and knead for about
+            10 minutes until the dough comes away from the sides of the bowl.
+          butter: Knead in the soft margarine for 5 minutes until the dough is glossy.
+          roll: >-
+            Roll the dough out on a floured surface to a rectangle of about 40 x 60 cm. Spread with
+            the margarine and sprinkle over the sugar and cinnamon.
+          brush: Brush with oat drink and sprinkle with pearl sugar.

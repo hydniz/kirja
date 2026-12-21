@@ -193,6 +193,35 @@ test('sorts recipes into libraries and categories, finds and deletes them', asyn
   await expect(page.getByText('Pancakes')).toBeHidden();
 });
 
+test('reads the collection and edits a recipe of it as an own copy', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await button(page, 'My recipes').click();
+  await sheet(page).getByText('Kirja').click();
+  await page.getByText('Shakshuka').click();
+  await expect(page.getByRole('heading', { name: 'Shakshuka' })).toBeVisible();
+  await expect(page.getByText('AI', { exact: true }).last()).toBeVisible();
+  await expect(page.getByText('4 servings')).toBeVisible();
+
+  await button(page, 'Edit').click();
+  await page.getByLabel('Amount', { exact: true }).first().fill('2');
+  await button(page, 'Save').click();
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('2 servings')).toBeVisible();
+  await button(page, /Version 2/).click();
+  await expect(page.getByText('Version 1', { exact: true })).toBeVisible();
+  await back(page);
+
+  // The copy is in the own library, the collection stays as it was.
+  await back(page);
+  await page.getByRole('button', { name: 'Kirja', exact: true }).click();
+  await sheet(page).getByText('My recipes').click();
+  await expect(page.getByText('Shakshuka')).toBeVisible();
+  await page.getByRole('button', { name: 'My recipes', exact: true }).click();
+  await sheet(page).getByText('Kirja').click();
+  await page.getByText('Shakshuka').click();
+  await expect(page.getByText('4 servings')).toBeVisible();
+});
+
 test('photos appear on the second device of a person', async ({ page, browser }) => {
   const email = await signUp(page, 'Cook', 'en');
   await writePancakes(page);

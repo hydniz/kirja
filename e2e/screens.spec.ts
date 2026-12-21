@@ -128,6 +128,19 @@ for (const [device, viewport] of Object.entries(viewports)) {
           await press(de ? 'Vergleichen' : 'Compare');
           await page.getByRole('heading', { name: de ? 'Vergleichen' : 'Compare' }).waitFor();
           await capture('compare');
+          await page.goto('/');
+          await page
+            .getByRole('button', { name: de ? 'Alle Rezepte' : 'All recipes', exact: true })
+            .click();
+          await page.getByRole('dialog').getByText('Kirja').click();
+          await page
+            .getByText(de ? 'Laugenbrezeln' : 'Lye pretzels')
+            .first()
+            .waitFor();
+          await capture('collection');
+          await page.getByText('Korvapuusti').first().click();
+          await page.getByRole('heading', { name: 'Korvapuusti' }).waitFor();
+          await capture('collection-recipe');
           for (const name of ['libraries', 'categories', 'recipe/new']) {
             await page.goto(`/${name}`);
             await page.getByRole('heading').first().waitFor();

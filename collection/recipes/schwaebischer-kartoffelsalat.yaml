@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [side, salad, savory, german, guests]
+difficulty: easy
+servings: 4
+times: { prep_min: 15, active_min: 15, passive_min: 60, total_min: 90 }
+
+ingredient_groups:
+  - items:
+      - { id: potatoes, amount: 1, unit: kg }
+      - { id: onion, amount: 1 }
+      - { id: broth, amount: 250, unit: ml }
+      - { id: vinegar, amount: 4, unit: tbsp }
+      - { id: mustard, amount: 1, unit: tsp }
+      - { id: sugar, amount: 1, unit: pinch }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: pepper }
+      - { id: oil, amount: 4, unit: tbsp }
+      - { id: chives, amount: 0.5, unit: bunch, optional: true }
+
+steps:
+  - id: boil
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: { min: 20, max: 25 }, kind: passive }
+    equipment: [burner]
+  - id: slice
+    uses: [potatoes]
+    timers:
+      - { id: slice, minutes: 10, kind: active }
+  - id: dressing
+    depends_on: []
+    uses: [onion, broth, vinegar, mustard, sugar, salt, pepper]
+    timers:
+      - { id: dressing, minutes: 2, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: pour
+    depends_on: [slice, dressing]
+  - id: rest
+    timers:
+      - { id: rest, minutes: { min: 30, max: 60 }, kind: passive }
+    can_hold_min: 120
+  - id: finish
+    uses: [oil, chives]
+
+texts:
+  de:
+    title: Schwäbischer Kartoffelsalat
+    description: >-
+      Lauwarm, mit Brühe und Essig angemacht und ohne Mayonnaise. Richtig gut wird er, wenn er
+      schlotzig ist: saftig, leicht cremig und gut durchgezogen.
+    notes: Am besten frisch und lauwarm. Im Kühlschrank zieht er nach, vor dem Servieren nachwürzen.
+    ingredients:
+      potatoes: festkochende Kartoffeln
+      onion: { name: Zwiebel, preparation: sehr fein gewürfelt }
+      broth: { name: Fleischbrühe, preparation: heiß }
+      vinegar: Weißweinessig
+      mustard: Senf, mittelscharf
+      sugar: Zucker
+      salt: Salz
+      pepper: Pfeffer
+      oil: Sonnenblumenöl
+      chives: { name: Schnittlauch, preparation: in Röllchen }
+    steps:
+      boil: Die Kartoffeln mit Schale in Salzwasser 20-25 Minuten gar kochen.
+      slice: >-
+        Abgießen, kurz ausdampfen lassen und noch warm pellen. In dünne Scheiben schneiden und in
+        eine große Schüssel geben.
+      dressing: >-
+        Brühe mit Zwiebel, Essig, Senf, Zucker, Salz und Pfeffer aufkochen und 2 Minuten köcheln
+        lassen.
+      pour: Die heiße Brühe über die Kartoffeln gießen und vorsichtig mischen.
+      rest: 30-60 Minuten ziehen lassen, dabei ab und zu umheben.
+      finish: >-
+        Das Öl unterheben, bis der Salat schlotzig ist. Kräftig abschmecken und mit Schnittlauch
+        bestreuen.
+    timers:
+      boil: Kartoffeln kochen
+      slice: Pellen und schneiden
+      dressing: Brühe köcheln
+      rest: Salat ziehen
+  en:
+    title: Swabian potato salad
+    description: >-
+      Dressed warm with stock and vinegar, no mayonnaise in sight. It is just right when it turns
+      glossy and slightly creamy from soaking up the dressing.
+    notes: Best freshly made and still warm. It keeps soaking in the fridge, so season again before serving.
+    ingredients:
+      potatoes: waxy potatoes
+      onion: { name: onion, preparation: very finely chopped }
+      broth: { name: beef stock, preparation: hot }
+      vinegar: white wine vinegar
+      mustard: medium-hot mustard
+      sugar: sugar
+      salt: salt
+      pepper: black pepper
+      oil: sunflower oil
+      chives: { name: chives, preparation: finely chopped }
+    steps:
+      boil: Boil the potatoes in their skins in salted water for 20-25 minutes until tender.
+      slice: >-
+        Drain, let them steam dry for a moment and peel while still warm. Slice thinly into a large
+        bowl.
+      dressing: >-
+        Bring the stock to the boil with the onion, vinegar, mustard, sugar, salt and pepper and
+        simmer for 2 minutes.
+      pour: Pour the hot stock over the potatoes and mix gently.
+      rest: Leave to soak for 30-60 minutes, turning now and then.
+      finish: Fold in the oil until the salad looks glossy. Season well and sprinkle with chives.
+    timers:
+      boil: Boil potatoes
+      slice: Peel and slice
+      dressing: Simmer stock
+      rest: Let it soak
+
+variants:
+  - id: vegan
+    diet_tags: [vegan]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          broth: { name: Gemüsebrühe, preparation: heiß }
+      en:
+        name: Vegan
+        ingredients:
+          broth: { name: vegetable stock, preparation: hot }

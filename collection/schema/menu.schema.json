@@ -1,0 +1,71 @@
+{
+  "title": "Kirja menu",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "origin": {
+      "type": "string",
+      "enum": ["ai", "human", "ai_reviewed"],
+      "description": "ai: written by AI. ai_reviewed: written by AI, checked by a person."
+    },
+    "authors": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "For AI the model, for example \"AI (model-name)\""
+          },
+          "github": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,39}$" }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      }
+    },
+    "license": { "type": "string", "const": "CC-BY-4.0" },
+    "serve_at": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+      "description": "When the meal goes on the table, local time"
+    },
+    "servings": { "type": "number", "exclusiveMinimum": 0 },
+    "courses": {
+      "minItems": 2,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "recipe": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "File name without .yaml"
+          },
+          "variant": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9_]*$" }
+        },
+        "required": ["recipe"],
+        "additionalProperties": false
+      }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        },
+        "required": ["title"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["origin", "authors", "license", "serve_at", "servings", "courses", "texts"],
+  "additionalProperties": false
+}

@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { useActiveHousehold } from '@/features/household/use-household';
-import { useUser } from '@/features/session/AppProvider';
+import { isWritable, useLibraries } from '@/features/library/use-libraries';
+import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { loadRecipe, type RecipeData } from './queries';
-import { baseIndex, FIRST_VARIANT, type Author } from './store';
+import { baseIndex, FIRST_VARIANT, forkRecipe, type Author } from './store';
 
 /** Undefined while loading, null when the recipe is not on this device. */
 export const useRecipe = (id: string): RecipeData | null | undefined =>
@@ -17,6 +18,39 @@ export const useRecipe = (id: string): RecipeData | null | undefined =>
 export function useAuthor(): Author {
   const { id } = useUser();
   return { userId: id, householdId: useActiveHousehold()?.id ?? null };
+}
+
+/**
+ * The library new recipes go to: the chosen default, or the first one that can take them.
+ * Undefined while loading.
+ */
+export function useDefaultLibraryId(): string | null | undefined {
+  const settings = useSettings();
+  const libraries = useLibraries();
+  if (!libraries || !settings) return undefined;
+  const writable = libraries.filter(isWritable);
+  return (
+    writable.find((library) => library.id === settings.defaultLibraryId)?.id ??
+    writable[0]?.id ??
+    null
+  );
+}
+
+/**
+ * Changing a recipe of the collection works on a copy in an own library, so that versions and
+ * cook logs stay personal. Returns the copy and the version in it that matches `versionId`.
+ */
+export function useOwnCopy() {
+  const { db } = useApp();
+  const author = useAuthor();
+  const fallback = useDefaultLibraryId();
+  const libraries = useLibraries();
+  return async (recipeId: string, versionId: string, libraryId = fallback) => {
+    const target = libraries?.find((library) => library.id === libraryId);
+    if (!target || !isWritable(target)) throw new Error('No library to copy into');
+    const fork = await forkRecipe(db, author, recipeId, target.id, versionId);
+    return { recipeId: fork.recipeId, versionId: fork.idOf(versionId) };
+  };
 }
 
 export interface IngredientFacts extends ConversionHints {

@@ -1,0 +1,227 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [main, savory, indian, guests, holiday]
+difficulty: hard
+servings: 6
+times: { prep_min: 40, active_min: 60, passive_min: 180, total_min: 280 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - id: marinade
+    items:
+      - { id: chicken, amount: 1, unit: kg }
+      - { id: yogurt, amount: 250, unit: g }
+      - { id: ginger, amount: 3, unit: cm }
+      - { id: garlic, amount: 6, unit: clove }
+      - { id: chili_powder, amount: 2, unit: tsp }
+      - { id: turmeric, amount: 1, unit: tsp }
+      - { id: garam_masala, amount: 2, unit: tsp }
+      - { id: salt, amount: 1.5, unit: tsp }
+      - { id: lemon, amount: 2, unit: tbsp }
+  - id: onions
+    items:
+      - { id: onions, amount: 4 }
+      - { id: oil, amount: 100, unit: ml }
+  - id: rice
+    items:
+      - { id: basmati, amount: 500, unit: g }
+      - { id: cardamom, amount: 4 }
+      - { id: cloves, amount: 4 }
+      - { id: bay_leaf, amount: 1, unit: leaf }
+      - { id: cinnamon, amount: 1 }
+      - { id: rice_salt, amount: 1, unit: tbsp }
+  - id: layers
+    items:
+      - { id: saffron, amount: 1, unit: pinch }
+      - { id: milk, amount: 4, unit: tbsp }
+      - { id: ghee, amount: 2, unit: tbsp }
+      - { id: mint, amount: 1, unit: handful }
+      - { id: coriander, amount: 1, unit: handful }
+
+steps:
+  - id: marinate
+    uses: [chicken, yogurt, ginger, garlic, chili_powder, turmeric, garam_masala, salt, lemon]
+    timers:
+      - { id: marinate, minutes: { min: 120, max: 720 }, kind: passive }
+    equipment: [fridge]
+  - id: onions
+    depends_on: []
+    uses: [onions, oil]
+    timers:
+      - { id: onions, minutes: { min: 15, max: 20 }, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: soak
+    depends_on: []
+    uses: [basmati]
+    timers:
+      - { id: soak, minutes: 30, kind: passive }
+  - id: saffron
+    depends_on: []
+    uses: [saffron, milk]
+    can_hold_min: 120
+  - id: preheat
+    depends_on: [marinate]
+    temperature: { value: 170, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: parboil
+    depends_on: [soak, marinate]
+    uses: [cardamom, cloves, bay_leaf, cinnamon, rice_salt]
+    timers:
+      - { id: parboil, minutes: { min: 5, max: 6 }, kind: active }
+    equipment: [burner]
+  - id: layer
+    depends_on: [parboil, onions, saffron]
+    uses: [ghee, mint, coriander]
+    timers:
+      - { id: layer, minutes: 10, kind: active }
+  - id: seal
+    timers:
+      - { id: seal, minutes: 5, kind: passive }
+    equipment: [burner]
+  - id: dum
+    depends_on: [seal, preheat]
+    timers:
+      - { id: dum, minutes: { min: 45, max: 50 }, kind: passive }
+    temperature: { value: 170, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 20
+
+texts:
+  de:
+    title: Chicken Biryani
+    description: >-
+      Mariniertes Hähnchen und halb gegarter Basmatireis, mit Röstzwiebeln, Kräutern und Safran
+      geschichtet und im geschlossenen Topf gegart. Dazu passt Raita.
+    notes: >-
+      Das Hähnchen muss innen mindestens 75 °C erreichen. Im Zweifel mit einem Thermometer in der
+      dicksten Stelle prüfen.
+    ingredients:
+      chicken: { name: Hähnchenschenkel ohne Knochen, preparation: in großen Stücken }
+      yogurt: Naturjoghurt
+      ginger: { name: Ingwer, preparation: gerieben }
+      garlic: { name: Knoblauch, preparation: zerdrückt }
+      chili_powder: Chilipulver, mild
+      turmeric: Kurkuma
+      garam_masala: Garam Masala
+      salt: Salz
+      lemon: Zitronensaft
+      onions: { name: Zwiebeln, preparation: in dünnen Ringen }
+      oil: neutrales Öl
+      basmati: Basmatireis
+      cardamom: grüne Kardamomkapseln
+      cloves: Gewürznelken
+      bay_leaf: Lorbeerblatt
+      cinnamon: Zimtstange
+      rice_salt: Salz
+      saffron: Safranfäden
+      milk: { name: Milch, preparation: warm }
+      ghee: { name: Ghee, preparation: zerlassen }
+      mint: { name: Minzblätter, preparation: gehackt }
+      coriander: { name: Koriandergrün, preparation: gehackt }
+    groups: { marinade: Marinade, onions: Röstzwiebeln, rice: Reis, layers: Zum Schichten }
+    steps:
+      marinate: >-
+        Das Hähnchen mit allen Zutaten der Marinade mischen und zugedeckt mindestens 2 Stunden,
+        besser über Nacht, im Kühlschrank ziehen lassen.
+      onions: >-
+        Das Öl in einer Pfanne erhitzen und die Zwiebeln darin 15-20 Minuten unter Rühren tief
+        goldbraun braten. Auf Küchenpapier abtropfen lassen und das Öl aufheben.
+      soak: Den Reis waschen, bis das Wasser klar bleibt, und 30 Minuten einweichen.
+      saffron: Den Safran in der warmen Milch ziehen lassen.
+      preheat: Den Backofen auf 170 °C Ober- und Unterhitze vorheizen.
+      parboil: >-
+        Reichlich Wasser mit Salz und den ganzen Gewürzen aufkochen. Den abgetropften Reis darin
+        5-6 Minuten kochen, bis er außen weich und innen noch fest ist. Abgießen.
+      layer: >-
+        Das Hähnchen mit der Marinade in einem schweren Bräter verteilen. Die Hälfte der Zwiebeln
+        und Kräuter darüberstreuen, dann den Reis locker daraufgeben. Mit den übrigen Zwiebeln und
+        Kräutern bestreuen, Safranmilch, Ghee und 2 EL vom Zwiebelöl darüberträufeln.
+      seal: >-
+        Den Bräter mit Alufolie und Deckel fest verschließen und 5 Minuten bei mittlerer Hitze auf
+        dem Herd erhitzen.
+      dum: >-
+        Im Ofen 45-50 Minuten garen. Das Hähnchen ist gar, wenn es innen 75 °C erreicht und sich
+        leicht zerteilen lässt.
+      rest: 10 Minuten geschlossen ruhen lassen, dann vorsichtig vom Rand her auflockern und servieren.
+    timers:
+      marinate: Marinieren
+      onions: Zwiebeln rösten
+      soak: Reis einweichen
+      parboil: Reis vorgaren
+      layer: Schichten
+      seal: Auf dem Herd
+      dum: Im Ofen garen
+      rest: Ruhen
+  en:
+    title: Chicken biryani
+    description: >-
+      Marinated chicken and parboiled basmati layered with crisp fried onions, herbs and saffron,
+      then cooked sealed in the pot. Serve with raita.
+    notes: >-
+      The chicken must reach at least 75 °C inside. When in doubt, check the thickest piece with a
+      thermometer.
+    ingredients:
+      chicken: { name: boneless chicken thighs, preparation: in large pieces }
+      yogurt: plain yogurt
+      ginger: { name: ginger, preparation: grated }
+      garlic: { name: garlic, preparation: crushed }
+      chili_powder: mild chili powder
+      turmeric: ground turmeric
+      garam_masala: garam masala
+      salt: salt
+      lemon: lemon juice
+      onions: { name: onions, preparation: thinly sliced }
+      oil: neutral oil
+      basmati: basmati rice
+      cardamom: green cardamom pods
+      cloves: whole cloves
+      bay_leaf: bay leaf
+      cinnamon: cinnamon stick
+      rice_salt: salt
+      saffron: saffron threads
+      milk: { name: milk, preparation: warm }
+      ghee: { name: ghee, preparation: melted }
+      mint: { name: mint leaves, preparation: chopped }
+      coriander: { name: fresh coriander, preparation: chopped }
+    groups: { marinade: Marinade, onions: Fried onions, rice: Rice, layers: For layering }
+    steps:
+      marinate: >-
+        Mix the chicken with all the marinade ingredients, cover and leave in the fridge for at
+        least 2 hours, ideally overnight.
+      onions: >-
+        Heat the oil in a frying pan and fry the onions for 15-20 minutes, stirring, until deep
+        golden brown. Drain on kitchen paper and keep the oil.
+      soak: Rinse the rice until the water runs clear and soak for 30 minutes.
+      saffron: Steep the saffron in the warm milk.
+      preheat: Heat the oven to 170 °C, top and bottom heat.
+      parboil: >-
+        Bring plenty of water to the boil with the salt and whole spices. Cook the drained rice for
+        5-6 minutes until soft outside but still firm in the middle. Drain.
+      layer: >-
+        Spread the chicken and its marinade in a heavy casserole. Scatter over half the onions and
+        herbs, then add the rice in a loose layer. Top with the rest of the onions and herbs and
+        drizzle with the saffron milk, ghee and 2 tablespoons of the onion oil.
+      seal: >-
+        Seal the casserole tightly with foil and the lid and heat on the stove over medium heat for
+        5 minutes.
+      dum: >-
+        Cook in the oven for 45-50 minutes. The chicken is done when it reaches 75 °C inside and
+        pulls apart easily.
+      rest: Rest for 10 minutes with the lid on, then fluff gently from the edge and serve.
+    timers:
+      marinate: Marinate
+      onions: Fry onions
+      soak: Soak rice
+      parboil: Parboil rice
+      layer: Layer
+      seal: On the stove
+      dum: Bake sealed
+      rest: Rest

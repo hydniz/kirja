@@ -20,3 +20,6 @@ export * from './sync/merge';
 export * from './text';
 export * from './uuid';
 export * from './version';
+export * from './collection/menu-file';
+export * from './collection/recipe-file';
+export * from './collection/stats';

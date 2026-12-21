@@ -86,7 +86,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
     <>
       {split ? <View style={styles.grow} /> : <BackButton />}
       {split ? null : <View style={styles.grow} />}
-      {readOnly ? null : <IconButton icon="edit" label={t('common.edit')} onPress={edit} />}
+      <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
       <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
     </>
   );

@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: it
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [main, savory, pasta, italian, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 5, active_min: 15, total_min: 20 }
+diet_tags: [vegan]
+
+ingredient_groups:
+  - items:
+      - { id: spaghetti, amount: 400, unit: g }
+      - { id: cooking_salt }
+      - { id: garlic, amount: 6, unit: clove }
+      - { id: oil, amount: 120, unit: ml }
+      - { id: chili, amount: { min: 1, max: 2 } }
+      - { id: parsley, amount: 0.5, unit: bunch }
+
+steps:
+  - id: water
+    uses: [cooking_salt]
+    equipment: [burner]
+  - id: pasta
+    uses: [spaghetti]
+    timers:
+      - { id: pasta, minutes: { min: 8, max: 10 }, kind: passive }
+    equipment: [burner]
+  - id: oil
+    depends_on: [water]
+    uses: [garlic, oil, chili]
+    timers:
+      - { id: garlic, minutes: { min: 3, max: 4 }, kind: active }
+    can_hold_min: 10
+    equipment: [burner]
+  - id: toss
+    depends_on: [pasta, oil]
+    uses: [parsley]
+    timers:
+      - { id: toss, minutes: 1, kind: active }
+    equipment: [burner]
+
+texts:
+  it:
+    title: Spaghetti aglio, olio e peperoncino
+    description: >-
+      Il piatto di mezzanotte per eccellenza: pochi ingredienti, venti minuti e tanto sapore.
+      L'aglio deve dorarsi appena, mai bruciare.
+    ingredients:
+      spaghetti: spaghetti
+      cooking_salt: { name: sale grosso, note: per l'acqua della pasta }
+      garlic: { name: aglio, preparation: a fettine sottili }
+      oil: olio extravergine d'oliva
+      chili: { name: peperoncini secchi, preparation: sbriciolati }
+      parsley: { name: prezzemolo, preparation: tritato }
+    steps:
+      water: Portare a bollore abbondante acqua in una pentola capiente e salarla.
+      pasta: >-
+        Cuocere gli spaghetti per 8-10 minuti, un minuto in meno di quanto indicato sulla
+        confezione.
+      oil: >-
+        Nel frattempo scaldare l'olio a fuoco basso in una padella larga con aglio e peperoncino.
+        Lasciare sfrigolare 3-4 minuti, finché l'aglio è appena dorato.
+      toss: >-
+        Tenere da parte un mestolo di acqua di cottura e scolare la pasta. Saltarla 1 minuto in
+        padella con un po' d'acqua di cottura, finché il condimento diventa cremoso. Spegnere,
+        aggiungere il prezzemolo e servire subito.
+    timers:
+      pasta: Pasta
+      garlic: Aglio in padella
+      toss: Saltare la pasta
+  de:
+    title: Spaghetti aglio, olio e peperoncino
+    description: >-
+      Das klassische Mitternachtsessen aus Italien: wenige Zutaten, zwanzig Minuten und viel
+      Geschmack. Der Knoblauch darf nur hellgolden werden, nie braun.
+    ingredients:
+      spaghetti: Spaghetti
+      cooking_salt: { name: grobes Salz, note: für das Nudelwasser }
+      garlic: { name: Knoblauch, preparation: in dünnen Scheiben }
+      oil: Olivenöl, nativ extra
+      chili: { name: getrocknete Chilischoten, preparation: zerbröselt }
+      parsley: { name: glatte Petersilie, preparation: gehackt }
+    steps:
+      water: In einem großen Topf reichlich Wasser aufkochen und salzen.
+      pasta: Die Spaghetti 8-10 Minuten kochen, eine Minute kürzer als auf der Packung angegeben.
+      oil: >-
+        Inzwischen das Öl mit Knoblauch und Chili in einer großen Pfanne bei kleiner Hitze 3-4
+        Minuten sanft brutzeln lassen, bis der Knoblauch hellgolden ist.
+      toss: >-
+        Eine Kelle Nudelwasser abnehmen und die Spaghetti abgießen. In der Pfanne mit etwas
+        Nudelwasser 1 Minute schwenken, bis die Soße sämig wird. Vom Herd nehmen, Petersilie
+        untermischen und sofort servieren.
+    timers:
+      pasta: Spaghetti kochen
+      garlic: Knoblauch im Öl
+      toss: Nudeln schwenken
+  en:
+    title: Spaghetti aglio, olio e peperoncino
+    description: >-
+      The classic late night pasta from Italy: a handful of ingredients, twenty minutes and lots of
+      flavor. Keep the garlic pale gold, never brown.
+    ingredients:
+      spaghetti: spaghetti
+      cooking_salt: { name: coarse salt, note: for the pasta water }
+      garlic: { name: garlic, preparation: thinly sliced }
+      oil: extra virgin olive oil
+      chili: { name: dried chilies, preparation: crumbled }
+      parsley: { name: flat-leaf parsley, preparation: chopped }
+    steps:
+      water: Bring a large pot of water to the boil and salt it generously.
+      pasta: Cook the spaghetti for 8-10 minutes, a minute less than the packet says.
+      oil: >-
+        Meanwhile, warm the oil with the garlic and chili in a wide frying pan over low heat. Let it
+        sizzle gently for 3-4 minutes until the garlic is pale gold.
+      toss: >-
+        Scoop out a ladle of pasta water, then drain the spaghetti. Toss it in the pan with a splash
+        of the water for 1 minute until the sauce turns silky. Take off the heat, stir in the parsley
+        and serve at once.
+    timers:
+      pasta: Cook spaghetti
+      garlic: Garlic in oil
+      toss: Toss pasta

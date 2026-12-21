@@ -9,7 +9,7 @@ import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
 import { copyRecipe, deleteRecipes, moveRecipes } from './store';
-import { useAuthor } from './use-recipe';
+import { useAuthor, useOwnCopy } from './use-recipe';
 import { VariantSheet } from './VariantSheet';
 
 interface RecipeMenuProps {
@@ -36,6 +36,7 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   const { t } = useTranslation();
   const { db } = useApp();
   const author = useAuthor();
+  const ownCopy = useOwnCopy();
   const [follow, setFollow] = useState<Follow | null>(null);
   const [copied, setCopied] = useState(false);
   const { recipe, library } = data;
@@ -57,13 +58,9 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   return (
     <>
       <Sheet open={open} onClose={onClose} title={content.title}>
+        <ListRow label={t('recipe.newVariant')} icon="plus" onPress={() => next('newVariant')} />
         {writable ? (
           <>
-            <ListRow
-              label={t('recipe.newVariant')}
-              icon="plus"
-              onPress={() => next('newVariant')}
-            />
             <ListRow label={t('recipe.variant')} icon="filter" onPress={() => next('variant')} />
             <ListRow label={t('recipe.translate')} icon="edit" onPress={() => go('translate')} />
             <ListRow label={t('recipe.photos')} icon="image" onPress={() => go('photos')} />
@@ -117,11 +114,13 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
         variant={follow === 'variant' ? variant : null}
         versionId={version.id}
         isDefault={recipe.defaultVariantId === variant.id}
-        onCreated={(variantId, versionId) => {
-          onSelect({ variant: variantId });
+        ownCopy={writable ? undefined : () => ownCopy(recipe.id, version.id)}
+        onCreated={({ recipeId, variantId, versionId }) => {
+          if (recipeId) router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } });
+          else onSelect({ variant: variantId });
           router.push({
             pathname: '/recipe/[id]/edit',
-            params: { id: recipe.id, version: versionId },
+            params: { id: recipeId ?? recipe.id, version: versionId },
           });
         }}
         onDeleted={() => onSelect({})}

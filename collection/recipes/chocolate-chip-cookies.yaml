@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [dessert, snack, sweet, baking, american]
+difficulty: easy
+servings: 36
+times: { prep_min: 15, active_min: 15, passive_min: 30, total_min: 45 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: butter, amount: 225, unit: g }
+      - { id: sugar, amount: 150, unit: g }
+      - { id: brown_sugar, amount: 165, unit: g }
+      - { id: eggs, amount: 2 }
+      - { id: vanilla, amount: 1, unit: tsp }
+      - { id: flour, amount: 280, unit: g }
+      - { id: soda, amount: 1, unit: tsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: chocolate, amount: 340, unit: g }
+
+steps:
+  - id: preheat
+    temperature: { value: 375, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cream
+    depends_on: []
+    uses: [butter, sugar, brown_sugar]
+    timers:
+      - { id: cream, minutes: { min: 2, max: 3 }, kind: active }
+    equipment: [mixer]
+  - id: eggs
+    uses: [eggs, vanilla]
+    equipment: [mixer]
+  - id: dry
+    uses: [flour, soda, salt]
+  - id: chips
+    uses: [chocolate]
+  - id: scoop
+    depends_on: [chips, preheat]
+  - id: bake
+    timers:
+      - { id: bake, minutes: { min: 9, max: 11 }, kind: passive }
+    temperature: { value: 375, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 2, kind: passive }
+
+texts:
+  en:
+    title: Chocolate chip cookies
+    description: >-
+      Crisp at the edges, soft and chewy in the middle and loaded with chocolate. The dough also
+      freezes well, so you can bake a few at a time.
+    yield: cookies
+    notes: Shaped balls of dough keep frozen for 3 months. Bake them from frozen and add 1-2 minutes.
+    ingredients:
+      butter: { name: unsalted butter, preparation: softened }
+      sugar: granulated sugar
+      brown_sugar: { name: light brown sugar, preparation: packed }
+      eggs: { name: eggs, note: large }
+      vanilla: vanilla extract
+      flour: all-purpose flour
+      soda: baking soda
+      salt: salt
+      chocolate: semisweet chocolate chips
+    steps:
+      preheat: Heat the oven to 375 °F and line two baking sheets with parchment.
+      cream: Beat the butter and both sugars for 2-3 minutes until light and fluffy.
+      eggs: Beat in the eggs one at a time, then the vanilla.
+      dry: Whisk the flour, baking soda and salt, then mix into the butter on low speed until just combined.
+      chips: Fold in the chocolate chips.
+      scoop: Scoop heaped tablespoons of dough onto the sheets, about 5 cm apart.
+      bake: >-
+        Bake one sheet at a time for 9-11 minutes, until the edges are golden and the middle still
+        looks a little underdone.
+      cool: Leave the cookies on the sheet for 2 minutes, then move them to a rack to cool.
+    timers:
+      cream: Cream butter
+      bake: Bake cookies
+      cool: Cool on sheet
+  de:
+    title: Chocolate Chip Cookies
+    description: >-
+      Am Rand knusprig, innen weich und voller Schokolade. Der Teig lässt sich gut einfrieren, so
+      kann man immer nur ein paar frisch backen.
+    yield: Cookies
+    notes: >-
+      Geformte Teigkugeln halten tiefgekühlt 3 Monate. Gefroren backen und 1-2 Minuten länger im
+      Ofen lassen.
+    ingredients:
+      butter: { name: Butter, preparation: weich }
+      sugar: Zucker
+      brown_sugar: brauner Zucker
+      eggs: { name: Eier, note: Größe L }
+      vanilla: Vanilleextrakt
+      flour: Weizenmehl Type 405
+      soda: Natron
+      salt: Salz
+      chocolate: Schokotropfen, Zartbitter
+    steps:
+      preheat: Den Backofen auf 190 °C Ober- und Unterhitze vorheizen. Zwei Bleche mit Backpapier belegen.
+      cream: Butter mit beiden Zuckersorten 2-3 Minuten hell und cremig schlagen.
+      eggs: Die Eier einzeln unterrühren, dann den Vanilleextrakt.
+      dry: Mehl, Natron und Salz mischen und auf kleiner Stufe kurz unterrühren, bis gerade alles verbunden ist.
+      chips: Die Schokotropfen unterheben.
+      scoop: Mit einem Esslöffel Teighäufchen mit etwa 5 cm Abstand auf die Bleche setzen.
+      bake: >-
+        Ein Blech nach dem anderen 9-11 Minuten backen, bis die Ränder goldbraun sind und die Mitte
+        noch etwas weich aussieht.
+      cool: Die Cookies 2 Minuten auf dem Blech lassen, dann auf einem Gitter auskühlen lassen.
+    timers:
+      cream: Butter schlagen
+      bake: Cookies backen
+      cool: Auf dem Blech ruhen

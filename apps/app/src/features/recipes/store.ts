@@ -13,7 +13,8 @@ import type {
 } from '@kirja/contracts';
 import {
   applyTranslation,
-  baseIngredients,
+  baseIndex,
+  type baseIngredients,
   carryTranslation,
   diffContent,
   IngredientIndex,
@@ -370,6 +371,24 @@ export function saveTranslation(
   });
 }
 
+/** A version with its translation into `language`, null when there is none. */
+export async function loadVersion(db: LocalDatabase, versionId: string, language: string | null) {
+  const version = await one<RecipeVersion>(db.orm, recipeVersions, versionId);
+  const [translation] = language
+    ? await db.orm
+        .select()
+        .from(recipeTranslations)
+        .where(
+          and(
+            eq(recipeTranslations.versionId, versionId),
+            eq(recipeTranslations.language, language),
+            isNull(recipeTranslations.deletedAt),
+          ),
+        )
+    : [];
+  return { version, translation: (translation as RecipeTranslation | undefined) ?? null };
+}
+
 /**
  * Saves a recipe that was edited in a translation without making that the original language.
  * Returns the version the translation now belongs to.
@@ -537,18 +556,38 @@ export function orderPhotos(db: LocalDatabase, ids: readonly string[]) {
 
 /* Copies */
 
-/**
- * Copies a recipe with its variants, translations, categories and photos into another library.
- * Copies from the collection start with what is shown there, others keep all versions. Cook logs
- * stay with the original.
- */
-export function copyRecipe(
+export interface Fork {
+  recipeId: string;
+  /** Id in the copy of a variant or version of the original. */
+  idOf: (id: string) => string;
+}
+
+export const copyRecipe = (
   db: LocalDatabase,
   author: Author,
   recipeId: string,
   libraryId: string,
-): Promise<string> {
-  return db.write(async (tx) => {
+) => forkRecipe(db, author, recipeId, libraryId).then((fork) => fork.recipeId);
+
+/**
+ * Copies a recipe with its variants, translations, categories and photos into another library.
+ * Copies from the collection start with what is shown there, or with `from` for its variant, while
+ * other copies keep all versions. Cook logs stay with the original.
+ */
+export async function forkRecipe(
+  db: LocalDatabase,
+  author: Author,
+  recipeId: string,
+  libraryId: string,
+  from?: string,
+): Promise<Fork> {
+  const ids = new Map<string, string>();
+  const idOf = (id: string) => {
+    const copied = ids.get(id);
+    if (!copied) throw new Error('Not part of the copy');
+    return copied;
+  };
+  const copyId = await db.write(async (tx) => {
     const recipe = await one<Recipe>(tx.orm, recipes, recipeId);
     const [library] = await tx.orm
       .select({ kind: libraries.kind })
@@ -564,13 +603,16 @@ export function copyRecipe(
       .from(recipeVersions)
       .where(and(eq(recipeVersions.recipeId, recipeId), isNull(recipeVersions.deletedAt)))
       .orderBy(asc(recipeVersions.number));
-    const shown = oldVariants.map((variant) => shownVersion(variant, oldVersions)!);
+    const shown = oldVariants.map(
+      (variant) =>
+        oldVersions.find((version) => version.id === from && version.variantId === variant.id) ??
+        shownVersion(variant, oldVersions)!,
+    );
     if (library?.kind === 'collection') {
       oldVersions = shown.map((version) => ({ ...version, number: 1, parentVersionId: null }));
     }
     const first = oldVariants.findIndex((variant) => variant.id === recipe.defaultVariantId);
 
-    const ids = new Map<string, string>();
     const renew = <T extends string | null>(id: T) => (id && (ids.get(id) ?? null)) as T;
     const newId = (id: string) => {
       const created = db.platform.newId();
@@ -698,6 +740,7 @@ export function copyRecipe(
     });
     return copyId;
   });
+  return { recipeId: copyId, idOf };
 }
 
 type SyncFields = 'id' | 'createdAt' | 'updatedAt' | 'hlc' | 'fieldHlc' | 'deletedAt' | 'serverRev';
@@ -717,12 +760,7 @@ function withoutSync<T extends Record<SyncFields, unknown>>(row: T): Omit<T, Syn
 
 /* Ingredient catalog */
 
-export const baseIndex = new IngredientIndex(
-  baseIngredients.map((entry) => ({
-    ...entry,
-    names: { de: entry.de, en: entry.en, aliases: entry.aliases },
-  })),
-);
+export { baseIndex };
 
 /**
  * Links ingredient lines to the catalog of the household. Known ingredients come from the built-in

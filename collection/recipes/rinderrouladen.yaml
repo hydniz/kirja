@@ -1,0 +1,179 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [main, savory, german, holiday, guests]
+difficulty: hard
+servings: 4
+times: { prep_min: 30, active_min: 50, passive_min: 120, total_min: 170 }
+
+ingredient_groups:
+  - id: rolls
+    items:
+      - { id: beef, amount: 4 }
+      - { id: salt }
+      - { id: pepper }
+      - { id: mustard, amount: 4, unit: tbsp }
+      - { id: bacon, amount: 8, unit: slice }
+      - { id: onion, amount: 1 }
+      - { id: gherkins, amount: 4 }
+      - { id: fat, amount: 2, unit: tbsp }
+  - id: sauce
+    items:
+      - { id: sauce_onion, amount: 1 }
+      - { id: carrot, amount: 1 }
+      - { id: celeriac, amount: 100, unit: g }
+      - { id: tomato_paste, amount: 1, unit: tbsp }
+      - { id: wine, amount: 250, unit: ml }
+      - { id: stock, amount: 500, unit: ml }
+      - { id: bay_leaf, amount: 1, unit: leaf }
+      - { id: cloves, amount: 2 }
+      - { id: starch, amount: { min: 1, max: 2 }, unit: tsp, optional: true }
+
+steps:
+  - id: vegetables
+    uses: [sauce_onion, carrot, celeriac]
+  - id: fill
+    depends_on: []
+    uses: [beef, salt, pepper, mustard, bacon, onion, gherkins]
+    timers:
+      - { id: fill, minutes: 15, kind: active }
+  - id: sear
+    uses: [fat]
+    timers:
+      - { id: sear, minutes: { min: 8, max: 10 }, kind: active }
+    equipment: [burner]
+  - id: preheat
+    depends_on: []
+    temperature: { value: 160, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: base
+    depends_on: [vegetables, sear]
+    uses: [tomato_paste, wine]
+    timers:
+      - { id: reduce, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: braise
+    depends_on: [base, preheat]
+    uses: [stock, bay_leaf, cloves]
+    timers:
+      - { id: braise, minutes: { min: 90, max: 120 }, kind: passive }
+    temperature: { value: 160, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: sauce
+    uses: [starch]
+    timers:
+      - { id: sauce, minutes: 5, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: serve
+
+texts:
+  de:
+    title: Rinderrouladen
+    description: >-
+      Dünne Scheiben aus der Oberschale, mit Senf, Speck, Zwiebel und Gewürzgurke gefüllt und in
+      Rotwein geschmort, bis sie butterzart sind. Klassisch mit Rotkohl und Kartoffelklößen.
+    notes: >-
+      Rouladen lassen sich gut am Vortag schmoren. In der Soße kühl stellen und langsam wieder
+      erhitzen.
+    ingredients:
+      beef: { name: Rinderrouladen aus der Oberschale, note: je etwa 180 g }
+      salt: Salz
+      pepper: Pfeffer
+      mustard: Senf, mittelscharf
+      bacon: durchwachsener Speck in Scheiben
+      onion: { name: Zwiebel, preparation: in Streifen }
+      gherkins: { name: Gewürzgurken, preparation: längs geviertelt }
+      fat: Butterschmalz
+      sauce_onion: { name: Zwiebel, preparation: gewürfelt }
+      carrot: { name: Karotte, preparation: gewürfelt }
+      celeriac: { name: Knollensellerie, preparation: gewürfelt }
+      tomato_paste: Tomatenmark
+      wine: trockener Rotwein
+      stock: Rinderbrühe
+      bay_leaf: Lorbeerblatt
+      cloves: Gewürznelken
+      starch: { name: Speisestärke, note: zum Binden }
+    groups: { rolls: Rouladen, sauce: Soße }
+    steps:
+      vegetables: Zwiebel, Karotte und Sellerie für die Soße klein würfeln.
+      fill: >-
+        Die Rouladen flach ausbreiten, salzen und pfeffern und dünn mit Senf bestreichen. Mit je
+        zwei Scheiben Speck, Zwiebelstreifen und einem Gurkenstück belegen. Die Seiten einschlagen,
+        fest aufrollen und mit Rouladennadeln oder Küchengarn fixieren.
+      sear: >-
+        Das Butterschmalz in einem Bräter erhitzen und die Rouladen darin rundherum 8-10 Minuten
+        kräftig anbraten. Herausnehmen.
+      preheat: Den Backofen auf 160 °C Ober- und Unterhitze vorheizen.
+      base: >-
+        Das Gemüse im Bratfett anrösten. Tomatenmark kurz mitrösten, mit dem Rotwein ablöschen und
+        5 Minuten einkochen lassen.
+      braise: >-
+        Brühe, Lorbeer und Nelken zugeben, die Rouladen hineinlegen. Zugedeckt im Ofen 90-120
+        Minuten schmoren, bis sie sich leicht mit einer Gabel einstechen lassen. Nach der Hälfte der
+        Zeit wenden.
+      sauce: >-
+        Die Rouladen herausnehmen und warm halten. Lorbeer und Nelken entfernen, die Soße pürieren
+        und 5 Minuten einkochen. Nach Belieben mit angerührter Stärke binden und abschmecken.
+      serve: Nadeln oder Garn entfernen und die Rouladen in der Soße servieren.
+    timers:
+      fill: Rouladen füllen
+      sear: Anbraten
+      reduce: Wein einkochen
+      braise: Schmoren
+      sauce: Soße einkochen
+  en:
+    title: German beef rouladen
+    description: >-
+      Thin slices of beef rolled around mustard, bacon, onion and pickle, then braised in red wine
+      until meltingly tender. Traditionally served with red cabbage and potato dumplings.
+    notes: Rouladen are great braised a day ahead. Chill them in the sauce and reheat gently.
+    ingredients:
+      beef: { name: beef rouladen slices, note: 'about 180 g each, cut from the topside' }
+      salt: salt
+      pepper: black pepper
+      mustard: medium-hot mustard
+      bacon: streaky bacon slices
+      onion: { name: onion, preparation: cut into strips }
+      gherkins: { name: dill pickles, preparation: quartered lengthwise }
+      fat: clarified butter
+      sauce_onion: { name: onion, preparation: diced }
+      carrot: { name: carrot, preparation: diced }
+      celeriac: { name: celeriac, preparation: diced }
+      tomato_paste: tomato paste
+      wine: dry red wine
+      stock: beef stock
+      bay_leaf: bay leaf
+      cloves: whole cloves
+      starch: { name: cornstarch, note: to thicken }
+    groups: { rolls: Rouladen, sauce: Sauce }
+    steps:
+      vegetables: Dice the onion, carrot and celeriac for the sauce.
+      fill: >-
+        Lay the beef slices flat, season with salt and pepper and spread thinly with mustard. Top
+        each with two slices of bacon, onion strips and a piece of pickle. Fold in the sides, roll
+        up tightly and secure with skewers or kitchen string.
+      sear: >-
+        Heat the clarified butter in a casserole and brown the rolls well on all sides for 8-10
+        minutes. Take them out.
+      preheat: Heat the oven to 160 °C, top and bottom heat.
+      base: >-
+        Fry the vegetables in the fat. Stir in the tomato paste for a moment, then pour in the wine
+        and let it reduce for 5 minutes.
+      braise: >-
+        Add the stock, bay leaf and cloves and put the rolls back in. Cover and braise in the oven
+        for 90-120 minutes until a fork slides in easily. Turn them halfway through.
+      sauce: >-
+        Lift out the rolls and keep them warm. Remove the bay leaf and cloves, blend the sauce and
+        reduce for 5 minutes. Thicken with a little cornstarch mixed with water if you like, then
+        season.
+      serve: Remove the skewers or string and serve the rolls in the sauce.
+    timers:
+      fill: Fill rolls
+      sear: Brown rolls
+      reduce: Reduce wine
+      braise: Braise
+      sauce: Reduce sauce

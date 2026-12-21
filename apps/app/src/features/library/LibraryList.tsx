@@ -26,6 +26,7 @@ import { FilterSheet } from './FilterSheet';
 import { useLibrary } from './LibraryProvider';
 import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
 import { RecipeRow } from './RecipeRow';
+import { isWritable } from './use-libraries';
 
 const FAVORITES = 3;
 
@@ -34,7 +35,9 @@ export function LibraryList() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
-  const { recipes, library, inLibrary, selection, setSelection } = useLibrary();
+  const { recipes, library, libraries, inLibrary, selection, setSelection } = useLibrary();
+  // Everything in the collection arrived at once, "new" would mark all of it.
+  const shared = new Set(libraries.filter((item) => !isWritable(item)).map((item) => item.id));
 
   function toggle(id: string) {
     const next = new Set(selection);
@@ -49,6 +52,7 @@ export function LibraryList() {
         renderItem={({ item }) => (
           <RecipeRow
             recipe={item}
+            canBeNew={!shared.has(item.libraryId)}
             isOpen={item.id === openId}
             selected={selection?.has(item.id)}
             onPress={() => (selection ? toggle(item.id) : router.push(`/recipe/${item.id}`))}

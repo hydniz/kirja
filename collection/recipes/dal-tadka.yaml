@@ -1,0 +1,230 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [main, savory, indian, stew, weeknight, meal_prep]
+difficulty: medium
+servings: 4
+times: { prep_min: 15, active_min: 30, passive_min: 30, total_min: 60 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - id: dal
+    items:
+      - { id: lentils, amount: 250, unit: g }
+      - { id: water, amount: 1, unit: l }
+      - { id: turmeric, amount: 0.5, unit: tsp }
+      - { id: salt, amount: 1, unit: tsp }
+  - id: tadka
+    items:
+      - { id: ghee, amount: 2, unit: tbsp }
+      - { id: cumin, amount: 1, unit: tsp }
+      - { id: onion, amount: 1 }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: ginger, amount: 2, unit: cm }
+      - { id: chili, amount: { min: 1, max: 2 }, optional: true }
+      - { id: tomatoes, amount: 2 }
+      - { id: chili_powder, amount: 0.5, unit: tsp }
+      - { id: garam_masala, amount: 1, unit: tsp }
+      - { id: lemon, amount: 1, unit: tbsp }
+      - { id: coriander }
+  - id: rice
+    items:
+      - { id: basmati, amount: 250, unit: g }
+      - { id: rice_ghee, amount: 1, unit: tbsp }
+      - { id: rice_cumin, amount: 1, unit: tsp }
+      - { id: rice_water, amount: 450, unit: ml }
+      - { id: rice_salt, amount: 0.5, unit: tsp }
+
+steps:
+  - id: rinse
+    uses: [lentils, basmati]
+  - id: soak
+    timers:
+      - { id: soak, minutes: 20, kind: passive }
+  - id: dal
+    depends_on: [rinse]
+    uses: [lentils, water, turmeric]
+    timers:
+      - { id: dal, minutes: { min: 30, max: 40 }, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: rice
+    depends_on: [soak]
+    uses: [basmati, rice_ghee, rice_cumin, rice_water, rice_salt]
+    timers:
+      - { id: rice, minutes: 12, kind: passive }
+      - { id: rice_rest, minutes: 5, kind: passive }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: tadka
+    depends_on: [rinse]
+    uses: [ghee, cumin, onion, garlic, ginger, chili]
+    timers:
+      - { id: onion, minutes: { min: 6, max: 8 }, kind: active }
+    equipment: [burner]
+  - id: tomatoes
+    uses: [tomatoes, chili_powder, garam_masala]
+    timers:
+      - { id: tomatoes, minutes: 5, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: combine
+    depends_on: [dal, tomatoes]
+    uses: [salt, lemon]
+    timers:
+      - { id: combine, minutes: 5, kind: passive }
+    equipment: [burner]
+  - id: serve
+    depends_on: [combine, rice]
+    uses: [coriander]
+
+texts:
+  de:
+    title: Dal Tadka mit Kreuzkümmelreis
+    description: >-
+      Cremige gelbe Linsen, über die zum Schluss in Ghee geröstete Gewürze, Zwiebeln und Tomaten
+      kommen. Dazu duftender Basmatireis mit Kreuzkümmel.
+    notes: Dal schmeckt am nächsten Tag noch besser. Beim Aufwärmen etwas Wasser zugeben.
+    ingredients:
+      lentils: { name: gelbe Linsen, note: Toor Dal oder Mung Dal }
+      water: Wasser
+      turmeric: Kurkuma
+      salt: Salz
+      ghee: Ghee
+      cumin: Kreuzkümmelsamen
+      onion: { name: Zwiebel, preparation: fein gehackt }
+      garlic: { name: Knoblauch, preparation: fein gehackt }
+      ginger: { name: Ingwer, preparation: gerieben }
+      chili: { name: grüne Chilis, preparation: fein gehackt }
+      tomatoes: { name: Tomaten, preparation: gewürfelt }
+      chili_powder: Chilipulver, mild
+      garam_masala: Garam Masala
+      lemon: Zitronensaft
+      coriander: { name: Koriandergrün, note: zum Servieren }
+      basmati: Basmatireis
+      rice_ghee: Ghee
+      rice_cumin: Kreuzkümmelsamen
+      rice_water: Wasser
+      rice_salt: Salz
+    groups: { dal: Dal, tadka: Tadka, rice: Reis }
+    steps:
+      rinse: Linsen und Reis getrennt in Sieben waschen, bis das Wasser klar bleibt.
+      soak: Den Reis 20 Minuten in kaltem Wasser einweichen.
+      dal: >-
+        Die Linsen mit Wasser und Kurkuma aufkochen, den Schaum abschöpfen. Halb zugedeckt 30-40
+        Minuten köcheln lassen, bis sie zerfallen. Ab und zu umrühren.
+      rice: >-
+        Den Reis abgießen. Ghee in einem Topf erhitzen, den Kreuzkümmel darin 30 Sekunden rösten.
+        Reis, Wasser und Salz zugeben und aufkochen. Zugedeckt bei kleinster Hitze 12 Minuten garen,
+        dann vom Herd nehmen und 5 Minuten ruhen lassen.
+      tadka: >-
+        Ghee in einer Pfanne erhitzen und den Kreuzkümmel darin rösten, bis er knistert. Die Zwiebel
+        6-8 Minuten goldbraun braten. Knoblauch, Ingwer und Chili zugeben und kurz mitbraten.
+      tomatoes: >-
+        Tomaten, Chilipulver und Garam Masala unterrühren und 5 Minuten braten, bis die Tomaten
+        zerfallen.
+      combine: >-
+        Die Tadka in das Dal rühren und alles 5 Minuten köcheln lassen. Mit Salz und Zitronensaft
+        abschmecken. Ist es zu dick, etwas Wasser zugeben.
+      serve: Mit Koriandergrün bestreuen und mit dem Reis servieren.
+    timers:
+      soak: Reis einweichen
+      dal: Linsen köcheln
+      rice: Reis garen
+      rice_rest: Reis ruhen
+      onion: Zwiebel braten
+      tomatoes: Tomaten braten
+      combine: Dal köcheln
+  en:
+    title: Dal tadka with cumin rice
+    description: >-
+      Creamy yellow lentils finished with spices, onion and tomato sizzled in ghee. Served with
+      fragrant cumin basmati rice.
+    notes: Dal tastes even better the next day. Add a splash of water when reheating.
+    ingredients:
+      lentils: { name: yellow lentils, note: toor dal or moong dal }
+      water: water
+      turmeric: ground turmeric
+      salt: salt
+      ghee: ghee
+      cumin: cumin seeds
+      onion: { name: onion, preparation: finely chopped }
+      garlic: { name: garlic, preparation: finely chopped }
+      ginger: { name: ginger, preparation: grated }
+      chili: { name: green chilies, preparation: finely chopped }
+      tomatoes: { name: tomatoes, preparation: diced }
+      chili_powder: mild chili powder
+      garam_masala: garam masala
+      lemon: lemon juice
+      coriander: { name: fresh coriander, note: to serve }
+      basmati: basmati rice
+      rice_ghee: ghee
+      rice_cumin: cumin seeds
+      rice_water: water
+      rice_salt: salt
+    groups: { dal: Dal, tadka: Tadka, rice: Rice }
+    steps:
+      rinse: Rinse the lentils and the rice in separate sieves until the water runs clear.
+      soak: Soak the rice in cold water for 20 minutes.
+      dal: >-
+        Bring the lentils to the boil with the water and turmeric and skim off the foam. Simmer
+        partly covered for 30-40 minutes until they fall apart, stirring now and then.
+      rice: >-
+        Drain the rice. Heat the ghee in a saucepan and toast the cumin for 30 seconds. Add the
+        rice, water and salt and bring to the boil. Cover and cook over the lowest heat for 12
+        minutes, then take off the heat and rest for 5 minutes.
+      tadka: >-
+        Heat the ghee in a frying pan and fry the cumin until it crackles. Cook the onion for 6-8
+        minutes until golden. Add the garlic, ginger and chili and fry briefly.
+      tomatoes: >-
+        Stir in the tomatoes, chili powder and garam masala and cook for 5 minutes until the
+        tomatoes break down.
+      combine: >-
+        Stir the tadka into the dal and simmer for 5 minutes. Season with salt and lemon juice. Add
+        a little water if it is too thick.
+      serve: Sprinkle with coriander and serve with the rice.
+    timers:
+      soak: Soak rice
+      dal: Simmer lentils
+      rice: Cook rice
+      rice_rest: Rest rice
+      onion: Fry onion
+      tomatoes: Cook tomatoes
+      combine: Simmer dal
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free]
+    texts:
+      de:
+        name: Vegan
+        description: Mit Öl statt Ghee.
+        ingredients:
+          ghee: neutrales Pflanzenöl
+          rice_ghee: neutrales Pflanzenöl
+        steps:
+          rice: >-
+            Den Reis abgießen. Öl in einem Topf erhitzen, den Kreuzkümmel darin 30 Sekunden rösten.
+            Reis, Wasser und Salz zugeben und aufkochen. Zugedeckt bei kleinster Hitze 12 Minuten
+            garen, dann vom Herd nehmen und 5 Minuten ruhen lassen.
+          tadka: >-
+            Öl in einer Pfanne erhitzen und den Kreuzkümmel darin rösten, bis er knistert. Die
+            Zwiebel 6-8 Minuten goldbraun braten. Knoblauch, Ingwer und Chili zugeben und kurz
+            mitbraten.
+      en:
+        name: Vegan
+        description: Made with oil instead of ghee.
+        ingredients:
+          ghee: neutral vegetable oil
+          rice_ghee: neutral vegetable oil
+        steps:
+          rice: >-
+            Drain the rice. Heat the oil in a saucepan and toast the cumin for 30 seconds. Add the
+            rice, water and salt and bring to the boil. Cover and cook over the lowest heat for 12
+            minutes, then take off the heat and rest for 5 minutes.
+          tadka: >-
+            Heat the oil in a frying pan and fry the cumin until it crackles. Cook the onion for 6-8
+            minutes until golden. Add the garlic, ginger and chili and fry briefly.

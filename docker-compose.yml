@@ -15,6 +15,8 @@ services:
       REGISTRATION_MODE: ${REGISTRATION_MODE:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
+      COLLECTIONS_ENABLED: ${COLLECTIONS_ENABLED:-}
+      COLLECTION_PATHS: ${COLLECTION_PATHS:-}
     volumes:
       - media:/data/media
     depends_on:

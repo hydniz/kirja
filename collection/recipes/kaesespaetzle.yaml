@@ -1,0 +1,159 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [main, savory, german, alpine]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 40, passive_min: 20, total_min: 70 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: spaetzle
+    items:
+      - { id: flour, amount: 400, unit: g }
+      - { id: eggs, amount: 4 }
+      - { id: water, amount: { min: 100, max: 150 }, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: cooking_salt }
+  - id: topping
+    items:
+      - { id: cheese, amount: 250, unit: g }
+      - { id: onions, amount: 3 }
+      - { id: butter, amount: 40, unit: g }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: pepper }
+      - { id: chives, amount: 0.5, unit: bunch, optional: true }
+
+steps:
+  - id: dough
+    uses: [flour, eggs, water, salt]
+    timers:
+      - { id: beat, minutes: 5, kind: active }
+  - id: rest
+    timers:
+      - { id: rest, minutes: { min: 15, max: 30 }, kind: passive }
+  - id: onions
+    depends_on: []
+    uses: [onions, butter]
+    timers:
+      - { id: fry, minutes: { min: 15, max: 20 }, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: water
+    depends_on: []
+    uses: [cooking_salt]
+    equipment: [burner]
+  - id: preheat
+    depends_on: []
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: cook
+    depends_on: [rest, water]
+    timers:
+      - { id: float, minutes: { min: 1, max: 2 }, kind: active }
+    equipment: [burner]
+  - id: layer
+    uses: [cheese, nutmeg, pepper]
+    can_hold_min: 15
+  - id: bake
+    depends_on: [layer, preheat]
+    timers:
+      - { id: bake, minutes: 10, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: serve
+    depends_on: [bake, onions]
+    uses: [chives]
+
+texts:
+  de:
+    title: Käsespätzle
+    description: >-
+      Hausgemachte Spätzle, im Ofen mit würzigem Bergkäse überbacken und mit goldbraunen Röstzwiebeln
+      serviert. Dazu passt ein grüner Salat.
+    groups: { spaetzle: Spätzle, topping: Käse und Zwiebeln }
+    ingredients:
+      flour: { name: Weizenmehl, note: Type 405 oder Spätzlemehl }
+      eggs: Eier
+      water: Wasser
+      salt: Salz
+      cooking_salt: { name: Salz, note: für das Kochwasser }
+      cheese: { name: Bergkäse, preparation: gerieben, note: oder halb Emmentaler }
+      onions: { name: Zwiebeln, preparation: in feinen Ringen }
+      butter: Butter
+      nutmeg: Muskatnuss
+      pepper: Pfeffer
+      chives: { name: Schnittlauch, preparation: in Röllchen }
+    steps:
+      dough: >-
+        Mehl, Eier, Salz und 100 ml Wasser in einer Schüssel mit einem Kochlöffel 5 Minuten kräftig
+        schlagen, bis der Teig Blasen wirft. Er soll zäh vom Löffel reißen. Ist er zu fest, noch
+        etwas Wasser zugeben.
+      rest: Den Teig zugedeckt 15-30 Minuten ruhen lassen.
+      onions: >-
+        Inzwischen die Butter in einer Pfanne zerlassen. Die Zwiebeln darin bei mittlerer Hitze
+        15-20 Minuten goldbraun braten, dabei ab und zu wenden.
+      water: In einem großen Topf reichlich Wasser aufkochen und kräftig salzen.
+      preheat: Den Backofen auf 180 °C Umluft vorheizen. Eine Auflaufform bereitstellen.
+      cook: >-
+        Den Teig portionsweise durch die Spätzlepresse oder vom Brett ins siedende Wasser schaben.
+        Sobald die Spätzle oben schwimmen, noch 1-2 Minuten ziehen lassen und mit einer
+        Schaumkelle herausheben.
+      layer: >-
+        Spätzle und Käse abwechselnd in die Form schichten, jede Lage mit Pfeffer und etwas
+        Muskatnuss würzen. Mit Käse abschließen.
+      bake: Im Ofen 10 Minuten backen, bis der Käse geschmolzen ist.
+      serve: Die Röstzwiebeln darauf verteilen und mit Schnittlauch bestreut servieren.
+    timers:
+      beat: Teig schlagen
+      rest: Teig ruhen
+      fry: Zwiebeln braten
+      float: Spätzle ziehen
+      bake: Überbacken
+  en:
+    title: Käsespätzle
+    description: >-
+      Homemade Swabian egg noodles layered with nutty mountain cheese, baked until melted and topped
+      with crisp golden onions. Serve with a green salad.
+    groups: { spaetzle: Spätzle, topping: Cheese and onions }
+    ingredients:
+      flour: { name: plain flour, note: or spätzle flour }
+      eggs: eggs
+      water: water
+      salt: salt
+      cooking_salt: { name: salt, note: for the cooking water }
+      cheese: { name: mountain cheese, preparation: grated, note: such as Bergkäse or Gruyère }
+      onions: { name: onions, preparation: thinly sliced into rings }
+      butter: butter
+      nutmeg: nutmeg
+      pepper: black pepper
+      chives: { name: chives, preparation: finely chopped }
+    steps:
+      dough: >-
+        Beat the flour, eggs, salt and 100 ml water in a bowl with a wooden spoon for 5 minutes
+        until the batter is full of bubbles. It should be thick and tear off the spoon. Add a little
+        more water if it is too stiff.
+      rest: Cover and let the batter rest for 15-30 minutes.
+      onions: >-
+        Meanwhile, melt the butter in a frying pan. Cook the onions over medium heat for 15-20
+        minutes until deep golden, turning now and then.
+      water: Bring a large pot of water to the boil and salt it well.
+      preheat: Heat the oven to 180 °C fan. Get a baking dish ready.
+      cook: >-
+        Press the batter in batches through a spätzle maker or scrape it off a board into the
+        simmering water. Once the spätzle float, give them 1-2 more minutes, then lift them out with
+        a slotted spoon.
+      layer: >-
+        Layer the spätzle and cheese in the dish, seasoning each layer with pepper and a little
+        nutmeg. Finish with cheese.
+      bake: Bake for 10 minutes until the cheese has melted.
+      serve: Scatter the onions over the top, sprinkle with chives and serve.
+    timers:
+      beat: Beat batter
+      rest: Rest batter
+      fry: Fry onions
+      float: Simmer spätzle
+      bake: Bake

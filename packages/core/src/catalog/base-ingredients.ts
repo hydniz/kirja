@@ -1,3 +1,4 @@
+import { IngredientIndex } from './match';
 import type { IngredientFlag, Unit } from '@kirja/contracts';
 
 /** Aisles in the order of a typical store. Stores can sort them differently. */
@@ -297,6 +298,7 @@ pearl_sugar|Hagelzucker|Pearl sugar|c|0.8||g|nibbed sugar
 jam_sugar|Gelierzucker|Jam sugar|c|0.85||g|
 vanilla|Vanilleschote|Vanilla pod|||3||Vanille, Vanilleextrakt, vanilla extract, vanilla, vanilla bean, vanilla essence, Vanillemark
 baking_powder|Backpulver|Baking powder||0.9|16|pack|Weinsteinbackpulver
+locust_bean_gum|Johannisbrotkernmehl|Locust bean gum||0.6|||Carubin, carob gum
 baking_soda|Natron|Baking soda||0.9||tsp|bicarbonate of soda, Natronpulver, Haushaltsnatron, bicarbonate
 dry_yeast|Trockenhefe|Dried yeast||0.65|7|pack|dry yeast, instant yeast, active dry yeast, fast-action yeast
 cornstarch|Speisestärke|Cornflour|c|0.55||g|Maisstärke, Stärke, Kartoffelstärke, cornstarch, potato starch, corn starch
@@ -401,7 +403,7 @@ tortilla_chips|Tortillachips|Tortilla chips|c|||g|Nachos, nachos
 biscuit|Butterkekse|Biscuits|gcad||5|g|Kekse, Spekulatius, graham crackers, digestive biscuits`,
   frozen: `
 frozen_peas|Erbsen|Peas|c|0.6||g|TK-Erbsen, tiefgekühlte Erbsen, frozen peas, garden peas
-frozen_berries|Beerenmischung|Mixed berries|||||gemischte Beeren, TK-Beeren, frozen berries
+frozen_berries|Beerenmischung|Mixed berries|||||Beeren, rote Beeren, gemischte Beeren, TK-Beeren, berries, red berries, mixed berries, frozen berries
 ice_cream|Vanilleeis|Vanilla ice cream|adlc|0.55||g|Eis, ice cream
 ice_cubes|Eiswürfel|Ice cubes|||20||Crushed Ice, crushed ice, ice`,
   drinks: `
@@ -459,3 +461,11 @@ function readTable(): BaseIngredient[] {
   );
 }
 export const baseIngredients: readonly BaseIngredient[] = readTable();
+
+/** Finds built-in entries by name, for diet checks before a household has its own catalog. */
+export const baseIndex = new IngredientIndex(
+  baseIngredients.map((entry) => ({
+    ...entry,
+    names: { de: entry.de, en: entry.en, aliases: entry.aliases },
+  })),
+);

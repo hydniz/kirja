@@ -25,6 +25,8 @@ export function OriginTag({ origin, onPress }: { origin: Origin; onPress?: () =>
 
 interface RecipeRowProps {
   recipe: RecipeSummary;
+  /** False for recipes that were not added by anyone the reader knows. */
+  canBeNew: boolean;
   /** The recipe shown next to the list. */
   isOpen: boolean;
   /** Undefined while nothing can be chosen. */
@@ -33,12 +35,19 @@ interface RecipeRowProps {
   onLongPress: () => void;
 }
 
-export function RecipeRow({ recipe, isOpen, selected, onPress, onLongPress }: RecipeRowProps) {
+export function RecipeRow({
+  recipe,
+  canBeNew,
+  isOpen,
+  selected,
+  onPress,
+  onLongPress,
+}: RecipeRowProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const now = useNow(60 * 60 * 1000);
   const { totalMin, variantCount, lastCookedAt, rating } = recipe;
-  const isNew = lastCookedAt === null && now - recipe.createdAt < NEW_FOR;
+  const isNew = canBeNew && lastCookedAt === null && now - recipe.createdAt < NEW_FOR;
   return (
     <Pressable
       role={selected === undefined ? 'link' : 'checkbox'}

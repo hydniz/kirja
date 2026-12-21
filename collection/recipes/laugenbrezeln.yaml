@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [snack, breakfast, savory, baking, german]
+difficulty: hard
+servings: 8
+times: { prep_min: 30, active_min: 60, passive_min: 780, total_min: 870 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 500, unit: g }
+      - { id: water, amount: { min: 270, max: 290 }, unit: ml }
+      - { id: yeast, amount: 10, unit: g }
+      - { id: salt, amount: 10, unit: g }
+      - { id: butter, amount: 20, unit: g }
+      - { id: malt, amount: 1, unit: tsp, optional: true }
+  - id: lye
+    items:
+      - { id: lye_water, amount: 1, unit: l }
+      - { id: lye, amount: 40, unit: g }
+      - { id: pretzel_salt }
+
+steps:
+  - id: knead
+    uses: [flour, water, yeast, salt, butter, malt]
+    timers:
+      - { id: knead, minutes: { min: 8, max: 10 }, kind: active }
+    equipment: [mixer]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 30, kind: passive }
+  - id: shape
+    timers:
+      - { id: shape, minutes: 20, kind: active }
+  - id: chill
+    timers:
+      - { id: chill, minutes: { min: 720, max: 960 }, kind: passive }
+    equipment: [fridge]
+  - id: preheat
+    depends_on: [chill]
+    temperature: { value: 220, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: lye
+    depends_on: [chill]
+    uses: [lye_water, lye]
+  - id: dip
+    depends_on: [lye]
+    uses: [pretzel_salt]
+  - id: bake
+    depends_on: [dip, preheat]
+    timers:
+      - { id: bake, minutes: { min: 15, max: 18 }, kind: passive }
+    temperature: { value: 220, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+
+texts:
+  de:
+    title: Laugenbrezeln
+    description: >-
+      Schwäbische Brezeln mit dünnen, knusprigen Ärmchen und einem weichen, aufgesprengten Bauch.
+      Der Teig ruht über Nacht im Kühlschrank, am Morgen geht es in die Lauge und in den Ofen.
+    yield: Brezeln
+    notes: >-
+      Natronlauge ist ätzend. Handschuhe und Schutzbrille tragen, nur Gefäße aus Edelstahl, Glas
+      oder Kunststoff verwenden und kein Aluminium. Die Perlen immer ins Wasser geben, nie
+      umgekehrt. Wer keine Lauge möchte, kocht 1 l Wasser mit 3 EL Natron auf und taucht die
+      Brezeln 30 Sekunden hinein. Sie werden dann heller und weniger typisch.
+    ingredients:
+      flour: Weizenmehl Type 550
+      water: { name: Wasser, preparation: kalt }
+      yeast: frische Hefe
+      salt: Salz
+      butter: { name: Butter, preparation: weich }
+      malt: Backmalz
+      lye_water: { name: Wasser, preparation: kalt }
+      lye: { name: Natronlauge-Perlen, note: für 4-prozentige Lauge }
+      pretzel_salt: Brezelsalz
+    groups: { dough: Teig, lye: Lauge }
+    steps:
+      knead: >-
+        Alle Zutaten für den Teig 8-10 Minuten zu einem festen, glatten Teig kneten. Er soll sich
+        trocken anfühlen und nicht kleben.
+      rest: Zugedeckt 30 Minuten ruhen lassen.
+      shape: >-
+        In 8 Stücke von etwa 100 g teilen. Jedes zu einem 60 cm langen Strang rollen, der in der
+        Mitte dick und zu den Enden hin dünn ist. Die Enden zweimal umeinanderschlingen und auf den
+        Bauch legen.
+      chill: >-
+        Die Brezeln auf ein mit Backpapier belegtes Brett setzen und offen über Nacht 12-16 Stunden
+        in den Kühlschrank stellen. So bildet sich eine Haut.
+      preheat: Den Backofen auf 220 °C Ober- und Unterhitze vorheizen. Zwei Bleche mit Backpapier belegen.
+      lye: Mit Handschuhen und Schutzbrille die Laugenperlen in das kalte Wasser einrühren, bis sie gelöst sind.
+      dip: >-
+        Die kalten Brezeln einzeln für etwa 10 Sekunden in die Lauge tauchen, abtropfen lassen und
+        auf die Bleche legen. Mit Brezelsalz bestreuen und den Bauch mit einem scharfen Messer
+        waagerecht einschneiden.
+      bake: Nacheinander 15-18 Minuten backen, bis sie tief kastanienbraun sind.
+    timers:
+      knead: Teig kneten
+      rest: Teig ruhen
+      shape: Brezeln formen
+      chill: Über Nacht kühlen
+      bake: Brezeln backen
+  en:
+    title: Lye pretzels
+    description: >-
+      Swabian pretzels with thin crisp arms and a soft belly that bursts open in the oven. The
+      shaped dough rests overnight in the fridge, then gets its lye bath and goes straight into the
+      oven.
+    yield: pretzels
+    notes: >-
+      Lye is caustic. Wear gloves and goggles, use only stainless steel, glass or plastic and never
+      aluminum. Always add the pearls to the water, never the other way round. Without lye, boil 1 l
+      water with 3 tablespoons baking soda and dip the pretzels for 30 seconds. They come out paler
+      and less authentic.
+    ingredients:
+      flour: strong white flour
+      water: { name: water, preparation: cold }
+      yeast: fresh yeast
+      salt: salt
+      butter: { name: butter, preparation: softened }
+      malt: diastatic malt powder
+      lye_water: { name: water, preparation: cold }
+      lye: { name: food grade lye pearls, note: for a 4 percent solution }
+      pretzel_salt: pretzel salt
+    groups: { dough: Dough, lye: Lye bath }
+    steps:
+      knead: >-
+        Knead all the dough ingredients for 8-10 minutes into a firm, smooth dough. It should feel
+        dry and not stick.
+      rest: Cover and rest for 30 minutes.
+      shape: >-
+        Divide into 8 pieces of about 100 g. Roll each into a 60 cm rope that is thick in the middle
+        and thin at the ends. Twist the ends around each other twice and press them onto the belly.
+      chill: >-
+        Set the pretzels on a board lined with parchment and leave them uncovered in the fridge
+        overnight for 12-16 hours so they form a skin.
+      preheat: Heat the oven to 220 °C, top and bottom heat. Line two baking sheets with parchment.
+      lye: Wearing gloves and goggles, stir the lye pearls into the cold water until dissolved.
+      dip: >-
+        Dip the cold pretzels one at a time into the lye for about 10 seconds, let them drip and
+        lay them on the sheets. Sprinkle with pretzel salt and slash the belly horizontally with a
+        sharp knife.
+      bake: Bake one sheet at a time for 15-18 minutes until deep chestnut brown.
+    timers:
+      knead: Knead dough
+      rest: Rest dough
+      shape: Shape pretzels
+      chill: Chill overnight
+      bake: Bake pretzels

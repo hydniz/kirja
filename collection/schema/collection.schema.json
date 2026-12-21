@@ -1,0 +1,22 @@
+{
+  "title": "Kirja collection",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "key": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Stable key, never change it"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Name of the library in the app"
+    }
+  },
+  "required": ["key", "name"],
+  "additionalProperties": false
+}

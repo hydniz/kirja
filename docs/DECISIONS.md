@@ -8,6 +8,12 @@ One entry per decision: context, decision, alternatives. Newest at the bottom.
 - **Planning a private recipe shows only its title.** Other household members see title, servings and the shopping items, not the recipe. The plan entry offers to copy it into the household library.
 - **Three verdict buttons.** Heart, thumbs up, thumbs down, as in the design draft. A taster who ate along without a verdict counts as neutral.
 - **Pantry from photos (added by the owner, part of M5).** Photos of the fridge, freezer or cupboard are recognized by AI and shown in a review list before anything changes. At the top the person chooses to add to the pantry or to replace it. Replacing only affects the place that was photographed (fridge, freezer or cupboard), everything elsewhere stays. For every recognized item that is already in the pantry the person chooses per line between replacing the amount (preselected, the photo shows what is there now) and adding to it. Items not in the pantry yet are added. Nothing is written before the person confirms the list.
+- **Where a recipe comes from (added by the owner).** The editor gets an optional field for the source of a recipe, for example "Oma" or a book. The library can be filtered by it, so that all recipes from Oma are one tap away.
+- **Working time and waiting time (added by the owner).** The recipe page shows the time someone is busy apart from the time the dish only waits, for example while a dough rises. Steps already know whether a timer is active or passive.
+- **Swipe gestures (added by the owner).** In the recipe list a swipe opens quick actions. In the shopping list (M5) swiping right checks an item off and swiping left removes it, with undo. Galleries and cook mode steps are swiped anyway.
+- **Setup assistant (added by the owner, M8).** A setup script asks for the few values a server needs, writes `.env` with generated secrets and starts Docker. After the first sign-in an assistant in the app leads the owner through server name, registration, household, invites with a QR code for the phone apps and AI.
+- **One compose file stays the way to run Kirja.** The owner checks in M8 that it starts from the published image without building.
+- **Updates are announced, not installed.** When the admin turns it on, the admin page checks GitHub for new releases and shows what changed with the command to update. Kirja never installs anything by itself.
 
 ## Licenses
 
@@ -113,9 +119,30 @@ The local database announces new changes separately from the outbox, which also 
 
 `pnpm seed:demo` and the browser tests run the data layer of the app in Node, against the public API. The demo pictures are drawn with SVG and turned into photos with sharp, so they belong to nobody else.
 
+## Collection files are YAML with the structure once and texts per language
+
+Amounts, steps, timers and temperatures are written once, the texts once per language and refer to them by short ids. Adding a language then never touches an amount, and the ids give versions stable lines to compare. Variants list only what they change. The JSON Schema is generated from the zod schema in `packages/contracts`, so the importer, `collection:validate` and editors agree.
+
+## The collection is imported at every start
+
+The server compares a SHA-256 of every file with the last import, kept in the server-only table `collection_files`, together with the ids of the variants. A changed file adds versions with a structured diff, a removed file archives its recipe, and a file that cannot be read leaves its recipe as it was. Comparing the content instead of the hash would turn every formatting change of a file into a check of all fields, the hash is enough because unchanged content then adds no version.
+
+## Diets of collection recipes are checked in every language
+
+The ingredient catalog knows German and English names. `collection:validate` checks the diets of a variant against the names in all languages of the file, so a recipe written in Finnish is checked too.
+
+## Changing a collection recipe makes the copy when saving
+
+Editing a collection recipe opens the editor right away and copies the recipe into the default library only when something is saved. Leaving the editor leaves nothing behind. A new variant is created in a copy at once, because it is saved immediately.
+
+## collection:stats joins CI with the full collection
+
+The stats command fails while targets of the full collection are missed, which is true for the starter set. CI runs it from M9 on, `collection:validate` runs from now on.
+
 ## Packages
 
 - `blurhash`: short preview of photos while they load, rendered by expo-image.
 - `expo-build-properties`: the only way to allow http on Android without editing generated files.
 - `@electric-sql/pglite`: Postgres inside of tests, no container needed.
 - `expo-sharing`: share a recipe as a Markdown file on phones. Browsers download it.
+- `yaml`: reads collection files on the server and in the scripts. It reports duplicate keys, which JSON parsers of YAML subsets do not.

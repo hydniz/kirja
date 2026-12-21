@@ -15,7 +15,10 @@ interface VariantSheetProps {
   variant: RecipeVariant | null;
   versionId: string;
   isDefault: boolean;
-  onCreated?: (variantId: string, versionId: string) => void;
+  /** Set for recipes of the collection: the variant goes into an own copy. */
+  ownCopy?: () => Promise<{ recipeId: string; versionId: string }>;
+  /** `recipeId` is set when the variant went into a copy. */
+  onCreated?: (created: { recipeId: string | null; variantId: string; versionId: string }) => void;
   onDeleted?: () => void;
 }
 
@@ -38,6 +41,7 @@ function VariantForm({
   variant,
   versionId,
   isDefault,
+  ownCopy,
   onCreated,
   onDeleted,
 }: Omit<VariantSheetProps, 'open'>) {
@@ -71,9 +75,10 @@ function VariantForm({
       excludedIngredients: excluded,
     };
     if (!variant) {
-      const created = await createVariant(db, author, versionId, values);
+      const copy = ownCopy ? await ownCopy() : null;
+      const created = await createVariant(db, author, copy?.versionId ?? versionId, values);
       onClose();
-      onCreated?.(created.variantId, created.versionId);
+      onCreated?.({ ...created, recipeId: copy?.recipeId ?? null });
       return;
     }
     await db.write((tx) => tx.update('recipeVariants', variant.id, values));

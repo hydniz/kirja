@@ -24,6 +24,10 @@ The browser version needs HTTPS or `localhost`. Browsers disable the local datab
 
 Nothing in Kirja needs a public address. Give the server a name inside your VPN, set it as `PUBLIC_URL`, and use a certificate your devices trust.
 
+## Recipe collection
+
+At every start the server reads the collection in the image and shows it to every user as a read-only library. `COLLECTION_PATHS` adds own collections, each a folder with a `collection.yaml` (see `collection/README.md`). Mount the folder into the container and list its path. `COLLECTIONS_ENABLED=false` turns the import off, recipes imported before stay.
+
 ## Backups
 
 Two things belong in a backup: the database and the photos.

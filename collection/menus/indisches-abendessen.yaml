@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+serve_at: '19:30'
+servings: 6
+courses:
+  - recipe: chicken-biryani
+  - recipe: dal-tadka
+    variant: vegan
+texts:
+  de:
+    title: Indisches Abendessen
+    description: Biryani für alle, dazu ein veganes Dal, das auch allein satt macht.
+  en:
+    title: Indian dinner
+    description: Biryani for everyone, with a vegan dal that is a meal on its own.

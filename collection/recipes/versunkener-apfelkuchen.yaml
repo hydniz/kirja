@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [dessert, sweet, baking, german, guests]
+difficulty: medium
+servings: 12
+times: { prep_min: 25, active_min: 25, passive_min: 70, total_min: 95 }
+pan: { shape: round, diameter_cm: 26 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: batter
+    items:
+      - { id: butter, amount: 150, unit: g }
+      - { id: sugar, amount: 150, unit: g }
+      - { id: vanilla_sugar, amount: 1, unit: pack }
+      - { id: salt, amount: 1, unit: pinch }
+      - { id: eggs, amount: 3 }
+      - { id: flour, amount: 250, unit: g }
+      - { id: baking_powder, amount: 2, unit: tsp }
+      - { id: milk, amount: { min: 2, max: 4 }, unit: tbsp }
+  - id: topping
+    items:
+      - { id: apples, amount: { min: 4, max: 5 } }
+      - { id: lemon, amount: 1, unit: tbsp }
+      - { id: jam, amount: 2, unit: tbsp, optional: true }
+      - { id: icing_sugar }
+
+steps:
+  - id: preheat
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: apples
+    depends_on: []
+    uses: [apples, lemon]
+    can_hold_min: 30
+  - id: cream
+    depends_on: []
+    uses: [butter, sugar, vanilla_sugar, salt]
+    timers:
+      - { id: cream, minutes: { min: 3, max: 4 }, kind: active }
+    equipment: [mixer]
+  - id: eggs
+    uses: [eggs]
+    equipment: [mixer]
+  - id: flour
+    uses: [flour, baking_powder, milk]
+  - id: fill
+    depends_on: [flour, apples, preheat]
+  - id: bake
+    timers:
+      - { id: bake, minutes: { min: 40, max: 45 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: glaze
+    uses: [jam]
+  - id: cool
+    uses: [icing_sugar]
+    timers:
+      - { id: cool, minutes: 10, kind: passive }
+
+texts:
+  de:
+    title: Versunkener Apfelkuchen
+    description: >-
+      Saftiger Rührteig, in den die Äpfel beim Backen langsam einsinken. Ein Kuchen für jeden
+      Sonntag, besonders gut mit einem Klecks Sahne.
+    ingredients:
+      butter: { name: Butter, preparation: weich }
+      sugar: Zucker
+      vanilla_sugar: Vanillezucker
+      salt: Salz
+      eggs: Eier
+      flour: Weizenmehl Type 405
+      baking_powder: Backpulver
+      milk: Milch
+      apples: { name: säuerliche Äpfel, note: zum Beispiel Boskop oder Elstar }
+      lemon: Zitronensaft
+      jam: { name: Aprikosenkonfitüre, note: zum Bestreichen }
+      icing_sugar: { name: Puderzucker, note: zum Bestäuben }
+    groups: { batter: Teig, topping: Belag }
+    steps:
+      preheat: >-
+        Den Backofen auf 180 °C Ober- und Unterhitze vorheizen. Eine Springform (26 cm) fetten und
+        mit Mehl ausstäuben.
+      apples: >-
+        Die Äpfel schälen, halbieren und das Kerngehäuse entfernen. Die Rundung mehrmals längs
+        einschneiden, nicht ganz durch. Mit Zitronensaft beträufeln.
+      cream: Butter, Zucker, Vanillezucker und Salz 3-4 Minuten cremig rühren.
+      eggs: Die Eier einzeln jeweils etwa eine halbe Minute unterrühren.
+      flour: >-
+        Mehl und Backpulver mischen und abwechselnd mit der Milch kurz unterrühren. Der Teig soll
+        schwer reißend vom Löffel fallen.
+      fill: >-
+        Den Teig in die Form streichen. Die Äpfel mit der Rundung nach oben dicht an dicht leicht
+        hineindrücken.
+      bake: >-
+        Auf mittlerer Schiene 40-45 Minuten backen. Er ist fertig, wenn an einem Holzstäbchen kein
+        Teig mehr klebt.
+      glaze: Die Konfitüre erwärmen und den heißen Kuchen damit bestreichen.
+      cool: >-
+        10 Minuten in der Form ruhen lassen, dann aus der Form lösen und auf einem Gitter auskühlen
+        lassen. Vor dem Servieren mit Puderzucker bestäuben.
+    timers:
+      cream: Butter rühren
+      bake: Kuchen backen
+      cool: In der Form ruhen
+  en:
+    title: German sunken apple cake
+    description: >-
+      A tender butter cake with apple halves that slowly sink into the batter as it bakes. A
+      Sunday classic, best with a spoonful of whipped cream.
+    ingredients:
+      butter: { name: butter, preparation: softened }
+      sugar: sugar
+      vanilla_sugar: vanilla sugar
+      salt: salt
+      eggs: eggs
+      flour: plain flour
+      baking_powder: baking powder
+      milk: milk
+      apples: { name: tart apples, note: such as Bramley or Braeburn }
+      lemon: lemon juice
+      jam: { name: apricot jam, note: for glazing }
+      icing_sugar: { name: icing sugar, note: for dusting }
+    groups: { batter: Batter, topping: Topping }
+    steps:
+      preheat: >-
+        Heat the oven to 180 °C, top and bottom heat. Grease a 26 cm springform pan and dust it with
+        flour.
+      apples: >-
+        Peel, halve and core the apples. Score the rounded sides lengthwise several times without
+        cutting all the way through. Drizzle with lemon juice.
+      cream: Beat the butter, sugar, vanilla sugar and salt for 3-4 minutes until creamy.
+      eggs: Beat in the eggs one at a time, about half a minute each.
+      flour: >-
+        Mix the flour and baking powder and stir in briefly, alternating with the milk. The batter
+        should drop heavily from the spoon.
+      fill: >-
+        Spread the batter in the pan. Press in the apple halves, rounded side up, close together.
+      bake: >-
+        Bake on the middle shelf for 40-45 minutes, until a wooden skewer comes out clean.
+      glaze: Warm the jam and brush it over the hot cake.
+      cool: >-
+        Leave in the pan for 10 minutes, then release and cool on a rack. Dust with icing sugar
+        before serving.
+    timers:
+      cream: Cream butter
+      bake: Bake cake
+      cool: Rest in pan
+
+variants:
+  - id: gluten_free
+    diet_tags: [gluten_free, vegetarian]
+    ingredients:
+      - { id: flour, amount: 250, unit: g }
+      - { id: xanthan, group: batter, amount: 0.5, unit: tsp, optional: true }
+    texts:
+      de:
+        name: Glutenfrei
+        description: Mit einer glutenfreien Mehlmischung, der Teig wird etwas zarter.
+        ingredients:
+          flour: glutenfreie Mehlmischung
+          xanthan: { name: Johannisbrotkernmehl, note: falls die Mischung keins enthält }
+      en:
+        name: Gluten-free
+        description: Made with a gluten-free flour blend, the crumb turns out a little more tender.
+        ingredients:
+          flour: gluten-free flour blend
+          xanthan: { name: locust bean gum, note: if the blend has none }

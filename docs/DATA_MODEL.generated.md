@@ -574,6 +574,19 @@ Which stored file belongs to a media row. Copied recipes share the file.
 | `media_id` | text |      | Id of the media row.               |
 | `file_key` | text |      | Random folder name in the storage. |
 
+## collection_files
+
+Which recipe each collection file became, so that a changed file adds a version.
+
+| Column           | Type  | Null | Description                                                              |
+| ---------------- | ----- | ---- | ------------------------------------------------------------------------ |
+| `collection_key` | text  |      | Key from collection.yaml.                                                |
+| `slug`           | text  |      | File name without .yaml.                                                 |
+| `hash`           | text  | yes  | SHA-256 of the file, null once the file is gone and the recipe archived. |
+| `image_hash`     | text  |      | SHA-256 over the names and bytes of its images.                          |
+| `recipe_id`      | text  |      | The recipe.                                                              |
+| `variant_ids`    | jsonb |      | Variant id in the file to the id of the variant row.                     |
+
 ## revocations
 
 Access a user lost. Devices remove the rows when they pull this.

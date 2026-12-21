@@ -5,7 +5,9 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgTable,
+  primaryKey,
   text,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
@@ -107,6 +109,26 @@ export const mediaFiles = pgTable(
     fileKey: text('file_key').notNull(),
   },
   (t) => [index('media_files_key').on(t.fileKey)],
+);
+
+/** Which recipe each collection file became, so that a changed file adds a version. */
+export const collectionFiles = pgTable(
+  'collection_files',
+  {
+    /** Key from collection.yaml */
+    collectionKey: text('collection_key').notNull(),
+    /** File name without .yaml */
+    slug: text('slug').notNull(),
+    /** SHA-256 of the file, null once the file is gone and the recipe archived */
+    hash: text('hash'),
+    /** SHA-256 over the names and bytes of its images */
+    imageHash: text('image_hash').notNull(),
+    /** The recipe */
+    recipeId: text('recipe_id').notNull(),
+    /** Variant id in the file to the id of the variant row */
+    variantIds: jsonb('variant_ids').$type<Record<string, string>>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionKey, t.slug] })],
 );
 
 /** Access a user lost. Devices remove the rows when they pull this. */

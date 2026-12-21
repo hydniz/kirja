@@ -160,6 +160,12 @@ describe('catalog', () => {
     ['Eier', 'egg'],
     ['garlic cloves', 'garlic'],
     ['Hähnchenbrustfilet', 'chicken_breast'],
+    // "Beeren" without its ending looks like "beer".
+    ['rote Beeren', 'frozen_berries'],
+    ['Beeren', 'frozen_berries'],
+    ['Johannisbeeren', 'redcurrant'],
+    // A thickener, not a flour.
+    ['Johannisbrotkernmehl', 'locust_bean_gum'],
   ])('finds %s', (name, key) => expect(index.find(name)?.key).toBe(key));
 
   it.each(['Einhornstaub', 'Xanthan', ''])('does not guess %s', (name) =>

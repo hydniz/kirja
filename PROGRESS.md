@@ -34,9 +34,21 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - `pnpm seed:demo` and `docs/DATA_MODEL.md` with a tested JSON example
 - Fixed on the way: changes made during a running sync waited up to a minute
 
+**M2b Collection**
+
+- Recipe and menu files in `collection/` with a JSON Schema generated from `packages/contracts`
+- `collection:validate` checks schema, ids, translations, plausible temperatures and diets in every language. `collection:new` writes a template, `collection:stats` compares with the targets of the full collection
+- The server imports every folder of `COLLECTION_PATHS` at start: new files create recipes, changed files add versions with a diff, removed files archive, pictures become the gallery
+- Read-only collection library in the app. Editing or a new variant copies the recipe into the default library when it is saved
+- 12 starter recipes (6 German, 6 international, 5 easy, 4 medium, 3 hard, one written in °F, Finnish and Italian originals) and 2 menus
+- `collection/README.md` and a section in `CONTRIBUTING.md`
+- Fixed on the way: "Beeren" was taken for beer in the ingredient catalog, diet warnings were wrong for berries
+
 ## Next
 
-M2b Starter collection: 12 recipe files, JSON Schema, validation and import.
+Wishes of the owner that extend M2, before M3: source of a recipe with a filter, working and waiting time on the recipe page, swipe actions in the recipe list.
+
+Then M3 Cook mode. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 

@@ -1,14 +1,20 @@
+import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { Device } from '../../app/test/device';
 import { seedDemo } from '../../../scripts/demo/seed';
+import { importCollections } from '../src/collection/import';
+import { DiskStorage } from '../src/media/storage';
 import { createTestServer, PASSWORD, TestDevice } from './support';
 
 /** The real server with a database in memory, for browser tests. Nothing is kept. */
-const { app } = await createTestServer({
+const { app, db, mediaRoot } = await createTestServer({
   WEB_ROOT: process.env.WEB_ROOT!,
   // Tests pretend to come from different addresses, otherwise they share one rate limit.
   TRUST_PROXY: 'true',
 });
+await importCollections(db, new DiskStorage(mediaRoot), [
+  path.join(import.meta.dirname, '../../../collection'),
+]);
 // The first account becomes admin. Tests that need one sign in with it.
 await new TestDevice(app, 'Alex').register({ email: 'admin@example.com' });
 // Screenshots show a kitchen that is in use, once in each language.

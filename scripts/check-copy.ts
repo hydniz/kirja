@@ -35,5 +35,15 @@ for (const file of documents) {
     });
 }
 
+// Recipe texts are app copy, without exclamation marks.
+for (const file of listFiles('collection', /\.yaml$/)) {
+  readFileSync(file, 'utf8')
+    .split('\n')
+    .forEach((line, index) => {
+      const character = findBannedCharacter(line);
+      if (character) report(`${path.relative(root, file)}:${index + 1}`, character);
+    });
+}
+
 if (failed) process.exit(1);
 console.log('copy ok');

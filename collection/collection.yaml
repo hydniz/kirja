@@ -1,0 +1,3 @@
+# yaml-language-server: $schema=schema/collection.schema.json
+key: kirja
+name: Kirja

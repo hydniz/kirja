@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+categories: [dessert, sweet, german, guests]
+difficulty: easy
+servings: 6
+times: { prep_min: 10, active_min: 15, passive_min: 180, total_min: 205 }
+diet_tags: [vegan, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: cherries, amount: 350, unit: g }
+      - { id: juice, amount: 250, unit: ml }
+      - { id: berries, amount: 500, unit: g }
+      - { id: sugar, amount: { min: 60, max: 80 }, unit: g }
+      - { id: vanilla_sugar, amount: 1, unit: pack }
+      - { id: starch, amount: 40, unit: g }
+
+steps:
+  - id: starch
+    uses: [juice, starch]
+  - id: boil
+    uses: [juice, sugar, vanilla_sugar]
+    equipment: [burner]
+  - id: fruit
+    uses: [cherries, berries]
+    timers:
+      - { id: fruit, minutes: { min: 2, max: 3 }, kind: passive }
+    equipment: [burner]
+  - id: thicken
+    uses: [starch]
+    timers:
+      - { id: thicken, minutes: 1, kind: active }
+    equipment: [burner]
+  - id: chill
+    timers:
+      - { id: chill, minutes: { min: 180, max: 360 }, kind: passive }
+    can_hold_min: 1440
+    equipment: [fridge]
+
+texts:
+  de:
+    title: Rote Grütze
+    description: >-
+      Der norddeutsche Sommerklassiker aus roten Beeren und Sauerkirschen. Mit kalter Vanillesoße,
+      Sahne oder Vanilleeis servieren.
+    ingredients:
+      cherries: { name: Sauerkirschen aus dem Glas, preparation: abgetropft }
+      juice: { name: Kirschsaft, note: aus dem Glas }
+      berries: { name: rote Beeren, note: 'Johannisbeeren, Himbeeren, Erdbeeren, auch tiefgekühlt' }
+      sugar: Zucker
+      vanilla_sugar: Vanillezucker
+      starch: Speisestärke
+    steps:
+      starch: 5 EL Kirschsaft mit der Stärke glatt rühren.
+      boil: Den restlichen Saft mit Zucker und Vanillezucker in einem Topf aufkochen.
+      fruit: Kirschen und Beeren zugeben und 2-3 Minuten sanft köcheln lassen.
+      thicken: >-
+        Die angerührte Stärke unter Rühren in die kochende Grütze gießen und 1 Minute weiterkochen,
+        bis sie bindet. Mit Zucker abschmecken.
+      chill: >-
+        In eine Schüssel oder Gläser füllen, abkühlen lassen und mindestens 3 Stunden kalt stellen.
+    timers:
+      fruit: Beeren köcheln
+      thicken: Grütze binden
+      chill: Kalt stellen
+  en:
+    title: Rote Grütze
+    description: >-
+      A summer favorite from northern Germany: red berries and sour cherries set in their own juice.
+      Serve cold with vanilla custard, cream or vanilla ice cream.
+    ingredients:
+      cherries: { name: jarred sour cherries, preparation: drained }
+      juice: { name: cherry juice, note: from the jar }
+      berries: { name: red berries, note: 'redcurrants, raspberries, strawberries, frozen is fine' }
+      sugar: sugar
+      vanilla_sugar: vanilla sugar
+      starch: cornstarch
+    steps:
+      starch: Stir 5 tablespoons of the cherry juice with the cornstarch until smooth.
+      boil: Bring the rest of the juice to the boil in a saucepan with the sugar and vanilla sugar.
+      fruit: Add the cherries and berries and simmer gently for 2-3 minutes.
+      thicken: >-
+        Pour in the cornstarch mixture while stirring and boil for 1 more minute until thickened.
+        Add more sugar to taste.
+      chill: Pour into a bowl or glasses, let cool and chill for at least 3 hours.
+    timers:
+      fruit: Simmer berries
+      thicken: Thicken
+      chill: Chill

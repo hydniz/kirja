@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-5)
+license: CC-BY-4.0
+serve_at: '15:30'
+servings: 12
+courses:
+  - recipe: versunkener-apfelkuchen
+  - recipe: korvapuusti
+texts:
+  de:
+    title: Sonntägliche Kaffeetafel
+    description: Apfelkuchen und Zimtschnecken, beide frisch aus dem Ofen, wenn der Besuch klingelt.
+  en:
+    title: Sunday coffee and cake
+    description: Apple cake and cinnamon buns, both fresh from the oven when the guests arrive.

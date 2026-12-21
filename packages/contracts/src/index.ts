@@ -1,4 +1,5 @@
 export * from './api';
+export * from './collection';
 export * from './errors';
 export * from './meta';
 export * from './model';
