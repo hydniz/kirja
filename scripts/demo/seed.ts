@@ -129,6 +129,7 @@ export async function seedDemo(device: Device, language: Language): Promise<void
       libraryId: libraryIds[recipe.library],
       content: build(recipe, 'de', newId),
       tags: recipe.tags,
+      sourceName: recipe.source?.[language] ?? null,
       categoryIds: builtInCategories
         .filter(({ key }) => recipe.categories.includes(key))
         .map(({ id }) => id),

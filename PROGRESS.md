@@ -44,11 +44,15 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - `collection/README.md` and a section in `CONTRIBUTING.md`
 - Fixed on the way: "Beeren" was taken for beer in the ingredient catalog, diet warnings were wrong for berries
 
+**Wishes of the owner for recipes**
+
+- Source of a recipe ("Von Oma") in the editor with suggestions, on the recipe page as a link to the filter, in search and as a filter
+- Working and waiting time on the recipe page, from the given times or from the waiting timers of the steps
+- Swipe in the recipe list: move and archive, restore in the archive, undo bar, archive and restore in the selection
+
 ## Next
 
-Wishes of the owner that extend M2, before M3: source of a recipe with a filter, working and waiting time on the recipe page, swipe actions in the recipe list.
-
-Then M3 Cook mode. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+M3 Cook mode. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 

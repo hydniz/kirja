@@ -5,7 +5,8 @@ import {
   formatNumber,
   ingredientLines,
   panFactor,
-  totalMinutes,
+  noFilter,
+  timeSplit,
   type DietWarning,
 } from '@kirja/core';
 import { router } from 'expo-router';
@@ -13,6 +14,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLibraryIfShown } from '@/features/library/LibraryProvider';
 import { useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { useApp } from '@/features/session/AppProvider';
@@ -317,35 +319,35 @@ function Facts({
 }) {
   const { t, i18n } = useTranslation();
   const names = useCategories();
-  const [showTimes, setShowTimes] = useState(false);
   const [showOrigin, setShowOrigin] = useState(false);
+  const list = useLibraryIfShown();
   const { recipe, library, categories } = data;
   const { version, content, languages } = view;
-  const { times } = version;
-  const total = totalMinutes(times);
+  const { total, work, wait } = timeSplit(content);
   const minutes = (value: number) => formatDuration(value * 60, i18n.language);
-  const parts = (['prep', 'active', 'passive'] as const).flatMap((key) => {
-    const value = times[`${key}Min`];
-    return value === null ? [] : [{ key, value }];
-  });
   return (
     <View style={styles.facts}>
-      <View style={styles.factRow}>
-        {total === null ? null : (
-          <Pressable
-            role={parts.length > 0 ? 'button' : undefined}
-            disabled={parts.length === 0}
-            aria-expanded={parts.length > 0 ? showTimes : undefined}
-            hitSlop={10}
-            onPress={() => setShowTimes(!showTimes)}
-            style={styles.time}
-          >
+      {total === null ? null : (
+        <View style={styles.factRow}>
+          <View style={styles.time}>
             <Icon name="clock" size={15} color="inkMuted" />
             <Text variant="small" color="inkMuted">
               {minutes(total)}
             </Text>
-          </Pressable>
-        )}
+          </View>
+          {work === null || wait === null ? null : (
+            <>
+              <Text variant="small" color="inkMuted">
+                {`${t('recipe.work')} ${minutes(work)}`}
+              </Text>
+              <Text variant="small" color="inkMuted">
+                {`${t('recipe.wait')} ${minutes(wait)}`}
+              </Text>
+            </>
+          )}
+        </View>
+      )}
+      <View style={styles.factRow}>
         {version.difficulty ? (
           <Text variant="small" color="inkMuted">
             {t(`difficulty.${version.difficulty}`)}
@@ -359,15 +361,6 @@ function Facts({
         ))}
         <OriginTag origin={version.origin} onPress={() => setShowOrigin(!showOrigin)} />
       </View>
-      {showTimes ? (
-        <View style={styles.factRow}>
-          {parts.map(({ key, value }) => (
-            <Text key={key} variant="small" color="inkMuted">
-              {`${t(`recipe.${key}`)} ${minutes(value)}`}
-            </Text>
-          ))}
-        </View>
-      ) : null}
       {showOrigin ? (
         <Text variant="small" color="inkMuted">
           {[t('origin.ai'), version.aiModel, formatDate(version.createdAt)]
@@ -379,6 +372,21 @@ function Facts({
         <Text variant="small" color="inkMuted">
           {library.name}
         </Text>
+        {recipe.sourceName ? (
+          <Pressable
+            role={list ? 'link' : undefined}
+            disabled={!list}
+            hitSlop={10}
+            onPress={() => {
+              list?.changeFilter({ ...noFilter, sources: [recipe.sourceName!] });
+              router.navigate('/');
+            }}
+          >
+            <Text variant="small" color="ink">
+              {t('recipe.from', { name: recipe.sourceName })}
+            </Text>
+          </Pressable>
+        ) : null}
         {languages.length > 1 ? (
           <View role="radiogroup" aria-label={t('recipe.language')} style={styles.languages}>
             {languages.map((language) => {

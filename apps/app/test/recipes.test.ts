@@ -65,6 +65,7 @@ const create = (device: Device, by: store.Author, over: Partial<store.NewRecipe>
     libraryId: personal,
     content: buns,
     tags: [],
+    sourceName: null,
     categoryIds: [],
     photoIds: [],
     origin: 'user',
@@ -396,7 +397,12 @@ test('categories are added and removed without duplicates', async () => {
   const [a, b, c] = (await anna.db.orm.select().from(tables.categories)).map(({ id }) => id);
   const { recipeId } = await create(anna, author, { categoryIds: [a!, b!, b!] });
   const { recipe } = await load(anna, recipeId);
-  const place = { libraryId: personal, tags: ['schnell'], categoryIds: [b!, c!] };
+  const place = {
+    libraryId: personal,
+    tags: ['schnell'],
+    sourceName: 'Oma',
+    categoryIds: [b!, c!],
+  };
   await store.setRecipePlace(anna.db, recipe, place);
   const rows = await anna.db.orm
     .select()
@@ -408,5 +414,5 @@ test('categories are added and removed without duplicates', async () => {
       ),
     );
   expect(rows.map(({ categoryId }) => categoryId).sort()).toEqual([b, c].sort());
-  expect((await summary(anna, recipeId))!.tags).toEqual(['schnell']);
+  expect(await summary(anna, recipeId)).toMatchObject({ tags: ['schnell'], sourceName: 'Oma' });
 });

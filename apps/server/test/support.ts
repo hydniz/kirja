@@ -230,6 +230,7 @@ export function recipeRows(device: TestDevice, libraryId: string, title = 'Korva
     forkedFromVersionId: null,
     defaultVariantId: variantId,
     collectionSlug: null,
+    sourceName: null,
     archivedAt: null,
   });
   const variant = device.row('recipeVariants', {

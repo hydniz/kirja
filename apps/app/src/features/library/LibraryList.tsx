@@ -1,12 +1,12 @@
 import type { RecipeSummary } from '@kirja/core';
 import { router, useGlobalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { Photo } from '@/features/photos/Photo';
-import { copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
+import { archiveRecipes, copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useTheme } from '@/theme/theme';
@@ -20,12 +20,15 @@ import {
   Input,
   Text,
   useWideLayout,
+  UndoBar,
   type InputHandle,
+  type Undo,
 } from '@/ui';
 import { FilterSheet } from './FilterSheet';
 import { useLibrary } from './LibraryProvider';
 import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
 import { RecipeRow } from './RecipeRow';
+import { SwipeRow, type SwipeAction } from './SwipeRow';
 import { isWritable } from './use-libraries';
 
 const FAVORITES = 3;
@@ -35,9 +38,32 @@ export function LibraryList() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
-  const { recipes, library, libraries, inLibrary, selection, setSelection } = useLibrary();
+  const { db } = useApp();
+  const { recipes, library, libraries, inLibrary, selection, setSelection, isArchive } =
+    useLibrary();
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const clearUndo = useCallback(() => setUndo(null), []);
+  const [moving, setMoving] = useState<RecipeSummary | null>(null);
   // Everything in the collection arrived at once, "new" would mark all of it.
   const shared = new Set(libraries.filter((item) => !isWritable(item)).map((item) => item.id));
+
+  function archive(recipe: RecipeSummary, value: boolean) {
+    void archiveRecipes(db, [recipe.id], value);
+    setUndo({
+      message: t(value ? 'recipes.archived' : 'recipes.restored', { title: recipe.title }),
+      undo: () => void archiveRecipes(db, [recipe.id], !value),
+    });
+  }
+
+  function actionsOf(recipe: RecipeSummary): SwipeAction[] {
+    if (isArchive) {
+      return [{ label: t('recipes.restore'), icon: 'back', onPress: () => archive(recipe, false) }];
+    }
+    return [
+      { label: t('common.move'), icon: 'forward', onPress: () => setMoving(recipe) },
+      { label: t('recipes.archive'), icon: 'archive', onPress: () => archive(recipe, true) },
+    ];
+  }
 
   function toggle(id: string) {
     const next = new Set(selection);
@@ -50,14 +76,16 @@ export function LibraryList() {
         data={recipes}
         keyExtractor={(recipe) => recipe.id}
         renderItem={({ item }) => (
-          <RecipeRow
-            recipe={item}
-            canBeNew={!shared.has(item.libraryId)}
-            isOpen={item.id === openId}
-            selected={selection?.has(item.id)}
-            onPress={() => (selection ? toggle(item.id) : router.push(`/recipe/${item.id}`))}
-            onLongPress={() => toggle(item.id)}
-          />
+          <SwipeRow actions={selection || shared.has(item.libraryId) ? [] : actionsOf(item)}>
+            <RecipeRow
+              recipe={item}
+              canBeNew={!isArchive && !shared.has(item.libraryId)}
+              isOpen={item.id === openId}
+              selected={selection?.has(item.id)}
+              onPress={() => (selection ? toggle(item.id) : router.push(`/recipe/${item.id}`))}
+              onLongPress={() => toggle(item.id)}
+            />
+          </SwipeRow>
         )}
         ListHeaderComponent={<Header />}
         ListEmptyComponent={
@@ -80,6 +108,17 @@ export function LibraryList() {
         }}
       />
       {selection ? <SelectionBar selection={selection} /> : null}
+      <LibraryPicker
+        open={moving !== null}
+        onClose={() => setMoving(null)}
+        title={t('recipes.moveTo')}
+        except={moving?.libraryId}
+        onPick={(target) => {
+          if (moving) void moveRecipes(db, [moving.id], target.id);
+          setMoving(null);
+        }}
+      />
+      <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
     </View>
   );
 }
@@ -117,7 +156,7 @@ function Header() {
             style={styles.switcher}
           >
             <Text variant="title" numberOfLines={1} style={styles.libraryName}>
-              {library?.name ?? t('recipes.allRecipes')}
+              {library?.name ?? t(state.isArchive ? 'libraries.archived' : 'recipes.allRecipes')}
             </Text>
             <Icon name="chevronDown" size={18} color="inkMuted" />
           </Pressable>
@@ -284,7 +323,7 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
   const { db } = useApp();
   const user = useUser();
   const household = useActiveHousehold();
-  const { library, setSelection } = useLibrary();
+  const { library, setSelection, isArchive } = useLibrary();
   const [action, setAction] = useState<'move' | 'copy' | 'delete' | null>(null);
   const ids = [...selection];
   const disabled = ids.length === 0;
@@ -309,6 +348,14 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
         disabled={disabled}
         onPress={() => setAction('copy')}
       />
+      {readOnly ? null : (
+        <Button
+          grow
+          label={t(isArchive ? 'recipes.restore' : 'recipes.archive')}
+          disabled={disabled}
+          onPress={() => void archiveRecipes(db, ids, !isArchive).then(finish)}
+        />
+      )}
       {readOnly ? null : (
         <Button
           grow

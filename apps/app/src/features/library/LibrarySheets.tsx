@@ -7,7 +7,7 @@ import { useApp, useUser } from '@/features/session/AppProvider';
 import { useHouseholds } from '@/features/household/use-household';
 import { space } from '@/theme/tokens';
 import { Button, Field, Icon, Input, ListRow, Sheet, Tabs } from '@/ui';
-import { ALL_LIBRARIES, useLibrary } from './LibraryProvider';
+import { ALL_LIBRARIES, ARCHIVE, useLibrary } from './LibraryProvider';
 import { isWritable, libraryIcons, useAllLibraries } from './use-libraries';
 
 interface SheetState {
@@ -18,7 +18,7 @@ interface SheetState {
 /** Chooses which library the list shows. */
 export function LibrarySwitcher({ open, onClose }: SheetState) {
   const { t } = useTranslation();
-  const { libraries, library, all, selectLibrary } = useLibrary();
+  const { libraries, library, all, archived, isArchive, selectLibrary } = useLibrary();
   const [creating, setCreating] = useState(false);
   const countOf = (id: string) => all.filter((recipe) => recipe.libraryId === id).length;
   const select = (id: string) => {
@@ -42,7 +42,7 @@ export function LibrarySwitcher({ open, onClose }: SheetState) {
           icon="grid"
           label={t('libraries.all')}
           value={String(own.reduce((sum, item) => sum + countOf(item.id), 0))}
-          selected={library === null}
+          selected={library === null && !isArchive}
           onPress={() => select(ALL_LIBRARIES)}
         />
         {libraries.map((item) => (
@@ -57,6 +57,15 @@ export function LibrarySwitcher({ open, onClose }: SheetState) {
             {isWritable(item) ? null : <Icon name="lock" size={16} color="inkMuted" />}
           </ListRow>
         ))}
+        {archived.length > 0 ? (
+          <ListRow
+            icon="archive"
+            label={t('libraries.archived')}
+            value={String(archived.length)}
+            selected={isArchive}
+            onPress={() => select(ARCHIVE)}
+          />
+        ) : null}
         <View style={styles.buttons}>
           <Button
             size="large"

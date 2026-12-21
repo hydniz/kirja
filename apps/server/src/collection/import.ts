@@ -184,6 +184,7 @@ function recipeFields(recipe: CollectionRecipe, libraryId: string, defaultVarian
     authors: recipe.authors,
     defaultVariantId,
     collectionSlug: recipe.slug,
+    sourceName: null,
     archivedAt: null,
   };
 }

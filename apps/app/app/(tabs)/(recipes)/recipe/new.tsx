@@ -24,7 +24,13 @@ export default function NewRecipeScreen() {
       library && isWritable(library)
         ? library
         : (writable.find(({ id }) => id === settings?.defaultLibraryId) ?? writable[0]);
-    return { libraryId: target?.id ?? '', tags: [], categoryIds: [], photoIds: [] };
+    return {
+      libraryId: target?.id ?? '',
+      tags: [],
+      sourceName: null,
+      categoryIds: [],
+      photoIds: [],
+    };
   });
   return (
     <RecipeEditor
@@ -33,11 +39,12 @@ export default function NewRecipeScreen() {
       initial={draft}
       place={place}
       libraryName={(id) => libraries.find((item) => item.id === id)?.name ?? ''}
-      onSave={async (content, { libraryId, tags, categoryIds, photoIds }, leave) => {
+      onSave={async (content, { libraryId, tags, sourceName, categoryIds, photoIds }, leave) => {
         const { recipeId } = await createRecipe(db, author, {
           libraryId,
           content,
           tags,
+          sourceName,
           categoryIds,
           photoIds,
           origin: 'user',

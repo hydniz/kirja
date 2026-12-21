@@ -139,6 +139,22 @@ Editing a collection recipe opens the editor right away and copies the recipe in
 
 The stats command fails while targets of the full collection are missed, which is true for the starter set. CI runs it from M9 on, `collection:validate` runs from now on.
 
+## The source of a recipe belongs to the recipe
+
+Versions already keep `source.attribution` for the author or book an import names. Where a person got a recipe, such as "Oma", describes the dish and not one text of it, so it is a column `sourceName` on the recipe. Changing it is no new version, like tags. The editor offers the sources already used, so that "Oma" stays one source.
+
+## Working and waiting time are derived when they are missing
+
+The recipe page shows the time someone is busy apart from the waiting time. Times the author gave win. Otherwise the waiting timers of the steps make the waiting time and the rest of the total is work. A split is only shown when both parts are more than zero. Lists keep the stored total, because they do not load steps.
+
+## Swiping uses the responder system of React Native
+
+Gesture handler rows do not start on the web while the row is a pressable link. A `PanResponder` that captures sideways movement takes over from the press on every platform and leaves vertical movement to the list. On the web a capturing click listener drops the click that a mouse sends after a swipe.
+
+## Archive with undo
+
+Archiving sets `archivedAt` and shows a bar with undo for six seconds, the same bar will serve the shopping list. The library switcher shows an archive entry as soon as something is archived, where a swipe restores. Selection offers archive and restore as well, so that nothing depends on a gesture.
+
 ## Packages
 
 - `blurhash`: short preview of photos while they load, rendered by expo-image.

@@ -55,7 +55,11 @@
     "copy": "Copy",
     "deleteTitle_one": "Delete {{count}} recipe",
     "deleteTitle_other": "Delete {{count}} recipes",
-    "deleteText": "With all variants, versions and cook logs."
+    "deleteText": "With all variants, versions and cook logs.",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "{{title}} archived",
+    "restored": "{{title}} restored"
   },
   "plan": {
     "title": "Plan",
@@ -287,6 +291,7 @@
     "ratingFrom": "from {{rating}}",
     "diet": "Diet",
     "tags": "Tags",
+    "source": "Source",
     "any": "All",
     "origin": "Origin",
     "withoutAi": "No AI",
@@ -347,6 +352,9 @@
     "prep": "Prep",
     "active": "Active",
     "passive": "Waiting",
+    "work": "Hands-on",
+    "wait": "Waiting",
+    "from": "From {{name}}",
     "newVariant": "New variant",
     "avoid": "Without",
     "description": "Description",
@@ -394,6 +402,7 @@
     "canHold": "Can wait (min.)",
     "equipment": "Uses",
     "tags": "Tags",
+    "source": "Source",
     "discard": "Discard changes",
     "saveVersion": "Save as version {{number}}",
     "note": "Note on the change",

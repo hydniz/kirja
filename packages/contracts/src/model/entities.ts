@@ -127,6 +127,7 @@ export const recipes = defineEntity('recipes', {
     originalLanguage: language('Language the recipe was written in'),
     coverMediaId: f.nullable(f.id('Picture shown in lists', 'media')),
     tags: f.json(z.array(z.string().min(1).max(60)), 'Free tags'),
+    sourceName: f.nullable(f.text('Where the recipe comes from, such as a person or a book', 120)),
     ...originFields,
     authors: f.json(
       z.array(z.object({ name: z.string().max(120), github: z.string().max(60).nullable() })),

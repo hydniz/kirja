@@ -10,6 +10,8 @@ export interface RecipeSummary {
   languages: readonly string[];
   categoryIds: readonly string[];
   tags: readonly string[];
+  /** Where the recipe comes from, such as a person or a book. */
+  sourceName: string | null;
   origin: Origin;
   difficulty: 'easy' | 'medium' | 'hard' | null;
   totalMin: number | null;
@@ -20,6 +22,8 @@ export interface RecipeSummary {
   /** Normalized titles, ingredients, notes and tags in all languages the user reads. */
   searchText: string;
   createdAt: number;
+  /** Set while the recipe is archived. */
+  archivedAt: number | null;
   rating: number | null;
   lastCookedAt: number | null;
   cookCount: number;
@@ -37,6 +41,8 @@ export interface RecipeFilter {
   difficulties: readonly ('easy' | 'medium' | 'hard')[];
   origin: 'all' | 'without_ai' | 'humans';
   tags: readonly string[];
+  /** Any of these sources. */
+  sources: readonly string[];
   dietTags: readonly DietTag[];
   maxMinutes: number | null;
   minRating: number | null;
@@ -55,6 +61,7 @@ export const noFilter: RecipeFilter = {
   difficulties: [],
   origin: 'all',
   tags: [],
+  sources: [],
   dietTags: [],
   maxMinutes: null,
   minRating: null,
@@ -97,6 +104,7 @@ export function matchesFilter(
   if (filter.origin === 'without_ai' && isAi(recipe.origin)) return false;
   if (filter.origin === 'humans' && !['user', 'community'].includes(recipe.origin)) return false;
   if (!filter.tags.every((tag) => recipe.tags.includes(tag))) return false;
+  if (filter.sources.length > 0 && !filter.sources.includes(recipe.sourceName ?? '')) return false;
   if (!filter.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
   if (filter.maxMinutes !== null && (recipe.totalMin ?? Infinity) > filter.maxMinutes) return false;
   if (filter.minRating !== null && (recipe.rating ?? 0) < filter.minRating) return false;
@@ -129,4 +137,13 @@ export function compareRecipes(sort: RecipeSort, language: string) {
         return name(a, b);
     }
   };
+}
+
+/** Sources of the recipes, the most used first. */
+export function sourcesOf(recipes: readonly Pick<RecipeSummary, 'sourceName'>[]): string[] {
+  const counts = new Map<string, number>();
+  for (const { sourceName } of recipes) {
+    if (sourceName) counts.set(sourceName, (counts.get(sourceName) ?? 0) + 1);
+  }
+  return [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).map(([name]) => name);
 }

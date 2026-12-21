@@ -71,6 +71,7 @@ async function addRecipe(device: Device, libraryId: string, title: string) {
       forkedFromVersionId: null,
       defaultVariantId: null,
       collectionSlug: null,
+      sourceName: null,
       archivedAt: null,
     });
     const variant = await tx.insert('recipeVariants', {

@@ -14,15 +14,20 @@ import { loadSummaries } from '@/features/recipes/queries';
 import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useNow } from '@/lib/use-now';
-import { useCategories, useLibraries, type CategoryList } from './use-libraries';
+import { isWritable, useCategories, useLibraries, type CategoryList } from './use-libraries';
 
 export const ALL_LIBRARIES = 'all';
+/** Archived recipes of all libraries that can be changed. */
+export const ARCHIVE = 'archive';
 
 interface LibraryState {
   libraries: Library[];
   categories: CategoryList;
-  /** Null shows all libraries at once. */
+  /** Null shows all libraries at once, or the archive. */
   library: Library | null;
+  isArchive: boolean;
+  /** Archived recipes the reader can restore. */
+  archived: RecipeSummary[];
   selectLibrary: (id: string) => void;
   /** Every recipe on this device that is not archived. */
   all: RecipeSummary[];
@@ -66,8 +71,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   const state = useMemo((): LibraryState | null => {
     if (!settings || !languages || !libraries || !categories || !summaries) return null;
+    const writable = new Set(libraries.filter(isWritable).map(({ id }) => id));
+    const live = summaries.filter((recipe) => recipe.archivedAt === null);
+    const archived = summaries.filter(
+      (recipe) => recipe.archivedAt !== null && writable.has(recipe.libraryId),
+    );
+    const isArchive = libraryId === ARCHIVE && archived.length > 0;
     const library =
-      libraryId === ALL_LIBRARIES
+      libraryId === ALL_LIBRARIES || isArchive
         ? null
         : (libraries.find((candidate) => candidate.id === libraryId) ??
           libraries.find((candidate) => candidate.id === settings.defaultLibraryId) ??
@@ -85,20 +96,22 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         categories.facetOf,
         0,
       );
-    const inLibrary = summaries.filter(
-      (recipe) => shown.includes(recipe.libraryId) && isReadable(recipe),
+    const inLibrary = (isArchive ? archived : live).filter(
+      (recipe) => (isArchive || shown.includes(recipe.libraryId)) && isReadable(recipe),
     );
     return {
       libraries,
       categories,
       library,
+      isArchive,
+      archived,
       selectLibrary: (id) => {
         setLibraryId(id);
         writePreference('library', id);
         setFilter(noFilter);
         setSelection(null);
       },
-      all: summaries,
+      all: live,
       inLibrary,
       recipes: inLibrary
         .filter((recipe) => matchesFilter(recipe, filter, categories.facetOf, now))
@@ -139,6 +152,11 @@ function countActive(filter: RecipeFilter): number {
     if (Array.isArray(value)) return value.length > 0;
     return value !== noFilter[key as keyof RecipeFilter];
   }).length;
+}
+
+/** The library state, or null on screens outside the recipe list. */
+export function useLibraryIfShown(): LibraryState | null {
+  return use(LibraryContext);
 }
 
 export function useLibrary(): LibraryState {

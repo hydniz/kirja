@@ -1,7 +1,10 @@
 import {
   detectLanguage,
   ingredientToText,
+  normalize,
+  sourcesOf,
   suggestCategories,
+  waitingMinutes,
   type RecipeContent,
 } from '@kirja/core';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -9,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryPicker } from '@/features/library/CategoryPicker';
+import { useLibrary } from '@/features/library/LibraryProvider';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { useCategories } from '@/features/library/use-libraries';
 import { AddPhotos, PhotoRows } from '@/features/photos/PhotoRows';
@@ -49,6 +53,8 @@ const { newId } = platform;
 export interface Place {
   libraryId: string;
   tags: string[];
+  /** Where the recipe comes from, such as a person or a book. */
+  sourceName: string | null;
   categoryIds: string[];
   photoIds: string[];
 }
@@ -67,6 +73,7 @@ interface RecipeEditorProps {
 }
 
 const difficulties = ['easy', 'medium', 'hard'] as const;
+const SOURCE_HINTS = 6;
 const timeFields = [
   ['prepMin', 'recipe.prep'],
   ['activeMin', 'recipe.active'],
@@ -82,6 +89,11 @@ export function RecipeEditor(props: RecipeEditorProps) {
   const [draft, setDraft] = useState(initial);
   const [place, setPlace] = useState(props.place);
   const [tags, setTags] = useState(props.place.tags.join(', '));
+  const [source, setSource] = useState(props.place.sourceName ?? '');
+  const known = sourcesOf(useLibrary().all);
+  const sourceHints = known
+    .filter((name) => name !== source && normalize(name).startsWith(normalize(source)))
+    .slice(0, SOURCE_HINTS);
   const [saving, setSaving] = useState(false);
   const [titleMissing, setTitleMissing] = useState(false);
   const [sheet, setSheet] = useState<'categories' | 'library' | 'language' | 'pan' | null>(null);
@@ -91,12 +103,17 @@ export function RecipeEditor(props: RecipeEditorProps) {
     setPlace((current) => ({ ...current, ...changes }));
 
   const isDirty =
-    draft !== initial || place !== props.place || tags !== props.place.tags.join(', ');
+    draft !== initial ||
+    place !== props.place ||
+    tags !== props.place.tags.join(', ') ||
+    source !== (props.place.sourceName ?? '');
   const { leave, ...guard } = useLeaveGuard(isDirty);
 
   const { language } = draft;
   const content = useMemo(() => toContent(draft, newId), [draft]);
   const lines = content.ingredientGroups.flatMap((group) => group.items);
+  // What the waiting timers in the steps add up to, shown until the author writes a time.
+  const waiting = waitingMinutes(content.steps);
   const detected = useMemo(
     () =>
       detectLanguage(
@@ -123,7 +140,12 @@ export function RecipeEditor(props: RecipeEditorProps) {
     setSaving(true);
     try {
       const list = tags.split(',').map((tag) => tag.trim().slice(0, 60));
-      await onSave(content, { ...place, tags: [...new Set(list.filter(Boolean))] }, leave);
+      const sourceName = source.trim().slice(0, 120) || null;
+      await onSave(
+        content,
+        { ...place, tags: [...new Set(list.filter(Boolean))], sourceName },
+        leave,
+      );
     } finally {
       setSaving(false);
     }
@@ -321,6 +343,20 @@ export function RecipeEditor(props: RecipeEditorProps) {
             />
           </View>
           <Input label={t('edit.tags')} value={tags} onChangeText={setTags} autoCapitalize="none" />
+          <Input label={t('edit.source')} value={source} onChangeText={setSource} />
+          {sourceHints.length > 0 ? (
+            <View style={styles.chips}>
+              {sourceHints.map((name) => (
+                <Chip
+                  key={name}
+                  suggested
+                  selected={false}
+                  label={name}
+                  onPress={() => setSource(name)}
+                />
+              ))}
+            </View>
+          ) : null}
         </Section>
 
         <View style={styles.row}>
@@ -365,6 +401,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
                 <Input
                   label={t(label)}
                   value={draft.times[key]}
+                  placeholder={key === 'passiveMin' && waiting > 0 ? String(waiting) : undefined}
                   inputMode="numeric"
                   onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
                 />

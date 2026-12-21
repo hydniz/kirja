@@ -244,6 +244,7 @@ The dish. Scope recipe, merged by row.
 | `originalLanguage`    | text   | no   |          | Language it was written in                     | `"de"`          |
 | `coverMediaId`        | text   | yes  | null     | Picture in lists                               |                 |
 | `tags`                | json   | no   | `[]`     | Free tags                                      | `["Blech"]`     |
+| `sourceName`          | text   | yes  | null     | Where it comes from, such as a person or book  | `"Oma"`         |
 | `origin`              | enum   | no   | `"user"` | Who wrote it, see enums                        | `"user"`        |
 | `aiModel`             | text   | yes  | null     | Provider and model when AI was involved        | `null`          |
 | `aiTask`              | text   | yes  | null     | What the AI did                                | `null`          |
@@ -254,7 +255,7 @@ The dish. Scope recipe, merged by row.
 | `collectionSlug`      | text   | yes  | null     | File name in the collection                    | `null`          |
 | `archivedAt`          | bigint | yes  | null     | Set while archived                             | `null`          |
 
-Invariants: a recipe has at least one variant, `defaultVariantId` points to one of them and cannot be deleted. Moving a recipe changes `libraryId` only, so it keeps all versions and logs. Copying creates a new recipe with new ids for all rows and keeps every version, except copies out of the collection, which start from the version that was shown. `titleCache` and `coverMediaId` are kept current by the app for fast lists.
+Invariants: a recipe has at least one variant, `defaultVariantId` points to one of them and cannot be deleted. Moving a recipe changes `libraryId` only, so it keeps all versions and logs. Copying creates a new recipe with new ids for all rows and keeps every version, except copies out of the collection, which start from the version that was shown. `titleCache` and `coverMediaId` are kept current by the app for fast lists. An archived recipe leaves all lists and waits in the archive view until it is restored, archived collection recipes are not shown there.
 
 ### recipe_variants
 
@@ -555,6 +556,7 @@ Korvapuusti with two variants and three versions: two of the original (the secon
       "originalLanguage": "de",
       "coverMediaId": "0193e1a0-0000-7000-8000-000000000040",
       "tags": [],
+      "sourceName": "Oma",
       "origin": "user",
       "aiModel": null,
       "aiTask": null,

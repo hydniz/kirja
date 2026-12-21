@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { baseIngredients } from '../catalog/base-ingredients';
 import { builtInCategories, suggestCategories } from '../catalog/categories';
 import { flagsOf, IngredientIndex } from '../catalog/match';
-import type { RecipeContent } from './content';
+import { timeSplit, type RecipeContent } from './content';
 import { checkDiet, mentions } from './diet';
 import { diffContent, diffWords } from './diff';
-import { compareRecipes, matchesFilter, noFilter, type RecipeSummary } from './library';
+import { compareRecipes, matchesFilter, noFilter, sourcesOf, type RecipeSummary } from './library';
 import { recipeToMarkdown } from './markdown';
 import { splitStep } from './steps';
 import {
@@ -376,6 +376,8 @@ describe('library', () => {
     languages: ['de'],
     categoryIds: ['main', 'savory'],
     tags: [],
+    sourceName: 'Oma',
+    archivedAt: null,
     origin: 'user',
     difficulty: 'easy',
     totalMin: 40,
@@ -422,6 +424,11 @@ describe('library', () => {
   it('hides AI recipes on request', () => {
     const ai = recipe({ origin: 'ai_edited' });
     expect(matchesFilter(ai, { ...noFilter, origin: 'without_ai' }, facets, now)).toBe(false);
+    const from = (sources: string[]) => matchesFilter(ai, { ...noFilter, sources }, facets, now);
+    expect([from(['Oma']), from(['Opa', 'Oma']), from(['Opa'])]).toEqual([true, true, false]);
+    expect(
+      sourcesOf([{ sourceName: 'Opa' }, ...[1, 2].map(() => ({ sourceName: 'Oma' }))]),
+    ).toEqual(['Oma', 'Opa']);
     const photo = recipe({ origin: 'imported_photo' });
     expect(matchesFilter(photo, { ...noFilter, origin: 'without_ai' }, facets, now)).toBe(true);
     expect(matchesFilter(photo, { ...noFilter, origin: 'humans' }, facets, now)).toBe(false);
@@ -437,5 +444,70 @@ describe('library', () => {
       [...list].sort(compareRecipes(sort, 'de')).map(({ title }) => title);
     expect(titles('name')).toEqual(['Apfel', 'Öl', 'Pizza']);
     expect(titles('rating')).toEqual(['Apfel', 'Pizza', 'Öl']);
+  });
+});
+
+describe('working and waiting time', () => {
+  const times = { prepMin: null, activeMin: null, passiveMin: null, totalMin: null };
+  const timer = (minutes: number, kind: 'active' | 'passive') => ({
+    id: `t${minutes}${kind}`,
+    label: '',
+    durationSec: minutes * 60,
+    maxDurationSec: null,
+    kind,
+  });
+  const steps = [
+    { ...step('s1', 'Knead.'), timers: [timer(10, 'active')] },
+    { ...step('s2', 'Let rise.'), timers: [timer(60, 'passive'), timer(30, 'passive')] },
+  ];
+
+  it('uses the times the author gave', () => {
+    const split = timeSplit({
+      times: { ...times, prepMin: 10, activeMin: 20, passiveMin: 90 },
+      steps,
+    });
+    expect(split).toEqual({ total: 120, work: 30, wait: 90 });
+  });
+
+  it('takes the waiting time from the steps and the rest of the total as work', () => {
+    expect(timeSplit({ times: { ...times, totalMin: 120 }, steps })).toEqual({
+      total: 120,
+      work: 30,
+      wait: 90,
+    });
+  });
+
+  it('adds the waiting timers to a working time given alone', () => {
+    expect(timeSplit({ times: { ...times, activeMin: 15 }, steps })).toEqual({
+      total: 105,
+      work: 15,
+      wait: 90,
+    });
+  });
+
+  it('fills the missing part from the total', () => {
+    expect(timeSplit({ times: { ...times, activeMin: 25, totalMin: 40 }, steps: [] })).toEqual({
+      total: 40,
+      work: 25,
+      wait: 15,
+    });
+  });
+
+  it('shows no split when nothing waits', () => {
+    const given = { ...times, activeMin: 25, passiveMin: 0, totalMin: 25 };
+    expect(timeSplit({ times: given, steps: [] })).toEqual({ total: 25, work: null, wait: null });
+  });
+
+  it('shows no split when it cannot be told', () => {
+    expect(timeSplit({ times: { ...times, totalMin: 30 }, steps: [] })).toEqual({
+      total: 30,
+      work: null,
+      wait: null,
+    });
+    expect(timeSplit({ times: { ...times, totalMin: 60 }, steps })).toEqual({
+      total: 60,
+      work: null,
+      wait: null,
+    });
   });
 });

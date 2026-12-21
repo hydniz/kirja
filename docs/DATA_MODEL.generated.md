@@ -139,6 +139,7 @@ The dish. Its text lives in versions, this row holds what all of them share.
 | `original_language`      | jsonb  |      | Language the recipe was written in.                                                                                                          |
 | `cover_media_id`         | text   | yes  | Picture shown in lists. Links to [media](#media).                                                                                            |
 | `tags`                   | jsonb  |      | Free tags.                                                                                                                                   |
+| `source_name`            | text   | yes  | Where the recipe comes from, such as a person or a book.                                                                                     |
 | `origin`                 | text   |      | Who wrote this: a person, an import or AI. One of `user`, `imported_url`, `imported_text`, `imported_photo`, `ai`, `ai_edited`, `community`. |
 | `ai_model`               | text   | yes  | Provider and model, when AI was involved.                                                                                                    |
 | `ai_task`                | text   | yes  | Task the AI worked on, for example create_variant.                                                                                           |

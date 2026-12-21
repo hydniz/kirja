@@ -5,6 +5,12 @@ import type { Palette } from '@/theme/tokens';
 
 /** Line icons on a 24 px grid, taken from the design draft so that all of them share one hand. */
 const icons = {
+  archive: (
+    <>
+      <Rect x="3.5" y="4.5" width="17" height="4" rx="1" />
+      <Path d="M5 8.5v11h14v-11M10 12.5h4" />
+    </>
+  ),
   back: <Path d="m15 6-6 6 6 6" />,
   camera: (
     <>

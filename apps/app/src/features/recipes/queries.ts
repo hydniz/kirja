@@ -36,10 +36,7 @@ export async function loadSummaries(
   languages: readonly string[],
 ): Promise<RecipeSummary[]> {
   const [rows, variants, numbers, placed, cooked, verdicts] = await Promise.all([
-    orm
-      .select()
-      .from(recipes)
-      .where(and(isNull(recipes.deletedAt), isNull(recipes.archivedAt))),
+    orm.select().from(recipes).where(isNull(recipes.deletedAt)),
     orm
       .select({
         id: recipeVariants.id,
@@ -158,6 +155,7 @@ export async function loadSummaries(
         languages: [recipe.originalLanguage, ...translated.map((row) => row.language)],
         categoryIds: (placedOf.get(recipe.id) ?? []).map((row) => row.categoryId),
         tags: recipe.tags,
+        sourceName: recipe.sourceName,
         origin: recipe.origin,
         difficulty: content.difficulty,
         totalMin: totalMinutes(content.times),
@@ -169,11 +167,13 @@ export async function loadSummaries(
           content.notes,
           ...translated.flatMap((row) => [row.title, row.notes]),
           ...recipe.tags,
+          recipe.sourceName ?? '',
         ]
           .map(normalize)
           .concat(names)
           .join(' '),
         createdAt: recipe.createdAt,
+        archivedAt: recipe.archivedAt,
         rating: average(sessions.flatMap((session) => session.rating ?? [])),
         lastCookedAt: sessions.at(-1)?.finishedAt ?? null,
         cookCount: sessions.length,

@@ -193,6 +193,64 @@ test('sorts recipes into libraries and categories, finds and deletes them', asyn
   await expect(page.getByText('Pancakes')).toBeHidden();
 });
 
+test('tells working from waiting time and finds recipes by where they come from', async ({
+  page,
+}) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Edit').click();
+  await page.getByLabel('Active', { exact: true }).fill('15');
+  await page.getByLabel('Source', { exact: true }).fill('Grandma');
+  await button(page, 'Save').click();
+  await sheet(page).getByRole('button', { name: 'Save' }).click();
+  // The rest of the batter is waiting time, frying is work.
+  await expect(page.getByText('Hands-on 15 min')).toBeVisible();
+  await expect(page.getByText('Waiting 10 min')).toBeVisible();
+  await expect(page.getByText('25 min')).toBeVisible();
+
+  await page.getByText('From Grandma').click();
+  await expect(button(page, 'Filter, 1 active')).toBeVisible();
+  await expect(page.getByText('1 result').filter({ visible: true })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /Pancakes/ }).filter({ visible: true }),
+  ).toBeVisible();
+});
+
+test('swipes a recipe into the archive and back', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await back(page);
+  const row = page.getByRole('link', { name: /Pancakes/ });
+  const swipe = async () => {
+    const box = (await row.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 20, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 240, y, { steps: 12 });
+    await page.mouse.up();
+  };
+  await swipe();
+  await button(page, 'Archive').click();
+  await expect(page.getByText('Pancakes archived')).toBeVisible();
+  await expect(row).toBeHidden();
+  await button(page, 'Undo').click();
+  await expect(row).toBeVisible();
+
+  await swipe();
+  await button(page, 'Archive').click();
+  await expect(row).toBeHidden();
+  await page.getByRole('button', { name: 'My recipes', exact: true }).click();
+  await sheet(page).getByText('Archive', { exact: true }).click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(row).toBeVisible();
+  await swipe();
+  await button(page, 'Restore').click();
+  await expect(page.getByText('Pancakes restored')).toBeVisible();
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await sheet(page).getByText('My recipes').click();
+  await expect(row).toBeVisible();
+});
+
 test('reads the collection and edits a recipe of it as an own copy', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await button(page, 'My recipes').click();

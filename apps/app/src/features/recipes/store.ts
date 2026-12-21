@@ -41,6 +41,7 @@ export interface NewRecipe {
   libraryId: string;
   content: RecipeContent;
   tags: string[];
+  sourceName: string | null;
   categoryIds: string[];
   /** Photos that were added while writing, the first one becomes the cover. */
   photoIds: string[];
@@ -98,6 +99,7 @@ export function createRecipe(db: LocalDatabase, author: Author, input: NewRecipe
       forkedFromVersionId: null,
       defaultVariantId: null,
       collectionSlug: null,
+      sourceName: input.sourceName,
       archivedAt: null,
     });
     const variant = await tx.insert('recipeVariants', {
@@ -456,14 +458,20 @@ export async function setCategories(tx: Writer, recipeId: string, categoryIds: r
 export interface RecipePlace {
   libraryId: string;
   tags: string[];
+  /** Where the recipe comes from, such as a person or a book. */
+  sourceName: string | null;
   categoryIds: string[];
 }
 
 export function setRecipePlace(db: LocalDatabase, recipe: Recipe, place: RecipePlace) {
   return db.write(async (tx) => {
-    const { libraryId, tags } = place;
-    if (recipe.libraryId !== libraryId || !same(recipe.tags, tags)) {
-      await tx.update('recipes', recipe.id, { libraryId, tags });
+    const { libraryId, tags, sourceName } = place;
+    if (
+      recipe.libraryId !== libraryId ||
+      !same(recipe.tags, tags) ||
+      recipe.sourceName !== sourceName
+    ) {
+      await tx.update('recipes', recipe.id, { libraryId, tags, sourceName });
     }
     await setCategories(tx, recipe.id, place.categoryIds);
   });
@@ -472,6 +480,14 @@ export function setRecipePlace(db: LocalDatabase, recipe: Recipe, place: RecipeP
 export function moveRecipes(db: LocalDatabase, ids: readonly string[], libraryId: string) {
   return db.write(async (tx) => {
     for (const id of ids) await tx.update('recipes', id, { libraryId });
+  });
+}
+
+/** Archived recipes leave the lists and wait in the archive until they are restored. */
+export function archiveRecipes(db: LocalDatabase, ids: readonly string[], archive: boolean) {
+  return db.write(async (tx) => {
+    const archivedAt = archive ? Date.now() : null;
+    for (const id of ids) await tx.update('recipes', id, { archivedAt });
   });
 }
 

@@ -55,7 +55,11 @@
     "copy": "Kopieren",
     "deleteTitle_one": "{{count}} Rezept löschen",
     "deleteTitle_other": "{{count}} Rezepte löschen",
-    "deleteText": "Mit allen Varianten, Versionen und Kochlogs."
+    "deleteText": "Mit allen Varianten, Versionen und Kochlogs.",
+    "archive": "Archivieren",
+    "restore": "Zurückholen",
+    "archived": "{{title}} archiviert",
+    "restored": "{{title}} zurückgeholt"
   },
   "plan": {
     "title": "Plan",
@@ -287,6 +291,7 @@
     "ratingFrom": "ab {{rating}}",
     "diet": "Ernährung",
     "tags": "Tags",
+    "source": "Herkunft",
     "any": "Alle",
     "origin": "Herkunft",
     "withoutAi": "Ohne KI",
@@ -347,6 +352,9 @@
     "prep": "Vorbereiten",
     "active": "Arbeit",
     "passive": "Warten",
+    "work": "Arbeit",
+    "wait": "Warten",
+    "from": "Von {{name}}",
     "newVariant": "Neue Variante",
     "avoid": "Ohne",
     "description": "Beschreibung",
@@ -394,6 +402,7 @@
     "canHold": "Haltbar (Min.)",
     "equipment": "Belegt",
     "tags": "Tags",
+    "source": "Herkunft",
     "discard": "Änderungen verwerfen",
     "saveVersion": "Als Version {{number}} speichern",
     "note": "Notiz zur Änderung",

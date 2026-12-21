@@ -543,4 +543,8 @@ CREATE TABLE \`version_nutrition\` (
 CREATE INDEX \`version_nutrition_recipe_id\` ON \`version_nutrition\` (\`recipe_id\`);
 CREATE INDEX \`version_nutrition_version_id\` ON \`version_nutrition\` (\`version_id\`);`,
   },
+  {
+    name: '0001_secret_sandman',
+    sql: `ALTER TABLE \`recipes\` ADD \`source_name\` text;`,
+  },
 ];

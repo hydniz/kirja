@@ -1,5 +1,5 @@
 import { dietTags } from '@kirja/contracts';
-import { formatDuration, recipeSorts } from '@kirja/core';
+import { formatDuration, recipeSorts, sourcesOf } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -36,6 +36,7 @@ function Filters({ onClose }: { onClose: () => void }) {
   const household = useActiveHousehold();
   const tasters = useTasters(household?.id ?? '') ?? [];
   const tags = [...new Set(inLibrary.flatMap((recipe) => recipe.tags))].sort();
+  const sources = sourcesOf(inLibrary);
   const [withText, setWithText] = useState(filter.withIngredients.join(', '));
   const [withoutText, setWithoutText] = useState(filter.withoutIngredients.join(', '));
   return (
@@ -143,6 +144,18 @@ function Filters({ onClose }: { onClose: () => void }) {
             ))}
           </Chips>
         </>
+      ) : null}
+      {sources.length > 0 ? (
+        <Chips label={t('filter.source')}>
+          {sources.map((source) => (
+            <Chip
+              key={source}
+              label={source}
+              selected={filter.sources.includes(source)}
+              onPress={() => changeFilter({ sources: toggle(filter.sources, source) })}
+            />
+          ))}
+        </Chips>
       ) : null}
       {tags.length > 0 ? (
         <Chips label={t('filter.tags')}>

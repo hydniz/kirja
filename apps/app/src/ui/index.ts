@@ -18,3 +18,4 @@ export * from './Tag';
 export * from './Text';
 export * from './useWideLayout';
 export * from './DiscardDialog';
+export * from './UndoBar';

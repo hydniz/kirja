@@ -8,6 +8,8 @@ export interface DemoRecipe {
   description?: Both<string>;
   categories: string[];
   tags: string[];
+  /** Where the recipe comes from. */
+  source?: Both<string>;
   difficulty: 'easy' | 'medium' | 'hard';
   /** prep, active, passive, total in minutes */
   times: [number, number, number, number];
@@ -220,6 +222,7 @@ Curry:
   {
     library: 'household',
     title: { de: 'Rote Linsensuppe', en: 'Red lentil soup' },
+    source: { de: 'Kochkurs', en: 'Cooking class' },
     categories: ['main', 'starter', 'savory', 'soup', 'turkish'],
     tags: ['vegan'],
     difficulty: 'easy',
@@ -306,6 +309,7 @@ Curry:
   {
     library: 'baking',
     title: { de: 'Dinkelbrot über Nacht', en: 'Overnight spelt bread' },
+    source: { de: 'Oma', en: 'Grandma' },
     categories: ['baking', 'breakfast', 'savory', 'german'],
     tags: [],
     difficulty: 'medium',
@@ -383,6 +387,7 @@ Curry:
   {
     library: 'baking',
     title: { de: 'Apfel-Crumble', en: 'Apple crumble' },
+    source: { de: 'Oma', en: 'Grandma' },
     categories: ['dessert', 'sweet', 'baking', 'british', 'guests'],
     tags: [],
     difficulty: 'easy',

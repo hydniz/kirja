@@ -64,6 +64,7 @@ function EditRecipe({ data, view, defaultLibraryId }: EditRecipeProps) {
   const [place] = useState<Place>(() => ({
     libraryId: fromCollection ? (defaultLibraryId ?? recipe.libraryId) : recipe.libraryId,
     tags: recipe.tags,
+    sourceName: recipe.sourceName,
     categoryIds: data.categories.map((category) => category.id),
     photoIds: [],
   }));
