@@ -40,7 +40,9 @@ import { formatPan, PanSheet } from '../PanSheet';
 import {
   emptyIngredient,
   emptyStep,
+  followTotal,
   setStep,
+  summedMinutes,
   toContent,
   writeStep,
   type Draft,
@@ -105,7 +107,9 @@ export function RecipeEditor(props: RecipeEditorProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const categories = useCategories();
-  const [draft, setDraft] = useState(initial);
+  const [draft, storeDraft] = useState(initial);
+  const setDraft = (next: (current: Draft) => Draft) =>
+    storeDraft((current) => followTotal(current, next(current)));
   const [place, setPlace] = useState(props.place);
   const [tags, setTags] = useState(props.place.tags.join(', '));
   const [source, setSource] = useState(props.place.sourceName ?? '');
@@ -133,6 +137,10 @@ export function RecipeEditor(props: RecipeEditorProps) {
   const lines = content.ingredientGroups.flatMap((group) => group.items);
   // What the waiting timers in the steps add up to, shown until the author writes a time.
   const waiting = waitingMinutes(content.steps);
+  const calculated: Partial<Record<keyof Draft['times'], string>> = {
+    passiveMin: waiting > 0 ? String(waiting) : undefined,
+    totalMin: summedMinutes(draft)?.toString(),
+  };
   const detected = useMemo(
     () =>
       detectLanguage(
@@ -495,7 +503,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
                     label={t(label)}
                     need="optional"
                     value={draft.times[key]}
-                    placeholder={key === 'passiveMin' && waiting > 0 ? String(waiting) : undefined}
+                    placeholder={calculated[key]}
                     inputMode="numeric"
                     onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
                   />

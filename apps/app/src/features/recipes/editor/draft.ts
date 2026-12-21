@@ -9,6 +9,7 @@ import {
   timersForStep,
   updateIngredient,
   type RecipeContent,
+  waitingMinutes,
 } from '@kirja/core';
 
 /** A line of the ingredient editor: an ingredient, or the name of a group. */
@@ -198,4 +199,29 @@ export function toContent(draft: Draft, newId: () => string): RecipeContent {
     steps,
     notes: draft.notes.trim(),
   };
+}
+
+/** Preparation, work and waiting together, null while none of them is given. */
+export function summedMinutes({ times, steps }: Pick<Draft, 'times' | 'steps'>): number | null {
+  const prep = minutes(times.prepMin);
+  const active = minutes(times.activeMin);
+  const passive = minutes(times.passiveMin);
+  if (prep === null && active === null && passive === null) return null;
+  // Waiting that nobody wrote down comes from the timers in the steps.
+  const waiting = passive ?? waitingMinutes(steps.map((row) => row.step));
+  return (prep ?? 0) + (active ?? 0) + waiting || null;
+}
+
+/**
+ * Lets the total time follow its parts. A total someone typed in stays, because work and waiting
+ * can overlap; clearing it hands it back to the calculation.
+ */
+export function followTotal(before: Draft, after: Draft): Draft {
+  if (before.times.totalMin !== after.times.totalMin) return after;
+  const old = summedMinutes(before);
+  const sum = summedMinutes(after);
+  if (old === sum) return after;
+  const total = minutes(after.times.totalMin);
+  if (total !== null && total !== old) return after;
+  return { ...after, times: { ...after.times, totalMin: sum === null ? '' : String(sum) } };
 }
