@@ -18,7 +18,7 @@ import { useLibraryIfShown } from '@/features/library/LibraryProvider';
 import { useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { useApp } from '@/features/session/AppProvider';
-import { useChangeSettings, useSettings } from '@/features/settings/use-settings';
+import { useSettings } from '@/features/settings/use-settings';
 import { formatDate } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -31,7 +31,6 @@ import {
   Notice,
   Section,
   Stepper,
-  Tabs,
   Tag,
   Text,
   useSplitLayout,
@@ -58,7 +57,6 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   const split = useSplitLayout();
   const { db } = useApp();
   const settings = useSettings();
-  const changeSettings = useChangeSettings();
   const factsOf = useIngredientFacts();
   const nameOf = useVariantName(data);
   const { recipe, library, variants, photos, sessionPhotos } = data;
@@ -220,19 +218,6 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               }}
               {...options}
             />
-            {lines.some((line) => line.unit !== null) ? (
-              <View style={styles.units}>
-                <Tabs
-                  label={t('settings.units')}
-                  value={system}
-                  options={[
-                    { value: 'metric', label: t('settings.metric') },
-                    { value: 'imperial', label: t('settings.imperial') },
-                  ]}
-                  onChange={(units) => void changeSettings({ units })}
-                />
-              </View>
-            ) : null}
           </View>
           <View style={styles.steps}>
             <View style={styles.sectionHead}>
@@ -519,7 +504,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     minHeight: 40,
   },
-  units: { maxWidth: 240 },
   warning: {
     flexDirection: 'row',
     gap: space.md,

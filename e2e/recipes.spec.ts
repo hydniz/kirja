@@ -43,7 +43,12 @@ test('writes a recipe from pasted text and scales it', async ({ page }) => {
   await button(page, 'Increase amount').click();
   await expect(page.getByText('250 g')).toBeVisible();
   await expect(page.getByText('5 servings')).toBeVisible();
+  // Units are a setting, the recipe page follows it.
+  await back(page);
+  await button(page, 'Settings').click();
   await page.getByRole('radio', { name: 'Imperial' }).click();
+  await page.goBack();
+  await page.getByText('Pancakes').first().click();
   await expect(page.getByText('250 g')).toBeHidden();
 
   await page.reload();
