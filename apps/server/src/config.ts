@@ -38,15 +38,45 @@ const envSchema = z.object({
   AI_PROVIDER: optional(
     z.enum(['anthropic', 'openai', 'openai-compatible', 'none']).default('none'),
   ),
+  AI_API_KEY: optional(z.string().optional()),
+  AI_BASE_URL: optional(z.url({ protocol: /^https?$/ }).optional()),
+  AI_MODEL: optional(z.string().optional()),
+  AI_MODEL_FAST: optional(z.string().optional()),
+  AI_MAX_REQUESTS_PER_USER_PER_DAY: optional(z.coerce.number().int().min(1).default(100)),
 });
 
-export type Config = z.infer<typeof envSchema>;
+const DEFAULT_MODELS = { model: 'claude-sonnet-5-5', fast: 'claude-haiku-5-5' };
+
+/** The AI settings that belong together: a key for hosted providers, a model for all but Claude. */
+const withAi = envSchema
+  .superRefine((env, context) => {
+    const problem = (path: string, message: string) =>
+      context.addIssue({ code: 'custom', path: [path], message });
+    if (env.AI_PROVIDER === 'none') return;
+    if (env.AI_PROVIDER !== 'openai-compatible' && !env.AI_API_KEY) {
+      problem('AI_API_KEY', `is needed for ${env.AI_PROVIDER}`);
+    }
+    if (env.AI_PROVIDER === 'openai-compatible' && !env.AI_BASE_URL) {
+      problem('AI_BASE_URL', 'is needed for openai-compatible');
+    }
+    if (env.AI_PROVIDER !== 'anthropic' && !env.AI_MODEL) {
+      problem('AI_MODEL', `is needed for ${env.AI_PROVIDER}`);
+    }
+  })
+  .transform((env) => ({
+    ...env,
+    AI_MODEL: env.AI_MODEL ?? DEFAULT_MODELS.model,
+    // A chosen main model also does the small tasks unless a fast one is named.
+    AI_MODEL_FAST: env.AI_MODEL_FAST ?? env.AI_MODEL ?? DEFAULT_MODELS.fast,
+  }));
+
+export type Config = z.infer<typeof withAi>;
 
 export class ConfigError extends Error {}
 
 /** Throws with every problem at once, so a self-hoster does not fix them one restart at a time. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const result = envSchema.safeParse(env);
+  const result = withAi.safeParse(env);
   if (result.success) return result.data;
   const problems = result.error.issues.map(
     (issue) => `  ${issue.path.join('.')}: ${issue.message}`,

@@ -3,6 +3,9 @@ import { sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { compress } from 'hono/compress';
+import { createProvider } from './ai';
+import { AiJobs } from './ai/jobs';
+import type { AiProvider } from './ai/provider';
 import { SessionService } from './auth/sessions';
 import type { Config } from './config';
 import type { Db } from './db/database';
@@ -11,6 +14,7 @@ import { errorJson, handleError } from './errors';
 import { createRouter } from './http';
 import type { MediaStorage } from './media/storage';
 import { openApiDocument } from './openapi';
+import { aiRoutes } from './routes/ai';
 import { authRoutes } from './routes/auth';
 import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
@@ -28,9 +32,11 @@ export interface AppDeps {
   config: Config;
   db: Db;
   storage: MediaStorage;
+  /** Replaces the configured provider, for tests. */
+  aiProvider?: AiProvider | null;
 }
 
-export function createApp({ config, db, storage }: AppDeps) {
+export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   const app = new Hono();
   app.onError(handleError);
   app.use(securityHeaders);
@@ -59,10 +65,13 @@ export function createApp({ config, db, storage }: AppDeps) {
     handle: createRouter(app, { db, config, sessions }),
   };
 
+  const provider = aiProvider === undefined ? createProvider(config) : aiProvider;
+  const jobs = new AiJobs({ db, config, storage, provider });
+
   deps.handle(api.meta, async () => {
     // The first account needs no invite, nobody could have sent one.
     const isFresh = (await db.$count(users)) === 0;
-    const ai = config.AI_PROVIDER !== 'none';
+    const ai = jobs.enabled;
     return {
       name: config.SERVER_NAME,
       version: SERVER_VERSION,
@@ -72,6 +81,7 @@ export function createApp({ config, db, storage }: AppDeps) {
         aiPhotoImport: ai,
         aiVariants: ai,
         aiNutrition: ai,
+        urlImport: true,
         registration: isFresh ? 'open' : config.REGISTRATION_MODE,
       },
       minClientVersion: MIN_CLIENT_VERSION,
@@ -90,6 +100,7 @@ export function createApp({ config, db, storage }: AppDeps) {
   authRoutes(deps);
   householdRoutes(deps);
   syncRoutes(deps);
+  aiRoutes(deps, jobs);
 
   const document = openApiDocument(SERVER_VERSION);
   app.get('/api/openapi.json', (c) => c.json(document));

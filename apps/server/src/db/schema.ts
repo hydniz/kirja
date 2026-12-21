@@ -162,6 +162,47 @@ export const syncState = pgTable(
   (t) => [check('sync_state_single_row', sql`${t.id} = 1`)],
 );
 
+/**
+ * Tasks for the AI model. Rows are claimed with SKIP LOCKED, so several server processes can
+ * share the queue. Finished rows are removed after a week.
+ */
+export const aiJobs = pgTable(
+  'ai_jobs',
+  {
+    /** UUIDv7 */
+    id: text('id').primaryKey(),
+    /** Who started it, the only one who may read it */
+    userId: text('user_id').notNull(),
+    /** Name of the task, see aiTasks in the contracts */
+    task: text('task').notNull(),
+    /** queued, running, done or failed */
+    status: text('status', { enum: ['queued', 'running', 'done', 'failed'] }).notNull(),
+    /** What the client sent */
+    input: jsonb('input').notNull(),
+    /** The checked answer */
+    result: jsonb('result'),
+    /** Error code when it failed */
+    error: text('error'),
+    /** Same task with the same input, for answers that can be reused */
+    cacheKey: text('cache_key'),
+    /** Whether it counts against the daily limit of the user */
+    counted: boolean('counted').notNull(),
+    /** Model that answered, null when no model was needed */
+    model: text('model'),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+    /** When a worker took it, to find jobs of a worker that stopped */
+    startedAt: millis('started_at'),
+    /** When the answer or the error arrived */
+    finishedAt: millis('finished_at'),
+  },
+  (t) => [
+    index('ai_jobs_queue').on(t.status, t.createdAt),
+    index('ai_jobs_user').on(t.userId, t.createdAt),
+    index('ai_jobs_cache').on(t.cacheKey),
+  ],
+);
+
 // drizzle-kit only sees tables that are exported by name.
 export const {
   households,

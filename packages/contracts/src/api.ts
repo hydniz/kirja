@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { aiJobSchema, startAiJobSchema } from './ai';
 import { healthResponseSchema, metaResponseSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
 
@@ -249,6 +250,22 @@ export const api = define({
     params: byId,
     body: z.object({ disabled: z.boolean().optional(), isAdmin: z.boolean().optional() }),
     response: ok,
+  },
+  startAiJob: {
+    method: 'POST',
+    path: '/api/ai/jobs',
+    summary: 'Hand a task to the AI model of the server, the answer arrives as a draft',
+    access: 'user',
+    body: startAiJobSchema,
+    response: aiJobSchema,
+  },
+  aiJob: {
+    method: 'GET',
+    path: '/api/ai/jobs/:id',
+    summary: 'State and answer of an AI task',
+    access: 'user',
+    params: byId,
+    response: aiJobSchema,
   },
 });
 export type Api = typeof api;

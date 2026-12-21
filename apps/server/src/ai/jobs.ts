@@ -1,0 +1,313 @@
+import {
+  aiInputSchemas,
+  aiResultSchemas,
+  aiTaskSchema,
+  type AiInput,
+  type AiJob,
+  type AiTask,
+  type RecipeDraft,
+} from '@kirja/contracts';
+import { and, count, eq, gt, inArray, lt } from 'drizzle-orm';
+import type { Config } from '../config';
+import type { Db } from '../db/database';
+import { aiJobs, mediaFiles } from '../db/schema';
+import { ApiError } from '../errors';
+import { newId, sha256 } from '../ids';
+import { logEvent } from '../log';
+import type { MediaStorage } from '../media/storage';
+import { canSee, loadAccess } from '../policy';
+import { fetchPage } from './fetch-page';
+import { pageText, recipeFromJsonLd } from './json-ld';
+import { promptFor } from './prompts';
+import { AiError, askChecked, type AiProvider } from './provider';
+
+const DAY = 24 * 60 * 60 * 1000;
+const KEEP_FOR = 7 * DAY;
+/** A job running this long belongs to a worker that stopped. */
+const STALE_AFTER = 15 * 60 * 1000;
+const WORKERS = 2;
+const OPEN_PER_USER = 3;
+/** Answers that only depend on the input, so the same input can reuse them. */
+const CACHED: ReadonlySet<AiTask> = new Set([
+  'estimate_nutrition',
+  'enrich_ingredient',
+  'translate_recipe',
+]);
+const IMPORTS: ReadonlySet<AiTask> = new Set(['import_photo', 'import_url', 'import_text']);
+
+type Row = typeof aiJobs.$inferSelect;
+
+export interface AiJobDeps {
+  db: Db;
+  config: Config;
+  storage: MediaStorage;
+  provider: AiProvider | null;
+}
+
+/** Queue and workers for AI tasks. Started jobs run in the background, clients poll the row. */
+export class AiJobs {
+  private running = 0;
+  private readonly timers: NodeJS.Timeout[];
+
+  constructor(private readonly deps: AiJobDeps) {
+    this.timers = [
+      setInterval(() => this.kick(), 5000),
+      setInterval(() => void this.cleanUp(), 60 * 60 * 1000),
+    ];
+    for (const timer of this.timers) timer.unref();
+    void this.cleanUp();
+  }
+
+  get enabled() {
+    return this.deps.provider !== null;
+  }
+
+  stop() {
+    for (const timer of this.timers) clearInterval(timer);
+  }
+
+  async start(userId: string, task: AiTask, rawInput: unknown): Promise<AiJob> {
+    const { db } = this.deps;
+    if (!this.enabled && task !== 'import_url') {
+      throw new ApiError('not_found', 'No AI provider is configured');
+    }
+    const parsed = aiInputSchemas[task].safeParse(rawInput);
+    if (!parsed.success) {
+      throw new ApiError('validation_failed', 'Invalid input', parsed.error.issues);
+    }
+    const input = parsed.data;
+    if (task === 'import_photo') await this.requirePhotos(userId, input as AiInput<'import_photo'>);
+
+    const [open] = await db
+      .select({ n: count() })
+      .from(aiJobs)
+      .where(and(eq(aiJobs.userId, userId), inArray(aiJobs.status, ['queued', 'running'])));
+    if ((open?.n ?? 0) >= OPEN_PER_USER) {
+      throw new ApiError('rate_limited', 'Wait for the running tasks');
+    }
+
+    const now = Date.now();
+    const cacheKey = CACHED.has(task) ? sha256(`${task}\n${JSON.stringify(input)}`) : null;
+    if (cacheKey) {
+      const [hit] = await db
+        .select()
+        .from(aiJobs)
+        .where(and(eq(aiJobs.cacheKey, cacheKey), eq(aiJobs.status, 'done')))
+        .limit(1);
+      if (hit) {
+        const [copy] = await db
+          .insert(aiJobs)
+          .values({ ...hit, id: newId(), userId, counted: false, createdAt: now })
+          .returning();
+        return toJob(copy!);
+      }
+    }
+
+    // The URL import counts only once it needs the model.
+    const counted = task !== 'import_url';
+    if (counted) await this.requireQuota(userId);
+    const [row] = await db
+      .insert(aiJobs)
+      .values({
+        id: newId(),
+        userId,
+        task,
+        status: 'queued',
+        input,
+        cacheKey,
+        counted,
+        createdAt: now,
+      })
+      .returning();
+    this.kick();
+    return toJob(row!);
+  }
+
+  async get(userId: string, id: string): Promise<AiJob> {
+    const [row] = await this.deps.db
+      .select()
+      .from(aiJobs)
+      .where(and(eq(aiJobs.id, id), eq(aiJobs.userId, userId)));
+    if (!row) throw new ApiError('not_found', 'No such task');
+    return toJob(row);
+  }
+
+  /** Starts workers while there is work. */
+  kick() {
+    while (this.running < WORKERS) {
+      this.running++;
+      void this.work().finally(() => this.running--);
+    }
+  }
+
+  /** Waits until the queue is empty, for tests. */
+  async drain() {
+    while (this.running > 0) await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+
+  private async work() {
+    for (;;) {
+      const job = await this.claim().catch(() => null);
+      if (!job) return;
+      await this.run(job);
+    }
+  }
+
+  private claim(): Promise<Row | null> {
+    return this.deps.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(aiJobs)
+        .where(eq(aiJobs.status, 'queued'))
+        .orderBy(aiJobs.createdAt)
+        .limit(1)
+        .for('update', { skipLocked: true });
+      if (!row) return null;
+      await tx
+        .update(aiJobs)
+        .set({ status: 'running', startedAt: Date.now() })
+        .where(eq(aiJobs.id, row.id));
+      return row;
+    });
+  }
+
+  private async run(job: Row) {
+    const { db } = this.deps;
+    const task = aiTaskSchema.parse(job.task);
+    try {
+      const { result, model } = await this.answer(job, task);
+      await db
+        .update(aiJobs)
+        .set({ status: 'done', result, model, finishedAt: Date.now() })
+        .where(eq(aiJobs.id, job.id));
+    } catch (error) {
+      const code = error instanceof AiError ? error.code : 'ai_failed';
+      if (!(error instanceof AiError)) logEvent('ai_job_crashed', { task });
+      logEvent('ai_job_failed', { task, code });
+      await db
+        .update(aiJobs)
+        .set({ status: 'failed', error: code, finishedAt: Date.now() })
+        .where(eq(aiJobs.id, job.id));
+    }
+  }
+
+  private async answer(job: Row, task: AiTask): Promise<{ result: unknown; model: string | null }> {
+    const input = job.input as AiInput<AiTask>;
+    let page = '';
+    let images: Uint8Array[] = [];
+
+    if (task === 'import_url') {
+      const { url, language } = input as AiInput<'import_url'>;
+      const fetched = await fetchPage(url);
+      const draft = recipeFromJsonLd(fetched.html, language);
+      if (draft) return { result: { ...draft, url: fetched.url }, model: null };
+      if (!this.deps.provider) throw new AiError('no_recipe_found', 'The page has no recipe data');
+      await this.requireQuota(job.userId, job.id);
+      await this.deps.db.update(aiJobs).set({ counted: true }).where(eq(aiJobs.id, job.id));
+      page = pageText(fetched.html);
+      const answered = await this.ask(task, input, { images, page });
+      return {
+        result: { ...requireRecipe(answered.value), url: fetched.url },
+        model: answered.model,
+      };
+    }
+
+    if (task === 'import_photo') {
+      images = await this.loadPhotos((input as AiInput<'import_photo'>).mediaIds);
+    }
+    const answered = await this.ask(task, input, { images, page });
+    const value = IMPORTS.has(task) ? requireRecipe(answered.value) : answered.value;
+    return { result: aiResultSchemas[task].parse(value), model: answered.model };
+  }
+
+  private ask(task: AiTask, input: AiInput<AiTask>, extra: { images: Uint8Array[]; page: string }) {
+    const provider = this.deps.provider;
+    if (!provider) throw new AiError('ai_unavailable', 'No AI provider is configured');
+    return askChecked(provider, promptFor(task, input as never, extra));
+  }
+
+  private async requireQuota(userId: string, except?: string) {
+    const [used] = await this.deps.db
+      .select({ n: count() })
+      .from(aiJobs)
+      .where(
+        and(
+          eq(aiJobs.userId, userId),
+          eq(aiJobs.counted, true),
+          gt(aiJobs.createdAt, Date.now() - DAY),
+        ),
+      );
+    const limit = this.deps.config.AI_MAX_REQUESTS_PER_USER_PER_DAY;
+    if ((used?.n ?? 0) >= limit) {
+      if (except) throw new AiError('ai_limit', 'Daily limit reached');
+      throw new ApiError('rate_limited', 'Daily limit of AI tasks reached', { limit });
+    }
+  }
+
+  /** Photos must be visible to the user and uploaded before the task starts. */
+  private async requirePhotos(userId: string, input: AiInput<'import_photo'>) {
+    const { db } = this.deps;
+    const access = await loadAccess(db, userId);
+    for (const id of input.mediaIds) {
+      if (!(await canSee(db, access, 'media', id)))
+        throw new ApiError('not_found', 'No such photo');
+    }
+    const files = await db
+      .select({ id: mediaFiles.mediaId })
+      .from(mediaFiles)
+      .where(inArray(mediaFiles.mediaId, input.mediaIds));
+    if (files.length !== new Set(input.mediaIds).size) {
+      throw new ApiError('conflict', 'Upload the photos first');
+    }
+  }
+
+  private async loadPhotos(ids: string[]): Promise<Uint8Array[]> {
+    const { db, storage } = this.deps;
+    const files = await db.select().from(mediaFiles).where(inArray(mediaFiles.mediaId, ids));
+    const keyOf = new Map(files.map((file) => [file.mediaId, file.fileKey]));
+    return Promise.all(
+      ids.map(async (id) => {
+        const key = keyOf.get(id);
+        // The largest size the server keeps is about what models read at full detail.
+        const data = key ? await storage.get(key, '1920.jpg') : null;
+        if (!data) throw new AiError('ai_failed', 'Photo is gone');
+        return data;
+      }),
+    );
+  }
+
+  /** Removes old jobs and fails the ones of a worker that stopped. */
+  async cleanUp() {
+    const { db } = this.deps;
+    const now = Date.now();
+    try {
+      await db
+        .update(aiJobs)
+        .set({ status: 'failed', error: 'ai_failed', finishedAt: now })
+        .where(and(eq(aiJobs.status, 'running'), lt(aiJobs.startedAt, now - STALE_AFTER)));
+      await db.delete(aiJobs).where(lt(aiJobs.createdAt, now - KEEP_FOR));
+    } catch {
+      logEvent('cleanup_failed', { task: 'ai_jobs' });
+    }
+  }
+}
+
+function requireRecipe(value: unknown): RecipeDraft {
+  const draft = value as RecipeDraft;
+  const lines = draft.ingredientGroups.reduce((sum, group) => sum + group.lines.length, 0);
+  if (!draft.title.trim() || (lines === 0 && draft.steps.length === 0)) {
+    throw new AiError('no_recipe_found', 'The source has no recipe');
+  }
+  return draft;
+}
+
+function toJob(row: Row): AiJob {
+  return {
+    id: row.id,
+    task: aiTaskSchema.parse(row.task),
+    status: row.status,
+    result: row.status === 'done' ? row.result : null,
+    error: row.error,
+    createdAt: row.createdAt,
+  };
+}

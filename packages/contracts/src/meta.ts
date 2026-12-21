@@ -13,6 +13,9 @@ export const featuresSchema = z.object({
   aiPhotoImport: z.boolean().describe('Recipes can be read from photos'),
   aiVariants: z.boolean().describe('Recipe variants can be drafted by AI'),
   aiNutrition: z.boolean().describe('Nutrition can be estimated by AI'),
+  urlImport: z
+    .boolean()
+    .describe('Recipes can be read from web pages. Without AI only from pages with recipe data'),
   registration: registrationModeSchema,
 });
 

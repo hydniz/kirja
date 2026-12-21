@@ -608,3 +608,24 @@ so revisions become visible in order and a pull can never skip one.
 | ------ | ------- | ---- | --------------------------- |
 | `id`   | integer |      | Always 1.                   |
 | `rev`  | bigint  |      | Highest revision given out. |
+
+## ai_jobs
+
+Tasks for the AI model. Rows are claimed with SKIP LOCKED, so several server processes can
+share the queue. Finished rows are removed after a week.
+
+| Column        | Type    | Null | Description                                                    |
+| ------------- | ------- | ---- | -------------------------------------------------------------- |
+| `id`          | text    |      | UUIDv7.                                                        |
+| `user_id`     | text    |      | Who started it, the only one who may read it.                  |
+| `task`        | text    |      | Name of the task, see aiTasks in the contracts.                |
+| `status`      | text    |      | queued, running, done or failed.                               |
+| `input`       | jsonb   |      | What the client sent.                                          |
+| `result`      | jsonb   | yes  | The checked answer.                                            |
+| `error`       | text    | yes  | Error code when it failed.                                     |
+| `cache_key`   | text    | yes  | Same task with the same input, for answers that can be reused. |
+| `counted`     | boolean |      | Whether it counts against the daily limit of the user.         |
+| `model`       | text    | yes  | Model that answered, null when no model was needed.            |
+| `created_at`  | bigint  |      | Milliseconds since 1970.                                       |
+| `started_at`  | bigint  | yes  | When a worker took it, to find jobs of a worker that stopped.  |
+| `finished_at` | bigint  | yes  | When the answer or the error arrived.                          |

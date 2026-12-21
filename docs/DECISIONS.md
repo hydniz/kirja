@@ -178,3 +178,19 @@ A recipe shown in English gets English headings, units and oven modes even when 
 ## Webcam in the browser on computers
 
 Browsers on computers answer the camera input with a file dialog. Where the pointer is fine and `getUserMedia` exists, Kirja shows its own webcam view and takes the picture from it; phones and tablets keep the system camera.
+
+## AI tasks run in a queue in Postgres
+
+Reading a photographed recipe takes up to a minute, longer than a request should stay open behind a proxy. The app starts a task and asks for its state. The queue is a table claimed with `FOR UPDATE SKIP LOCKED` instead of pg-boss: it needs nothing beyond Postgres and runs on PGlite in tests. Tasks are kept for a week. Answers that depend only on their input (nutrition, catalog entries, translations) are reused for the same input and do not count against the daily limit.
+
+## One schema per answer, no length limits in it
+
+Providers that bind an answer to a JSON schema support only part of JSON Schema, length limits are among the parts left out. The answer schemas therefore have no limits; the server checks the answer and asks once more with the validation errors, and the app checks limits when the draft is saved like any other edit. Imported recipes come back as text lines, the same way a person types them into the editor, so the import goes through the same parser and the same review as typing.
+
+## URL import without AI first
+
+Most recipe sites describe their recipe as schema.org data for search engines. Kirja reads that without a model, which is free, fast and exact, and works on servers without AI. Only pages without it go to the model, and only then the task counts against the limit. The page is fetched by the server with its own name lookup that refuses private, loopback, link-local and metadata addresses for every redirect.
+
+## Packages
+
+- `@anthropic-ai/sdk`: the official client for Claude, with typed errors and retries. OpenAI and compatible servers need only one HTTP call, which `fetch` covers.

@@ -1,0 +1,206 @@
+import { z } from 'zod';
+import { dietTagSchema, ingredientFlagSchema } from './model/recipe-content';
+
+/**
+ * Everything the server asks an AI model for, and the shape of every answer. Answers are kept
+ * flat and free of length limits, which structured output of the providers cannot express;
+ * the server checks the limits afterwards.
+ */
+
+export const aiTasks = [
+  'import_photo',
+  'import_url',
+  'import_text',
+  'create_variant',
+  'suggest_improvements',
+  'estimate_nutrition',
+  'enrich_ingredient',
+  'substitution',
+  'translate_recipe',
+] as const;
+export const aiTaskSchema = z.enum(aiTasks);
+export type AiTask = z.infer<typeof aiTaskSchema>;
+
+const confidence = z.enum(['high', 'low']).describe('Low when the source was hard to read');
+
+/** A recipe as text lines, the way a person would type it into the editor. */
+export const recipeDraftSchema = z.object({
+  language: z.string().describe('BCP 47 code of the language the recipe is written in'),
+  title: z.string(),
+  description: z.string().describe('One or two sentences, empty when the source has none'),
+  servings: z.number().nullable().describe('Number of servings or pieces, null when unknown'),
+  yieldText: z
+    .string()
+    .describe('What the number counts when it is not servings, such as "buns", else empty'),
+  prepMin: z.number().nullable(),
+  activeMin: z.number().nullable().describe('Minutes of work'),
+  passiveMin: z.number().nullable().describe('Minutes of waiting, such as rising or baking'),
+  totalMin: z.number().nullable(),
+  ingredientGroups: z.array(
+    z.object({
+      name: z.string().describe('Name of the group, empty when the recipe has only one'),
+      lines: z
+        .array(z.string())
+        .describe('One ingredient per line as written, for example "200 g flour, sifted"'),
+    }),
+  ),
+  steps: z.array(z.string()).describe('One step per entry, with times and temperatures as written'),
+  notes: z.string().describe('Tips and storage notes, empty when there are none'),
+  attribution: z.string().describe('Author or book named in the source, else empty'),
+  confidence: z.object({
+    title: confidence,
+    servings: confidence,
+    times: confidence,
+    ingredients: confidence,
+    steps: confidence,
+  }),
+});
+export type RecipeDraft = z.infer<typeof recipeDraftSchema>;
+
+/** One change to a recipe with the reason for it, for variants and improvements. */
+export const recipeChangeSchema = z.object({
+  target: z.enum(['ingredient', 'step', 'title', 'notes']),
+  /** Id of the ingredient line or step, empty for added lines and the title. */
+  targetId: z.string(),
+  action: z.enum(['change', 'add', 'remove']),
+  /** The new text of the line, as a person would type it. Empty for removals. */
+  text: z.string(),
+  reason: z.string().describe('One short sentence'),
+});
+export type RecipeChange = z.infer<typeof recipeChangeSchema>;
+
+export const variantAnswerSchema = z.object({
+  name: z.string().describe('Short name of the variant, such as "Vegan"'),
+  changes: z.array(recipeChangeSchema),
+});
+export type VariantAnswer = z.infer<typeof variantAnswerSchema>;
+
+export const improvementsAnswerSchema = z.object({
+  changes: z.array(recipeChangeSchema).describe('Small, concrete changes, at most five'),
+});
+
+export const nutritionSchema = z.object({
+  kcal: z.number(),
+  proteinG: z.number(),
+  fatG: z.number(),
+  carbsG: z.number(),
+  fiberG: z.number(),
+  assumptions: z.array(z.string()).describe('What was assumed, one short sentence each'),
+});
+export type Nutrition = z.infer<typeof nutritionSchema>;
+
+export const enrichmentSchema = z.object({
+  aisle: z.enum([
+    'produce',
+    'bakery',
+    'meat',
+    'fish',
+    'dairy',
+    'grains',
+    'canned',
+    'baking',
+    'spices',
+    'sauces',
+    'snacks',
+    'frozen',
+    'drinks',
+    'other',
+  ]),
+  densityGPerMl: z.number().nullable().describe('Only for liquids and powders, else null'),
+  pieceWeightG: z.number().nullable().describe('Only for things counted in pieces, else null'),
+  flags: z.array(ingredientFlagSchema).describe('Every flag that applies'),
+  perishability: z.enum(['low', 'medium', 'high']),
+});
+export type Enrichment = z.infer<typeof enrichmentSchema>;
+
+export const substitutionsSchema = z.object({
+  options: z
+    .array(
+      z.object({
+        text: z.string().describe('The replacement with its amount, as a person would type it'),
+        note: z.string().describe('What changes in the dish, one short sentence, may be empty'),
+      }),
+    )
+    .describe('Two to four options'),
+});
+export type Substitutions = z.infer<typeof substitutionsSchema>;
+
+export const translationAnswerSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  yieldText: z.string(),
+  ingredients: z.array(z.object({ id: z.string(), text: z.string() })),
+  steps: z.array(z.object({ id: z.string(), text: z.string() })),
+  notes: z.string(),
+});
+export type TranslationAnswer = z.infer<typeof translationAnswerSchema>;
+
+/** A recipe as the AI sees it: lines with their ids, so changes can point at them. */
+const recipeText = z.object({
+  language: z.string(),
+  title: z.string().max(200),
+  servings: z.number(),
+  ingredients: z.array(z.object({ id: z.string(), text: z.string().max(400) })).max(200),
+  steps: z.array(z.object({ id: z.string(), text: z.string().max(4000) })).max(100),
+  notes: z.string().max(10000),
+});
+export type RecipeText = z.infer<typeof recipeText>;
+
+const sessionText = z.object({
+  date: z.string(),
+  rating: z.number().nullable(),
+  notes: z.string().max(4000),
+  changes: z.array(z.string().max(400)).max(50),
+  tasters: z.array(z.string().max(400)).max(20),
+});
+
+/** What a client sends for each task. */
+export const aiInputSchemas = {
+  import_photo: z.object({ mediaIds: z.array(z.uuid()).min(1).max(8), language: z.string() }),
+  import_url: z.object({ url: z.url({ protocol: /^https?$/ }), language: z.string() }),
+  import_text: z.object({ text: z.string().min(20).max(40000), language: z.string() }),
+  create_variant: z.object({
+    recipe: recipeText,
+    dietTags: z.array(dietTagSchema).max(10),
+    without: z.array(z.string().max(80)).max(20),
+    wish: z.string().max(500),
+  }),
+  suggest_improvements: z.object({ recipe: recipeText, sessions: z.array(sessionText).max(10) }),
+  estimate_nutrition: z.object({ recipe: recipeText }),
+  enrich_ingredient: z.object({ name: z.string().min(1).max(120), language: z.string() }),
+  substitution: z.object({
+    recipe: recipeText,
+    lineId: z.string(),
+    language: z.string(),
+  }),
+  translate_recipe: z.object({ recipe: recipeText, target: z.string() }),
+} satisfies Record<AiTask, z.ZodType>;
+
+/** What the server answers for each task. */
+export const aiResultSchemas = {
+  import_photo: recipeDraftSchema,
+  import_url: recipeDraftSchema.extend({ url: z.string() }),
+  import_text: recipeDraftSchema,
+  create_variant: variantAnswerSchema,
+  suggest_improvements: improvementsAnswerSchema,
+  estimate_nutrition: nutritionSchema,
+  enrich_ingredient: enrichmentSchema,
+  substitution: substitutionsSchema,
+  translate_recipe: translationAnswerSchema,
+} satisfies Record<AiTask, z.ZodType>;
+
+export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;
+export type AiResult<T extends AiTask> = z.infer<(typeof aiResultSchemas)[T]>;
+
+export const aiJobSchema = z.object({
+  id: z.uuid(),
+  task: aiTaskSchema,
+  status: z.enum(['queued', 'running', 'done', 'failed']),
+  result: z.unknown().nullable(),
+  error: z.string().nullable().describe('Error code when the job failed'),
+  createdAt: z.number(),
+});
+export type AiJob = z.infer<typeof aiJobSchema>;
+
+/** The input is checked against `aiInputSchemas` of its task by the server. */
+export const startAiJobSchema = z.object({ task: aiTaskSchema, input: z.unknown() });

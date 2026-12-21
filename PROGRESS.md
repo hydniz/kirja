@@ -68,6 +68,14 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Time filter as a slider with two handles and a histogram of how many recipes take how long
 - Cook mode: ingredient names in a step keep the large type, the cook log names its rating rows
 - The cook log warns before leaving without saving. A timer of a recipe leads back to its step in cook mode. A step timer runs once: tapping it again shows the running one, and its button shows the time left
+- The timer card fits the sidebar: the name gets two lines, pause and restart are symbols
+
+**M4 AI (in progress)**
+
+- Server: providers for Anthropic (official SDK, answers bound to a JSON schema, fallback model when a request is declined by mistake), OpenAI and openai-compatible servers such as Ollama; every answer checked, one retry with the error
+- Queue of AI tasks in Postgres, daily limit per user, at most three open tasks, reuse of answers that depend only on the input
+- URL import: safe fetching (public addresses only, also after redirects, size and time limits), recipe data of the page read without AI, the model only for pages without it
+- Prompts for reading photos, pages and text, variants and improvements with a reason per change, nutrition, catalog entries, replacements and translation
 
 ## Next
 
