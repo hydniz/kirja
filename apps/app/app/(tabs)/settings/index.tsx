@@ -9,10 +9,12 @@ import { rejectedChanges } from '@/data/schema';
 import { useLive } from '@/data/use-live';
 import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
+import { followAppLanguage } from '@/features/recipes/languages';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
 import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
 import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
+import { useChangeSettings, useSettings } from '@/features/settings/use-settings';
 import { languageChoices, setLanguage, storedLanguage } from '@/i18n';
 import { formatMoment } from '@/lib/format';
 import { isWeb } from '@/lib/platform';
@@ -36,7 +38,9 @@ import {
 const languageNames = { de: 'Deutsch', en: 'English' };
 
 export default function SettingsScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const settings = useSettings();
+  const change = useChangeSettings();
   const { choice, setChoice } = useTheme();
   const user = useUser();
   const household = useActiveHousehold();
@@ -77,7 +81,16 @@ export default function SettingsScreen() {
             }))}
             onChange={(value) => {
               setLanguageState(value);
-              void setLanguage(value);
+              const before = i18n.language;
+              void setLanguage(value).then(() => {
+                if (!settings) return;
+                const recipeLanguages = followAppLanguage(
+                  settings.recipeLanguages,
+                  before,
+                  i18n.language,
+                );
+                return change({ recipeLanguages });
+              });
             }}
           />
         </Field>

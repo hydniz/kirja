@@ -47,3 +47,16 @@ export function languageName(language: string, display: string): string {
   }
   return language.toUpperCase();
 }
+
+/**
+ * Recipe languages after the language of the app changed. Whoever read recipes in the old
+ * language of the app now gets the new one first; an order they chose otherwise stays.
+ */
+export function followAppLanguage(
+  languages: readonly string[],
+  before: string,
+  after: string,
+): string[] {
+  if (before === after || (languages.length > 0 && languages[0] !== before)) return [...languages];
+  return [after, ...languages.filter((language) => language !== after)];
+}
