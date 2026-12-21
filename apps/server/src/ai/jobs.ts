@@ -8,6 +8,7 @@ import {
   type RecipeDraft,
 } from '@kirja/contracts';
 import { and, count, eq, gt, inArray, lt } from 'drizzle-orm';
+import sharp from 'sharp';
 import type { Config } from '../config';
 import type { Db } from '../db/database';
 import { aiJobs, mediaFiles } from '../db/schema';
@@ -76,7 +77,12 @@ export class AiJobs {
       throw new ApiError('validation_failed', 'Invalid input', parsed.error.issues);
     }
     const input = parsed.data;
-    if (task === 'import_photo') await this.requirePhotos(userId, input as AiInput<'import_photo'>);
+    if (task === 'import_photo') {
+      await this.requirePhotos(
+        userId,
+        (input as AiInput<'import_photo'>).pages.map((page) => page.mediaId),
+      );
+    }
 
     const [open] = await db
       .select({ n: count() })
@@ -213,7 +219,7 @@ export class AiJobs {
     }
 
     if (task === 'import_photo') {
-      images = await this.loadPhotos((input as AiInput<'import_photo'>).mediaIds);
+      images = await this.loadPhotos((input as AiInput<'import_photo'>).pages);
     }
     const answered = await this.ask(task, input, { images, page });
     const value = IMPORTS.has(task) ? requireRecipe(answered.value) : answered.value;
@@ -245,33 +251,34 @@ export class AiJobs {
   }
 
   /** Photos must be visible to the user and uploaded before the task starts. */
-  private async requirePhotos(userId: string, input: AiInput<'import_photo'>) {
+  private async requirePhotos(userId: string, ids: string[]) {
     const { db } = this.deps;
     const access = await loadAccess(db, userId);
-    for (const id of input.mediaIds) {
+    for (const id of ids) {
       if (!(await canSee(db, access, 'media', id)))
         throw new ApiError('not_found', 'No such photo');
     }
     const files = await db
       .select({ id: mediaFiles.mediaId })
       .from(mediaFiles)
-      .where(inArray(mediaFiles.mediaId, input.mediaIds));
-    if (files.length !== new Set(input.mediaIds).size) {
+      .where(inArray(mediaFiles.mediaId, ids));
+    if (files.length !== new Set(ids).size) {
       throw new ApiError('conflict', 'Upload the photos first');
     }
   }
 
-  private async loadPhotos(ids: string[]): Promise<Uint8Array[]> {
+  private async loadPhotos(pages: AiInput<'import_photo'>['pages']): Promise<Uint8Array[]> {
     const { db, storage } = this.deps;
+    const ids = pages.map((page) => page.mediaId);
     const files = await db.select().from(mediaFiles).where(inArray(mediaFiles.mediaId, ids));
     const keyOf = new Map(files.map((file) => [file.mediaId, file.fileKey]));
     return Promise.all(
-      ids.map(async (id) => {
-        const key = keyOf.get(id);
+      pages.map(async ({ mediaId, turns, crop }) => {
+        const key = keyOf.get(mediaId);
         // The largest size the server keeps is about what models read at full detail.
         const data = key ? await storage.get(key, '1920.jpg') : null;
         if (!data) throw new AiError('ai_failed', 'Photo is gone');
-        return data;
+        return turnAndCrop(data, turns, crop);
       }),
     );
   }
@@ -292,6 +299,31 @@ export class AiJobs {
   }
 }
 
+/** Applies what the person set on the page: quarter turns first, then the part to read. */
+async function turnAndCrop(
+  data: Uint8Array,
+  turns: number,
+  crop: AiInput<'import_photo'>['pages'][number]['crop'],
+): Promise<Uint8Array> {
+  if (turns === 0 && !crop) return data;
+  const turned = await sharp(data)
+    .rotate(turns * 90)
+    .toBuffer({ resolveWithObject: true });
+  if (!crop) return turned.data;
+  const { width, height } = turned.info;
+  const left = Math.min(width - 1, Math.round(crop.x * width));
+  const top = Math.min(height - 1, Math.round(crop.y * height));
+  return sharp(turned.data)
+    .extract({
+      left,
+      top,
+      width: Math.max(1, Math.min(width - left, Math.round(crop.width * width))),
+      height: Math.max(1, Math.min(height - top, Math.round(crop.height * height))),
+    })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+}
+
 function requireRecipe(value: unknown): RecipeDraft {
   const draft = value as RecipeDraft;
   const lines = draft.ingredientGroups.reduce((sum, group) => sum + group.lines.length, 0);
@@ -308,6 +340,7 @@ function toJob(row: Row): AiJob {
     status: row.status,
     result: row.status === 'done' ? row.result : null,
     error: row.error,
+    model: row.model,
     createdAt: row.createdAt,
   };
 }

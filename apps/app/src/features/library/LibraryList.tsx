@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useActiveHousehold } from '@/features/household/use-household';
+import { NewRecipeSheet } from '@/features/imports/NewRecipeSheet';
 import { Photo } from '@/features/photos/Photo';
 import { archiveRecipes, copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
@@ -132,6 +133,7 @@ function Header() {
   useShortcut('/', () => search.current?.focus());
   useShortcut('n', () => router.push('/recipe/new'));
   const [switching, setSwitching] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const isFiltered = activeFilters > 0 || filter.search !== '' || filter.categoryIds.length > 0;
   return (
@@ -164,7 +166,8 @@ function Header() {
             kind="strong"
             icon="plus"
             label={t('recipes.new')}
-            onPress={() => router.push('/recipe/new')}
+            aria-haspopup="dialog"
+            onPress={() => setAdding(true)}
           />
           {wide ? null : (
             <IconButton
@@ -218,6 +221,7 @@ function Header() {
         ) : null}
       </View>
       <LibrarySwitcher open={switching} onClose={() => setSwitching(false)} />
+      <NewRecipeSheet open={adding} onClose={() => setAdding(false)} />
       <FilterSheet open={filtering} onClose={() => setFiltering(false)} />
     </View>
   );

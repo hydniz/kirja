@@ -76,6 +76,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Queue of AI tasks in Postgres, daily limit per user, at most three open tasks, reuse of answers that depend only on the input
 - URL import: safe fetching (public addresses only, also after redirects, size and time limits), recipe data of the page read without AI, the model only for pages without it
 - Prompts for reading photos, pages and text, variants and improvements with a reason per change, nutrition, catalog entries, replacements and translation
+- App: "New" offers writing by hand, recipe from photo, link or text. Photo pages can be turned and cropped. Imports wait for the upload, run in the background, survive a restart and notify when ready
+- Imports open in the editor as a draft with the photos or the page next to it (above it on phones), uncertain fields marked "Check"; without AI, links with recipe data and pasted text still work
 
 ## Next
 

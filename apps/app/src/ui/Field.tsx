@@ -7,15 +7,17 @@ import { Label, type Need } from './Label';
 export function Field({
   label,
   need,
+  check,
   children,
 }: {
   label: string;
   need?: Need;
+  check?: boolean;
   children: ReactNode;
 }) {
   return (
     <View style={styles.field}>
-      <Label text={label} need={need} />
+      <Label text={label} need={need} check={check} />
       {children}
     </View>
   );

@@ -47,6 +47,8 @@ export interface NewRecipe {
   photoIds: string[];
   origin: Origin;
   source: Source;
+  /** Model and task, when AI read or wrote the recipe. */
+  ai?: { model: string; task: string } | null;
 }
 
 export const manualSource: Source = { kind: 'manual', url: null, mediaIds: [], attribution: null };
@@ -85,7 +87,11 @@ export function shownVersion<V extends Pick<RecipeVersion, 'id' | 'variantId' | 
 export function createRecipe(db: LocalDatabase, author: Author, input: NewRecipe) {
   return db.write(async (tx) => {
     const { content, libraryId, tags, photoIds } = input;
-    const ai = { origin: input.origin, aiModel: null, aiTask: null };
+    const ai = {
+      origin: input.origin,
+      aiModel: input.ai?.model ?? null,
+      aiTask: input.ai?.task ?? null,
+    };
     const recipe = await tx.insert('recipes', {
       libraryId,
       createdByUserId: author.userId,

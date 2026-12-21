@@ -49,6 +49,11 @@ const icons = {
   pause: <Path d="M9 6v12M15 6v12" />,
   play: <Path d="M8 5.5v13l10-6.5z" />,
   restart: <Path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" />,
+  rotate: <Path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" />,
+  crop: <Path d="M7 3v14h14M3 7h14v14" />,
+  link: (
+    <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+  ),
   grid: (
     <>
       <Rect x="4" y="4" width="7" height="7" rx="1" />

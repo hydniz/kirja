@@ -156,7 +156,28 @@ const sessionText = z.object({
 
 /** What a client sends for each task. */
 export const aiInputSchemas = {
-  import_photo: z.object({ mediaIds: z.array(z.uuid()).min(1).max(8), language: z.string() }),
+  import_photo: z.object({
+    pages: z
+      .array(
+        z.object({
+          mediaId: z.uuid(),
+          /** Quarter turns clockwise. */
+          turns: z.number().int().min(0).max(3),
+          /** Part of the turned photo to read, as shares of its width and height. */
+          crop: z
+            .object({
+              x: z.number().min(0).max(1),
+              y: z.number().min(0).max(1),
+              width: z.number().min(0.05).max(1),
+              height: z.number().min(0.05).max(1),
+            })
+            .nullable(),
+        }),
+      )
+      .min(1)
+      .max(8),
+    language: z.string(),
+  }),
   import_url: z.object({ url: z.url({ protocol: /^https?$/ }), language: z.string() }),
   import_text: z.object({ text: z.string().min(20).max(40000), language: z.string() }),
   create_variant: z.object({
@@ -198,6 +219,7 @@ export const aiJobSchema = z.object({
   status: z.enum(['queued', 'running', 'done', 'failed']),
   result: z.unknown().nullable(),
   error: z.string().nullable().describe('Error code when the job failed'),
+  model: z.string().nullable().describe('Model that answered, null when none was needed'),
   createdAt: z.number(),
 });
 export type AiJob = z.infer<typeof aiJobSchema>;

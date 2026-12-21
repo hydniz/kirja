@@ -22,7 +22,8 @@
     "copied": "Kopiert",
     "undone": "Verwerfen",
     "required": "Pflicht",
-    "optional": "optional"
+    "optional": "optional",
+    "check": "Prüfen"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -550,5 +551,54 @@
     "repeated": "Diese Änderung hast du öfter gemacht",
     "repeatedDraft": "Als Version speichern",
     "effortReal": "Gemessen eher {{time}}"
+  },
+  "import": {
+    "title": "Importieren",
+    "checkTitle": "Import prüfen",
+    "list": "Importe",
+    "read": "Rezept lesen",
+    "load": "Rezept laden",
+    "address": "Adresse",
+    "wrongAddress": "Das ist keine Webadresse.",
+    "text": "Rezepttext",
+    "page": "Seite {{number}}",
+    "pages_one": "{{count}} Foto",
+    "pages_other": "{{count}} Fotos",
+    "turn": "Seite {{number}} drehen",
+    "cropPage": "Seite {{number}} zuschneiden",
+    "crop": "Zuschneiden",
+    "wholePage": "Ganze Seite",
+    "cropped": "Zugeschnitten",
+    "uploading": "Fotos werden hochgeladen",
+    "check": "Prüfen",
+    "ready": "Rezept gelesen",
+    "gone": "Dieser Import ist nicht mehr da.",
+    "kinds": {
+      "photo": "Foto",
+      "url": "Link",
+      "text": "Text"
+    },
+    "states": {
+      "waiting": "Wartet auf den Server",
+      "reading": "Wird gelesen",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen"
+    },
+    "errors": {
+      "ai_unavailable": "Die KI ist gerade nicht erreichbar.",
+      "ai_failed": "Das Lesen hat nicht geklappt.",
+      "ai_refused": "Die KI hat diese Anfrage abgelehnt.",
+      "ai_limit": "Das Tageslimit ist erreicht.",
+      "page_unreachable": "Die Seite war nicht erreichbar.",
+      "no_recipe_found": "Kein Rezept gefunden.",
+      "upload_failed": "Ein Foto konnte nicht hochgeladen werden."
+    },
+    "manual": "Selbst schreiben",
+    "fromPhoto": "Rezept aus Foto",
+    "fromLink": "Rezept aus Link",
+    "fromText": "Rezept aus Text"
+  },
+  "ai": {
+    "draft": "Entwurf"
   }
 }

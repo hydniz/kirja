@@ -12,6 +12,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
@@ -76,5 +77,12 @@ function Navigation() {
     </Stack>
   );
   // Timers ring on every screen once someone is signed in.
-  return user !== null && setupDone ? <TimerProvider>{stack}</TimerProvider> : stack;
+  return user !== null && setupDone ? (
+    <TimerProvider>
+      <ImportWatcher />
+      {stack}
+    </TimerProvider>
+  ) : (
+    stack
+  );
 }

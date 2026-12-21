@@ -22,7 +22,8 @@
     "copied": "Copied",
     "undone": "Discard",
     "required": "required",
-    "optional": "optional"
+    "optional": "optional",
+    "check": "Check"
   },
   "nav": {
     "label": "Main navigation",
@@ -550,5 +551,54 @@
     "repeated": "You made this change several times",
     "repeatedDraft": "Save as version",
     "effortReal": "Measured closer to {{time}}"
+  },
+  "import": {
+    "title": "Import",
+    "checkTitle": "Check import",
+    "list": "Imports",
+    "read": "Read recipe",
+    "load": "Load recipe",
+    "address": "Address",
+    "wrongAddress": "That is not a web address.",
+    "text": "Recipe text",
+    "page": "Page {{number}}",
+    "pages_one": "{{count}} photo",
+    "pages_other": "{{count}} photos",
+    "turn": "Turn page {{number}}",
+    "cropPage": "Crop page {{number}}",
+    "crop": "Crop",
+    "wholePage": "Whole page",
+    "cropped": "Cropped",
+    "uploading": "Uploading photos",
+    "check": "Check",
+    "ready": "Recipe read",
+    "gone": "This import is gone.",
+    "kinds": {
+      "photo": "Photo",
+      "url": "Link",
+      "text": "Text"
+    },
+    "states": {
+      "waiting": "Waiting for the server",
+      "reading": "Reading",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "errors": {
+      "ai_unavailable": "The AI cannot be reached right now.",
+      "ai_failed": "Reading did not work.",
+      "ai_refused": "The AI declined this request.",
+      "ai_limit": "The daily limit is reached.",
+      "page_unreachable": "The page could not be reached.",
+      "no_recipe_found": "No recipe found.",
+      "upload_failed": "A photo could not be uploaded."
+    },
+    "manual": "Write it yourself",
+    "fromPhoto": "Recipe from photo",
+    "fromLink": "Recipe from link",
+    "fromText": "Recipe from text"
+  },
+  "ai": {
+    "draft": "Draft"
   }
 }

@@ -18,6 +18,8 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   /** Room for longer texts. */
   minHeight?: number;
   need?: Need;
+  /** Filled in by a draft with little certainty. */
+  check?: boolean;
 }
 
 export function Input({
@@ -28,19 +30,26 @@ export function Input({
   multiline,
   minHeight,
   need,
+  check,
   ...props
 }: InputProps) {
   const { colors, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      {hideLabel ? null : <Label text={label} need={need} />}
+      {hideLabel ? null : <Label text={label} need={need} check={check} />}
       <View
         style={[
           styles.box,
           {
             backgroundColor: colors.surface,
-            borderColor: error ? colors.accent : focused ? colors.ink : colors.line,
+            borderColor: error
+              ? colors.accent
+              : focused
+                ? colors.ink
+                : check
+                  ? colors.warning
+                  : colors.line,
           },
           multiline && styles.multiline,
           minHeight !== undefined && { minHeight },

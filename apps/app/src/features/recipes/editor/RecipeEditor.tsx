@@ -29,6 +29,7 @@ import {
   Input,
   Section,
   Tabs,
+  Tag,
   Text,
 } from '@/ui';
 import { LanguagePicker } from '../LanguagePicker';
@@ -68,8 +69,17 @@ interface RecipeEditorProps {
   libraryName: (id: string) => string;
   /** The gallery of a saved recipe. New recipes keep their photos in the draft. */
   photos?: ReactNode;
+  /** A draft that was read or written for the person, to be checked before it is saved. */
+  review?: Review;
   /** Saves and leaves the page. `leave` lifts the guard against losing changes. */
   onSave: (content: RecipeContent, place: Place, leave: (go: () => void) => void) => Promise<void>;
+}
+
+export interface Review {
+  /** Fields that were hard to read: title, servings, times, ingredients, steps. */
+  uncertain: ReadonlySet<string>;
+  /** What the draft was read from, shown next to it on wide screens and above it on phones. */
+  source: ReactNode;
 }
 
 const difficulties = ['easy', 'medium', 'hard'] as const;
@@ -82,7 +92,11 @@ const timeFields = [
 ] as const;
 
 export function RecipeEditor(props: RecipeEditorProps) {
-  const { heading, initial, isNew, libraryName, photos, onSave } = props;
+  const { heading, initial, isNew, libraryName, photos, review, onSave } = props;
+  // The editor may sit next to the recipe list, so it measures its own room.
+  const [room, setRoom] = useState(0);
+  const split = room >= 960;
+  const unsure = (field: string) => review?.uncertain.has(field) ?? false;
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const categories = useCategories();
@@ -165,6 +179,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
         <Text variant="heading" aria-level={1} numberOfLines={1} style={styles.heading}>
           {heading}
         </Text>
+        {review ? <Tag kind="quiet" label={t('ai.draft')} /> : null}
         <Button
           kind="primary"
           label={t('common.save')}
@@ -172,282 +187,305 @@ export function RecipeEditor(props: RecipeEditorProps) {
           onPress={() => void save()}
         />
       </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxxl }]}
+      <View
+        style={[styles.grow, review && split && styles.split]}
+        onLayout={(event) => setRoom(event.nativeEvent.layout.width)}
       >
-        <Input
-          label={t('edit.title')}
-          need="required"
-          value={draft.title}
-          autoFocus={isNew}
-          maxLength={200}
-          error={titleMissing ? t('edit.titleMissing') : undefined}
-          onChangeText={(title) => {
-            setTitleMissing(false);
-            change({ title });
-          }}
-        />
-        <View style={styles.row}>
-          <View style={styles.small}>
-            <Input
-              label={t('edit.servings')}
-              need="required"
-              value={draft.servings}
-              inputMode="decimal"
-              onChangeText={(servings) => change({ servings })}
-            />
-          </View>
-          <View style={styles.grow}>
-            <Input
-              label={t('edit.yield')}
-              need="optional"
-              value={draft.yieldText}
-              placeholder={t('edit.yieldHint')}
-              maxLength={80}
-              onChangeText={(yieldText) => change({ yieldText })}
-            />
-          </View>
-          <Field label={t('pan.title')} need="optional">
-            <View style={[styles.tall, styles.panRow]}>
-              <Button
-                label={draft.pan ? formatPan(draft.pan, i18n.language) : t('pan.none')}
-                onPress={() => setSheet('pan')}
-              />
-              {draft.pan ? (
-                <IconButton
-                  kind="quiet"
-                  icon="trash"
-                  label={t('pan.remove')}
-                  onPress={() => change({ pan: null })}
-                />
-              ) : null}
-            </View>
-          </Field>
-        </View>
-
-        <Section
-          title={t('recipe.ingredients')}
-          action={
-            <Button
-              icon="plus"
-              label={t('edit.group')}
-              onPress={() =>
-                change({
-                  ingredients: [
-                    ...draft.ingredients,
-                    emptyIngredient(newId(), true),
-                    emptyIngredient(newId()),
-                  ],
-                })
-              }
-            />
-          }
+        {review && split ? <View style={styles.source}>{review.source}</View> : null}
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={styles.grow}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxxl }]}
         >
-          <LineEditor
-            rows={draft.ingredients}
-            onChange={(ingredients) => change({ ingredients })}
-            write={(row, text) => ({ ...row, text })}
-            create={(text) => asGroup({ ...emptyIngredient(newId()), text })}
-            onBlur={(row) => {
-              const next = asGroup(row);
-              if (next === row) return;
-              change({
-                ingredients: draft.ingredients.map((other) => (other.id === row.id ? next : other)),
-              });
-            }}
-            spansOf={(row) =>
-              row.isGroup
-                ? [{ text: row.text, kind: null }]
-                : highlightIngredient(row.text, language)
-            }
-            isBold={(row) => row.isGroup}
-            labelOf={(index, row) =>
-              `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
-            }
-            placeholder={t('edit.ingredient')}
-            addLabel={t('edit.ingredient')}
-            removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
-          />
-        </Section>
-
-        <Section title={t('recipe.steps')}>
-          <LineEditor
-            rows={draft.steps}
-            onChange={(steps) => change({ steps })}
-            write={(row, text) => writeStep(row, text, language, newId)}
-            create={(text) => writeStep(emptyStep(newId()), text, language, newId)}
-            spansOf={(row) => highlightStep(row.step, lines)}
-            labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
-            placeholder={t('edit.step')}
-            addLabel={t('edit.step')}
-            removeLabel={(index) =>
-              `${t('common.remove')} ${t('edit.stepNumber', { number: index + 1 })}`
-            }
-            before={(_, index) => (
-              <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
-                {index + 1}
-              </Text>
-            )}
-            after={(row) => (
-              <View style={styles.rowButton}>
-                <IconButton
-                  kind="quiet"
-                  icon={row.step.timers.length > 0 ? 'clock' : 'more'}
-                  label={`${t('edit.options')} ${draft.steps.indexOf(row) + 1}`}
-                  onPress={() => setOpenStep(row.id)}
-                />
-              </View>
-            )}
-          />
-        </Section>
-
-        <Section title={t('recipe.photos')}>
-          {photos ?? (
-            <>
-              <PhotoRows
-                photos={place.photoIds.map((mediaId) => ({ id: mediaId, mediaId }))}
-                coverId={place.photoIds[0] ?? null}
-                onOrder={(next) => changePlace({ photoIds: next.map(({ mediaId }) => mediaId) })}
-                onCover={({ mediaId }) =>
-                  changePlace({
-                    photoIds: [mediaId, ...place.photoIds.filter((id) => id !== mediaId)],
-                  })
-                }
-                onRemove={({ mediaId }) =>
-                  changePlace({ photoIds: place.photoIds.filter((id) => id !== mediaId) })
-                }
-              />
-              <AddPhotos
-                recipeId={null}
-                onAdded={(ids) =>
-                  setPlace((now) => ({ ...now, photoIds: [...now.photoIds, ...ids] }))
-                }
-              />
-            </>
-          )}
-        </Section>
-
-        <Section title={t('categories.title')}>
-          <View style={styles.chips}>
-            {(categories?.all ?? [])
-              .filter(({ id }) => place.categoryIds.includes(id))
-              .map((category) => (
-                <Chip
-                  key={category.id}
-                  selected
-                  label={categories!.nameOf(category)}
-                  onPress={() =>
-                    changePlace({
-                      categoryIds: place.categoryIds.filter((id) => id !== category.id),
-                    })
-                  }
-                />
-              ))}
-            {suggested.map((category) => (
-              <Chip
-                key={category.id}
-                suggested
-                selected={false}
-                label={categories!.nameOf(category)}
-                onPress={() => changePlace({ categoryIds: [...place.categoryIds, category.id] })}
-              />
-            ))}
-            <Button
-              icon="plus"
-              label={t('categories.add')}
-              onPress={() => setSheet('categories')}
-            />
-          </View>
+          {review && !split ? review.source : null}
           <Input
-            label={t('edit.tags')}
-            need="optional"
-            value={tags}
-            onChangeText={setTags}
-            autoCapitalize="none"
+            label={t('edit.title')}
+            check={unsure('title')}
+            need="required"
+            value={draft.title}
+            autoFocus={isNew}
+            maxLength={200}
+            error={titleMissing ? t('edit.titleMissing') : undefined}
+            onChangeText={(title) => {
+              setTitleMissing(false);
+              change({ title });
+            }}
           />
-          <Input label={t('edit.source')} need="optional" value={source} onChangeText={setSource} />
-          {sourceHints.length > 0 ? (
-            <View style={styles.chips}>
-              {sourceHints.map((name) => (
-                <Chip
-                  key={name}
-                  suggested
-                  selected={false}
-                  label={name}
-                  onPress={() => setSource(name)}
-                />
-              ))}
+          <View style={styles.row}>
+            <View style={styles.small}>
+              <Input
+                label={t('edit.servings')}
+                check={unsure('servings')}
+                need="required"
+                value={draft.servings}
+                inputMode="decimal"
+                onChangeText={(servings) => change({ servings })}
+              />
             </View>
-          ) : null}
-        </Section>
-
-        <View style={styles.row}>
-          <View style={styles.grow}>
-            <Field label={t('edit.library')} need="required">
-              <View style={styles.start}>
-                <Button label={libraryName(place.libraryId)} onPress={() => setSheet('library')} />
-              </View>
-            </Field>
-          </View>
-          <View style={styles.grow}>
-            <Field label={t('edit.language')} need="required">
-              <View style={styles.chips}>
+            <View style={styles.grow}>
+              <Input
+                label={t('edit.yield')}
+                need="optional"
+                value={draft.yieldText}
+                placeholder={t('edit.yieldHint')}
+                maxLength={80}
+                onChangeText={(yieldText) => change({ yieldText })}
+              />
+            </View>
+            <Field label={t('pan.title')} need="optional">
+              <View style={[styles.tall, styles.panRow]}>
                 <Button
-                  label={languageName(language, i18n.language)}
-                  onPress={() => setSheet('language')}
+                  label={draft.pan ? formatPan(draft.pan, i18n.language) : t('pan.none')}
+                  onPress={() => setSheet('pan')}
                 />
-                {isNew && detected && detected !== language ? (
-                  <Chip
-                    suggested
-                    selected={false}
-                    label={languageName(detected, i18n.language)}
-                    onPress={() => change({ language: detected })}
+                {draft.pan ? (
+                  <IconButton
+                    kind="quiet"
+                    icon="trash"
+                    label={t('pan.remove')}
+                    onPress={() => change({ pan: null })}
                   />
                 ) : null}
               </View>
             </Field>
           </View>
-        </View>
-        <Field label={t('difficulty.title')} need="optional">
-          <Tabs
-            label={t('difficulty.title')}
-            value={draft.difficulty}
-            options={difficulties.map((value) => ({ value, label: t(`difficulty.${value}`) }))}
-            onChange={(value) => change({ difficulty: value === draft.difficulty ? null : value })}
-          />
-        </Field>
-        <Section title={t('edit.times')}>
-          <View style={styles.row}>
-            {timeFields.map(([key, label]) => (
-              <View key={key} style={styles.grow}>
-                <Input
-                  label={t(label)}
-                  need="optional"
-                  value={draft.times[key]}
-                  placeholder={key === 'passiveMin' && waiting > 0 ? String(waiting) : undefined}
-                  inputMode="numeric"
-                  onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
+
+          <Section
+            title={t('recipe.ingredients')}
+            check={unsure('ingredients')}
+            action={
+              <Button
+                icon="plus"
+                label={t('edit.group')}
+                onPress={() =>
+                  change({
+                    ingredients: [
+                      ...draft.ingredients,
+                      emptyIngredient(newId(), true),
+                      emptyIngredient(newId()),
+                    ],
+                  })
+                }
+              />
+            }
+          >
+            <LineEditor
+              rows={draft.ingredients}
+              onChange={(ingredients) => change({ ingredients })}
+              write={(row, text) => ({ ...row, text })}
+              create={(text) => asGroup({ ...emptyIngredient(newId()), text })}
+              onBlur={(row) => {
+                const next = asGroup(row);
+                if (next === row) return;
+                change({
+                  ingredients: draft.ingredients.map((other) =>
+                    other.id === row.id ? next : other,
+                  ),
+                });
+              }}
+              spansOf={(row) =>
+                row.isGroup
+                  ? [{ text: row.text, kind: null }]
+                  : highlightIngredient(row.text, language)
+              }
+              isBold={(row) => row.isGroup}
+              labelOf={(index, row) =>
+                `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
+              }
+              placeholder={t('edit.ingredient')}
+              addLabel={t('edit.ingredient')}
+              removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
+            />
+          </Section>
+
+          <Section title={t('recipe.steps')} check={unsure('steps')}>
+            <LineEditor
+              rows={draft.steps}
+              onChange={(steps) => change({ steps })}
+              write={(row, text) => writeStep(row, text, language, newId)}
+              create={(text) => writeStep(emptyStep(newId()), text, language, newId)}
+              spansOf={(row) => highlightStep(row.step, lines)}
+              labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
+              placeholder={t('edit.step')}
+              addLabel={t('edit.step')}
+              removeLabel={(index) =>
+                `${t('common.remove')} ${t('edit.stepNumber', { number: index + 1 })}`
+              }
+              before={(_, index) => (
+                <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
+                  {index + 1}
+                </Text>
+              )}
+              after={(row) => (
+                <View style={styles.rowButton}>
+                  <IconButton
+                    kind="quiet"
+                    icon={row.step.timers.length > 0 ? 'clock' : 'more'}
+                    label={`${t('edit.options')} ${draft.steps.indexOf(row) + 1}`}
+                    onPress={() => setOpenStep(row.id)}
+                  />
+                </View>
+              )}
+            />
+          </Section>
+
+          <Section title={t('recipe.photos')}>
+            {photos ?? (
+              <>
+                <PhotoRows
+                  photos={place.photoIds.map((mediaId) => ({ id: mediaId, mediaId }))}
+                  coverId={place.photoIds[0] ?? null}
+                  onOrder={(next) => changePlace({ photoIds: next.map(({ mediaId }) => mediaId) })}
+                  onCover={({ mediaId }) =>
+                    changePlace({
+                      photoIds: [mediaId, ...place.photoIds.filter((id) => id !== mediaId)],
+                    })
+                  }
+                  onRemove={({ mediaId }) =>
+                    changePlace({ photoIds: place.photoIds.filter((id) => id !== mediaId) })
+                  }
                 />
+                <AddPhotos
+                  recipeId={null}
+                  onAdded={(ids) =>
+                    setPlace((now) => ({ ...now, photoIds: [...now.photoIds, ...ids] }))
+                  }
+                />
+              </>
+            )}
+          </Section>
+
+          <Section title={t('categories.title')}>
+            <View style={styles.chips}>
+              {(categories?.all ?? [])
+                .filter(({ id }) => place.categoryIds.includes(id))
+                .map((category) => (
+                  <Chip
+                    key={category.id}
+                    selected
+                    label={categories!.nameOf(category)}
+                    onPress={() =>
+                      changePlace({
+                        categoryIds: place.categoryIds.filter((id) => id !== category.id),
+                      })
+                    }
+                  />
+                ))}
+              {suggested.map((category) => (
+                <Chip
+                  key={category.id}
+                  suggested
+                  selected={false}
+                  label={categories!.nameOf(category)}
+                  onPress={() => changePlace({ categoryIds: [...place.categoryIds, category.id] })}
+                />
+              ))}
+              <Button
+                icon="plus"
+                label={t('categories.add')}
+                onPress={() => setSheet('categories')}
+              />
+            </View>
+            <Input
+              label={t('edit.tags')}
+              need="optional"
+              value={tags}
+              onChangeText={setTags}
+              autoCapitalize="none"
+            />
+            <Input
+              label={t('edit.source')}
+              need="optional"
+              value={source}
+              onChangeText={setSource}
+            />
+            {sourceHints.length > 0 ? (
+              <View style={styles.chips}>
+                {sourceHints.map((name) => (
+                  <Chip
+                    key={name}
+                    suggested
+                    selected={false}
+                    label={name}
+                    onPress={() => setSource(name)}
+                  />
+                ))}
               </View>
-            ))}
+            ) : null}
+          </Section>
+
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Field label={t('edit.library')} need="required">
+                <View style={styles.start}>
+                  <Button
+                    label={libraryName(place.libraryId)}
+                    onPress={() => setSheet('library')}
+                  />
+                </View>
+              </Field>
+            </View>
+            <View style={styles.grow}>
+              <Field label={t('edit.language')} need="required">
+                <View style={styles.chips}>
+                  <Button
+                    label={languageName(language, i18n.language)}
+                    onPress={() => setSheet('language')}
+                  />
+                  {isNew && detected && detected !== language ? (
+                    <Chip
+                      suggested
+                      selected={false}
+                      label={languageName(detected, i18n.language)}
+                      onPress={() => change({ language: detected })}
+                    />
+                  ) : null}
+                </View>
+              </Field>
+            </View>
           </View>
-        </Section>
-        <Input
-          label={t('recipe.description')}
-          need="optional"
-          value={draft.description}
-          multiline
-          onChangeText={(description) => change({ description })}
-        />
-        <Input
-          label={t('recipe.notes')}
-          need="optional"
-          value={draft.notes}
-          multiline
-          onChangeText={(notes) => change({ notes })}
-        />
-      </ScrollView>
+          <Field label={t('difficulty.title')} need="optional">
+            <Tabs
+              label={t('difficulty.title')}
+              value={draft.difficulty}
+              options={difficulties.map((value) => ({ value, label: t(`difficulty.${value}`) }))}
+              onChange={(value) =>
+                change({ difficulty: value === draft.difficulty ? null : value })
+              }
+            />
+          </Field>
+          <Section title={t('edit.times')} check={unsure('times')}>
+            <View style={styles.row}>
+              {timeFields.map(([key, label]) => (
+                <View key={key} style={styles.grow}>
+                  <Input
+                    label={t(label)}
+                    need="optional"
+                    value={draft.times[key]}
+                    placeholder={key === 'passiveMin' && waiting > 0 ? String(waiting) : undefined}
+                    inputMode="numeric"
+                    onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
+                  />
+                </View>
+              ))}
+            </View>
+          </Section>
+          <Input
+            label={t('recipe.description')}
+            need="optional"
+            value={draft.description}
+            multiline
+            onChangeText={(description) => change({ description })}
+          />
+          <Input
+            label={t('recipe.notes')}
+            need="optional"
+            value={draft.notes}
+            multiline
+            onChangeText={(notes) => change({ notes })}
+          />
+        </ScrollView>
+      </View>
 
       <CategoryPicker
         open={sheet === 'categories'}
@@ -513,6 +551,8 @@ const inLanguage = (from: string, to: string) => (row: IngredientRow) =>
 
 const styles = StyleSheet.create({
   panRow: { flexDirection: 'row', alignItems: 'center' },
+  split: { flexDirection: 'row', gap: space.lg, paddingLeft: space.xl },
+  source: { flex: 1, maxWidth: 640 },
   grow: { flex: 1 },
   bar: {
     flexDirection: 'row',

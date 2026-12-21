@@ -194,3 +194,7 @@ Most recipe sites describe their recipe as schema.org data for search engines. K
 ## Packages
 
 - `@anthropic-ai/sdk`: the official client for Claude, with typed errors and retries. OpenAI and compatible servers need only one HTTP call, which `fetch` covers.
+
+## Imports wait on the device
+
+An import from photos needs the photos on the server first, and the person may close the app in between. Pending imports are therefore kept on the device with their state, and a watcher on every screen hands them to the server once the photos are uploaded and asks for the answer. The draft opens in the normal editor, next to the source, so checking an import is the same as writing a recipe. Turning and cropping a page change only what the model reads; the photo itself stays as taken.

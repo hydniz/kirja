@@ -19,6 +19,8 @@ export interface PhotoProps {
   fit?: 'cover' | 'contain';
   letterSize?: number;
   style?: StyleProp<ViewStyle>;
+  /** Pixel size of the loaded image. */
+  onSize?: (width: number, height: number) => void;
 }
 
 /** A photo from this device or from the server, or a letter on tinted paper. */
@@ -30,6 +32,7 @@ export function Photo({
   fit = 'cover',
   letterSize,
   style,
+  onSize,
 }: PhotoProps) {
   const { api } = useApp();
   const photo = usePhoto(mediaId);
@@ -76,6 +79,7 @@ export function Photo({
           contentFit={fit}
           transition={120}
           onError={() => void retry()}
+          onLoad={(event) => onSize?.(event.source.width, event.source.height)}
           style={StyleSheet.absoluteFill}
         />
       ) : null}
