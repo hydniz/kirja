@@ -4,6 +4,7 @@ import {
   formatClock,
   formatNumber,
   ingredientLines,
+  remainingSec,
   type RecipeContent,
 } from '@kirja/core';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -21,7 +22,7 @@ import { useSettings } from '@/features/settings/use-settings';
 import { dishColorCount } from '@/features/timers/colors';
 import { ManualTimer } from '@/features/timers/ManualTimer';
 import { TimerDock } from '@/features/timers/TimerDock';
-import { useTimers } from '@/features/timers/TimerProvider';
+import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
 import { space } from '@/theme/tokens';
@@ -49,7 +50,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
   const wide = useWideLayout();
   const settings = useSettings();
   const factsOf = useIngredientFacts();
-  const { start } = useTimers();
+  const { start, timers, now } = useTimers();
   const [draft, setDraft] = useState(initial);
   const [overview, setOverview] = useState(false);
   const [adjusting, setAdjusting] = useState<IngredientLine | null>(null);
@@ -179,12 +180,20 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         <View style={styles.timers}>
           {step.timers.map((timer) => {
             const seconds = timerSeconds(timer) ?? timer.maxDurationSec ?? timer.durationSec;
+            const running = stepTimerOf(timers, {
+              recipeId: recipe.id,
+              stepId: step.id,
+              label: timer.label || content.title,
+            });
             return (
               <Button
                 key={timer.id}
                 size="large"
                 icon="clock"
-                label={`${timer.label || t('timers.new')}  ${formatClock(seconds)}`}
+                kind={running ? 'strong' : undefined}
+                label={`${timer.label || t('timers.new')}  ${formatClock(
+                  running ? remainingSec(running, now) : seconds,
+                )}`}
                 onPress={() =>
                   startTimer(
                     {

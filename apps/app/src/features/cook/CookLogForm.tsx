@@ -16,9 +16,11 @@ import { contentOf, createVariant, saveVersion, setBestVersion } from '@/feature
 import { useAuthor, useOwnCopy } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { space } from '@/theme/tokens';
 import {
   BackButton,
+  DiscardDialog,
   Button,
   Chip,
   Field,
@@ -73,6 +75,15 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
   const [keep, setKeep] = useState<Keep>(changing.length > 0 ? 'version' : 'none');
   const [variantName, setVariantName] = useState('');
   const [busy, setBusy] = useState(false);
+  // What cook mode collected counts as unsaved, as does anything typed here.
+  const isDirty =
+    draft !== null ||
+    [overall, taste, effort, result, again].some((value) => value !== null) ||
+    notes.trim() !== '' ||
+    photoIds.length > 0 ||
+    deviations.length > 0 ||
+    Object.keys(verdicts).length > 0;
+  const { leave, ...guard } = useLeaveGuard(isDirty);
 
   const before = contentOf(version);
   const after = applyDeviations(before, changing, platform.newId);
@@ -155,7 +166,7 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
         if (row) await setBestVersion(db, row, resultingVersionId);
       }
       clearDraft(recipe.id);
-      router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } });
+      leave(() => router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } }));
     } finally {
       setBusy(false);
     }
@@ -381,6 +392,7 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
           </Section>
         ) : null}
       </View>
+      <DiscardDialog {...guard} />
     </Screen>
   );
 }

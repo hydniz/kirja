@@ -10,7 +10,7 @@ import {
   resume,
   type Timer,
 } from '@kirja/core';
-import { useState } from 'react';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
@@ -26,10 +26,9 @@ import { useTimers } from './TimerProvider';
 export function TimerDock({ wide = false }: { wide?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { timers, now } = useTimers();
-  const [focusId, setFocusId] = useState<string | null>(null);
+  const { timers, now, focusedId, focus } = useTimers();
   if (timers.length === 0) return null;
-  const focused = timers.find((timer) => timer.id === focusId) ?? timers[0]!;
+  const focused = timers.find((timer) => timer.id === focusedId) ?? timers[0]!;
   const others = timers.filter((timer) => timer !== focused);
   return (
     <View
@@ -53,7 +52,7 @@ export function TimerDock({ wide = false }: { wide?: boolean }) {
               key={timer.id}
               role="button"
               aria-label={`${timer.label} ${formatClock(remainingSec(timer, now))}`}
-              onPress={() => setFocusId(timer.id)}
+              onPress={() => focus(timer.id)}
               style={[
                 styles.compact,
                 {
@@ -94,10 +93,26 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
-        <Text variant="bodyBold" numberOfLines={1} style={styles.label}>
-          {timer.label}
-        </Text>
+        {timer.recipeId ? (
+          <Pressable
+            role="link"
+            aria-label={t('timers.toStep', { name: timer.label })}
+            onPress={() => openStep(timer)}
+            style={[styles.label, styles.head]}
+          >
+            <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
+            <Text variant="bodyBold" numberOfLines={1} style={styles.link}>
+              {timer.label}
+            </Text>
+          </Pressable>
+        ) : (
+          <>
+            <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
+            <Text variant="bodyBold" numberOfLines={1} style={styles.label}>
+              {timer.label}
+            </Text>
+          </>
+        )}
         <Text
           variant="heading"
           color={ringing ? 'accent' : 'ink'}
@@ -162,7 +177,17 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
   );
 }
 
+/** Cook mode of the recipe, at the step the timer was started from. */
+function openStep(timer: Timer) {
+  if (!timer.recipeId) return;
+  router.navigate({
+    pathname: '/cook/[id]',
+    params: { id: timer.recipeId, step: timer.stepId ?? '', at: String(Date.now()) },
+  });
+}
+
 const styles = StyleSheet.create({
+  link: { flexShrink: 1, textDecorationLine: 'underline' },
   dock: {
     gap: space.sm,
     paddingHorizontal: space.lg,

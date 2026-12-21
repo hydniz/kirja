@@ -482,7 +482,8 @@
     "new": "Timer",
     "minutes": "Minuten",
     "start": "Starten",
-    "name": "Name"
+    "name": "Name",
+    "toStep": "Zum Schritt von {{name}}"
   },
   "cook": {
     "adjust": "{{name}} anpassen",

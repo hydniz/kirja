@@ -1,5 +1,4 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { CookMode, newDraft } from '@/features/cook/CookMode';
 import { readDraft } from '@/features/cook/draft';
@@ -10,14 +9,15 @@ import { useSettings } from '@/features/settings/use-settings';
 import { recipeTexts } from '@/i18n';
 import { BackButton, Screen, Text } from '@/ui';
 
-type Params = { id: string; version?: string; servings?: string };
+type Params = { id: string; version?: string; servings?: string; step?: string; at?: string };
 
 export default function CookScreen() {
   const { t } = useTranslation();
-  const { id, version, servings } = useLocalSearchParams<Params>();
+  const { id, version, servings, step, at } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const settings = useSettings();
-  const [previous] = useState(() => readDraft(id));
+  // Read on every render: coming back from a timer has to see what cook mode stored since.
+  const previous = readDraft(id);
   if (data === undefined || !settings) return null;
   const view =
     data &&
@@ -36,10 +36,12 @@ export default function CookScreen() {
     );
   }
   const wanted = Number(servings);
-  const draft = newDraft(view, wanted > 0 ? wanted : view.version.servings, previous);
+  const fresh = newDraft(view, wanted > 0 ? wanted : view.version.servings, previous);
+  const stepIndex = step ? view.content.steps.findIndex((item) => item.id === step) : -1;
+  const draft = stepIndex < 0 ? fresh : { ...fresh, step: stepIndex };
   return (
     <I18nextProvider i18n={recipeTexts(view.content.language)}>
-      <CookMode key={draft.versionId} data={data} view={view} initial={draft} />
+      <CookMode key={`${draft.versionId}/${at ?? ''}`} data={data} view={view} initial={draft} />
     </I18nextProvider>
   );
 }

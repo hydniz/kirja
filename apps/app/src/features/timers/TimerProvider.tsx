@@ -35,7 +35,24 @@ interface TimerState {
   dismiss: (timer: Timer) => void;
   /** Durations of manual timers, the latest first. */
   recent: number[];
+  /** The timer shown large in the dock, the next to end when none was chosen. */
+  focusedId: string | null;
+  focus: (id: string) => void;
 }
+
+/** The timer a step already started, so that a second tap does not start another. */
+export const stepTimerOf = (
+  timers: readonly Timer[],
+  input: Pick<NewTimer, 'recipeId' | 'stepId' | 'label'>,
+) =>
+  input.recipeId && input.stepId
+    ? timers.find(
+        (timer) =>
+          timer.recipeId === input.recipeId &&
+          timer.stepId === input.stepId &&
+          timer.label === input.label,
+      )
+    : undefined;
 
 const TimerContext = createContext<TimerState | null>(null);
 const RECENT = 'recentTimers';
@@ -59,6 +76,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       ),
   );
   const [now, setNow] = useState(() => Date.now());
+  const [focusedId, setFocusedId] = useState<string | null>(null);
   const [recent, setRecent] = useState<number[]>(() => JSON.parse(readPreference(RECENT) ?? '[]'));
   const timers = useMemo(() => orderTimers(rows ?? [], now), [rows, now]);
   const counting = timers.some((timer) => timer.state === 'running');
@@ -120,7 +138,14 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       timers,
       now,
       recent,
+      focusedId,
+      focus: setFocusedId,
       start: async (input) => {
+        const running = stepTimerOf(timers, input);
+        if (running) {
+          setFocusedId(running.id);
+          return running;
+        }
         void askForNotifications();
         if (!input.recipeId) {
           const list = [
@@ -132,6 +157,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
           writePreference(RECENT, JSON.stringify(kept));
         }
         const timer = await startTimer(db, user.id, input, Date.now());
+        setFocusedId(timer.id);
         setNow(Date.now());
         return timer;
       },
@@ -142,7 +168,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       },
       dismiss: (timer) => void changeTimer(db, timer, { state: 'dismissed', endsAt: null }),
     }),
-    [timers, now, recent, db, user.id],
+    [timers, now, recent, focusedId, db, user.id],
   );
   return <TimerContext value={value}>{children}</TimerContext>;
 }

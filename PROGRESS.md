@@ -67,6 +67,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The filter "humans only" is now called "hand-written", since imported recipes are written by people too
 - Time filter as a slider with two handles and a histogram of how many recipes take how long
 - Cook mode: ingredient names in a step keep the large type, the cook log names its rating rows
+- The cook log warns before leaving without saving. A timer of a recipe leads back to its step in cook mode. A step timer runs once: tapping it again shows the running one, and its button shows the time left
 
 ## Next
 
