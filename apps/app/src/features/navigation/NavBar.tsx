@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
+import { TimerDock } from '@/features/timers/TimerDock';
 import { Icon, Text, useWideLayout, type IconName } from '@/ui';
 
 const items = [
@@ -86,6 +87,7 @@ function Sidebar({ active, onSelect }: NavBarProps) {
         />
       ))}
       <View style={styles.spacer} />
+      <TimerDock wide />
       <SidebarItem
         icon="person"
         label={t('nav.settings')}

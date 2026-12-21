@@ -50,9 +50,17 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Working and waiting time on the recipe page, from the given times or from the waiting timers of the steps
 - Swipe in the recipe list: move and archive, restore in the archive, undo bar, archive and restore in the selection
 
+**M3 Cook mode (tests follow at the end of M4, as the owner asked)**
+
+- Timers in core: pause, resume, extend (+1, and +1/+2/+5 near the end), restart, ranges with a soft alert, synced as rows so every device sees them
+- Timer dock above the tab bar on phones and in the sidebar on wide screens, manual timers with the last used durations, notifications on the phone, countdown in the browser tab, self-made bell and chime sounds
+- Cook mode: screen stays awake, large type, mise en place with notes from last time, one step or all, swipe or arrow keys, amounts in the text, times start named timers, adjust amounts, swap, leave out, change times and temperatures, active time measured
+- Cook log, also for dishes cooked without the app: date, servings, stars, effort, result, cook again, notes, photos, tasters with heart, thumbs up and down, quick guests, changes plus free notes; keep the changes as new version or variant with the diff, mark it as best when it was rated higher. Collection recipes are copied first
+- Recipe page: Cook and Cooked buttons, a notice when the same change was made several times, measured time next to the stated time
+
 ## Next
 
-M3 Cook mode. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+Owner feedback on the editor (add steps and ingredients, delete, camera on desktop, removing a pan, required fields), the whole recipe page in the recipe language, a filter for tasters. Then M4 and the full test round. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 

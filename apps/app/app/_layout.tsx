@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
+import { TimerProvider } from '@/features/timers/TimerProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -58,10 +59,11 @@ function Background() {
 function Navigation() {
   const { colors } = useTheme();
   const { user, setupDone } = useSession();
-  return (
+  const stack = (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={user !== null && setupDone}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="cook/[id]" />
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={user !== null && !setupDone}>
@@ -73,4 +75,6 @@ function Navigation() {
       <Stack.Screen name="invite/[code]" />
     </Stack>
   );
+  // Timers ring on every screen once someone is signed in.
+  return user !== null && setupDone ? <TimerProvider>{stack}</TimerProvider> : stack;
 }

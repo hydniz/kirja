@@ -1,0 +1,423 @@
+import type { Deviation } from '@kirja/contracts';
+import { applyDeviations, diffContent, formatNumber } from '@kirja/core';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { eq } from 'drizzle-orm';
+import { tables } from '@/data/tables';
+import { useActiveHousehold, useTasters } from '@/features/household/use-household';
+import { Photo } from '@/features/photos/Photo';
+import { AddPhotos } from '@/features/photos/PhotoRows';
+import { ChangeList } from '@/features/recipes/ChangeList';
+import type { RecipeData, RecipeView } from '@/features/recipes/queries';
+import { round, stepFor } from '@/features/recipes/servings';
+import { contentOf, createVariant, saveVersion, setBestVersion } from '@/features/recipes/store';
+import { useAuthor, useOwnCopy } from '@/features/recipes/use-recipe';
+import { useApp } from '@/features/session/AppProvider';
+import { platform } from '@/lib/platform';
+import { space } from '@/theme/tokens';
+import {
+  BackButton,
+  Button,
+  Chip,
+  IconButton,
+  Input,
+  Screen,
+  Section,
+  Stepper,
+  Switch,
+  Tabs,
+  Text,
+} from '@/ui';
+import { changesRecipe, describeDeviation } from './describe';
+import { clearDraft, type CookDraft } from './draft';
+import { addGuest, saveCookLog, type Verdict } from './store';
+
+type Keep = 'version' | 'variant' | 'none';
+const DAY = 24 * 60 * 60 * 1000;
+
+interface CookLogFormProps {
+  data: RecipeData;
+  view: RecipeView;
+  /** What cook mode collected, null when the dish is logged afterwards. */
+  draft: CookDraft | null;
+}
+
+/** Ratings, notes, tasters and what was done differently, after cooking. */
+export function CookLogForm({ data, view, draft }: CookLogFormProps) {
+  const { t, i18n } = useTranslation();
+  const { db } = useApp();
+  const author = useAuthor();
+  const ownCopy = useOwnCopy();
+  const household = useActiveHousehold();
+  const tasters = useTasters(household?.id ?? '');
+  const { recipe, library } = data;
+  const { version, variant } = view;
+
+  const [daysAgo, setDaysAgo] = useState(0);
+  const [servings, setServings] = useState(draft?.servings ?? version.servings);
+  const [overall, setOverall] = useState<number | null>(null);
+  const [taste, setTaste] = useState<number | null>(null);
+  const [effort, setEffort] = useState<'easy' | 'ok' | 'hard' | null>(null);
+  const [result, setResult] = useState<'failed' | 'ok' | 'great' | null>(null);
+  const [again, setAgain] = useState<'yes' | 'maybe' | 'no' | null>(null);
+  const [notes, setNotes] = useState('');
+  const [photoIds, setPhotoIds] = useState<string[]>([]);
+  const [deviations, setDeviations] = useState<Deviation[]>(draft?.deviations ?? []);
+  const [freeText, setFreeText] = useState('');
+  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
+  const [guest, setGuest] = useState('');
+  const changing = deviations.filter(changesRecipe);
+  const [keep, setKeep] = useState<Keep>(changing.length > 0 ? 'version' : 'none');
+  const [variantName, setVariantName] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const before = contentOf(version);
+  const after = applyDeviations(before, changing, platform.newId);
+  const changes = changing.length > 0 ? diffContent(before, after) : [];
+  const bestRating = averageRating(data, variant.bestVersionId ?? version.id);
+  const [markBest, setMarkBest] = useState(true);
+  const betterThanBest = overall !== null && (bestRating === null || overall > bestRating);
+
+  async function save() {
+    setBusy(true);
+    try {
+      let recipeId = recipe.id;
+      let versionId = version.id;
+      let variantId = variant.id;
+      // Logs of collection recipes go to an own copy.
+      if (library.kind === 'collection') {
+        const copy = await ownCopy(recipe.id, version.id);
+        recipeId = copy.recipeId;
+        versionId = copy.versionId;
+        const [row] = await db.orm
+          .select({ variantId: tables.recipeVersions.variantId })
+          .from(tables.recipeVersions)
+          .where(eq(tables.recipeVersions.id, versionId));
+        variantId = row?.variantId ?? variantId;
+      }
+      const id = platform.newId();
+      let resultingVersionId: string | null = null;
+      if (changes.length > 0 && keep === 'version') {
+        resultingVersionId = await saveVersion(db, author, versionId, {
+          content: after,
+          isMinor: false,
+          changeNote: null,
+          createdFromSessionId: id,
+        });
+      } else if (changes.length > 0 && keep === 'variant' && variantName.trim()) {
+        const created = await createVariant(db, author, versionId, {
+          name: variantName.trim(),
+          description: '',
+          dietTags: variant.dietTags,
+          excludedIngredients: variant.excludedIngredients,
+        });
+        resultingVersionId =
+          (await saveVersion(db, author, created.versionId, {
+            content: after,
+            isMinor: false,
+            changeNote: null,
+            createdFromSessionId: id,
+          })) ?? created.versionId;
+      }
+      const finishedAt = Date.now() - daysAgo * DAY;
+      await saveCookLog(db, author, {
+        id,
+        resultingVersionId,
+        recipeId,
+        variantId,
+        versionId,
+        servings,
+        startedAt: daysAgo === 0 ? (draft?.startedAt ?? null) : null,
+        finishedAt,
+        activeSeconds: draft && draft.activeSeconds > 0 ? draft.activeSeconds : null,
+        deviations,
+        ratingOverall: overall,
+        ratingTaste: taste,
+        effort,
+        result,
+        cookAgain: again,
+        notes: notes.trim(),
+        photoIds,
+        feedback: Object.entries(verdicts).map(([tasterId, verdict]) => ({
+          tasterId,
+          verdict,
+          note: null,
+        })),
+      });
+      if (resultingVersionId && keep === 'version' && betterThanBest && markBest) {
+        const [row] = await db.orm
+          .select()
+          .from(tables.recipeVariants)
+          .where(eq(tables.recipeVariants.id, variantId));
+        if (row) await setBestVersion(db, row, resultingVersionId);
+      }
+      clearDraft(recipe.id);
+      router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen
+      title={t('cook.log')}
+      before={<BackButton />}
+      actions={<Button kind="strong" label={t('common.save')} disabled={busy} onPress={save} />}
+    >
+      <View style={styles.page}>
+        <Text variant="title">{view.content.title}</Text>
+        <View style={styles.row}>
+          {[0, 1, 2].map((days) => (
+            <Chip
+              key={days}
+              single
+              label={t(`cook.day${days}` as 'cook.day0')}
+              selected={daysAgo === days}
+              onPress={() => setDaysAgo(days)}
+            />
+          ))}
+          <View style={styles.grow} />
+          <Stepper
+            value={servings}
+            min={stepFor(servings, -1)}
+            max={999}
+            step={stepFor(servings, 1)}
+            onChange={setServings}
+            text={t('recipe.servings', {
+              count: Math.ceil(servings),
+              amount: formatNumber(round(servings), i18n.language, true),
+            })}
+            decreaseLabel={t('recipe.decrease')}
+            increaseLabel={t('recipe.increase')}
+          />
+        </View>
+
+        <Section title={t('cook.rating')}>
+          <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
+          <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
+          <Tabs
+            label={t('cook.effort')}
+            value={effort}
+            onChange={setEffort}
+            options={(['easy', 'ok', 'hard'] as const).map((value) => ({
+              value,
+              label: t(`cook.effort_${value}`),
+            }))}
+          />
+          <Tabs
+            label={t('cook.result')}
+            value={result}
+            onChange={setResult}
+            options={(['failed', 'ok', 'great'] as const).map((value) => ({
+              value,
+              label: t(`cook.result_${value}`),
+            }))}
+          />
+          <Tabs
+            label={t('cook.again')}
+            value={again}
+            onChange={setAgain}
+            options={(['yes', 'maybe', 'no'] as const).map((value) => ({
+              value,
+              label: t(`cook.again_${value}`),
+            }))}
+          />
+        </Section>
+
+        <Section title={t('cook.notes')}>
+          <Input
+            label={t('cook.notes')}
+            hideLabel
+            multiline
+            minHeight={96}
+            value={notes}
+            onChangeText={setNotes}
+          />
+        </Section>
+
+        <Section title={t('cook.photos')}>
+          {photoIds.length > 0 ? (
+            <View style={styles.row}>
+              {photoIds.map((mediaId) => (
+                <Photo
+                  key={mediaId}
+                  mediaId={mediaId}
+                  size="320"
+                  title={view.content.title}
+                  style={styles.photo}
+                />
+              ))}
+            </View>
+          ) : null}
+          <AddPhotos recipeId={recipe.id} onAdded={(ids) => setPhotoIds([...photoIds, ...ids])} />
+        </Section>
+
+        {household ? (
+          <Section title={t('cook.tasters')}>
+            {(tasters ?? []).map((taster) => (
+              <View key={taster.id} style={styles.taster}>
+                <Text style={styles.grow}>{taster.name}</Text>
+                {(
+                  [
+                    ['loved', 'heart'],
+                    ['liked', 'thumbUp'],
+                    ['disliked', 'thumbDown'],
+                  ] as const
+                ).map(([verdict, icon]) => (
+                  <IconButton
+                    key={verdict}
+                    icon={icon}
+                    kind={verdicts[taster.id] === verdict ? 'strong' : 'quiet'}
+                    label={t(`cook.verdict_${verdict}`, { name: taster.name })}
+                    onPress={() => {
+                      const next = { ...verdicts };
+                      if (next[taster.id] === verdict) next[taster.id] = 'neutral';
+                      else next[taster.id] = verdict;
+                      setVerdicts(next);
+                    }}
+                  />
+                ))}
+                <Chip
+                  label={t('cook.ateAlong')}
+                  selected={taster.id in verdicts}
+                  onPress={() => {
+                    const next = { ...verdicts };
+                    if (taster.id in next) delete next[taster.id];
+                    else next[taster.id] = 'neutral';
+                    setVerdicts(next);
+                  }}
+                />
+              </View>
+            ))}
+            <View style={styles.row}>
+              <View style={styles.grow}>
+                <Input label={t('cook.guest')} value={guest} onChangeText={setGuest} />
+              </View>
+              <Button
+                label={t('common.add')}
+                disabled={!guest.trim()}
+                onPress={async () => {
+                  const created = await addGuest(db, household.id, guest.trim());
+                  setVerdicts({ ...verdicts, [created.id]: 'neutral' });
+                  setGuest('');
+                }}
+              />
+            </View>
+          </Section>
+        ) : null}
+
+        <Section title={t('cook.differences')}>
+          {deviations.map((deviation) => (
+            <View key={deviation.id} style={styles.taster}>
+              <Text style={styles.grow}>
+                {describeDeviation(deviation, t, view.content.language)}
+              </Text>
+              <IconButton
+                icon="close"
+                kind="quiet"
+                label={t('common.remove')}
+                onPress={() => setDeviations(deviations.filter((item) => item !== deviation))}
+              />
+            </View>
+          ))}
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Input label={t('cook.otherChange')} value={freeText} onChangeText={setFreeText} />
+            </View>
+            <Button
+              label={t('common.add')}
+              disabled={!freeText.trim()}
+              onPress={() => {
+                setDeviations([
+                  ...deviations,
+                  {
+                    id: platform.newId(),
+                    kind: 'free_text',
+                    targetId: null,
+                    timerId: null,
+                    from: null,
+                    to: null,
+                    note: freeText.trim(),
+                  },
+                ]);
+                setFreeText('');
+              }}
+            />
+          </View>
+        </Section>
+
+        {changes.length > 0 ? (
+          <Section title={t('cook.keep')}>
+            <ChangeList changes={changes} language={view.content.language} />
+            <Tabs
+              label={t('cook.keep')}
+              value={keep}
+              onChange={setKeep}
+              options={[
+                { value: 'version', label: t('cook.keepVersion') },
+                { value: 'variant', label: t('cook.keepVariant') },
+                { value: 'none', label: t('cook.keepNone') },
+              ]}
+            />
+            {keep === 'variant' ? (
+              <Input
+                label={t('cook.variantName')}
+                value={variantName}
+                onChangeText={setVariantName}
+              />
+            ) : null}
+            {keep === 'version' && betterThanBest ? (
+              <Switch label={t('cook.markBest')} value={markBest} onChange={setMarkBest} />
+            ) : null}
+          </Section>
+        ) : null}
+      </View>
+    </Screen>
+  );
+}
+
+function Stars({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.taster} role="radiogroup" aria-label={label}>
+      <Text style={styles.grow}>{label}</Text>
+      {[1, 2, 3, 4, 5].map((stars) => (
+        <IconButton
+          key={stars}
+          icon={value !== null && stars <= value ? 'star' : 'starOutline'}
+          kind="quiet"
+          label={t('cook.stars', { count: stars })}
+          onPress={() => onChange(value === stars ? null : stars)}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Mean overall rating of the logs of one version, null without ratings. */
+function averageRating(data: RecipeData, versionId: string) {
+  const ratings = data.sessions
+    .filter((session) => session.versionId === versionId && session.ratingOverall !== null)
+    .map((session) => session.ratingOverall!);
+  return ratings.length === 0
+    ? null
+    : ratings.reduce((sum, value) => sum + value, 0) / ratings.length;
+}
+
+const styles = StyleSheet.create({
+  page: { gap: space.xl, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+  grow: { flex: 1 },
+  taster: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44 },
+  photo: { width: 96, height: 96, borderRadius: 8 },
+});

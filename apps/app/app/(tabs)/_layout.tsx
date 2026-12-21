@@ -2,6 +2,7 @@ import { Tabs, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PhotoProvider } from '@/features/photos/PhotoProvider';
 import { NavBar } from '@/features/navigation/NavBar';
+import { TimerDock } from '@/features/timers/TimerDock';
 import { useTheme } from '@/theme/theme';
 import { useWideLayout } from '@/ui';
 
@@ -11,19 +12,24 @@ export default function TabsLayout() {
   const wide = useWideLayout();
   // A recipe has its own actions at the bottom, where the thumb is.
   const pathname = usePathname();
-  const hidden = !wide && pathname.startsWith('/recipe');
+  const hidden = !wide && (pathname.startsWith('/recipe') || pathname.startsWith('/cook'));
   return (
     <PhotoProvider>
       <Tabs
         tabBar={({ state, navigateToTab }) =>
-          hidden ? null : (
-            <NavBar
-              active={state.routes[state.index]?.name ?? '(recipes)'}
-              onSelect={(name) => {
-                const route = state.routes.find((candidate) => candidate.name === name);
-                if (route) navigateToTab(route.key);
-              }}
-            />
+          hidden ? (
+            <TimerDock />
+          ) : (
+            <>
+              {wide ? null : <TimerDock />}
+              <NavBar
+                active={state.routes[state.index]?.name ?? '(recipes)'}
+                onSelect={(name) => {
+                  const route = state.routes.find((candidate) => candidate.name === name);
+                  if (route) navigateToTab(route.key);
+                }}
+              />
+            </>
           )
         }
         screenOptions={{

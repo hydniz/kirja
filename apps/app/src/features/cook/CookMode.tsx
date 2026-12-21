@@ -1,0 +1,394 @@
+import type { Deviation, IngredientLine, Step, StepTimer } from '@kirja/contracts';
+import {
+  applyDeviations,
+  formatClock,
+  formatNumber,
+  ingredientLines,
+  type RecipeContent,
+} from '@kirja/core';
+import { useKeepAwake } from 'expo-keep-awake';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppState, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { RecipeData, RecipeView } from '@/features/recipes/queries';
+import { amountOf, IngredientList } from '@/features/recipes/IngredientList';
+import { round, stepFor } from '@/features/recipes/servings';
+import { StepList, StepText } from '@/features/recipes/StepList';
+import { useIngredientFacts } from '@/features/recipes/use-recipe';
+import { useSettings } from '@/features/settings/use-settings';
+import { dishColorCount } from '@/features/timers/colors';
+import { ManualTimer } from '@/features/timers/ManualTimer';
+import { TimerDock } from '@/features/timers/TimerDock';
+import { useTimers } from '@/features/timers/TimerProvider';
+import { platform } from '@/lib/platform';
+import { useShortcut } from '@/lib/use-shortcut';
+import { useTheme } from '@/theme/theme';
+import { space } from '@/theme/tokens';
+import { Button, IconButton, Notice, Stepper, Tabs, Text, useWideLayout } from '@/ui';
+import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
+import { clearDraft, writeDraft, type CookDraft } from './draft';
+
+const TICK = 5;
+
+/** The same dish keeps its color across timers. */
+const colorOf = (recipeId: string) =>
+  [...recipeId].reduce((sum, char) => sum + char.charCodeAt(0), 0) % dishColorCount;
+
+interface CookModeProps {
+  data: RecipeData;
+  view: RecipeView;
+  initial: CookDraft;
+}
+
+/** Full screen, awake, large type: the recipe while cooking. */
+export function CookMode({ data, view, initial }: CookModeProps) {
+  useKeepAwake();
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const wide = useWideLayout();
+  const settings = useSettings();
+  const factsOf = useIngredientFacts();
+  const { start } = useTimers();
+  const [draft, setDraft] = useState(initial);
+  const [overview, setOverview] = useState(false);
+  const [adjusting, setAdjusting] = useState<IngredientLine | null>(null);
+  const [adjustingStep, setAdjustingStep] = useState<Step | null>(null);
+  const [manual, setManual] = useState(false);
+  const { recipe } = data;
+  const { version } = view;
+
+  useEffect(() => writeDraft(draft), [draft]);
+
+  // Active time counts while the app is in front.
+  useEffect(() => {
+    const tick = setInterval(() => {
+      const visible =
+        AppState.currentState === 'active' &&
+        (typeof document === 'undefined' || document.visibilityState === 'visible');
+      if (visible)
+        setDraft((current) => ({ ...current, activeSeconds: current.activeSeconds + TICK }));
+    }, TICK * 1000);
+    return () => clearInterval(tick);
+  }, []);
+
+  const factor = draft.servings / version.servings;
+  const content = useMemo(
+    () => ({ ...view.content, ...applyDeviations(view.content, draft.deviations, platform.newId) }),
+    [view.content, draft.deviations],
+  );
+  const lines = ingredientLines(content);
+  const system = settings?.units ?? 'metric';
+  const options = { factor, system, language: content.language, factsOf };
+  const amountFor = (line: IngredientLine) => amountOf(line, options).text;
+  const steps = content.steps;
+  const step = draft.step < 0 ? null : (steps[draft.step] ?? null);
+  const lastNotes = data.sessions
+    .filter((session) => session.notes.trim() !== '')
+    .sort((a, b) => b.finishedAt - a.finishedAt)[0]?.notes;
+
+  const go = (index: number) =>
+    setDraft((current) => ({ ...current, step: Math.max(-1, Math.min(steps.length - 1, index)) }));
+  useShortcut('ArrowRight', () => go(draft.step + 1));
+  useShortcut('ArrowLeft', () => go(draft.step - 1));
+  const [swipe] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy }) =>
+        Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 2,
+      onPanResponderRelease: (_, { dx }) =>
+        setDraft((current) => ({
+          ...current,
+          step: Math.max(-1, Math.min(steps.length - 1, current.step + (dx < 0 ? 1 : -1))),
+        })),
+    }),
+  );
+
+  function startTimer(timer: StepTimer, from: Step) {
+    void start({
+      label: timer.label || content.title,
+      durationSec: timer.maxDurationSec ?? timer.durationSec,
+      rangeMinSec: timer.maxDurationSec ? timer.durationSec : null,
+      colorKey: colorOf(recipe.id),
+      recipeId: recipe.id,
+      stepId: from.id,
+    });
+  }
+  const timerSeconds = (timer: StepTimer) => {
+    const changed = draft.deviations.find(
+      (item) => item.kind === 'time_change' && item.timerId === timer.id,
+    );
+    return (changed?.to as { durationSec: number } | undefined)?.durationSec;
+  };
+
+  const setLineDeviation = (lineId: string, deviation: Deviation | null) =>
+    setDraft((current) => ({
+      ...current,
+      deviations: [
+        ...current.deviations.filter((item) => item.targetId !== lineId || !isLineChange(item)),
+        ...(deviation ? [deviation] : []),
+      ],
+    }));
+
+  const ingredients = (
+    <View style={styles.section}>
+      <IngredientList
+        groups={ingredientGroupsWithOmitted(view.content, content)}
+        checked={new Set(draft.checked)}
+        onToggle={(id) =>
+          setDraft((current) => ({
+            ...current,
+            checked: current.checked.includes(id)
+              ? current.checked.filter((item) => item !== id)
+              : [...current.checked, id],
+          }))
+        }
+        onAdjust={(line) =>
+          setAdjusting(ingredientLines(view.content).find(({ id }) => id === line.id) ?? line)
+        }
+        {...options}
+      />
+    </View>
+  );
+
+  const current = step ? (
+    <View style={styles.stepView} {...swipe.panHandlers}>
+      <View style={styles.stepHead}>
+        <Text variant="meta" color="inkMuted" style={styles.grow}>
+          {t('cook.step', { number: draft.step + 1, count: steps.length })}
+        </Text>
+        {step.timers.length > 0 || step.temperature ? (
+          <IconButton
+            icon="edit"
+            kind="quiet"
+            label={t('cook.adjustStep')}
+            onPress={() => setAdjustingStep(step)}
+          />
+        ) : null}
+      </View>
+      <StepText
+        step={step}
+        lines={lines}
+        system={system}
+        ovenMode={settings?.ovenMode ?? 'top_bottom'}
+        amountFor={amountFor}
+        showAmounts
+        variant="large"
+        onTimer={(timer) => startTimer(timer, step)}
+      />
+      {step.timers.length > 0 ? (
+        <View style={styles.timers}>
+          {step.timers.map((timer) => {
+            const seconds = timerSeconds(timer) ?? timer.maxDurationSec ?? timer.durationSec;
+            return (
+              <Button
+                key={timer.id}
+                size="large"
+                icon="clock"
+                label={`${timer.label || t('timers.new')}  ${formatClock(seconds)}`}
+                onPress={() =>
+                  startTimer(
+                    {
+                      ...timer,
+                      durationSec: seconds,
+                      maxDurationSec: timerSeconds(timer) ? null : timer.maxDurationSec,
+                    },
+                    step,
+                  )
+                }
+              />
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  ) : (
+    <View style={styles.section}>
+      {lastNotes ? <Notice text={t('cook.lastTime', { notes: lastNotes })} /> : null}
+      <Text variant="heading">{t('cook.prepare')}</Text>
+      {wide ? null : ingredients}
+    </View>
+  );
+
+  const finish = () =>
+    router.replace({
+      pathname: '/recipe/[id]/log',
+      params: { id: recipe.id, version: version.id, cooked: '1' },
+    });
+
+  return (
+    <View style={[styles.page, { paddingTop: insets.top }]}>
+      <View style={styles.bar}>
+        <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
+        <Text variant="bodyBold" numberOfLines={1} style={styles.grow}>
+          {content.title}
+        </Text>
+        <Stepper
+          value={draft.servings}
+          min={stepFor(draft.servings, -1)}
+          max={999}
+          step={stepFor(draft.servings, 1)}
+          onChange={(servings) => setDraft({ ...draft, servings })}
+          text={formatNumber(round(draft.servings), i18n.language, true)}
+          decreaseLabel={t('recipe.decrease')}
+          increaseLabel={t('recipe.increase')}
+        />
+        <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
+        <Button kind="strong" label={t('cook.finish')} onPress={finish} />
+      </View>
+      <View style={styles.tabs}>
+        <Tabs
+          label={t('cook.view')}
+          value={overview ? 'all' : 'one'}
+          options={[
+            { value: 'one', label: t('cook.oneStep') },
+            { value: 'all', label: t('cook.overview') },
+          ]}
+          onChange={(value) => setOverview(value === 'all')}
+        />
+      </View>
+      <View style={[styles.body, wide && styles.bodyWide]}>
+        {wide ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
+        <ScrollView style={styles.grow} contentContainerStyle={styles.main}>
+          {overview ? (
+            <StepList
+              steps={steps}
+              lines={lines}
+              title={content.title}
+              system={system}
+              ovenMode={settings?.ovenMode ?? 'top_bottom'}
+              amountFor={amountFor}
+            />
+          ) : (
+            current
+          )}
+        </ScrollView>
+      </View>
+      {overview ? null : (
+        <View style={styles.nav}>
+          <Button
+            size="large"
+            grow
+            icon="back"
+            label={t('cook.back')}
+            disabled={draft.step < 0}
+            onPress={() => go(draft.step - 1)}
+          />
+          {draft.step < steps.length - 1 ? (
+            <Button
+              size="large"
+              grow
+              kind="strong"
+              label={draft.step < 0 ? t('cook.begin') : t('cook.next')}
+              onPress={() => go(draft.step + 1)}
+            />
+          ) : (
+            <Button size="large" grow kind="strong" label={t('cook.finish')} onPress={finish} />
+          )}
+        </View>
+      )}
+      <View style={{ paddingBottom: insets.bottom }}>
+        <TimerDock />
+      </View>
+      <IngredientSheet
+        line={adjusting}
+        factor={factor}
+        language={content.language}
+        current={
+          draft.deviations.find((item) => item.targetId === adjusting?.id && isLineChange(item)) ??
+          null
+        }
+        onClose={() => setAdjusting(null)}
+        onChange={(deviation) => adjusting && setLineDeviation(adjusting.id, deviation)}
+      />
+      <StepAdjustSheet
+        step={adjustingStep}
+        deviations={draft.deviations.filter((item) => item.targetId === adjustingStep?.id)}
+        onClose={() => setAdjustingStep(null)}
+        onChange={(next) =>
+          setDraft((current) => ({
+            ...current,
+            deviations: [
+              ...current.deviations.filter(
+                (item) =>
+                  item.targetId !== adjustingStep?.id ||
+                  (item.kind !== 'time_change' && item.kind !== 'temperature_change'),
+              ),
+              ...next,
+            ],
+          }))
+        }
+      />
+      <ManualTimer open={manual} onClose={() => setManual(false)} />
+    </View>
+  );
+}
+
+const isLineChange = (deviation: Deviation) =>
+  deviation.kind === 'quantity_change' ||
+  deviation.kind === 'substitution' ||
+  deviation.kind === 'omission';
+
+/** Left out ingredients stay in the list, crossed out by being checked, so they can be reset. */
+function ingredientGroupsWithOmitted(
+  original: Pick<RecipeContent, 'ingredientGroups'>,
+  changed: Pick<RecipeContent, 'ingredientGroups'>,
+) {
+  const kept = new Map(ingredientLines(changed).map((line) => [line.id, line]));
+  return original.ingredientGroups.map((group) => ({
+    ...group,
+    items: group.items.map(
+      (line) =>
+        kept.get(line.id) ?? { ...line, quantity: null, unit: null, note: null, preparation: null },
+    ),
+  }));
+}
+
+/** Starts cook mode with what was collected last time for this version, or fresh. */
+export function newDraft(
+  view: RecipeView,
+  servings: number,
+  previous: CookDraft | null,
+): CookDraft {
+  if (previous && previous.versionId === view.version.id) return previous;
+  if (previous) clearDraft(previous.recipeId);
+  return {
+    recipeId: view.version.recipeId,
+    variantId: view.variant.id,
+    versionId: view.version.id,
+    language: view.content.language,
+    servings,
+    startedAt: Date.now(),
+    activeSeconds: 0,
+    deviations: [],
+    checked: [],
+    step: -1,
+  };
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  grow: { flex: 1 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+  },
+  tabs: { paddingHorizontal: space.lg, paddingBottom: space.sm, maxWidth: 420 },
+  body: { flex: 1 },
+  bodyWide: { flexDirection: 'row', gap: space.xl, paddingHorizontal: space.lg },
+  side: { width: 360, flexGrow: 0 },
+  main: { padding: space.lg, gap: space.lg },
+  section: { gap: space.lg },
+  stepView: { gap: space.xl },
+  stepHead: { flexDirection: 'row', alignItems: 'center' },
+  timers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  nav: {
+    flexDirection: 'row',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+  },
+});

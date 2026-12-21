@@ -162,3 +162,11 @@ Archiving sets `archivedAt` and shows a bar with undo for six seconds, the same 
 - `@electric-sql/pglite`: Postgres inside of tests, no container needed.
 - `expo-sharing`: share a recipe as a Markdown file on phones. Browsers download it.
 - `yaml`: reads collection files on the server and in the scripts. It reports duplicate keys, which JSON parsers of YAML subsets do not.
+
+## Timers are rows, cook drafts stay on the device
+
+Timers live in the synced `timers` table with their end time, so a timer started on the phone rings on the tablet too, and the device that sees a timer due first marks it finished. What cook mode collects (servings, changes, checked ingredients, active time) is kept on the device until the log is saved, because it is unfinished and only interesting to the person cooking. The bell and chime sounds are synthesized for this project and carry no license.
+
+## Changes from cooking are stored at the servings of the version
+
+Cook mode shows amounts scaled to the servings cooked, but a changed amount is converted back to the servings of the version before it is stored. A new version made from the log then fits the recipe as written, and repeated changes from logs with different servings can be compared.

@@ -1,6 +1,7 @@
 import type { IngredientLine, Pan } from '@kirja/contracts';
 import {
   checkDiet,
+  effortCheck,
   formatDuration,
   formatNumber,
   ingredientLines,
@@ -14,6 +15,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CookActions } from '@/features/cook/CookActions';
 import { useLibraryIfShown } from '@/features/library/LibraryProvider';
 import { useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
@@ -41,6 +43,7 @@ import { languageName } from './languages';
 import { formatPan, PanSheet } from './PanSheet';
 import type { RecipeData, RecipeView } from './queries';
 import { RecipeMenu } from './RecipeMenu';
+import { round, stepFor } from './servings';
 import { StepList } from './StepList';
 import { setBestVersion } from './store';
 import { useIngredientFacts, useVariantName } from './use-recipe';
@@ -121,6 +124,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
           </View>
           <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
           {content.description ? <Text>{content.description}</Text> : null}
+          <CookActions data={data} view={view} />
         </View>
 
         {missing > 0 && !readOnly ? (
@@ -261,11 +265,6 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   );
 }
 
-const round = (value: number) => Math.round(value * 4) / 4;
-/** Small numbers of servings change by halves. */
-const stepFor = (servings: number, direction: 1 | -1) =>
-  servings > 1 || (servings === 1 && direction === 1) ? 1 : 0.5;
-
 function VersionButton({
   number,
   isBest,
@@ -310,6 +309,12 @@ function Facts({
   const { version, content, languages } = view;
   const { total, work, wait } = timeSplit(content);
   const minutes = (value: number) => formatDuration(value * 60, i18n.language);
+  const measured = effortCheck(
+    total,
+    data.sessions
+      .filter((session) => session.versionId === version.id)
+      .map((session) => session.activeSeconds),
+  );
   return (
     <View style={styles.facts}>
       {total === null ? null : (
@@ -330,6 +335,11 @@ function Facts({
               </Text>
             </>
           )}
+          {measured ? (
+            <Text variant="small" color="accent">
+              {t('cook.effortReal', { time: minutes(Math.round(measured.measuredMin / 5) * 5) })}
+            </Text>
+          ) : null}
         </View>
       )}
       <View style={styles.factRow}>

@@ -1,4 +1,4 @@
-import type { IngredientLine, OvenMode, Step, Temperature } from '@kirja/contracts';
+import type { IngredientLine, OvenMode, Step, StepTimer, Temperature } from '@kirja/contracts';
 import { showTemperature, splitStep, type UnitSystem } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,12 @@ interface StepListProps {
   ovenMode: OvenMode;
   /** Scaled amount of an ingredient, empty when it has none. */
   amountFor: (line: IngredientLine) => string;
+  /** Cook mode shows every amount in the text, not only on tap. */
+  showAmounts?: boolean;
+  /** Times in the text start a timer. */
+  onTimer?: (timer: StepTimer) => void;
+  /** Size of the text, larger in cook mode. */
+  variant?: 'body' | 'large';
 }
 
 export function StepList({ steps, title, ...props }: StepListProps) {
@@ -48,16 +54,26 @@ export function StepText({
   system,
   ovenMode,
   amountFor,
+  showAmounts = false,
+  onTimer,
+  variant = 'body',
 }: { step: Step } & Omit<StepListProps, 'steps' | 'title'>) {
   const { colors } = useTheme();
   const [open, setOpen] = useState<string | null>(null);
   return (
-    <Text>
+    <Text style={variant === 'large' && styles.large}>
       {splitStep(step, lines).map((part, index) => {
         if (part.kind === 'text') return part.text;
         if (part.kind === 'timer') {
+          const { timer } = part;
           return (
-            <Text key={index} variant="bodyBold">
+            <Text
+              key={index}
+              variant="bodyBold"
+              role={onTimer ? 'button' : undefined}
+              onPress={onTimer ? () => onTimer(timer) : undefined}
+              style={[variant === 'large' && styles.large, onTimer && styles.timer]}
+            >
               {part.text}
             </Text>
           );
@@ -68,6 +84,16 @@ export function StepText({
         const line = lines.find(({ id }) => id === part.lineId);
         const amount = line ? amountFor(line) : '';
         if (!amount) return part.text;
+        if (showAmounts) {
+          return (
+            <Text key={index}>
+              {part.text}
+              <Text variant="bodyBold" style={variant === 'large' && styles.large}>
+                {` (${amount})`}
+              </Text>
+            </Text>
+          );
+        }
         return (
           <Text
             key={index}
@@ -139,6 +165,8 @@ function StepPhotos({ ids, title }: { ids: readonly string[]; title: string }) {
 }
 
 const styles = StyleSheet.create({
+  large: { fontSize: 24, lineHeight: 34 },
+  timer: { textDecorationLine: 'underline' },
   step: { flexDirection: 'row', gap: space.md, paddingVertical: 14 },
   number: { width: 26, lineHeight: 24 },
   content: { flex: 1, gap: space.md },

@@ -56,6 +56,12 @@ const icons = {
   ),
   grip: <Path d="M5 9h14M5 15h14" />,
   heart: <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
+  thumbUp: (
+    <Path d="M7 11v9H4v-9h3zm0 0 4-7a2 2 0 0 1 2.5 2.4L13 10h5.5a2 2 0 0 1 2 2.4l-1.4 6A2 2 0 0 1 17.2 20H7" />
+  ),
+  thumbDown: (
+    <Path d="M7 13V4H4v9h3zm0 0 4 7a2 2 0 0 0 2.5-2.4L13 14h5.5a2 2 0 0 0 2-2.4l-1.4-6A2 2 0 0 0 17.2 4H7" />
+  ),
   image: (
     <>
       <Rect x="4" y="5" width="16" height="14" rx="1.5" />

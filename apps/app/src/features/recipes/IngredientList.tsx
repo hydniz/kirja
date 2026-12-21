@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Text } from '@/ui';
+import { IconButton, Text } from '@/ui';
 import type { IngredientFacts } from './use-recipe';
 
 export interface AmountOptions {
@@ -36,9 +36,17 @@ interface IngredientListProps extends AmountOptions {
   groups: readonly IngredientGroup[];
   checked: ReadonlySet<string>;
   onToggle: (lineId: string) => void;
+  /** Cook mode: change, swap or skip an ingredient. */
+  onAdjust?: (line: IngredientLine) => void;
 }
 
-export function IngredientList({ groups, checked, onToggle, ...options }: IngredientListProps) {
+export function IngredientList({
+  groups,
+  checked,
+  onToggle,
+  onAdjust,
+  ...options
+}: IngredientListProps) {
   return (
     <View style={styles.groups}>
       {groups.map((group, index) => (
@@ -61,6 +69,7 @@ export function IngredientList({ groups, checked, onToggle, ...options }: Ingred
               options={options}
               isChecked={checked.has(line.id)}
               onToggle={() => onToggle(line.id)}
+              onAdjust={onAdjust && (() => onAdjust(line))}
             />
           ))}
         </View>
@@ -74,11 +83,13 @@ function Row({
   options,
   isChecked,
   onToggle,
+  onAdjust,
 }: {
   line: IngredientLine;
   options: AmountOptions;
   isChecked: boolean;
   onToggle: () => void;
+  onAdjust?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -121,6 +132,14 @@ function Row({
           </Text>
         ) : null}
       </View>
+      {onAdjust ? (
+        <IconButton
+          icon="edit"
+          kind="quiet"
+          label={t('cook.adjust', { name: line.displayName })}
+          onPress={onAdjust}
+        />
+      ) : null}
     </Pressable>
   );
 }

@@ -1,0 +1,163 @@
+import { tables } from '@/data/tables';
+import {
+  formatClock,
+  isDue,
+  isInRange,
+  isRinging,
+  orderTimers,
+  remainingSec,
+  type Timer,
+  type TimerChange,
+} from '@kirja/core';
+import { and, eq, isNull, ne } from 'drizzle-orm';
+import { useAudioPlayer } from 'expo-audio';
+import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Vibration } from 'react-native';
+import { useLive } from '@/data/use-live';
+import { useApp, useUser } from '@/features/session/AppProvider';
+import { useSettings } from '@/features/settings/use-settings';
+import { readPreference, writePreference } from '@/lib/preferences';
+import { askForNotifications, notifyNow, showInTitle, syncNotifications } from './notify';
+import { changeTimer, startTimer, type NewTimer } from './store';
+
+export const timerSounds = {
+  bell: require('../../../assets/sounds/bell.wav'),
+  chime: require('../../../assets/sounds/chime.wav'),
+} as const;
+export type TimerSound = keyof typeof timerSounds;
+
+interface TimerState {
+  /** Ringing first, then running by end, then paused. */
+  timers: Timer[];
+  now: number;
+  start: (input: NewTimer) => Promise<Timer>;
+  change: (timer: Timer, change: (timer: Timer, now: number) => TimerChange) => void;
+  dismiss: (timer: Timer) => void;
+  /** Durations of manual timers, the latest first. */
+  recent: number[];
+}
+
+const TimerContext = createContext<TimerState | null>(null);
+const RECENT = 'recentTimers';
+
+/** All timers of the person, on every screen. Rings, vibrates and notifies when one ends. */
+export function TimerProvider({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const { db } = useApp();
+  const user = useUser();
+  const settings = useSettings();
+  const rows = useLive(['timers', user.id], (orm) =>
+    orm
+      .select()
+      .from(tables.timers)
+      .where(
+        and(
+          eq(tables.timers.userId, user.id),
+          isNull(tables.timers.deletedAt),
+          ne(tables.timers.state, 'dismissed'),
+        ),
+      ),
+  );
+  const [now, setNow] = useState(() => Date.now());
+  const [recent, setRecent] = useState<number[]>(() => JSON.parse(readPreference(RECENT) ?? '[]'));
+  const timers = useMemo(() => orderTimers(rows ?? [], now), [rows, now]);
+  const counting = timers.some((timer) => timer.state === 'running');
+
+  useEffect(() => {
+    if (!counting) return;
+    const tick = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(tick);
+  }, [counting]);
+
+  // A due timer becomes finished once, the device that sees it first writes it.
+  const due = timers.filter((timer) => isDue(timer, now));
+  const dueKey = due.map((timer) => timer.id).join();
+  useEffect(() => {
+    for (const timer of due) {
+      notifyNow(timer, t('timers.done'));
+      void changeTimer(db, timer, { state: 'finished' });
+    }
+    // Only a new set of due timers matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dueKey]);
+
+  const sound = (settings?.timerSound as TimerSound | undefined) ?? 'bell';
+  const player = useAudioPlayer(timerSounds[sound] ?? timerSounds.bell);
+  const ringing = timers.some((timer) => isRinging(timer, now));
+  useEffect(() => {
+    if (!ringing) return;
+    player.loop = true;
+    void player.seekTo(0);
+    player.play();
+    Vibration.vibrate([0, 500, 700], true);
+    return () => {
+      player.pause();
+      Vibration.cancel();
+    };
+  }, [ringing, player]);
+
+  // Ranges give a soft alert at their lower end.
+  const softAlerted = useRef(new Set<string>());
+  const inRange = timers.filter((timer) => isInRange(timer, now)).map((timer) => timer.id);
+  const rangeKey = inRange.join();
+  useEffect(() => {
+    const fresh = inRange.filter((id) => !softAlerted.current.has(id));
+    if (fresh.length === 0) return;
+    fresh.forEach((id) => softAlerted.current.add(id));
+    player.loop = false;
+    void player.seekTo(0);
+    player.play();
+    Vibration.vibrate(300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeKey]);
+
+  const running = rows?.filter((timer) => timer.state === 'running') ?? [];
+  const runningKey = running.map((timer) => `${timer.id}:${timer.endsAt}`).join();
+  useEffect(() => {
+    void syncNotifications(running, () => t('timers.done'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runningKey]);
+
+  const next = timers.find((timer) => timer.state === 'running' && !isDue(timer, now));
+  useEffect(() => {
+    showInTitle(next ? formatClock(remainingSec(next, now)) : null);
+  }, [next, now]);
+
+  const value = useMemo(
+    (): TimerState => ({
+      timers,
+      now,
+      recent,
+      start: async (input) => {
+        void askForNotifications();
+        if (!input.recipeId) {
+          const list = [
+            input.durationSec,
+            ...recent.filter((value) => value !== input.durationSec),
+          ];
+          const kept = list.slice(0, 4);
+          setRecent(kept);
+          writePreference(RECENT, JSON.stringify(kept));
+        }
+        const timer = await startTimer(db, user.id, input, Date.now());
+        setNow(Date.now());
+        return timer;
+      },
+      change: (timer, make) => {
+        const at = Date.now();
+        void changeTimer(db, timer, make(timer, at));
+        setNow(at);
+      },
+      dismiss: (timer) => void changeTimer(db, timer, { state: 'dismissed', endsAt: null }),
+    }),
+    [timers, now, recent, db, user.id],
+  );
+  return <TimerContext value={value}>{children}</TimerContext>;
+}
+
+export function useTimers(): TimerState {
+  const state = use(TimerContext);
+  if (!state) throw new Error('useTimers needs a TimerProvider');
+  return state;
+}
