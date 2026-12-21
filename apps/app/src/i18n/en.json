@@ -624,7 +624,11 @@
     "presets": {
       "lowerFat": "Lower fat",
       "kids": "Kid friendly"
-    }
+    },
+    "title": "AI",
+    "on": "This server offers AI.",
+    "off": "This server offers no AI.",
+    "usage": "{{used}} of {{limit}} tasks used today."
   },
   "nutrition": {
     "title": "Nutrition per serving",

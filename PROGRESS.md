@@ -77,7 +77,10 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - URL import: safe fetching (public addresses only, also after redirects, size and time limits), recipe data of the page read without AI, the model only for pages without it
 - Prompts for reading photos, pages and text, variants and improvements with a reason per change, nutrition, catalog entries, replacements and translation
 - App: "New" offers writing by hand, recipe from photo, link or text. Photo pages can be turned and cropped. Imports wait for the upload, run in the background, survive a restart and notify when ready
-- Imports open in the editor as a draft with the photos or the page next to it (above it on phones), uncertain fields marked "Check"; without AI, links with recipe data and pasted text still work
+- Imports open in the editor as a draft with the photos or the page next to it (above it on phones), uncertain fields marked "Check", proposed categories offered; without AI, links with recipe data and pasted text still work
+- Variants: presets, "lower fat", "kid friendly", taster chips, excluded ingredients and a wish; suggestions from cook logs. Both are reviewed change by change (old struck through, new, reason) and saved as a variant or version with the "AI" chip
+- Nutrition per serving estimated as a draft and kept on request; translation fills only missing texts; the editor finds the flow of steps; cook mode suggests replacements; new catalog entries are described in the background without overwriting
+- Settings show whether the server offers AI and how much of the daily limit is used. The leftover recipe gets its button with the leftovers in M5
 
 ## Next
 

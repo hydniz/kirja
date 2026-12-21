@@ -259,6 +259,13 @@ export const api = define({
     body: startAiJobSchema,
     response: aiJobSchema,
   },
+  aiUsage: {
+    method: 'GET',
+    path: '/api/ai/usage',
+    summary: 'AI tasks the user started in the last 24 hours and the daily limit',
+    access: 'user',
+    response: z.object({ used: z.number().int(), limit: z.number().int() }),
+  },
   aiJob: {
     method: 'GET',
     path: '/api/ai/jobs/:id',

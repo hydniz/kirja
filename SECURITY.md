@@ -16,6 +16,8 @@ Kirja is a self-hosted app for a few households and may be reachable from the in
 - Invites are random, limited in uses and expire after seven days unless chosen otherwise.
 - Logs contain events and ids, no addresses, tokens or recipe content.
 - Strict content security policy, no framing, no external resources.
+- The URL import resolves names itself and refuses private, loopback, link-local and metadata addresses, after every redirect too, with limits on redirects, size and time.
+- AI keys stay on the server. AI tasks have a daily limit per person and at most three open at a time, and text from pages or users is passed to the model as data inside tags.
 - The container runs without root, and the database is not published to the host.
 - CI audits dependencies and scans the history for secrets. Package install scripts are blocked unless listed.
 

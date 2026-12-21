@@ -191,6 +191,14 @@ Providers that bind an answer to a JSON schema support only part of JSON Schema,
 
 Most recipe sites describe their recipe as schema.org data for search engines. Kirja reads that without a model, which is free, fast and exact, and works on servers without AI. Only pages without it go to the model, and only then the task counts against the limit. The page is fetched by the server with its own name lookup that refuses private, loopback, link-local and metadata addresses for every redirect.
 
+## Where AI drafts wait
+
+Imports, variants and suggestions are kept on the device with the id of their task, so the person can leave the screen and find them later: imports in the import list, variants and suggestions as a notice on their recipe. Smaller answers (nutrition, translations, flow of steps, replacements) appear where they were asked for and are gone when the screen closes; the server keeps answers that depend only on their input, so asking again is cheap. Variants and suggestions start only with a connection; imports also wait offline, because photos are taken where there is no network.
+
+## The catalog is described in the background
+
+The spec asks for aisles, conversions and diet flags of new ingredients without a button. One device at a time asks for one entry after the other, at most twenty per start of the app, and writes only into entries that are still blank, so anything a person entered wins.
+
 ## Packages
 
 - `@anthropic-ai/sdk`: the official client for Claude, with typed errors and retries. OpenAI and compatible servers need only one HTTP call, which `fetch` covers.

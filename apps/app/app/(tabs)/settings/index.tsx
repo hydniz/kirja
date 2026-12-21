@@ -1,12 +1,13 @@
 import { api } from '@kirja/contracts';
 import { desc } from 'drizzle-orm';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { countPending } from '@/data/sync-engine';
 import { rejectedChanges } from '@/data/schema';
 import { useLive } from '@/data/use-live';
+import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
 import { ServerForm } from '@/features/session/ServerForm';
@@ -91,9 +92,34 @@ export default function SettingsScreen() {
         <CookingPreferences />
       </View>
       <RecipeLanguages />
+      <AiSection />
       <SyncSection />
       {isWeb ? null : <ServerSection />}
     </Screen>
+  );
+}
+
+/** Whether this server offers AI, and how much of the daily limit is used. */
+function AiSection() {
+  const { t } = useTranslation();
+  const features = useServerFeatures();
+  const { api: client } = useApp();
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
+  useEffect(() => {
+    if (!features?.ai) return;
+    client.call(api.aiUsage).then(setUsage, () => undefined);
+  }, [client, features?.ai]);
+  if (!features) return null;
+  return (
+    <Section title={t('ai.title')}>
+      <Text color="inkMuted">
+        {features.ai
+          ? usage
+            ? t('ai.usage', { used: usage.used, limit: usage.limit })
+            : t('ai.on')
+          : t('ai.off')}
+      </Text>
+    </Section>
   );
 }
 

@@ -624,7 +624,11 @@
     "presets": {
       "lowerFat": "Fettärmer",
       "kids": "Kinderfreundlich"
-    }
+    },
+    "title": "KI",
+    "on": "Dieser Server bietet KI an.",
+    "off": "Dieser Server bietet keine KI an.",
+    "usage": "Heute {{used}} von {{limit}} Aufgaben genutzt."
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",

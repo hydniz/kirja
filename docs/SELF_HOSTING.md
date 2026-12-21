@@ -28,6 +28,16 @@ Nothing in Kirja needs a public address. Give the server a name inside your VPN,
 
 At every start the server reads the collection in the image and shows it to every user as a read-only library. `COLLECTION_PATHS` adds own collections, each a folder with a `collection.yaml` (see `collection/README.md`). Mount the folder into the container and list its path. `COLLECTIONS_ENABLED=false` turns the import off, recipes imported before stay.
 
+## AI
+
+Without AI Kirja is complete; recipes still come in from links with recipe data and from pasted text. With AI it also reads photographed cookbook pages, drafts variants and suggestions, estimates nutrition, translates and sorts new ingredients into aisles. Every answer is a draft a person checks first.
+
+- Claude: `AI_PROVIDER=anthropic` and `AI_API_KEY`. The models default to `claude-sonnet-5-5` and `claude-haiku-5-5` for small tasks.
+- OpenAI: `AI_PROVIDER=openai`, `AI_API_KEY` and `AI_MODEL`, a model that reads images for photo imports.
+- A local model, for example with Ollama: `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://ollama:11434/v1` and `AI_MODEL`. No key needed. Small local models read photos less reliably.
+
+`AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Answers that depend only on their input, such as nutrition, are reused and not counted. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
+
 ## Backups
 
 Two things belong in a backup: the database and the photos.

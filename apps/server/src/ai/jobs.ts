@@ -240,7 +240,14 @@ export class AiJobs {
     return askChecked(provider, promptFor(task, input as never, extra));
   }
 
-  private async requireQuota(userId: string, except?: string) {
+  async usage(userId: string) {
+    return {
+      used: await this.used(userId),
+      limit: this.deps.config.AI_MAX_REQUESTS_PER_USER_PER_DAY,
+    };
+  }
+
+  private async used(userId: string): Promise<number> {
     const [used] = await this.deps.db
       .select({ n: count() })
       .from(aiJobs)
@@ -251,8 +258,12 @@ export class AiJobs {
           gt(aiJobs.createdAt, Date.now() - DAY),
         ),
       );
+    return used?.n ?? 0;
+  }
+
+  private async requireQuota(userId: string, except?: string) {
     const limit = this.deps.config.AI_MAX_REQUESTS_PER_USER_PER_DAY;
-    if ((used?.n ?? 0) >= limit) {
+    if ((await this.used(userId)) >= limit) {
       if (except) throw new AiError('ai_limit', 'Daily limit reached');
       throw new ApiError('rate_limited', 'Daily limit of AI tasks reached', { limit });
     }
