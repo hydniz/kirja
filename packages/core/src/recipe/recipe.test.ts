@@ -6,7 +6,14 @@ import { flagsOf, IngredientIndex } from '../catalog/match';
 import { timeSplit, type RecipeContent } from './content';
 import { checkDiet, mentions } from './diet';
 import { diffContent, diffWords } from './diff';
-import { compareRecipes, matchesFilter, noFilter, sourcesOf, type RecipeSummary } from './library';
+import {
+  compareRecipes,
+  matchesFilter,
+  noFilter,
+  sourcesOf,
+  timeHistogram,
+  type RecipeSummary,
+} from './library';
 import { recipeToMarkdown } from './markdown';
 import { splitStep } from './steps';
 import {
@@ -432,6 +439,28 @@ describe('library', () => {
     const photo = recipe({ origin: 'imported_photo' });
     expect(matchesFilter(photo, { ...noFilter, origin: 'without_ai' }, facets, now)).toBe(true);
     expect(matchesFilter(photo, { ...noFilter, origin: 'humans' }, facets, now)).toBe(false);
+  });
+
+  it('filters by a range of minutes and counts recipes per range', () => {
+    const within = (
+      totalMin: number | null,
+      minMinutes: number | null,
+      maxMinutes: number | null,
+    ) => matchesFilter(recipe({ totalMin }), { ...noFilter, minMinutes, maxMinutes }, facets, now);
+    expect(within(25, 20, 30)).toBe(true);
+    expect(within(15, 20, null)).toBe(false);
+    expect(within(null, 20, null)).toBe(false);
+    expect(within(500, null, null)).toBe(true);
+    const counts = timeHistogram([
+      { totalMin: 5 },
+      { totalMin: 10 },
+      { totalMin: 25 },
+      { totalMin: 2000 },
+      { totalMin: null },
+    ]);
+    expect(counts[0]).toBe(2);
+    expect(counts[3]).toBe(1);
+    expect(counts.at(-1)).toBe(1);
   });
 
   it('keeps recipes that fit every chosen taster', () => {

@@ -2,7 +2,7 @@ import type { IngredientLine, OvenMode, Step, StepTimer, Temperature } from '@ki
 import { showTemperature, splitStep, type UnitSystem } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
 import { Photo } from '@/features/photos/Photo';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { useTheme } from '@/theme/theme';
@@ -60,8 +60,10 @@ export function StepText({
 }: { step: Step } & Omit<StepListProps, 'steps' | 'title'>) {
   const { colors } = useTheme();
   const [open, setOpen] = useState<string | null>(null);
+  // Nested texts bring their own size, so every part gets the size of the step.
+  const size = variant === 'large' ? styles.large : undefined;
   return (
-    <Text style={variant === 'large' && styles.large}>
+    <Text style={size}>
       {splitStep(step, lines).map((part, index) => {
         if (part.kind === 'text') return part.text;
         if (part.kind === 'timer') {
@@ -72,23 +74,23 @@ export function StepText({
               variant="bodyBold"
               role={onTimer ? 'button' : undefined}
               onPress={onTimer ? () => onTimer(timer) : undefined}
-              style={[variant === 'large' && styles.large, onTimer && styles.timer]}
+              style={[size, onTimer && styles.timer]}
             >
               {part.text}
             </Text>
           );
         }
         if (part.kind === 'temperature') {
-          return <Degrees key={index} {...part} system={system} ovenMode={ovenMode} />;
+          return <Degrees key={index} {...part} system={system} ovenMode={ovenMode} size={size} />;
         }
         const line = lines.find(({ id }) => id === part.lineId);
         const amount = line ? amountFor(line) : '';
         if (!amount) return part.text;
         if (showAmounts) {
           return (
-            <Text key={index}>
+            <Text key={index} style={size}>
               {part.text}
-              <Text variant="bodyBold" style={variant === 'large' && styles.large}>
+              <Text variant="bodyBold" style={size}>
                 {` (${amount})`}
               </Text>
             </Text>
@@ -98,10 +100,12 @@ export function StepText({
           <Text
             key={index}
             onPress={() => setOpen(open === part.lineId ? null : part.lineId)}
-            style={[styles.ingredient, { textDecorationColor: colors.lineStrong }]}
+            style={[styles.ingredient, size, { textDecorationColor: colors.lineStrong }]}
           >
             {part.text}
-            {open === part.lineId ? <Text variant="bodyBold">{` ${amount}`}</Text> : null}
+            {open === part.lineId ? (
+              <Text variant="bodyBold" style={size}>{` ${amount}`}</Text>
+            ) : null}
           </Text>
         );
       })}
@@ -114,22 +118,30 @@ function Degrees({
   temperature,
   system,
   ovenMode,
+  size,
 }: {
   text: string;
   temperature: Temperature;
   system: UnitSystem;
   ovenMode: OvenMode;
+  size?: TextStyle;
 }) {
   const { t } = useTranslation();
   const [showOriginal, setShowOriginal] = useState(false);
   const shown = showTemperature(temperature, system, ovenMode);
-  if (!shown.original) return <Text variant="bodyBold">{text}</Text>;
+  if (!shown.original) {
+    return (
+      <Text variant="bodyBold" style={size}>
+        {text}
+      </Text>
+    );
+  }
   const mode = shown.ovenMode ? ` ${t(`oven.${shown.ovenMode}`)}` : '';
   return (
     <Text
       variant="bodyBold"
       onPress={() => setShowOriginal(!showOriginal)}
-      style={styles.converted}
+      style={[styles.converted, size]}
     >
       {`${shown.value} °${shown.unit}${mode}`}
       {showOriginal ? (

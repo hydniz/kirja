@@ -1,15 +1,14 @@
 import { dietTags } from '@kirja/contracts';
-import { formatDuration, recipeSorts, sourcesOf } from '@kirja/core';
+import { formatDuration, minuteStops, recipeSorts, sourcesOf, timeHistogram } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, Sheet, Switch, Tabs } from '@/ui';
+import { Button, Chip, Field, Input, RangeSlider, Sheet, Switch, Tabs } from '@/ui';
 import { useLibrary } from './LibraryProvider';
 
 const difficulties = ['easy', 'medium', 'hard'] as const;
-const minutes = [15, 30, 60, 120] as const;
 const ratings = [3, 4, 5] as const;
 
 const toggle = <T,>(list: readonly T[], value: T): T[] =>
@@ -39,6 +38,24 @@ function Filters({ onClose }: { onClose: () => void }) {
   const sources = sourcesOf(inLibrary);
   const [withText, setWithText] = useState(filter.withIngredients.join(', '));
   const [withoutText, setWithoutText] = useState(filter.withoutIngredients.join(', '));
+  const last = minuteStops.length - 1;
+  const stopIndex = (value: number | null, fallback: number) => {
+    const index = value === null ? -1 : minuteStops.findIndex((stop) => stop >= value);
+    return index < 0 ? fallback : index;
+  };
+  const low = stopIndex(filter.minMinutes, 0);
+  const high = Math.max(low + 1, stopIndex(filter.maxMinutes, last));
+  const duration = (stop: number) => formatDuration(minuteStops[stop]! * 60, i18n.language);
+  const stopText = (stop: number) =>
+    stop === last ? t('filter.orLonger', { time: duration(stop) }) : duration(stop);
+  const timeText =
+    low === 0 && high === last
+      ? t('filter.any')
+      : low === 0
+        ? t('filter.upTo', { time: duration(high) })
+        : high === last
+          ? t('filter.from', { time: duration(low) })
+          : t('filter.between', { from: duration(low), to: duration(high) });
   return (
     <View style={styles.form}>
       <Field label={t('filter.sort')}>
@@ -49,16 +66,22 @@ function Filters({ onClose }: { onClose: () => void }) {
           onChange={state.setSort}
         />
       </Field>
-      <Chips label={t('filter.time')}>
-        {minutes.map((value) => (
-          <Chip
-            key={value}
-            label={formatDuration(value * 60, i18n.language)}
-            selected={filter.maxMinutes === value}
-            onPress={() => changeFilter({ maxMinutes: filter.maxMinutes === value ? null : value })}
-          />
-        ))}
-      </Chips>
+      <Field label={`${t('filter.time')}: ${timeText}`}>
+        <RangeSlider
+          label={t('filter.time')}
+          stops={minuteStops.length}
+          low={low}
+          high={high}
+          counts={timeHistogram(inLibrary)}
+          textOf={stopText}
+          onChange={(from, to) =>
+            changeFilter({
+              minMinutes: from === 0 ? null : minuteStops[from]!,
+              maxMinutes: to === minuteStops.length - 1 ? null : minuteStops[to]!,
+            })
+          }
+        />
+      </Field>
       <Chips label={t('difficulty.title')}>
         {difficulties.map((value) => (
           <Chip

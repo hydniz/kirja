@@ -306,7 +306,11 @@
     "likedBy": "Liked by",
     "notDislikedBy": "Not disliked by",
     "allLanguages": "All languages",
-    "fitsFor": "Fits for"
+    "fitsFor": "Fits for",
+    "orLonger": "{{time}} or more",
+    "upTo": "up to {{time}}",
+    "from": "from {{time}}",
+    "between": "{{from}} to {{to}}"
   },
   "sort": {
     "added": "New",
@@ -524,7 +528,7 @@
     "photos": "Photos",
     "tasters": "Tasters",
     "ateAlong": "Ate along",
-    "guest": "Guest",
+    "guest": "New guest",
     "verdict_loved": "{{name}} loves it",
     "verdict_liked": "{{name}} likes it",
     "verdict_disliked": "{{name}} dislikes it",

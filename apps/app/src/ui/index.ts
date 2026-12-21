@@ -20,3 +20,4 @@ export * from './useWideLayout';
 export * from './DiscardDialog';
 export * from './UndoBar';
 export * from './Label';
+export * from './RangeSlider';

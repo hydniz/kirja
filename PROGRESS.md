@@ -65,6 +65,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Recipe page and cook mode in the language of the recipe, including headings, units and oven modes
 - Filter "fits for": recipes that match the diets and avoided ingredients of the chosen tasters and that none of them disliked
 - The filter "humans only" is now called "hand-written", since imported recipes are written by people too
+- Time filter as a slider with two handles and a histogram of how many recipes take how long
+- Cook mode: ingredient names in a step keep the large type, the cook log names its rating rows
 
 ## Next
 

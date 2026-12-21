@@ -21,6 +21,7 @@ import {
   BackButton,
   Button,
   Chip,
+  Field,
   IconButton,
   Input,
   Screen,
@@ -197,33 +198,39 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
         <Section title={t('cook.rating')}>
           <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
           <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
-          <Tabs
-            label={t('cook.effort')}
-            value={effort}
-            onChange={setEffort}
-            options={(['easy', 'ok', 'hard'] as const).map((value) => ({
-              value,
-              label: t(`cook.effort_${value}`),
-            }))}
-          />
-          <Tabs
-            label={t('cook.result')}
-            value={result}
-            onChange={setResult}
-            options={(['failed', 'ok', 'great'] as const).map((value) => ({
-              value,
-              label: t(`cook.result_${value}`),
-            }))}
-          />
-          <Tabs
-            label={t('cook.again')}
-            value={again}
-            onChange={setAgain}
-            options={(['yes', 'maybe', 'no'] as const).map((value) => ({
-              value,
-              label: t(`cook.again_${value}`),
-            }))}
-          />
+          <Field label={t('cook.effort')}>
+            <Tabs
+              label={t('cook.effort')}
+              value={effort}
+              onChange={setEffort}
+              options={(['easy', 'ok', 'hard'] as const).map((value) => ({
+                value,
+                label: t(`cook.effort_${value}`),
+              }))}
+            />
+          </Field>
+          <Field label={t('cook.result')}>
+            <Tabs
+              label={t('cook.result')}
+              value={result}
+              onChange={setResult}
+              options={(['failed', 'ok', 'great'] as const).map((value) => ({
+                value,
+                label: t(`cook.result_${value}`),
+              }))}
+            />
+          </Field>
+          <Field label={t('cook.again')}>
+            <Tabs
+              label={t('cook.again')}
+              value={again}
+              onChange={setAgain}
+              options={(['yes', 'maybe', 'no'] as const).map((value) => ({
+                value,
+                label: t(`cook.again_${value}`),
+              }))}
+            />
+          </Field>
         </Section>
 
         <Section title={t('cook.notes')}>

@@ -306,7 +306,11 @@
     "likedBy": "Mag gern",
     "notDislikedBy": "Nichts, was nicht schmeckte",
     "allLanguages": "Alle Sprachen",
-    "fitsFor": "Passt für"
+    "fitsFor": "Passt für",
+    "orLonger": "{{time}} und mehr",
+    "upTo": "bis {{time}}",
+    "from": "ab {{time}}",
+    "between": "{{from}} bis {{to}}"
   },
   "sort": {
     "added": "Neu",
@@ -524,7 +528,7 @@
     "photos": "Fotos",
     "tasters": "Mitesser",
     "ateAlong": "Aß mit",
-    "guest": "Gast",
+    "guest": "Neuer Gast",
     "verdict_loved": "{{name}} liebt es",
     "verdict_liked": "{{name}} mag es",
     "verdict_disliked": "{{name}} mag es nicht",

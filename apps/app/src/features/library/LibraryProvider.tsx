@@ -154,11 +154,16 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 }
 
 function countActive(filter: RecipeFilter): number {
-  const { search: _search, categoryIds: _categoryIds, ...rest } = filter;
-  return Object.entries(rest).filter(([key, value]) => {
-    if (Array.isArray(value)) return value.length > 0;
-    return value !== noFilter[key as keyof RecipeFilter];
-  }).length;
+  const { search: _search, categoryIds: _categoryIds, minMinutes, ...rest } = filter;
+  // The time range is one filter, whichever ends are set.
+  const time = minMinutes !== null && rest.maxMinutes === null ? 1 : 0;
+  return (
+    time +
+    Object.entries(rest).filter(([key, value]) => {
+      if (Array.isArray(value)) return value.length > 0;
+      return value !== noFilter[key as keyof RecipeFilter];
+    }).length
+  );
 }
 
 /** The library state, or null on screens outside the recipe list. */

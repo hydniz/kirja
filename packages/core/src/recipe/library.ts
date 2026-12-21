@@ -44,6 +44,8 @@ export interface RecipeFilter {
   /** Any of these sources. */
   sources: readonly string[];
   dietTags: readonly DietTag[];
+  /** Total time from, null for no lower bound. */
+  minMinutes: number | null;
   maxMinutes: number | null;
   minRating: number | null;
   cooked: 'all' | 'never' | 'not_recently';
@@ -71,6 +73,7 @@ export const noFilter: RecipeFilter = {
   tags: [],
   sources: [],
   dietTags: [],
+  minMinutes: null,
   maxMinutes: null,
   minRating: null,
   cooked: 'all',
@@ -116,6 +119,7 @@ export function matchesFilter(
   if (!filter.tags.every((tag) => recipe.tags.includes(tag))) return false;
   if (filter.sources.length > 0 && !filter.sources.includes(recipe.sourceName ?? '')) return false;
   if (!filter.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
+  if (filter.minMinutes !== null && (recipe.totalMin ?? -1) < filter.minMinutes) return false;
   if (filter.maxMinutes !== null && (recipe.totalMin ?? Infinity) > filter.maxMinutes) return false;
   if (filter.minRating !== null && (recipe.rating ?? 0) < filter.minRating) return false;
   if (filter.cooked === 'never' && recipe.lastCookedAt !== null) return false;
@@ -163,4 +167,19 @@ export function sourcesOf(recipes: readonly Pick<RecipeSummary, 'sourceName'>[])
     if (sourceName) counts.set(sourceName, (counts.get(sourceName) ?? 0) + 1);
   }
   return [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).map(([name]) => name);
+}
+
+/** Stops of the time filter, finer where most recipes are. The last one means "and longer". */
+export const minuteStops = [0, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 720, 1440] as const;
+
+/** How many recipes take a time between two neighbouring stops, the last bucket open ended. */
+export function timeHistogram(recipes: readonly Pick<RecipeSummary, 'totalMin'>[]): number[] {
+  const counts = minuteStops.slice(0, -1).map(() => 0);
+  for (const { totalMin } of recipes) {
+    if (totalMin === null) continue;
+    let index = minuteStops.findIndex((stop, i) => i > 0 && totalMin <= stop) - 1;
+    if (index < 0) index = counts.length - 1;
+    counts[Math.max(0, index)]! += 1;
+  }
+  return counts;
 }
