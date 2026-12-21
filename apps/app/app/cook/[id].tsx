@@ -1,12 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
 import { CookMode, newDraft } from '@/features/cook/CookMode';
 import { readDraft } from '@/features/cook/draft';
 import { viewRecipe } from '@/features/recipes/queries';
 import { Centered } from '@/features/recipes/RecipePage';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { useSettings } from '@/features/settings/use-settings';
+import { recipeTexts } from '@/i18n';
 import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; version?: string; servings?: string };
@@ -36,5 +37,9 @@ export default function CookScreen() {
   }
   const wanted = Number(servings);
   const draft = newDraft(view, wanted > 0 ? wanted : view.version.servings, previous);
-  return <CookMode key={draft.versionId} data={data} view={view} initial={draft} />;
+  return (
+    <I18nextProvider i18n={recipeTexts(view.content.language)}>
+      <CookMode key={draft.versionId} data={data} view={view} initial={draft} />
+    </I18nextProvider>
+  );
 }

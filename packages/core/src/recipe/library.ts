@@ -51,6 +51,14 @@ export interface RecipeFilter {
   withoutIngredients: readonly string[];
   likedBy: string | null;
   notDislikedBy: string | null;
+  /** Tasters whose diets, avoided ingredients and dislikes the recipe has to respect. */
+  fitsFor: readonly string[];
+}
+
+/** What a taster eats, for the filter "fits for". */
+export interface TasterNeeds {
+  dietTags: readonly DietTag[];
+  avoidIngredients: readonly string[];
 }
 
 export const noFilter: RecipeFilter = {
@@ -70,6 +78,7 @@ export const noFilter: RecipeFilter = {
   withoutIngredients: [],
   likedBy: null,
   notDislikedBy: null,
+  fitsFor: [],
 };
 
 export const recipeSorts = ['added', 'cooked', 'rating', 'name'] as const;
@@ -85,6 +94,7 @@ export function matchesFilter(
   filter: RecipeFilter,
   facetOf: ReadonlyMap<string, string>,
   now: number,
+  needsOf: (tasterId: string) => TasterNeeds | undefined = () => undefined,
 ): boolean {
   const words = normalize(filter.search).split(' ').filter(Boolean);
   if (!words.every((word) => recipe.searchText.includes(word))) return false;
@@ -119,6 +129,13 @@ export function matchesFilter(
   if (!filter.withIngredients.every(has)) return false;
   if (filter.withoutIngredients.some(has)) return false;
   if (filter.likedBy && !recipe.likedBy.includes(filter.likedBy)) return false;
+  for (const tasterId of filter.fitsFor) {
+    if (recipe.dislikedBy.includes(tasterId)) return false;
+    const needs = needsOf(tasterId);
+    if (!needs) continue;
+    if (!needs.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
+    if (needs.avoidIngredients.some(has)) return false;
+  }
   return !(filter.notDislikedBy && recipe.dislikedBy.includes(filter.notDislikedBy));
 }
 

@@ -24,7 +24,6 @@ import { TimerDock } from '@/features/timers/TimerDock';
 import { useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
-import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, IconButton, Notice, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';

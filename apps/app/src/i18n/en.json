@@ -20,7 +20,9 @@
     "previous": "Previous",
     "next": "Next",
     "copied": "Copied",
-    "undone": "Discard"
+    "undone": "Discard",
+    "required": "required",
+    "optional": "optional"
   },
   "nav": {
     "label": "Main navigation",
@@ -295,7 +297,7 @@
     "any": "All",
     "origin": "Origin",
     "withoutAi": "No AI",
-    "humans": "People only",
+    "humans": "Hand-written",
     "cooked": "Cooked",
     "never": "Never",
     "longAgo": "Long ago",
@@ -303,7 +305,8 @@
     "without": "Without",
     "likedBy": "Liked by",
     "notDislikedBy": "Not disliked by",
-    "allLanguages": "All languages"
+    "allLanguages": "All languages",
+    "fitsFor": "Fits for"
   },
   "sort": {
     "added": "New",
@@ -375,7 +378,8 @@
     "length": "Length",
     "side": "Side",
     "none": "None",
-    "reset": "As in the recipe"
+    "reset": "As in the recipe",
+    "remove": "Remove pan"
   },
   "edit": {
     "new": "New recipe",
@@ -427,7 +431,8 @@
     "caption": "Caption",
     "failed": "Not uploaded",
     "noCamera": "Kirja may not use the camera.",
-    "pages": "Photographed pages"
+    "pages": "Photographed pages",
+    "take": "Take photo"
   },
   "compare": {
     "title": "Compare",

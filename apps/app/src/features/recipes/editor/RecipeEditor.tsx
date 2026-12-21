@@ -178,6 +178,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
       >
         <Input
           label={t('edit.title')}
+          need="required"
           value={draft.title}
           autoFocus={isNew}
           maxLength={200}
@@ -191,6 +192,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
           <View style={styles.small}>
             <Input
               label={t('edit.servings')}
+              need="required"
               value={draft.servings}
               inputMode="decimal"
               onChangeText={(servings) => change({ servings })}
@@ -199,18 +201,27 @@ export function RecipeEditor(props: RecipeEditorProps) {
           <View style={styles.grow}>
             <Input
               label={t('edit.yield')}
+              need="optional"
               value={draft.yieldText}
               placeholder={t('edit.yieldHint')}
               maxLength={80}
               onChangeText={(yieldText) => change({ yieldText })}
             />
           </View>
-          <Field label={t('pan.title')}>
-            <View style={styles.tall}>
+          <Field label={t('pan.title')} need="optional">
+            <View style={[styles.tall, styles.panRow]}>
               <Button
                 label={draft.pan ? formatPan(draft.pan, i18n.language) : t('pan.none')}
                 onPress={() => setSheet('pan')}
               />
+              {draft.pan ? (
+                <IconButton
+                  kind="quiet"
+                  icon="trash"
+                  label={t('pan.remove')}
+                  onPress={() => change({ pan: null })}
+                />
+              ) : null}
             </View>
           </Field>
         </View>
@@ -255,6 +266,8 @@ export function RecipeEditor(props: RecipeEditorProps) {
               `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
             }
             placeholder={t('edit.ingredient')}
+            addLabel={t('edit.ingredient')}
+            removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
           />
         </Section>
 
@@ -267,6 +280,10 @@ export function RecipeEditor(props: RecipeEditorProps) {
             spansOf={(row) => highlightStep(row.step, lines)}
             labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
             placeholder={t('edit.step')}
+            addLabel={t('edit.step')}
+            removeLabel={(index) =>
+              `${t('common.remove')} ${t('edit.stepNumber', { number: index + 1 })}`
+            }
             before={(_, index) => (
               <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
                 {index + 1}
@@ -342,8 +359,14 @@ export function RecipeEditor(props: RecipeEditorProps) {
               onPress={() => setSheet('categories')}
             />
           </View>
-          <Input label={t('edit.tags')} value={tags} onChangeText={setTags} autoCapitalize="none" />
-          <Input label={t('edit.source')} value={source} onChangeText={setSource} />
+          <Input
+            label={t('edit.tags')}
+            need="optional"
+            value={tags}
+            onChangeText={setTags}
+            autoCapitalize="none"
+          />
+          <Input label={t('edit.source')} need="optional" value={source} onChangeText={setSource} />
           {sourceHints.length > 0 ? (
             <View style={styles.chips}>
               {sourceHints.map((name) => (
@@ -361,14 +384,14 @@ export function RecipeEditor(props: RecipeEditorProps) {
 
         <View style={styles.row}>
           <View style={styles.grow}>
-            <Field label={t('edit.library')}>
+            <Field label={t('edit.library')} need="required">
               <View style={styles.start}>
                 <Button label={libraryName(place.libraryId)} onPress={() => setSheet('library')} />
               </View>
             </Field>
           </View>
           <View style={styles.grow}>
-            <Field label={t('edit.language')}>
+            <Field label={t('edit.language')} need="required">
               <View style={styles.chips}>
                 <Button
                   label={languageName(language, i18n.language)}
@@ -386,7 +409,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
             </Field>
           </View>
         </View>
-        <Field label={t('difficulty.title')}>
+        <Field label={t('difficulty.title')} need="optional">
           <Tabs
             label={t('difficulty.title')}
             value={draft.difficulty}
@@ -400,6 +423,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
               <View key={key} style={styles.grow}>
                 <Input
                   label={t(label)}
+                  need="optional"
                   value={draft.times[key]}
                   placeholder={key === 'passiveMin' && waiting > 0 ? String(waiting) : undefined}
                   inputMode="numeric"
@@ -411,12 +435,14 @@ export function RecipeEditor(props: RecipeEditorProps) {
         </Section>
         <Input
           label={t('recipe.description')}
+          need="optional"
           value={draft.description}
           multiline
           onChangeText={(description) => change({ description })}
         />
         <Input
           label={t('recipe.notes')}
+          need="optional"
           value={draft.notes}
           multiline
           onChangeText={(notes) => change({ notes })}
@@ -455,7 +481,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
         open={sheet === 'pan'}
         onClose={() => setSheet(null)}
         pan={draft.pan}
-        clearLabel={t('pan.none')}
+        clearLabel={t('pan.remove')}
         onChange={(pan) => change({ pan })}
       />
       <StepSheet
@@ -486,6 +512,7 @@ const inLanguage = (from: string, to: string) => (row: IngredientRow) =>
     : row;
 
 const styles = StyleSheet.create({
+  panRow: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
   bar: {
     flexDirection: 'row',

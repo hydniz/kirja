@@ -434,6 +434,20 @@ describe('library', () => {
     expect(matchesFilter(photo, { ...noFilter, origin: 'humans' }, facets, now)).toBe(false);
   });
 
+  it('keeps recipes that fit every chosen taster', () => {
+    const needs = new Map([
+      ['lena', { dietTags: ['lactose_free' as const], avoidIngredients: ['koriander'] }],
+    ]);
+    const fits = (changes: Parameters<typeof recipe>[0]) =>
+      matchesFilter(recipe(changes), { ...noFilter, fitsFor: ['lena'] }, facets, now, (id) =>
+        needs.get(id),
+      );
+    expect(fits({ dietTags: ['lactose_free'] })).toBe(true);
+    expect(fits({ dietTags: [] })).toBe(false);
+    expect(fits({ dietTags: ['lactose_free'], ingredients: ['koriander'] })).toBe(false);
+    expect(fits({ dietTags: ['lactose_free'], dislikedBy: ['lena'] })).toBe(false);
+  });
+
   it('sorts', () => {
     const list = [
       recipe({ title: 'Öl', rating: null }),

@@ -11,20 +11,19 @@ import {
 } from '@kirja/core';
 import { and, eq, isNull, ne } from 'drizzle-orm';
 import { useAudioPlayer } from 'expo-audio';
-import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Vibration } from 'react-native';
 import { useLive } from '@/data/use-live';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
+import bell from '../../../assets/sounds/bell.wav';
+import chime from '../../../assets/sounds/chime.wav';
 import { askForNotifications, notifyNow, showInTitle, syncNotifications } from './notify';
 import { changeTimer, startTimer, type NewTimer } from './store';
 
-export const timerSounds = {
-  bell: require('../../../assets/sounds/bell.wav'),
-  chime: require('../../../assets/sounds/chime.wav'),
-} as const;
+export const timerSounds = { bell, chime } as const;
 export type TimerSound = keyof typeof timerSounds;
 
 interface TimerState {
@@ -87,30 +86,22 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const ringing = timers.some((timer) => isRinging(timer, now));
   useEffect(() => {
     if (!ringing) return;
-    player.loop = true;
-    void player.seekTo(0);
-    player.play();
-    Vibration.vibrate([0, 500, 700], true);
-    return () => {
-      player.pause();
-      Vibration.cancel();
-    };
+    play(player, true);
+    return () => stop(player);
   }, [ringing, player]);
 
   // Ranges give a soft alert at their lower end.
-  const softAlerted = useRef(new Set<string>());
-  const inRange = timers.filter((timer) => isInRange(timer, now)).map((timer) => timer.id);
-  const rangeKey = inRange.join();
+  const [softAlerted] = useState(() => new Set<string>());
+  const rangeKey = timers
+    .filter((timer) => isInRange(timer, now))
+    .map((timer) => timer.id)
+    .join();
   useEffect(() => {
-    const fresh = inRange.filter((id) => !softAlerted.current.has(id));
+    const fresh = rangeKey.split(',').filter((id) => id !== '' && !softAlerted.has(id));
     if (fresh.length === 0) return;
-    fresh.forEach((id) => softAlerted.current.add(id));
-    player.loop = false;
-    void player.seekTo(0);
-    player.play();
-    Vibration.vibrate(300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeKey]);
+    for (const id of fresh) softAlerted.add(id);
+    play(player, false);
+  }, [rangeKey, softAlerted, player]);
 
   const running = rows?.filter((timer) => timer.state === 'running') ?? [];
   const runningKey = running.map((timer) => `${timer.id}:${timer.endsAt}`).join();
@@ -160,4 +151,20 @@ export function useTimers(): TimerState {
   const state = use(TimerContext);
   if (!state) throw new Error('useTimers needs a TimerProvider');
   return state;
+}
+
+type Player = ReturnType<typeof useAudioPlayer>;
+
+/** Rings in a loop for a finished timer, once for the start of a range. */
+function play(player: Player, loop: boolean) {
+  player.loop = loop;
+  void player.seekTo(0);
+  player.play();
+  if (loop) Vibration.vibrate([0, 500, 700], true);
+  else Vibration.vibrate(300);
+}
+
+function stop(player: Player) {
+  player.pause();
+  Vibration.cancel();
 }

@@ -58,9 +58,17 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Cook log, also for dishes cooked without the app: date, servings, stars, effort, result, cook again, notes, photos, tasters with heart, thumbs up and down, quick guests, changes plus free notes; keep the changes as new version or variant with the diff, mark it as best when it was rated higher. Collection recipes are copied first
 - Recipe page: Cook and Cooked buttons, a notice when the same change was made several times, measured time next to the stated time
 
+**Owner feedback after M3**
+
+- Editor: buttons to add an ingredient or a step under the lists, a delete button on every row, a button that removes the pan, every field marked as required or optional
+- Camera on computers opens the webcam in the app instead of the file dialog
+- Recipe page and cook mode in the language of the recipe, including headings, units and oven modes
+- Filter "fits for": recipes that match the diets and avoided ingredients of the chosen tasters and that none of them disliked
+- The filter "humans only" is now called "hand-written", since imported recipes are written by people too
+
 ## Next
 
-Owner feedback on the editor (add steps and ingredients, delete, camera on desktop, removing a pan, required fields), the whole recipe page in the recipe language, a filter for tasters. Then M4 and the full test round. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+M4, then the full test round. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 

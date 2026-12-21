@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type as typeScale } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
+import { Label, type Need } from './Label';
 import { Text } from './Text';
 
 export type InputHandle = ComponentRef<typeof TextInput>;
@@ -16,6 +17,7 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   error?: string;
   /** Room for longer texts. */
   minHeight?: number;
+  need?: Need;
 }
 
 export function Input({
@@ -25,17 +27,14 @@ export function Input({
   error,
   multiline,
   minHeight,
+  need,
   ...props
 }: InputProps) {
   const { colors, scheme } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      {hideLabel ? null : (
-        <Text variant="meta" color="inkMuted">
-          {label}
-        </Text>
-      )}
+      {hideLabel ? null : <Label text={label} need={need} />}
       <View
         style={[
           styles.box,
@@ -50,6 +49,7 @@ export function Input({
         {icon ? <Icon name={icon} size={18} color="inkMuted" /> : null}
         <TextInput
           aria-label={label}
+          aria-required={need === 'required' || undefined}
           placeholder={hideLabel ? label : undefined}
           placeholderTextColor={colors.inkMuted}
           keyboardAppearance={scheme}

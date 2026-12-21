@@ -9,6 +9,7 @@ import {
 } from '@kirja/core';
 import { createContext, use, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { useLive } from '@/data/use-live';
 import { loadSummaries } from '@/features/recipes/queries';
 import { useSettings } from '@/features/settings/use-settings';
@@ -68,6 +69,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
 
   const now = useNow(60 * 60 * 1000);
+  const household = useActiveHousehold();
+  const tasters = useTasters(household?.id ?? '');
+  const needs = useMemo(() => new Map(tasters?.map((taster) => [taster.id, taster])), [tasters]);
 
   const state = useMemo((): LibraryState | null => {
     if (!settings || !languages || !libraries || !categories || !summaries) return null;
@@ -114,7 +118,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       all: live,
       inLibrary,
       recipes: inLibrary
-        .filter((recipe) => matchesFilter(recipe, filter, categories.facetOf, now))
+        .filter((recipe) =>
+          matchesFilter(recipe, filter, categories.facetOf, now, (id) => needs.get(id)),
+        )
         .sort(compareRecipes(sort, i18n.language)),
       filter,
       changeFilter: (changes) => setFilter((current) => ({ ...current, ...changes })),
@@ -128,6 +134,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setSelection,
     };
   }, [
+    needs,
     settings,
     languages,
     libraries,

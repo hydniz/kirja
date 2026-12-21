@@ -102,9 +102,7 @@
       "indexes": {
         "categories_household_id": {
           "name": "categories_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -288,23 +286,17 @@
       "indexes": {
         "cook_sessions_recipe_id": {
           "name": "cook_sessions_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "cook_sessions_version_id": {
           "name": "cook_sessions_version_id",
-          "columns": [
-            "version_id"
-          ],
+          "columns": ["version_id"],
           "isUnique": false
         },
         "cook_sessions_user_id": {
           "name": "cook_sessions_user_id",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -397,16 +389,12 @@
       "indexes": {
         "household_members_household_id": {
           "name": "household_members_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         },
         "household_members_user_id": {
           "name": "household_members_user_id",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -607,9 +595,7 @@
       "indexes": {
         "ingredients_household_id": {
           "name": "ingredients_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -730,16 +716,12 @@
       "indexes": {
         "libraries_owner_user_id": {
           "name": "libraries_owner_user_id",
-          "columns": [
-            "owner_user_id"
-          ],
+          "columns": ["owner_user_id"],
           "isUnique": false
         },
         "libraries_household_id": {
           "name": "libraries_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -783,9 +765,7 @@
       "indexes": {
         "local_media_state": {
           "name": "local_media_state",
-          "columns": [
-            "state"
-          ],
+          "columns": ["state"],
           "isUnique": false
         }
       },
@@ -927,10 +907,7 @@
       "indexes": {
         "meal_plan_entries_household_id_date": {
           "name": "meal_plan_entries_household_id_date",
-          "columns": [
-            "household_id",
-            "date"
-          ],
+          "columns": ["household_id", "date"],
           "isUnique": false
         }
       },
@@ -1058,16 +1035,12 @@
       "indexes": {
         "media_recipe_id": {
           "name": "media_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "media_owner_user_id": {
           "name": "media_owner_user_id",
-          "columns": [
-            "owner_user_id"
-          ],
+          "columns": ["owner_user_id"],
           "isUnique": false
         }
       },
@@ -1135,10 +1108,7 @@
       "indexes": {
         "outbox_row": {
           "name": "outbox_row",
-          "columns": [
-            "entity",
-            "row_id"
-          ],
+          "columns": ["entity", "row_id"],
           "isUnique": true
         }
       },
@@ -1259,9 +1229,7 @@
       "indexes": {
         "pantry_items_household_id": {
           "name": "pantry_items_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -1340,16 +1308,12 @@
       "indexes": {
         "recipe_categories_recipe_id": {
           "name": "recipe_categories_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "recipe_categories_category_id": {
           "name": "recipe_categories_category_id",
-          "columns": [
-            "category_id"
-          ],
+          "columns": ["category_id"],
           "isUnique": false
         }
       },
@@ -1463,16 +1427,12 @@
       "indexes": {
         "recipe_media_recipe_id": {
           "name": "recipe_media_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "recipe_media_media_id": {
           "name": "recipe_media_media_id",
-          "columns": [
-            "media_id"
-          ],
+          "columns": ["media_id"],
           "isUnique": false
         }
       },
@@ -1635,16 +1595,12 @@
       "indexes": {
         "recipe_translations_recipe_id": {
           "name": "recipe_translations_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "recipe_translations_version_id": {
           "name": "recipe_translations_version_id",
-          "columns": [
-            "version_id"
-          ],
+          "columns": ["version_id"],
           "isUnique": false
         }
       },
@@ -1765,9 +1721,7 @@
       "indexes": {
         "recipe_variants_recipe_id": {
           "name": "recipe_variants_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         }
       },
@@ -2000,16 +1954,12 @@
       "indexes": {
         "recipe_versions_recipe_id": {
           "name": "recipe_versions_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "recipe_versions_variant_id": {
           "name": "recipe_versions_variant_id",
-          "columns": [
-            "variant_id"
-          ],
+          "columns": ["variant_id"],
           "isUnique": false
         }
       },
@@ -2179,9 +2129,7 @@
       "indexes": {
         "recipes_library_id": {
           "name": "recipes_library_id",
-          "columns": [
-            "library_id"
-          ],
+          "columns": ["library_id"],
           "isUnique": false
         }
       },
@@ -2326,16 +2274,12 @@
       "indexes": {
         "session_media_recipe_id": {
           "name": "session_media_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "session_media_session_id": {
           "name": "session_media_session_id",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         }
       },
@@ -2498,16 +2442,12 @@
       "indexes": {
         "shopping_items_household_id": {
           "name": "shopping_items_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         },
         "shopping_items_list_id": {
           "name": "shopping_items_list_id",
-          "columns": [
-            "list_id"
-          ],
+          "columns": ["list_id"],
           "isUnique": false
         }
       },
@@ -2607,9 +2547,7 @@
       "indexes": {
         "shopping_lists_household_id": {
           "name": "shopping_lists_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -2695,9 +2633,7 @@
       "indexes": {
         "stores_household_id": {
           "name": "stores_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -2797,23 +2733,17 @@
       "indexes": {
         "taster_feedback_recipe_id": {
           "name": "taster_feedback_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "taster_feedback_session_id": {
           "name": "taster_feedback_session_id",
-          "columns": [
-            "session_id"
-          ],
+          "columns": ["session_id"],
           "isUnique": false
         },
         "taster_feedback_taster_id": {
           "name": "taster_feedback_taster_id",
-          "columns": [
-            "taster_id"
-          ],
+          "columns": ["taster_id"],
           "isUnique": false
         }
       },
@@ -2920,9 +2850,7 @@
       "indexes": {
         "tasters_household_id": {
           "name": "tasters_household_id",
-          "columns": [
-            "household_id"
-          ],
+          "columns": ["household_id"],
           "isUnique": false
         }
       },
@@ -3071,9 +2999,7 @@
       "indexes": {
         "timers_user_id": {
           "name": "timers_user_id",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -3330,16 +3256,12 @@
       "indexes": {
         "variant_translations_recipe_id": {
           "name": "variant_translations_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "variant_translations_variant_id": {
           "name": "variant_translations_variant_id",
-          "columns": [
-            "variant_id"
-          ],
+          "columns": ["variant_id"],
           "isUnique": false
         }
       },
@@ -3474,16 +3396,12 @@
       "indexes": {
         "version_nutrition_recipe_id": {
           "name": "version_nutrition_recipe_id",
-          "columns": [
-            "recipe_id"
-          ],
+          "columns": ["recipe_id"],
           "isUnique": false
         },
         "version_nutrition_version_id": {
           "name": "version_nutrition_version_id",
-          "columns": [
-            "version_id"
-          ],
+          "columns": ["version_id"],
           "isUnique": false
         }
       },

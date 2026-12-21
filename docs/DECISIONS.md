@@ -170,3 +170,11 @@ Timers live in the synced `timers` table with their end time, so a timer started
 ## Changes from cooking are stored at the servings of the version
 
 Cook mode shows amounts scaled to the servings cooked, but a changed amount is converted back to the servings of the version before it is stored. A new version made from the log then fits the recipe as written, and repeated changes from logs with different servings can be compared.
+
+## The recipe page speaks the language of the recipe
+
+A recipe shown in English gets English headings, units and oven modes even when the app is set to German, so that the page reads in one language. A separate i18next instance per recipe language does this; languages the app is not translated into keep the app language.
+
+## Webcam in the browser on computers
+
+Browsers on computers answer the camera input with a file dialog. Where the pointer is fine and `getUserMedia` exists, Kirja shows its own webcam view and takes the picture from it; phones and tablets keep the system camera.

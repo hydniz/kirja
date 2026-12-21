@@ -38,3 +38,28 @@ void i18next.use(initReactI18next).init({
 });
 
 export default i18next;
+
+const forRecipes = new Map<string, typeof i18next>();
+
+/**
+ * Texts in the language of a recipe, so that its page reads in one language: headings, units,
+ * oven modes and buttons. Languages the app is not translated into keep the app language.
+ */
+export function recipeTexts(language: string): typeof i18next {
+  const base = language.split('-')[0]!;
+  if (base !== 'de' && base !== 'en') return i18next;
+  if (base === i18next.language) return i18next;
+  let instance = forRecipes.get(base);
+  if (!instance) {
+    instance = i18next.createInstance();
+    void instance.init({
+      resources: { de: { translation: de }, en: { translation: en } },
+      lng: base,
+      fallbackLng: 'en',
+      interpolation: { escapeValue: false },
+      initAsync: false,
+    });
+    forRecipes.set(base, instance);
+  }
+  return instance;
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { moveItem, SortableList, type InputHandle } from '@/ui';
+import { Button, IconButton, moveItem, SortableList, type InputHandle } from '@/ui';
 import type { Span } from './highlight';
 import { RichInput } from './RichInput';
 
@@ -21,6 +21,10 @@ interface LineEditorProps<T extends Row> {
   spansOf: (row: T) => Span[];
   labelOf: (index: number, row: T) => string;
   placeholder: string;
+  /** Button under the list that adds an empty row. */
+  addLabel: string;
+  /** Name of the delete button of a row. */
+  removeLabel: (index: number) => string;
   isBold?: (row: T) => boolean;
   before?: (row: T, index: number) => ReactNode;
   after?: (row: T) => ReactNode;
@@ -62,40 +66,64 @@ export function LineEditor<T extends Row>(props: LineEditorProps<T>) {
   ];
 
   return (
-    <SortableList
-      items={rows}
-      keyOf={(row) => row.id}
-      onMove={(from, to) => onChange(moveItem(rows, from, to))}
-      renderItem={(row, handle, index) => (
-        <View style={[styles.row, { borderBottomColor: colors.line }]}>
-          {props.before?.(row, index)}
-          <RichInput
-            ref={(input) => {
-              if (input) inputs.current.set(row.id, input);
-              else inputs.current.delete(row.id);
-            }}
-            label={props.labelOf(index, row)}
-            value={row.text}
-            spans={props.spansOf(row)}
-            bold={props.isBold?.(row)}
-            placeholder={props.placeholder}
-            onChangeText={(text) => type(index, text)}
-            onBlur={() => props.onBlur?.(row)}
-            onKeyPress={({ nativeEvent }) => {
-              if (nativeEvent.key !== 'Backspace' || row.text !== '' || rows.length === 1) return;
-              wanted.current = rows[index === 0 ? 1 : index - 1]!.id;
-              onChange(replace(index, []));
-            }}
-          />
-          {props.after?.(row)}
-          {handle}
-        </View>
-      )}
-    />
+    <View style={styles.list}>
+      <SortableList
+        items={rows}
+        keyOf={(row) => row.id}
+        onMove={(from, to) => onChange(moveItem(rows, from, to))}
+        renderItem={(row, handle, index) => (
+          <View style={[styles.row, { borderBottomColor: colors.line }]}>
+            {props.before?.(row, index)}
+            <RichInput
+              ref={(input) => {
+                if (input) inputs.current.set(row.id, input);
+                else inputs.current.delete(row.id);
+              }}
+              label={props.labelOf(index, row)}
+              value={row.text}
+              spans={props.spansOf(row)}
+              bold={props.isBold?.(row)}
+              placeholder={props.placeholder}
+              onChangeText={(text) => type(index, text)}
+              onBlur={() => props.onBlur?.(row)}
+              onKeyPress={({ nativeEvent }) => {
+                if (nativeEvent.key !== 'Backspace' || row.text !== '' || rows.length === 1) return;
+                wanted.current = rows[index === 0 ? 1 : index - 1]!.id;
+                onChange(replace(index, []));
+              }}
+            />
+            {props.after?.(row)}
+            <View style={styles.button}>
+              <IconButton
+                kind="quiet"
+                icon="trash"
+                label={props.removeLabel(index)}
+                onPress={() => onChange(rows.length === 1 ? [create('')] : replace(index, []))}
+              />
+            </View>
+            {handle}
+          </View>
+        )}
+      />
+      <View style={styles.add}>
+        <Button
+          icon="plus"
+          label={props.addLabel}
+          onPress={() => {
+            const row = create('');
+            wanted.current = row.id;
+            onChange([...rows, row]);
+          }}
+        />
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: space.md },
+  add: { flexDirection: 'row' },
+  button: { paddingTop: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

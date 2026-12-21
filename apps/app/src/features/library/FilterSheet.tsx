@@ -121,6 +121,22 @@ function Filters({ onClose }: { onClose: () => void }) {
       </Field>
       {tasters.length > 0 ? (
         <>
+          <Chips label={t('filter.fitsFor')}>
+            {tasters.map(({ id, name }) => (
+              <Chip
+                key={id}
+                label={name}
+                selected={filter.fitsFor.includes(id)}
+                onPress={() =>
+                  changeFilter({
+                    fitsFor: filter.fitsFor.includes(id)
+                      ? filter.fitsFor.filter((other) => other !== id)
+                      : [...filter.fitsFor, id],
+                  })
+                }
+              />
+            ))}
+          </Chips>
           <Chips label={t('filter.likedBy')}>
             {tasters.map(({ id, name }) => (
               <Chip

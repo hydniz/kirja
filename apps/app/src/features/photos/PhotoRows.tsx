@@ -9,6 +9,7 @@ import { radius, space } from '@/theme/tokens';
 import { Button, IconButton, moveItem, SortableList, Text } from '@/ui';
 import { Photo } from './Photo';
 import { usePhoto } from './PhotoProvider';
+import { useWebcam, Webcam } from './Webcam';
 
 export interface PhotoItem {
   /** Stable key of the row. */
@@ -95,6 +96,8 @@ export function AddPhotos({
   const { media } = useApp();
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
+  const webcam = useWebcam();
+  const [filming, setFilming] = useState(false);
 
   async function add(uris: readonly string[]) {
     if (uris.length === 0) return;
@@ -121,12 +124,15 @@ export function AddPhotos({
         label={t('photos.camera')}
         disabled={busy}
         onPress={() =>
-          void takePhoto().then((uris) => {
-            setDenied(uris === null);
-            return add(uris ?? []);
-          })
+          webcam
+            ? setFilming(true)
+            : void takePhoto().then((uris) => {
+                setDenied(uris === null);
+                return add(uris ?? []);
+              })
         }
       />
+      <Webcam open={filming} onClose={() => setFilming(false)} onPhoto={(uri) => void add([uri])} />
       {denied ? (
         <Text variant="meta" color="accent" role="alert">
           {t('photos.noCamera')}

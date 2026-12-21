@@ -20,7 +20,9 @@
     "previous": "Zurück",
     "next": "Weiter",
     "copied": "Kopiert",
-    "undone": "Verwerfen"
+    "undone": "Verwerfen",
+    "required": "Pflicht",
+    "optional": "optional"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -295,7 +297,7 @@
     "any": "Alle",
     "origin": "Herkunft",
     "withoutAi": "Ohne KI",
-    "humans": "Nur Menschen",
+    "humans": "Handgeschrieben",
     "cooked": "Gekocht",
     "never": "Noch nie",
     "longAgo": "Lange her",
@@ -303,7 +305,8 @@
     "without": "Ohne",
     "likedBy": "Mag gern",
     "notDislikedBy": "Nichts, was nicht schmeckte",
-    "allLanguages": "Alle Sprachen"
+    "allLanguages": "Alle Sprachen",
+    "fitsFor": "Passt für"
   },
   "sort": {
     "added": "Neu",
@@ -375,7 +378,8 @@
     "length": "Länge",
     "side": "Seite",
     "none": "Keine",
-    "reset": "Wie im Rezept"
+    "reset": "Wie im Rezept",
+    "remove": "Form entfernen"
   },
   "edit": {
     "new": "Neues Rezept",
@@ -427,7 +431,8 @@
     "caption": "Bildtext",
     "failed": "Nicht hochgeladen",
     "noCamera": "Kirja darf die Kamera nicht benutzen.",
-    "pages": "Fotografierte Seiten"
+    "pages": "Fotografierte Seiten",
+    "take": "Aufnehmen"
   },
   "compare": {
     "title": "Vergleichen",

@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Centered, RecipePage } from '@/features/recipes/RecipePage';
 import { viewRecipe } from '@/features/recipes/queries';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { useSettings } from '@/features/settings/use-settings';
+import { recipeTexts } from '@/i18n';
 import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; variant?: string; version?: string; language?: string };
@@ -31,17 +32,19 @@ export default function RecipeScreen() {
     );
   }
   return (
-    <RecipePage
-      key={`${id}/${view.version.id}`}
-      data={data}
-      view={view}
-      onSelect={(selection) =>
-        router.setParams({
-          variant: 'language' in selection ? variant : selection.variant,
-          version: 'language' in selection ? version : selection.version,
-          language: selection.language ?? language,
-        })
-      }
-    />
+    <I18nextProvider i18n={recipeTexts(view.content.language)}>
+      <RecipePage
+        key={`${id}/${view.version.id}`}
+        data={data}
+        view={view}
+        onSelect={(selection) =>
+          router.setParams({
+            variant: 'language' in selection ? variant : selection.variant,
+            version: 'language' in selection ? version : selection.version,
+            language: selection.language ?? language,
+          })
+        }
+      />
+    </I18nextProvider>
   );
 }

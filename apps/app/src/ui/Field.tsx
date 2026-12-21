@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { space } from '@/theme/tokens';
-import { Text } from './Text';
+import { Label, type Need } from './Label';
 
 /** A label above a control that has none of its own, such as tabs or chips. */
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  need,
+  children,
+}: {
+  label: string;
+  need?: Need;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.field}>
-      <Text variant="meta" color="inkMuted">
-        {label}
-      </Text>
+      <Label text={label} need={need} />
       {children}
     </View>
   );
