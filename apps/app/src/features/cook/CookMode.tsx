@@ -302,6 +302,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         line={adjusting}
         factor={factor}
         language={content.language}
+        recipe={content}
         current={
           draft.deviations.find((item) => item.targetId === adjusting?.id && isLineChange(item)) ??
           null

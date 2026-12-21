@@ -126,6 +126,7 @@ export function splitRecipeText(text: string, language: string): ImportResult {
     steps,
     notes: '',
     attribution: '',
+    categories: [],
     confidence: {
       title: 'high',
       servings: servings === null ? unsure : 'high',

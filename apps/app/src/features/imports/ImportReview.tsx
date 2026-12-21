@@ -73,7 +73,11 @@ function Review({
       heading={t('import.checkTitle')}
       initial={draft}
       place={place}
-      review={{ uncertain, source: <Source item={item} url={url} /> }}
+      review={{
+        uncertain,
+        categoryKeys: result.categories ?? [],
+        source: <Source item={item} url={url} />,
+      }}
       libraryName={(id) => libraries.find((entry) => entry.id === id)?.name ?? ''}
       onSave={async (content, { libraryId, tags, sourceName, categoryIds, photoIds }, leave) => {
         const { recipeId } = await createRecipe(db, author, {

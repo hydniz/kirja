@@ -15,9 +15,11 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NutritionPanel } from '@/features/ai/NutritionPanel';
+import { RecipeTaskNotices } from '@/features/ai/RecipeTaskNotices';
 import { CookActions } from '@/features/cook/CookActions';
 import { useLibraryIfShown } from '@/features/library/LibraryProvider';
-import { useCategories } from '@/features/library/use-libraries';
+import { isWritable, useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
@@ -125,6 +127,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
           <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
           {content.description ? <Text>{content.description}</Text> : null}
           <CookActions data={data} view={view} />
+          <RecipeTaskNotices recipeId={recipe.id} />
         </View>
 
         {missing > 0 && !readOnly ? (
@@ -243,6 +246,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
             <Text selectable>{content.notes}</Text>
           </Section>
         ) : null}
+        <NutritionPanel version={version} writable={isWritable(library)} />
         <Source version={version} scans={photos.filter((photo) => photo.role === 'source_scan')} />
       </View>
       {version.pan ? (

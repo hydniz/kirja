@@ -418,7 +418,9 @@
     "correction": "Correction only",
     "inLanguage": "Language of the original",
     "updateTranslation": "{{language}} stays a translation",
-    "makeOriginal": "{{language}} becomes the original"
+    "makeOriginal": "{{language}} becomes the original",
+    "findStructure": "Find the flow",
+    "structureFound": "Flow found"
   },
   "equipment": {
     "oven": "Oven",
@@ -456,7 +458,8 @@
     "preparation": "Preparation",
     "note": "Note",
     "delete": "Delete translation",
-    "deleteText": "The original stays."
+    "deleteText": "The original stays.",
+    "fill": "Translate the rest"
   },
   "languages": {
     "title": "Recipe languages",
@@ -550,7 +553,8 @@
     "changedTemperature": "Temperature: {{value}}",
     "repeated": "You made this change several times",
     "repeatedDraft": "Save as version",
-    "effortReal": "Measured closer to {{time}}"
+    "effortReal": "Measured closer to {{time}}",
+    "suggestSwap": "Suggest replacement"
   },
   "import": {
     "title": "Import",
@@ -599,6 +603,37 @@
     "fromText": "Recipe from text"
   },
   "ai": {
-    "draft": "Draft"
+    "draft": "Draft",
+    "suggestions": "Suggestions",
+    "variantDraft": "New variant",
+    "writing": "Being written",
+    "discard": "Discard",
+    "saveVariant": "Save as variant",
+    "saveVersion": "Save as version",
+    "noChanges": "No changes suggested.",
+    "targets": {
+      "title": "Title",
+      "notes": "Notes",
+      "ingredient": "Ingredient",
+      "step": "Step"
+    },
+    "wish": "Wish",
+    "adapt": "Adapt recipe",
+    "suggest": "Suggest improvements",
+    "more": "Also",
+    "presets": {
+      "lowerFat": "Lower fat",
+      "kids": "Kid friendly"
+    }
+  },
+  "nutrition": {
+    "title": "Nutrition per serving",
+    "estimate": "Estimate nutrition",
+    "keep": "Keep",
+    "kcal": "kcal",
+    "proteinG": "Protein",
+    "fatG": "Fat",
+    "carbsG": "Carbohydrates",
+    "fiberG": "Fiber"
   }
 }

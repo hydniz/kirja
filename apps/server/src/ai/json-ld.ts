@@ -34,6 +34,7 @@ export function recipeFromJsonLd(html: string, fallbackLanguage: string): Recipe
     steps: steps.flatMap((group) => group.lines),
     notes: '',
     attribution: authorName(recipe.author),
+    categories: [],
     confidence: { title: high, servings: high, times: high, ingredients: high, steps: high },
   };
 }

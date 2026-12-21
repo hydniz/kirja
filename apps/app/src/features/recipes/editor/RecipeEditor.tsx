@@ -12,6 +12,8 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryPicker } from '@/features/library/CategoryPicker';
+import { useServerFeatures } from '@/features/ai/features';
+import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { useLibrary } from '@/features/library/LibraryProvider';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { useCategories } from '@/features/library/use-libraries';
@@ -45,6 +47,7 @@ import {
   type IngredientRow,
 } from './draft';
 import { highlightIngredient, highlightStep } from './highlight';
+import { applyStructure, useStepStructure } from './step-structure';
 import { LineEditor } from './LineEditor';
 import { StepSheet } from './StepSheet';
 
@@ -78,6 +81,8 @@ interface RecipeEditorProps {
 export interface Review {
   /** Fields that were hard to read: title, servings, times, ingredients, steps. */
   uncertain: ReadonlySet<string>;
+  /** Keys of built-in categories the draft proposes. */
+  categoryKeys: readonly string[];
   /** What the draft was read from, shown next to it on wide screens and above it on phones. */
   source: ReactNode;
 }
@@ -142,10 +147,13 @@ export function RecipeEditor(props: RecipeEditorProps) {
         ({ key, id, householdId }) =>
           householdId === null &&
           !place.categoryIds.includes(id) &&
-          suggestCategories(
-            draft.title,
-            lines.map((line) => line.displayName),
-          ).includes(key),
+          [
+            ...(review?.categoryKeys ?? []),
+            ...suggestCategories(
+              draft.title,
+              lines.map((line) => line.displayName),
+            ),
+          ].includes(key),
       )
     : [];
 
@@ -170,6 +178,14 @@ export function RecipeEditor(props: RecipeEditorProps) {
     const name = /^(?:#+\s*(.+)|(\D.*):)\s*$/.exec(row.text);
     return name && !row.isGroup ? { ...row, text: name[1] ?? name[2]!, isGroup: true } : row;
   }
+
+  const features = useServerFeatures();
+  const structure = useStepStructure(content, (found) =>
+    setDraft((current) => ({
+      ...current,
+      steps: current.steps.map((row) => applyStructure(row, found)),
+    })),
+  );
 
   const step = draft.steps.find(({ id }) => id === openStep) ?? null;
   return (
@@ -298,7 +314,24 @@ export function RecipeEditor(props: RecipeEditorProps) {
             />
           </Section>
 
-          <Section title={t('recipe.steps')} check={unsure('steps')}>
+          <Section
+            title={t('recipe.steps')}
+            check={unsure('steps')}
+            action={
+              features?.ai ? (
+                <Button
+                  label={t(structure.done ? 'edit.structureFound' : 'edit.findStructure')}
+                  disabled={structure.busy || content.steps.length < 2}
+                  onPress={() => void structure.find()}
+                />
+              ) : undefined
+            }
+          >
+            {structure.problem ? (
+              <Text variant="small" color="accent" role="alert">
+                {t(aiErrorKey(structure.problem))}
+              </Text>
+            ) : null}
             <LineEditor
               rows={draft.steps}
               onChange={(steps) => change({ steps })}

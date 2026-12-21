@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dietTagSchema, ingredientFlagSchema } from './model/recipe-content';
+import { dietTagSchema, equipmentKinds, ingredientFlagSchema } from './model/recipe-content';
 
 /**
  * Everything the server asks an AI model for, and the shape of every answer. Answers are kept
@@ -17,6 +17,8 @@ export const aiTasks = [
   'enrich_ingredient',
   'substitution',
   'translate_recipe',
+  'infer_step_structure',
+  'leftover_recipe',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -47,6 +49,7 @@ export const recipeDraftSchema = z.object({
   steps: z.array(z.string()).describe('One step per entry, with times and temperatures as written'),
   notes: z.string().describe('Tips and storage notes, empty when there are none'),
   attribution: z.string().describe('Author or book named in the source, else empty'),
+  categories: z.array(z.string()).describe('Keys of fitting categories from the given list'),
   confidence: z.object({
     title: confidence,
     servings: confidence,
@@ -125,15 +128,37 @@ export const substitutionsSchema = z.object({
 });
 export type Substitutions = z.infer<typeof substitutionsSchema>;
 
+const translatedIngredient = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  preparation: z.string().nullable(),
+  note: z.string().nullable(),
+});
+
 export const translationAnswerSchema = z.object({
   title: z.string(),
   description: z.string(),
   yieldText: z.string(),
-  ingredients: z.array(z.object({ id: z.string(), text: z.string() })),
+  groups: z.array(z.string()).describe('Group names in the same order, empty where none'),
+  ingredients: z.array(translatedIngredient),
   steps: z.array(z.object({ id: z.string(), text: z.string() })),
   notes: z.string(),
 });
 export type TranslationAnswer = z.infer<typeof translationAnswerSchema>;
+
+export const stepStructureSchema = z.object({
+  steps: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['active', 'passive']).describe('Passive when the cook only waits'),
+      minutes: z.number().nullable().describe('How long the step takes, null when unclear'),
+      dependsOn: z.array(z.string()).describe('Ids of steps that must be done before'),
+      canHoldMin: z.number().nullable().describe('Minutes the result can wait, null if unclear'),
+      equipment: z.array(z.enum(equipmentKinds)).describe('What is occupied during the step'),
+    }),
+  ),
+});
+export type StepStructure = z.infer<typeof stepStructureSchema>;
 
 /** A recipe as the AI sees it: lines with their ids, so changes can point at them. */
 const recipeText = z.object({
@@ -194,7 +219,29 @@ export const aiInputSchemas = {
     lineId: z.string(),
     language: z.string(),
   }),
-  translate_recipe: z.object({ recipe: recipeText, target: z.string() }),
+  translate_recipe: z.object({
+    source: z.object({
+      language: z.string(),
+      title: z.string().max(200),
+      description: z.string().max(10000),
+      yieldText: z.string().max(80),
+      groups: z.array(z.string().max(120)).max(30),
+      ingredients: z
+        .array(translatedIngredient.extend({ displayName: z.string().max(200) }))
+        .max(200),
+      steps: z.array(z.object({ id: z.string(), text: z.string().max(4000) })).max(100),
+      notes: z.string().max(10000),
+    }),
+    target: z.string(),
+  }),
+  infer_step_structure: z.object({ recipe: recipeText }),
+  leftover_recipe: z.object({
+    leftovers: z.array(z.string().min(1).max(200)).min(1).max(40),
+    dietTags: z.array(dietTagSchema).max(10),
+    without: z.array(z.string().max(80)).max(40),
+    servings: z.number().int().min(1).max(50),
+    language: z.string(),
+  }),
 } satisfies Record<AiTask, z.ZodType>;
 
 /** What the server answers for each task. */
@@ -208,6 +255,8 @@ export const aiResultSchemas = {
   enrich_ingredient: enrichmentSchema,
   substitution: substitutionsSchema,
   translate_recipe: translationAnswerSchema,
+  infer_step_structure: stepStructureSchema,
+  leftover_recipe: recipeDraftSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

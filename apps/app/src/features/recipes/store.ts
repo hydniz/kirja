@@ -148,6 +148,8 @@ export interface NewVersion {
   isMinor: boolean;
   changeNote: string | null;
   createdFromSessionId?: string;
+  /** Set when the changes were drafted by AI and accepted as they were. */
+  ai?: { model: string; task: string } | null;
 }
 
 /** Adds a version to the variant of `baseId`. Returns null if nothing is different. */
@@ -172,7 +174,9 @@ export function saveVersion(
       number: (await highestNumber(tx.orm, base.variantId)) + 1,
       isMinor: input.isMinor,
       source: base.source,
-      ...editedOrigin(base),
+      ...(input.ai
+        ? { origin: 'ai' as const, aiModel: input.ai.model, aiTask: input.ai.task }
+        : editedOrigin(base)),
       changeSummary,
       changeNote: input.changeNote,
       createdFromSessionId: input.createdFromSessionId ?? null,
@@ -284,6 +288,8 @@ export interface NewVariant {
   description: string;
   dietTags: DietTag[];
   excludedIngredients: string[];
+  /** Content that differs from the version it branches off, drafted by AI. */
+  drafted?: { content: RecipeContent; model: string; task: string };
 }
 
 /** Starts a branch with the content of an existing version. */
@@ -299,25 +305,27 @@ export function createVariant(
       .select({ sortOrder: recipeVariants.sortOrder })
       .from(recipeVariants)
       .where(eq(recipeVariants.recipeId, base.recipeId));
+    const { drafted, ...fields } = input;
     const variant = await tx.insert('recipeVariants', {
-      ...input,
+      ...fields,
       recipeId: base.recipeId,
       forkedFromVersionId: base.id,
       bestVersionId: null,
       sortOrder: Math.max(0, ...siblings.map((row) => row.sortOrder)) + 1,
     });
+    const content = drafted ? await withCatalog(tx, author, drafted.content) : contentOf(base);
     const version = await tx.insert('recipeVersions', {
-      ...contentOf(base),
+      ...content,
       recipeId: base.recipeId,
       variantId: variant.id,
       parentVersionId: base.id,
       number: 1,
       isMinor: false,
       source: base.source,
-      origin: base.origin,
-      aiModel: base.aiModel,
-      aiTask: base.aiTask,
-      changeSummary: [],
+      origin: drafted ? 'ai' : base.origin,
+      aiModel: drafted ? drafted.model : base.aiModel,
+      aiTask: drafted ? drafted.task : base.aiTask,
+      changeSummary: drafted ? diffContent(contentOf(base), content) : [],
       changeNote: null,
       createdFromSessionId: null,
       createdByUserId: author.userId,
@@ -349,6 +357,8 @@ export function saveTranslation(
   version: RecipeVersion,
   language: string,
   texts: TranslatedTexts,
+  /** Set when AI filled in texts, `edited` when the person changed them afterwards. */
+  ai?: { model: string | null; edited: boolean },
 ) {
   return db.write(async (tx) => {
     const [existing] = await tx.orm
@@ -362,8 +372,18 @@ export function saveTranslation(
         ),
       );
     if (existing) {
-      const origin = existing.origin === 'ai' ? 'ai_edited' : existing.origin;
-      await tx.update('recipeTranslations', existing.id, { ...texts, origin });
+      const origin = ai
+        ? existing.origin === 'user' || ai.edited
+          ? 'ai_edited'
+          : 'ai'
+        : existing.origin === 'ai'
+          ? 'ai_edited'
+          : existing.origin;
+      await tx.update('recipeTranslations', existing.id, {
+        ...texts,
+        origin,
+        ...(ai ? { aiModel: ai.model } : {}),
+      });
       return;
     }
     await tx.insert('recipeTranslations', {
@@ -371,8 +391,8 @@ export function saveTranslation(
       recipeId: version.recipeId,
       versionId: version.id,
       language,
-      origin: 'user',
-      aiModel: null,
+      origin: ai ? (ai.edited ? 'ai_edited' : 'ai') : 'user',
+      aiModel: ai?.model ?? null,
       translatedFromLanguage: version.language,
       createdByUserId: author.userId,
     });

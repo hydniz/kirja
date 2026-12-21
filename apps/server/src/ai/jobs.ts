@@ -19,7 +19,7 @@ import type { MediaStorage } from '../media/storage';
 import { canSee, loadAccess } from '../policy';
 import { fetchPage } from './fetch-page';
 import { pageText, recipeFromJsonLd } from './json-ld';
-import { promptFor } from './prompts';
+import { PROMPT_VERSION, promptFor } from './prompts';
 import { AiError, askChecked, type AiProvider } from './provider';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,8 +33,14 @@ const CACHED: ReadonlySet<AiTask> = new Set([
   'estimate_nutrition',
   'enrich_ingredient',
   'translate_recipe',
+  'infer_step_structure',
 ]);
-const IMPORTS: ReadonlySet<AiTask> = new Set(['import_photo', 'import_url', 'import_text']);
+const IMPORTS: ReadonlySet<AiTask> = new Set([
+  'import_photo',
+  'import_url',
+  'import_text',
+  'leftover_recipe',
+]);
 
 type Row = typeof aiJobs.$inferSelect;
 
@@ -93,7 +99,9 @@ export class AiJobs {
     }
 
     const now = Date.now();
-    const cacheKey = CACHED.has(task) ? sha256(`${task}\n${JSON.stringify(input)}`) : null;
+    const cacheKey = CACHED.has(task)
+      ? sha256(`${PROMPT_VERSION}\n${task}\n${JSON.stringify(input)}`)
+      : null;
     if (cacheKey) {
       const [hit] = await db
         .select()

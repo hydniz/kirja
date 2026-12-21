@@ -12,6 +12,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { CatalogEnricher } from '@/features/ai/CatalogEnricher';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
@@ -80,6 +81,7 @@ function Navigation() {
   return user !== null && setupDone ? (
     <TimerProvider>
       <ImportWatcher />
+      <CatalogEnricher />
       {stack}
     </TimerProvider>
   ) : (

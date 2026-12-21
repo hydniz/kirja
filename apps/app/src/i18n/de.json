@@ -418,7 +418,9 @@
     "correction": "Nur Korrektur",
     "inLanguage": "Sprache des Originals",
     "updateTranslation": "{{language}} bleibt Übersetzung",
-    "makeOriginal": "{{language}} wird Original"
+    "makeOriginal": "{{language}} wird Original",
+    "findStructure": "Ablauf erkennen",
+    "structureFound": "Ablauf erkannt"
   },
   "equipment": {
     "oven": "Ofen",
@@ -456,7 +458,8 @@
     "preparation": "Zubereitung",
     "note": "Notiz",
     "delete": "Übersetzung löschen",
-    "deleteText": "Das Original bleibt."
+    "deleteText": "Das Original bleibt.",
+    "fill": "Fehlendes übersetzen"
   },
   "languages": {
     "title": "Rezeptsprachen",
@@ -550,7 +553,8 @@
     "changedTemperature": "Temperatur: {{value}}",
     "repeated": "Diese Änderung hast du öfter gemacht",
     "repeatedDraft": "Als Version speichern",
-    "effortReal": "Gemessen eher {{time}}"
+    "effortReal": "Gemessen eher {{time}}",
+    "suggestSwap": "Ersatz vorschlagen"
   },
   "import": {
     "title": "Importieren",
@@ -599,6 +603,37 @@
     "fromText": "Rezept aus Text"
   },
   "ai": {
-    "draft": "Entwurf"
+    "draft": "Entwurf",
+    "suggestions": "Vorschläge",
+    "variantDraft": "Neue Variante",
+    "writing": "Wird geschrieben",
+    "discard": "Verwerfen",
+    "saveVariant": "Als Variante speichern",
+    "saveVersion": "Als Version speichern",
+    "noChanges": "Keine Änderungen vorgeschlagen.",
+    "targets": {
+      "title": "Titel",
+      "notes": "Notizen",
+      "ingredient": "Zutat",
+      "step": "Schritt"
+    },
+    "wish": "Wunsch",
+    "adapt": "Rezept anpassen",
+    "suggest": "Verbesserungen vorschlagen",
+    "more": "Außerdem",
+    "presets": {
+      "lowerFat": "Fettärmer",
+      "kids": "Kinderfreundlich"
+    }
+  },
+  "nutrition": {
+    "title": "Nährwerte pro Portion",
+    "estimate": "Nährwerte schätzen",
+    "keep": "Übernehmen",
+    "kcal": "kcal",
+    "proteinG": "Eiweiß",
+    "fatG": "Fett",
+    "carbsG": "Kohlenhydrate",
+    "fiberG": "Ballaststoffe"
   }
 }

@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { isWritable } from '@/features/library/use-libraries';
+import { useServerFeatures } from '@/features/ai/features';
+import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
+import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { describeDeviation } from '@/features/cook/describe';
 import { useApp } from '@/features/session/AppProvider';
 import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet } from '@/ui';
@@ -42,6 +46,21 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   const { recipe, library } = data;
   const { variant, version, content } = view;
   const writable = isWritable(library);
+  const features = useServerFeatures();
+  const start = useStartRecipeTask();
+  const [problem, setProblem] = useState<string | null>(null);
+  const cooked = data.sessions.filter((session) => session.variantId === variant.id);
+
+  async function suggest() {
+    onClose();
+    const code = await start.improvements(
+      { recipeId: recipe.id, versionId: version.id, content: version },
+      [...cooked].sort((a, b) => b.finishedAt - a.finishedAt),
+      (session) =>
+        session.deviations.map((deviation) => describeDeviation(deviation, t, version.language)),
+    );
+    setProblem(code);
+  }
 
   const next = (action: Follow) => {
     onClose();
@@ -63,6 +82,9 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           <>
             <ListRow label={t('recipe.variant')} icon="filter" onPress={() => next('variant')} />
             <ListRow label={t('recipe.translate')} icon="edit" onPress={() => go('translate')} />
+            {features?.ai && cooked.length > 0 ? (
+              <ListRow label={t('ai.suggest')} icon="document" onPress={() => void suggest()} />
+            ) : null}
             <ListRow label={t('recipe.photos')} icon="image" onPress={() => go('photos')} />
           </>
         ) : null}
@@ -113,6 +135,8 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
         onClose={end}
         variant={follow === 'variant' ? variant : null}
         versionId={version.id}
+        recipeId={recipe.id}
+        content={version}
         isDefault={recipe.defaultVariantId === variant.id}
         ownCopy={writable ? undefined : () => ownCopy(recipe.id, version.id)}
         onCreated={({ recipeId, variantId, versionId }) => {
@@ -124,6 +148,14 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           });
         }}
         onDeleted={() => onSelect({})}
+      />
+      <Confirm
+        open={problem !== null}
+        onClose={() => setProblem(null)}
+        title={t('ai.suggest')}
+        text={problem ? t(aiErrorKey(problem)) : ''}
+        action={t('common.ok')}
+        onConfirm={() => setProblem(null)}
       />
       <Confirm
         open={follow === 'delete'}

@@ -1,5 +1,9 @@
 import { aiResultSchemas, type AiInput, type AiTask, type RecipeText } from '@kirja/contracts';
-import type { AiRequest, Part } from './provider';
+import { builtInCategories } from '@kirja/core';
+import type { AiRequest, Part } from '../provider';
+
+/** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
+export const PROMPT_VERSION = 1;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -13,6 +17,18 @@ const DATA_RULE =
 const LANGUAGES: Record<string, string> = { de: 'German', en: 'English' };
 const languageName = (code: string) => LANGUAGES[code] ?? code;
 
+const facets = [...new Set(builtInCategories.map((category) => category.facet))];
+const CATEGORY_RULE = `Propose up to four categories, one per group at most, as keys from this list (group: keys):
+${facets
+  .map(
+    (facet) =>
+      `${facet}: ${builtInCategories
+        .filter((category) => category.facet === facet)
+        .map((category) => category.key)
+        .join(', ')}`,
+  )
+  .join('\n')}`;
+
 const READ_RULES = `You copy a recipe from the source exactly as it stands, so that a person can check it next to the source.
 - Keep the language of the source. Do not translate.
 - Do not invent ingredients, amounts, steps, times or temperatures. Leave out what you cannot read and set the confidence of that field to low.
@@ -23,6 +39,7 @@ const READ_RULES = `You copy a recipe from the source exactly as it stands, so t
 - Servings is a number. When the recipe makes pieces, such as 12 buns, put 12 and "buns" as yield text.
 - Notes are tips, storage and serving hints from the source. Do not add your own.
 - If the source contains no recipe, answer with an empty title and empty lists.
+${CATEGORY_RULE}
 ${DATA_RULE}`;
 
 function recipeTag(recipe: RecipeText): string {
@@ -146,10 +163,36 @@ ${DATA_RULE}`,
       fast: true,
     };
   },
-  translate_recipe: (input) => ({
-    system: `You translate a recipe into ${languageName(input.target)} for home cooks. Keep amounts, units and numbers as they are. Use the usual names of ingredients and dishes in that language. Keep the id of each line. Leave the yield text empty when the source has none.
+  infer_step_structure: (input) => ({
+    system: `You read the steps of a recipe the way a cook plans them. For every step tell whether the cook is busy (active) or only waits (passive), how many minutes it takes, which steps must be done before it, how long its result can wait before the next step without getting worse, and which equipment it occupies. Use the ids in brackets. Leave a value null when the text gives no clue.
 ${DATA_RULE}`,
-    parts: [text(recipeTag(input.recipe)), text(`Translate into ${languageName(input.target)}.`)],
+    parts: [text(recipeTag(input.recipe)), text('Describe the structure of the steps.')],
+    fast: true,
+  }),
+  leftover_recipe: (input) => ({
+    system: `You write a simple home recipe that uses up leftovers. Use as many of the leftovers as makes sense, and as few other ingredients as possible, preferring ones most kitchens have, such as oil, salt, onions or eggs. Write the whole recipe in ${languageName(input.language)}, one ingredient per line with amount and unit, one step per entry. Set the confidence of every field to high and leave the attribution empty.
+${CATEGORY_RULE}
+${DATA_RULE}`,
+    parts: [
+      text(`<leftovers>\n${input.leftovers.join('\n')}\n</leftovers>`),
+      text(
+        [
+          `Servings: ${input.servings}.`,
+          input.dietTags.length ? `The recipe must be: ${input.dietTags.join(', ')}.` : '',
+          input.without.length ? `Do not use: ${input.without.join(', ')}.` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+    ],
+  }),
+  translate_recipe: (input) => ({
+    system: `You translate a recipe into ${languageName(input.target)} for home cooks. Keep numbers as they are. Use the usual names of ingredients and dishes in that language. Keep every id and the order of the groups. Leave a field empty or null when the source has none.
+${DATA_RULE}`,
+    parts: [
+      text(`<recipe>\n${JSON.stringify(input.source, null, 1)}\n</recipe>`),
+      text(`Translate into ${languageName(input.target)}.`),
+    ],
   }),
 };
 
