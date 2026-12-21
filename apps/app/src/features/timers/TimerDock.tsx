@@ -90,64 +90,110 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
     timer.rangeMinSec !== null && timer.durationSec > 0
       ? timer.rangeMinSec / timer.durationSec
       : null;
+  const clock = (
+    <Text
+      variant={wide ? 'title' : 'heading'}
+      color={ringing ? 'accent' : 'ink'}
+      role="timer"
+      style={styles.digits}
+      aria-live={ringing ? 'assertive' : 'off'}
+    >
+      {ringing ? t('timers.ready') : formatClock(remainingSec(timer, now))}
+    </Text>
+  );
+  const head = (
+    <View style={styles.head}>
+      {timer.recipeId ? (
+        <Pressable
+          role="link"
+          aria-label={t('timers.toStep', { name: timer.label })}
+          onPress={() => openStep(timer)}
+          style={[styles.label, styles.head]}
+        >
+          <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
+          <Text variant="bodyBold" numberOfLines={wide ? 2 : 1} style={styles.link}>
+            {timer.label}
+          </Text>
+        </Pressable>
+      ) : (
+        <>
+          <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
+          <Text variant="bodyBold" numberOfLines={wide ? 2 : 1} style={styles.label}>
+            {timer.label}
+          </Text>
+        </>
+      )}
+      {wide ? null : clock}
+      <IconButton
+        icon="close"
+        kind="quiet"
+        label={t('timers.dismiss')}
+        onPress={() => dismiss(timer)}
+      />
+    </View>
+  );
+  const track = (
+    <View style={[styles.track, { backgroundColor: colors.line }]}>
+      <View
+        style={[
+          styles.fill,
+          { width: `${share * 100}%`, backgroundColor: ringing ? colors.accent : colors.ink },
+        ]}
+      />
+      {lower !== null ? (
+        <View
+          style={[styles.tick, { left: `${lower * 100}%`, backgroundColor: colors.inkMuted }]}
+        />
+      ) : null}
+    </View>
+  );
+  const pauseLabel = t(paused ? 'timers.resume' : 'timers.pause');
+  if (wide) {
+    // The sidebar is narrow: symbols with names for screen readers instead of words.
+    return (
+      <View style={styles.card}>
+        {head}
+        {clock}
+        {track}
+        <View style={styles.actions}>
+          {ringing ? null : (
+            <IconButton
+              icon={paused ? 'play' : 'pause'}
+              label={pauseLabel}
+              onPress={() => change(timer, paused ? resume : pause)}
+            />
+          )}
+          {(quick ? [1, 2, 5] : [1]).map((minutes) => (
+            <Button
+              key={minutes}
+              grow
+              kind={ringing ? 'strong' : 'outline'}
+              label={`+${minutes}`}
+              aria-label={t('timers.extend', { count: minutes })}
+              onPress={() => change(timer, (current, at) => extend(current, minutes, at))}
+            />
+          ))}
+          {ringing ? null : (
+            <IconButton
+              icon="restart"
+              label={t('timers.restart')}
+              onPress={() => change(timer, restart)}
+            />
+          )}
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.card}>
-      <View style={styles.head}>
-        {timer.recipeId ? (
-          <Pressable
-            role="link"
-            aria-label={t('timers.toStep', { name: timer.label })}
-            onPress={() => openStep(timer)}
-            style={[styles.label, styles.head]}
-          >
-            <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
-            <Text variant="bodyBold" numberOfLines={1} style={styles.link}>
-              {timer.label}
-            </Text>
-          </Pressable>
-        ) : (
-          <>
-            <View style={[styles.dot, { backgroundColor: dishColor(timer.colorKey) }]} />
-            <Text variant="bodyBold" numberOfLines={1} style={styles.label}>
-              {timer.label}
-            </Text>
-          </>
-        )}
-        <Text
-          variant="heading"
-          color={ringing ? 'accent' : 'ink'}
-          role="timer"
-          style={styles.digits}
-          aria-live={ringing ? 'assertive' : 'off'}
-        >
-          {ringing ? t('timers.ready') : formatClock(remainingSec(timer, now))}
-        </Text>
-        <IconButton
-          icon="close"
-          kind="quiet"
-          label={t('timers.dismiss')}
-          onPress={() => dismiss(timer)}
-        />
-      </View>
-      <View style={[styles.track, { backgroundColor: colors.line }]}>
-        <View
-          style={[
-            styles.fill,
-            { width: `${share * 100}%`, backgroundColor: ringing ? colors.accent : colors.ink },
-          ]}
-        />
-        {lower !== null ? (
-          <View
-            style={[styles.tick, { left: `${lower * 100}%`, backgroundColor: colors.inkMuted }]}
-          />
-        ) : null}
-      </View>
-      <View style={[styles.actions, wide && styles.actionsWide]}>
+      {head}
+      {track}
+      <View style={styles.actions}>
         {ringing ? null : (
           <Button
             grow
             icon={paused ? 'forward' : undefined}
-            label={t(paused ? 'timers.resume' : 'timers.pause')}
+            label={pauseLabel}
             onPress={() => change(timer, paused ? resume : pause)}
           />
         )}
@@ -209,7 +255,6 @@ const styles = StyleSheet.create({
   fill: { height: 4 },
   tick: { position: 'absolute', top: 0, width: 2, height: 4 },
   actions: { flexDirection: 'row', gap: space.sm },
-  actionsWide: { flexWrap: 'wrap' },
   others: { gap: space.sm },
   othersWide: { flexDirection: 'column' },
   compact: {

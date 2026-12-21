@@ -46,6 +46,9 @@ const icons = {
     </>
   ),
   forward: <Path d="m9 6 6 6-6 6" />,
+  pause: <Path d="M9 6v12M15 6v12" />,
+  play: <Path d="M8 5.5v13l10-6.5z" />,
+  restart: <Path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" />,
   grid: (
     <>
       <Rect x="4" y="4" width="7" height="7" rx="1" />
