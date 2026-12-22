@@ -1,3 +1,4 @@
+import { setInterval, setTimeout } from 'node:timers';
 import {
   aiInputSchemas,
   aiResultSchemas,
@@ -41,6 +42,7 @@ const IMPORTS: ReadonlySet<AiTask> = new Set([
   'import_text',
   'leftover_recipe',
 ]);
+const WITH_PHOTOS: ReadonlySet<AiTask> = new Set(['import_photo', 'pantry_photo']);
 
 type Row = typeof aiJobs.$inferSelect;
 
@@ -83,7 +85,7 @@ export class AiJobs {
       throw new ApiError('validation_failed', 'Invalid input', parsed.error.issues);
     }
     const input = parsed.data;
-    if (task === 'import_photo') {
+    if (WITH_PHOTOS.has(task)) {
       await this.requirePhotos(
         userId,
         (input as AiInput<'import_photo'>).pages.map((page) => page.mediaId),
@@ -226,7 +228,7 @@ export class AiJobs {
       };
     }
 
-    if (task === 'import_photo') {
+    if (WITH_PHOTOS.has(task)) {
       images = await this.loadPhotos((input as AiInput<'import_photo'>).pages);
     }
     const answered = await this.ask(task, input, { images, page });

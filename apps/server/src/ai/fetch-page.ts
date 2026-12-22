@@ -2,6 +2,7 @@ import { lookup } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import { BlockList, isIP, type LookupFunction } from 'node:net';
+import { setTimeout } from 'node:timers';
 import { AiError } from './provider';
 
 const MAX_BYTES = 3 * 1024 * 1024;

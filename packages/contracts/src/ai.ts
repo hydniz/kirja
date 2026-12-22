@@ -19,6 +19,7 @@ export const aiTasks = [
   'translate_recipe',
   'infer_step_structure',
   'leftover_recipe',
+  'pantry_photo',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -160,6 +161,19 @@ export const stepStructureSchema = z.object({
 });
 export type StepStructure = z.infer<typeof stepStructureSchema>;
 
+/** Food seen in photos of a fridge, freezer or cupboard. */
+export const pantryAnswerSchema = z.object({
+  items: z.array(
+    z.object({
+      text: z
+        .string()
+        .describe('One product with its amount if it can be told, for example "3 eggs"'),
+      confidence,
+    }),
+  ),
+});
+export type PantryAnswer = z.infer<typeof pantryAnswerSchema>;
+
 /** A recipe as the AI sees it: lines with their ids, so changes can point at them. */
 const recipeText = z.object({
   language: z.string(),
@@ -179,28 +193,31 @@ const sessionText = z.object({
   tasters: z.array(z.string().max(400)).max(20),
 });
 
+/** Uploaded photos with what the person set for each of them. */
+const photoPages = z
+  .array(
+    z.object({
+      mediaId: z.uuid(),
+      /** Quarter turns clockwise. */
+      turns: z.number().int().min(0).max(3),
+      /** Part of the turned photo to read, as shares of its width and height. */
+      crop: z
+        .object({
+          x: z.number().min(0).max(1),
+          y: z.number().min(0).max(1),
+          width: z.number().min(0.05).max(1),
+          height: z.number().min(0.05).max(1),
+        })
+        .nullable(),
+    }),
+  )
+  .min(1)
+  .max(8);
+
 /** What a client sends for each task. */
 export const aiInputSchemas = {
   import_photo: z.object({
-    pages: z
-      .array(
-        z.object({
-          mediaId: z.uuid(),
-          /** Quarter turns clockwise. */
-          turns: z.number().int().min(0).max(3),
-          /** Part of the turned photo to read, as shares of its width and height. */
-          crop: z
-            .object({
-              x: z.number().min(0).max(1),
-              y: z.number().min(0).max(1),
-              width: z.number().min(0.05).max(1),
-              height: z.number().min(0.05).max(1),
-            })
-            .nullable(),
-        }),
-      )
-      .min(1)
-      .max(8),
+    pages: photoPages,
     language: z.string(),
   }),
   import_url: z.object({ url: z.url({ protocol: /^https?$/ }), language: z.string() }),
@@ -242,6 +259,11 @@ export const aiInputSchemas = {
     servings: z.number().int().min(1).max(50),
     language: z.string(),
   }),
+  pantry_photo: z.object({
+    pages: photoPages,
+    place: z.enum(['fridge', 'freezer', 'pantry']),
+    language: z.string(),
+  }),
 } satisfies Record<AiTask, z.ZodType>;
 
 /** What the server answers for each task. */
@@ -257,6 +279,7 @@ export const aiResultSchemas = {
   translate_recipe: translationAnswerSchema,
   infer_step_structure: stepStructureSchema,
   leftover_recipe: recipeDraftSchema,
+  pantry_photo: pantryAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

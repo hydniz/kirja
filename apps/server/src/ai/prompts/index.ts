@@ -17,6 +17,8 @@ const DATA_RULE =
 const LANGUAGES: Record<string, string> = { de: 'German', en: 'English' };
 const languageName = (code: string) => LANGUAGES[code] ?? code;
 
+const PLACES = { fridge: 'fridge', freezer: 'freezer', pantry: 'kitchen cupboard' } as const;
+
 const facets = [...new Set(builtInCategories.map((category) => category.facet))];
 const CATEGORY_RULE = `Propose up to four categories, one per group at most, as keys from this list (group: keys):
 ${facets
@@ -184,6 +186,20 @@ ${DATA_RULE}`,
           .filter(Boolean)
           .join('\n'),
       ),
+    ],
+  }),
+  pantry_photo: (input, { images }) => ({
+    system: `You list the food in photos of a ${PLACES[input.place]}, so that a person can check the list and add it to their stock.
+- One entry per product. Count the same product once, also when it is in several photos.
+- Write amount, unit and name the way a person would type it, for example "3 eggs", "500 g flour" or "2 cans chickpeas". Take weights from the package when they can be read. Leave the amount out when it cannot be told.
+- Name the product, not the brand. Write the names in ${languageName(input.language)}.
+- List only food and drinks you can see. Do not guess what is inside closed containers without a label. Leave out dishes, appliances and people.
+- Set the confidence to low when the product or its amount is unclear.
+- When there is no food in the photos, answer with an empty list.
+${DATA_RULE}`,
+    parts: [
+      ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
+      text('List the food in these photos.'),
     ],
   }),
   translate_recipe: (input) => ({
