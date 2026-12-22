@@ -1,5 +1,5 @@
 import type { DietTag, IngredientFlag, IngredientLine } from '@kirja/contracts';
-import { normalize } from '../text';
+import { joined, normalize } from '../text';
 
 const conflicts: Record<DietTag, readonly IngredientFlag[]> = {
   vegan: ['meat', 'fish', 'animal', 'dairy', 'egg'],
@@ -13,9 +13,12 @@ const conflicts: Record<DietTag, readonly IngredientFlag[]> = {
 export interface DietWarning {
   lineId: string;
   name: string;
+  ingredientId: string | null;
   /** The promised diet this ingredient breaks, null when it is on the list of avoided ones. */
   dietTag: DietTag | null;
   excluded: string | null;
+  /** What about the ingredient breaks the diet. */
+  flags: IngredientFlag[];
 }
 
 export interface DietRules {
@@ -32,17 +35,18 @@ export function checkDiet(
   const warnings: DietWarning[] = [];
   for (const line of lines) {
     const flags = flagsFor(line);
-    const base = { lineId: line.id, name: line.displayName };
+    const base = { lineId: line.id, name: line.displayName, ingredientId: line.ingredientId };
     for (const dietTag of rules.dietTags) {
       // Vegan includes vegetarian, one warning is enough.
       if (dietTag === 'vegetarian' && rules.dietTags.includes('vegan')) continue;
-      if (conflicts[dietTag].some((flag) => flags.includes(flag))) {
-        warnings.push({ ...base, dietTag, excluded: null });
+      const broken = conflicts[dietTag].filter((flag) => flags.includes(flag));
+      if (broken.length > 0) {
+        warnings.push({ ...base, dietTag, excluded: null, flags: broken });
       }
     }
     for (const excluded of rules.excludedIngredients) {
       if (mentions(line.displayName, excluded)) {
-        warnings.push({ ...base, dietTag: null, excluded });
+        warnings.push({ ...base, dietTag: null, excluded, flags: [] });
       }
     }
   }
@@ -56,5 +60,6 @@ export function mentions(name: string, ingredient: string): boolean {
   const text = normalize(name);
   // Short words only as a whole, otherwise "Ei" is found in "Reis".
   if (wanted.length < 4) return text.split(' ').includes(wanted);
-  return text.includes(wanted.replace(/(?:en|e|n|s)$/, ''));
+  const root = wanted.replace(/(?:en|e|n|s)$/, '');
+  return text.includes(root) || joined(name).includes(root.replaceAll(' ', ''));
 }

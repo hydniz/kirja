@@ -314,6 +314,12 @@ export const ingredients = defineEntity('ingredients', {
     flags: f.json(z.array(content.ingredientFlagSchema), 'What it contains, for diet checks'),
     perishability: f.oneOf(['low', 'medium', 'high'], 'How fast it spoils'),
     defaultUnit: f.nullable(f.oneOf(content.unitCodes, 'Unit it is usually bought in')),
+    origin: f.nullable(
+      f.oneOf(
+        ['user', 'ai', 'ai_edited'],
+        'Who described it, null when nobody did or it is built in',
+      ),
+    ),
   },
   indexes: [['householdId']],
 });

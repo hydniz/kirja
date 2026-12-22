@@ -1,6 +1,7 @@
 import type { IngredientLine, ShoppingItem, Unit } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { leftoversOf, rankCookable, rankForLeftovers, type Candidate } from './leftovers';
+import { containsWords, suggestNames } from '../text';
 import { convertMeasure, ProductCatalog, toMeasure } from './products';
 import {
   combine,
@@ -63,6 +64,66 @@ const pantry = (text: string, quantity: number | null, unit: Unit | null, expire
   expiresOn: expiresOn ?? null,
 });
 const listFor = (dishes: Dish[]) => combine(dishes.flatMap((entry) => needsOf(entry, catalog)));
+
+describe('own entries', () => {
+  const entry = (id: string, de: string, baseKey: string | null) => ({
+    id,
+    baseKey,
+    names: { de, en: null, aliases: [] },
+    aisle: 'other',
+    flags: [],
+    densityGPerMl: null,
+    pieceWeightG: null,
+    perishability: 'low' as const,
+    defaultUnit: null,
+    origin: null,
+  });
+  const riceKey = new ProductCatalog([], 'de').find('Reis').baseKey!;
+
+  test('count before the built-in ones and their copies', () => {
+    expect(new ProductCatalog([], 'de').find('Basmatireis').flags).toContain('high_carb');
+    const copy = entry('copy', 'Reis', riceKey);
+    for (const own of [entry('own', 'Basmatireis', null), entry('own', 'Reis', null)]) {
+      const found = new ProductCatalog([copy, own], 'de').find('Basmatireis', 'copy');
+      expect(found).toMatchObject({ ingredientId: 'own', flags: [] });
+    }
+  });
+
+  test('do not take over other things with a similar end', () => {
+    const own = entry('own', 'Basmatireis', null);
+    expect(new ProductCatalog([own], 'de').find('Reis').baseKey).toBe(riceKey);
+  });
+
+  test('are suggested together with the built-in ones', () => {
+    const names = new ProductCatalog([entry('own', 'Reiscracker', null)], 'de').names();
+    expect(suggestNames(names, 'reiscr', 9)).toEqual(['Reiscracker']);
+    expect(suggestNames(names, 'zwieb', 9)).toContain('Zwiebel');
+    expect(suggestNames(names, 'basm', 9)).toEqual(['Basmatireis']);
+  });
+});
+
+describe('spelling', () => {
+  test('takes words written together and apart as one product', () => {
+    const { key } = catalog.find('Basmatireis');
+    expect(catalog.find('Basmati Reis').key).toBe(key);
+    expect(catalog.find('Basmati-Reis').key).toBe(key);
+    expect(catalog.find('Unbekannte Dinge').key).toBe(catalog.find('Unbekanntedinge').key);
+  });
+
+  test('finds texts written the other way', () => {
+    expect(containsWords('curry mit basmati reis', 'Basmatireis')).toBe(true);
+    expect(containsWords('curry mit basmatireis', 'basmati reis')).toBe(true);
+    expect(containsWords('zwei salate', 'eis')).toBe(false);
+  });
+
+  test('suggests names until one is complete', () => {
+    const names = ['Reis', 'Basmatireis', 'Milchreis', 'Basmati Reis'];
+    expect(suggestNames(names, 'basm', 5)).toEqual(['Basmatireis']);
+    expect(suggestNames(names, 'reis', 5)).toEqual([]);
+    expect(suggestNames(names, 'rei', 5)).toEqual(['Reis', 'Milchreis', 'Basmatireis']);
+    expect(suggestNames(names, 'basmati-reis', 5)).toEqual([]);
+  });
+});
 
 describe('adding up', () => {
   test('scales and sums without rounding to packages', () => {

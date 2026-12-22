@@ -234,12 +234,24 @@ describe('diet', () => {
     expect(check(['Kardamom, gemahlen', 'Zimt'], [], ['Kardamom'])).toEqual(['Kardamom, gemahlen']);
   });
 
+  it('says what breaks the diet', () => {
+    const rules = { dietTags: ['vegan', 'low_carb'] as const, excludedIngredients: ['Reis'] };
+    const flags = ['egg', 'high_carb'] as const;
+    const found = checkDiet(rules, [line('a', 'Eierreis')], () => flags);
+    expect(found.map((warning) => [warning.dietTag, warning.excluded, warning.flags])).toEqual([
+      ['vegan', null, ['egg']],
+      ['low_carb', null, ['high_carb']],
+      [null, 'Reis', []],
+    ]);
+  });
+
   it('does not find short words inside of others', () => {
     expect(mentions('Reis', 'Ei')).toBe(false);
     expect(mentions('Haselnusskerne', 'Haselnüsse')).toBe(false);
     expect(mentions('gemahlene Haselnüsse', 'Haselnuss')).toBe(false);
     expect(mentions('Ei', 'Ei')).toBe(true);
     expect(mentions('rote Zwiebeln', 'Zwiebel')).toBe(true);
+    expect(mentions('Basmati Reis', 'Basmatireis')).toBe(true);
   });
 });
 
@@ -410,6 +422,8 @@ describe('library', () => {
     [{}, true],
     [{ search: 'Kreuzkümmel dal' }, true],
     [{ search: 'feta' }, false],
+    [{ search: 'Rotelinsen' }, true],
+    [{ withIngredients: ['Rotelinsen'] }, true],
     [{ categoryIds: ['side', 'main'] }, true],
     [{ categoryIds: ['main', 'sweet'] }, false],
     [{ libraryIds: ['l2'] }, false],

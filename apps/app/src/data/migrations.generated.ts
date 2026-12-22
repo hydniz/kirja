@@ -570,4 +570,8 @@ CREATE INDEX \`version_nutrition_version_id\` ON \`version_nutrition\` (\`versio
 	\`courses\` text NOT NULL
 );`,
   },
+  {
+    name: '0004_warm_lila_cheney',
+    sql: `ALTER TABLE \`ingredients\` ADD \`origin\` text;`,
+  },
 ];

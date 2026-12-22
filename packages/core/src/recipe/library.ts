@@ -1,5 +1,5 @@
 import type { DietTag, Origin } from '@kirja/contracts';
-import { normalize } from '../text';
+import { containsWords, joined, normalize } from '../text';
 
 /** What lists, search and filters need to know about a recipe. */
 export interface RecipeSummary {
@@ -99,8 +99,7 @@ export function matchesFilter(
   now: number,
   needsOf: (tasterId: string) => TasterNeeds | undefined = () => undefined,
 ): boolean {
-  const words = normalize(filter.search).split(' ').filter(Boolean);
-  if (!words.every((word) => recipe.searchText.includes(word))) return false;
+  if (!containsWords(recipe.searchText, filter.search)) return false;
   if (filter.libraryIds && !filter.libraryIds.includes(recipe.libraryId)) return false;
 
   for (const facet of new Set(filter.categoryIds.map((id) => facetOf.get(id)))) {
@@ -128,7 +127,12 @@ export function matchesFilter(
   }
   const has = (name: string) => {
     const text = normalize(name);
-    return text !== '' && recipe.ingredients.some((ingredient) => ingredient.includes(text));
+    return (
+      text !== '' &&
+      recipe.ingredients.some(
+        (ingredient) => ingredient.includes(text) || containsWords(ingredient, joined(name)),
+      )
+    );
   };
   if (!filter.withIngredients.every(has)) return false;
   if (filter.withoutIngredients.some(has)) return false;

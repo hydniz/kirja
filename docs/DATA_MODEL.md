@@ -375,17 +375,20 @@ A picture in the gallery of a recipe, or a photographed cookbook page. Scope rec
 
 The ingredient catalog of a household: names it is recognized by, aisle, conversions and diet flags. Scope household, merged by row.
 
-| Field           | Type  | Null | Default    | Description                 | Example                             |
-| --------------- | ----- | ---- | ---------- | --------------------------- | ----------------------------------- |
-| `householdId`   | text  | no   |            | The household               |                                     |
-| `baseKey`       | text  | yes  | null       | Key in the built-in catalog | `"butter"`                          |
-| `names`         | json  | no   |            | Names per language          | `{"de":["Butter"],"en":["butter"]}` |
-| `aisle`         | text  | no   | `"other"`  | Aisle in the store          | `"dairy"`                           |
-| `densityGPerMl` | float | yes  | null       | For volume and weight       | `0.91`                              |
-| `pieceWeightG`  | float | yes  | null       | Weight of one piece         | `null`                              |
-| `flags`         | json  | no   | `[]`       | Diet flags, see enums       | `["dairy","lactose"]`               |
-| `perishability` | enum  | no   | `"medium"` | `low`, `medium`, `high`     | `"medium"`                          |
-| `defaultUnit`   | enum  | yes  | null       | Unit it is bought in        | `"g"`                               |
+| Field           | Type  | Null | Default    | Description                                                    | Example                             |
+| --------------- | ----- | ---- | ---------- | -------------------------------------------------------------- | ----------------------------------- |
+| `householdId`   | text  | no   |            | The household                                                  |                                     |
+| `baseKey`       | text  | yes  | null       | Key in the built-in catalog                                    | `"butter"`                          |
+| `names`         | json  | no   |            | Names per language                                             | `{"de":["Butter"],"en":["butter"]}` |
+| `aisle`         | text  | no   | `"other"`  | Aisle in the store                                             | `"dairy"`                           |
+| `densityGPerMl` | float | yes  | null       | For volume and weight                                          | `0.91`                              |
+| `pieceWeightG`  | float | yes  | null       | Weight of one piece                                            | `null`                              |
+| `flags`         | json  | no   | `[]`       | Diet flags, see enums                                          | `["dairy","lactose"]`               |
+| `perishability` | enum  | no   | `"medium"` | `low`, `medium`, `high`                                        | `"medium"`                          |
+| `defaultUnit`   | enum  | yes  | null       | Unit it is bought in                                           | `"g"`                               |
+| `origin`        | enum  | yes  | null       | `user`, `ai`, `ai_edited`, null when built in or not described | `"ai"`                              |
+
+Entries without a `baseKey` belong to the household alone and count before built-in ones of the same name.
 
 The catalog learns: saving a recipe adds an entry for every ingredient name it does not know yet, from the built-in catalog when the name matches one. The active household learns from all recipes of its members, also from private ones, so that the shopping list knows the aisle.
 

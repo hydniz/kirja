@@ -1,6 +1,11 @@
 import type { Ingredient, IngredientFlag, Quantity, Unit } from '@kirja/contracts';
-import { baseIndex, type Aisle, type BaseIngredient } from '../catalog/base-ingredients';
-import { flagsOf, IngredientIndex, sameName, stemAll } from '../catalog/match';
+import {
+  baseIndex,
+  baseIngredients,
+  type Aisle,
+  type BaseIngredient,
+} from '../catalog/base-ingredients';
+import { flagsOf, IngredientIndex, sameName, stemJoined } from '../catalog/match';
 import { upperEnd } from '../recipe/numbers';
 import { units } from '../recipe/units';
 import { normalize } from '../text';
@@ -21,6 +26,8 @@ export interface Product {
   pieceWeightG: number | null;
   isLiquid: boolean;
   perishability: 'low' | 'medium' | 'high';
+  /** Unit it is usually bought in. */
+  defaultUnit: Unit | null;
 }
 
 type CatalogEntry = Pick<
@@ -34,6 +41,7 @@ type CatalogEntry = Pick<
   | 'pieceWeightG'
   | 'perishability'
   | 'defaultUnit'
+  | 'origin'
 >;
 
 /** Words that say which one to take, not what it is: "große reife Tomaten" are tomatoes. */
@@ -46,6 +54,8 @@ const withoutQualities = (normalized: string) =>
 export class ProductCatalog {
   private readonly byId: ReadonlyMap<string, CatalogEntry>;
   private readonly index: IngredientIndex<CatalogEntry>;
+  /** Entries of the household that are not copies of built-in ones. */
+  private readonly custom: IngredientIndex<CatalogEntry>;
 
   constructor(
     own: readonly CatalogEntry[],
@@ -53,23 +63,56 @@ export class ProductCatalog {
   ) {
     this.byId = new Map(own.map((entry) => [entry.id, entry]));
     this.index = new IngredientIndex(own);
+    this.custom = new IngredientIndex(own.filter((entry) => entry.baseKey === null));
   }
 
   find(name: string, ingredientId: string | null = null): Product {
+    const { own, base } = this.lookup(name, ingredientId);
+    return this.describe(name, own, base);
+  }
+
+  /** The entries a name belongs to. What the household wrote itself counts before the rest. */
+  lookup(
+    name: string,
+    ingredientId: string | null = null,
+  ): { own: CatalogEntry | null; base: BaseIngredient | null } {
     const linked = ingredientId ? this.byId.get(ingredientId) : undefined;
     const base = baseIndex.find(name);
+    if (linked?.baseKey !== null) {
+      // An own "Reis" also replaces the built-in one behind "Basmatireis".
+      const custom =
+        this.customNamed(name) ??
+        (base && (this.customNamed(base.de) ?? this.customNamed(base.en)));
+      if (custom) return { own: custom, base };
+    }
     const known = linked ?? this.index.find(name);
     // "Sojamilch" ends like "Milch". The built-in catalog knows better than a loose match.
     const own =
       known && (known === linked || !base || !known.baseKey || known.baseKey === base.key)
         ? known
         : ([...this.byId.values()].find((entry) => base && entry.baseKey === base.key) ?? null);
-    return this.describe(name, own ?? null, base);
+    return { own: own ?? null, base };
+  }
+
+  private customNamed(name: string): CatalogEntry | null {
+    const entry = this.custom.find(name);
+    if (!entry) return null;
+    const plain = withoutQualities(normalize(name));
+    return sameName(name, entry.names) || sameName(plain, entry.names) ? entry : null;
+  }
+
+  /** All names in one language, for suggestions while typing. */
+  names(language: 'de' | 'en' = this.language): string[] {
+    // Aliases do not say their language, but German nouns start with a capital letter.
+    const isSpoken = (alias: string) => /^\p{Lu}/u.test(alias) === (language === 'de');
+    return [...[...this.byId.values()].map((entry) => entry.names), ...baseIngredients]
+      .flatMap((entry) => [entry[language], ...entry.aliases.filter(isSpoken)])
+      .filter((name) => name !== null);
   }
 
   private describe(name: string, own: CatalogEntry | null, base: BaseIngredient | null): Product {
     const plain = withoutQualities(normalize(name));
-    const stem = stemAll(plain);
+    const stem = stemJoined(plain);
     const entry = own ?? base;
     if (!entry) {
       return {
@@ -84,6 +127,7 @@ export class ProductCatalog {
         pieceWeightG: null,
         isLiquid: false,
         perishability: 'low',
+        defaultUnit: null,
       };
     }
     const names = own ? own.names : { de: base!.de, en: base!.en, aliases: base!.aliases };
@@ -103,6 +147,7 @@ export class ProductCatalog {
       pieceWeightG: entry.pieceWeightG,
       isLiquid: entry.defaultUnit === 'ml' || entry.defaultUnit === 'l',
       perishability: entry.perishability,
+      defaultUnit: entry.defaultUnit,
     };
   }
 }

@@ -1,5 +1,5 @@
 import type { IngredientFlag } from '@kirja/contracts';
-import { normalize } from '../text';
+import { joined, normalize } from '../text';
 
 export interface NamedIngredient {
   names: { de: string | null; en: string | null; aliases: string[] };
@@ -9,11 +9,16 @@ export interface NamedIngredient {
 const stem = (word: string) =>
   word.length > 4 ? word.replace(/(?:ies|oes|es|en|er|n|s|e)$/, '') : word.replace(/s$/, '');
 export const stemAll = (text: string) => normalize(text).split(' ').map(stem).join(' ');
+/** The same for "Basmati Reis" and "Basmatireis". */
+export const stemJoined = (text: string) => stem(joined(text));
 
 /** Whether a name is one of the names of an entry, apart from number and case. */
 export function sameName(name: string, { de, en, aliases }: NamedIngredient['names']): boolean {
   const wanted = stemAll(name);
-  return [de, en, ...aliases].some((known) => known !== null && stemAll(known) === wanted);
+  const together = stemJoined(name);
+  return [de, en, ...aliases].some(
+    (known) => known !== null && (stemAll(known) === wanted || stemJoined(known) === together),
+  );
 }
 
 /**
@@ -23,6 +28,7 @@ export function sameName(name: string, { de, en, aliases }: NamedIngredient['nam
 export class IngredientIndex<T extends NamedIngredient> {
   private readonly exact = new Map<string, T>();
   private readonly stems = new Map<string, T>();
+  private readonly together = new Map<string, T>();
 
   constructor(entries: Iterable<T>) {
     for (const entry of entries) {
@@ -33,6 +39,8 @@ export class IngredientIndex<T extends NamedIngredient> {
         if (!this.exact.has(key)) this.exact.set(key, entry);
         const stemmed = stemAll(name);
         if (!this.stems.has(stemmed)) this.stems.set(stemmed, entry);
+        const together = stemJoined(name);
+        if (!this.together.has(together)) this.together.set(together, entry);
       }
     }
   }
@@ -40,7 +48,8 @@ export class IngredientIndex<T extends NamedIngredient> {
   find(name: string): T | null {
     const key = normalize(name);
     if (key === '') return null;
-    const direct = this.exact.get(key) ?? this.stems.get(stemAll(name));
+    const direct =
+      this.exact.get(key) ?? this.stems.get(stemAll(name)) ?? this.together.get(stemJoined(name));
     if (direct) return direct;
     const words = key.split(' ');
     // "gute weiche Butter" and "frische rote Paprika": the longest known end of the name counts.

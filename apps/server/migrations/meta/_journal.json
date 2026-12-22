@@ -43,6 +43,13 @@
       "when": 1797966129377,
       "tag": "0005_regular_venus",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797967033735,
+      "tag": "0006_busy_deathstrike",
+      "breakpoints": true
     }
   ]
 }
