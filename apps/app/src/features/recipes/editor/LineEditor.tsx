@@ -20,9 +20,11 @@ interface LineEditorProps<T extends Row> {
   create: (text: string) => T;
   spansOf: (row: T) => Span[];
   labelOf: (index: number, row: T) => string;
-  placeholder: string;
+  placeholder: string | ((row: T) => string);
   /** Button under the list that adds an empty row. */
   addLabel: string;
+  /** A second button there, for rows of another kind. The first new row is edited next. */
+  addMore?: { label: string; create: () => T[] };
   /** Name of the delete button of a row. */
   removeLabel: (index: number) => string;
   isBold?: (row: T) => boolean;
@@ -88,7 +90,9 @@ export function LineEditor<T extends Row>(props: LineEditorProps<T>) {
                 value={row.text}
                 spans={props.spansOf(row)}
                 bold={props.isBold?.(row)}
-                placeholder={props.placeholder}
+                placeholder={
+                  typeof props.placeholder === 'string' ? props.placeholder : props.placeholder(row)
+                }
                 onChangeText={(text) => type(index, text)}
                 onFocus={() => setActiveId(row.id)}
                 onBlur={() => props.onBlur?.(row)}
@@ -129,6 +133,17 @@ export function LineEditor<T extends Row>(props: LineEditorProps<T>) {
             onChange([...rows, row]);
           }}
         />
+        {props.addMore ? (
+          <Button
+            icon="plus"
+            label={props.addMore.label}
+            onPress={() => {
+              const added = props.addMore!.create();
+              wanted.current = added[0]?.id ?? null;
+              onChange([...rows, ...added]);
+            }}
+          />
+        ) : null}
       </View>
     </View>
   );
@@ -136,7 +151,7 @@ export function LineEditor<T extends Row>(props: LineEditorProps<T>) {
 
 const styles = StyleSheet.create({
   list: { gap: space.md },
-  add: { flexDirection: 'row' },
+  add: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   button: { paddingTop: 2 },
   item: { borderBottomWidth: 1 },
   row: {

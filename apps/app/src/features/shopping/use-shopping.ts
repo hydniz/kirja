@@ -20,7 +20,7 @@ import { useToday } from '@/lib/week';
 
 /** Plan entries that are still to be cooked. */
 export async function loadUpcoming(orm: Orm, householdId: string, today: string) {
-  const { mealPlanEntries, cookSessions } = tables;
+  const { mealPlanEntries, cookSessions, recipes } = tables;
   const [entries, sessions] = await Promise.all([
     orm
       .select()
@@ -33,8 +33,14 @@ export async function loadUpcoming(orm: Orm, householdId: string, today: string)
         ),
       ),
     orm
-      .select({ recipeId: cookSessions.recipeId, finishedAt: cookSessions.finishedAt })
+      .select({
+        recipeId: cookSessions.recipeId,
+        // Logs of collection recipes belong to the copy that was made for them.
+        originalId: recipes.forkedFromRecipeId,
+        finishedAt: cookSessions.finishedAt,
+      })
       .from(cookSessions)
+      .leftJoin(recipes, eq(recipes.id, cookSessions.recipeId))
       .where(
         and(
           gte(cookSessions.finishedAt, Date.parse(`${today}T00:00:00`)),
@@ -43,7 +49,9 @@ export async function loadUpcoming(orm: Orm, householdId: string, today: string)
       ),
   ]);
   const cooked = new Set(
-    sessions.filter((row) => dayOf(row.finishedAt) === today).map((row) => row.recipeId),
+    sessions
+      .filter((row) => dayOf(row.finishedAt) === today)
+      .flatMap(({ recipeId, originalId }) => (originalId ? [recipeId, originalId] : [recipeId])),
   );
   return entries.filter((entry) => isUpcoming(entry, today, cooked));
 }
@@ -55,6 +63,9 @@ export interface ListedItem {
   remaining: Remaining | undefined;
   aisle: string;
 }
+
+/** Items that were just checked off, and in which part of the list they were. */
+export type JustChecked = Readonly<Record<string, 'open' | 'home'>>;
 
 export interface Shopping {
   /** Main list first. It is missing until something was put on it. */
@@ -76,8 +87,11 @@ export const completeOrder = (order: readonly string[]): string[] => [
   ]),
 ];
 
-/** One shopping list as it is shown. `listId` null is the main one. */
-export function useShopping(listId: string | null): Shopping | undefined {
+/**
+ * One shopping list as it is shown. `listId` null is the main one. Items that were just checked
+ * off stay in their place, so that nothing moves under the finger.
+ */
+export function useShopping(listId: string | null, just: JustChecked): Shopping | undefined {
   const shopper = useShopper();
   const householdId = shopper?.householdId ?? '';
   const today = useToday();
@@ -118,8 +132,12 @@ export function useShopping(listId: string | null): Shopping | undefined {
       const aisle = item.aisle === 'other' ? product.aisle : item.aisle;
       return { item, product, remaining: remaining.get(item.id), aisle };
     });
+    const placeOf = ({ item, remaining }: ListedItem) => {
+      if (item.checkedAt !== null) return just[item.id] ?? 'done';
+      return remaining?.covered ? 'home' : 'open';
+    };
     const open = listed
-      .filter((entry) => entry.remaining && !entry.remaining.covered)
+      .filter((entry) => placeOf(entry) === 'open')
       .sort((a, b) => a.item.text.localeCompare(b.item.text));
     const store = data.stores.find((row) => row.id === list?.storeId);
     return {
@@ -134,10 +152,10 @@ export function useShopping(listId: string | null): Shopping | undefined {
           ),
         }))
         .filter((group) => group.items.length > 0),
-      atHome: listed.filter((entry) => entry.remaining?.covered),
+      atHome: listed.filter((entry) => placeOf(entry) === 'home'),
       done: listed
-        .filter((entry) => entry.item.checkedAt !== null)
+        .filter((entry) => placeOf(entry) === 'done')
         .sort((a, b) => b.item.checkedAt! - a.item.checkedAt!),
     };
-  }, [data, catalog, listId]);
+  }, [data, catalog, listId, just]);
 }

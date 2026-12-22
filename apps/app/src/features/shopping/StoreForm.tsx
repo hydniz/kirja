@@ -28,7 +28,7 @@ export function StoreForm({ store, listId }: StoreFormProps) {
   return (
     <Screen
       title={store?.name ?? t('shopping.newStore')}
-      before={<BackButton />}
+      before={<BackButton fallback="/shopping" />}
       actions={
         <Button
           kind="primary"

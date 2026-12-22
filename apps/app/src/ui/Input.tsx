@@ -18,6 +18,8 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   /** Room for longer texts. */
   minHeight?: number;
   need?: Need;
+  /** Numbers in a column line up at their end. */
+  alignEnd?: boolean;
   /** Filled in by a draft with little certainty. */
   check?: boolean;
 }
@@ -31,6 +33,7 @@ export function Input({
   minHeight,
   need,
   check,
+  alignEnd,
   ...props
 }: InputProps) {
   const { colors, scheme } = useTheme();
@@ -76,6 +79,7 @@ export function Input({
             typeScale.body,
             styles.input,
             multiline && styles.multilineInput,
+            alignEnd && styles.alignEnd,
             { color: colors.ink },
           ]}
         />
@@ -102,6 +106,7 @@ const styles = StyleSheet.create({
   },
   multiline: { alignItems: 'flex-start', paddingVertical: 10 },
   multilineInput: { alignSelf: 'stretch', minHeight: 69 },
+  alignEnd: { textAlign: 'right' },
   // The surrounding box shows the focus, the browser outline would double it.
   input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' as 'solid' },
 });

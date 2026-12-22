@@ -1,5 +1,5 @@
 import type { Deviation } from '@kirja/contracts';
-import { applyDeviations, diffContent, formatNumber } from '@kirja/core';
+import { addDays, applyDeviations, diffContent, formatNumber } from '@kirja/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,12 +20,14 @@ import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
 import { platform } from '@/lib/platform';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
+import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import {
   BackButton,
   DiscardDialog,
   Button,
   Chip,
+  DateField,
   Field,
   IconButton,
   Input,
@@ -42,17 +44,20 @@ import { clearDraft, type CookDraft } from './draft';
 import { addGuest, saveCookLog, type Verdict } from './store';
 
 type Keep = 'version' | 'variant' | 'none';
-const DAY = 24 * 60 * 60 * 1000;
 
 interface CookLogFormProps {
   data: RecipeData;
   view: RecipeView;
   /** What cook mode collected, null when the dish is logged afterwards. */
   draft: CookDraft | null;
+  /** What the plan knows about it already. */
+  known?: { date?: string; servings?: number; tasterIds?: string[] };
+  /** Where to go after saving, the recipe otherwise. */
+  backToHistory?: boolean;
 }
 
 /** Ratings, notes, tasters and what was done differently, after cooking. */
-export function CookLogForm({ data, view, draft }: CookLogFormProps) {
+export function CookLogForm({ data, view, draft, known, backToHistory }: CookLogFormProps) {
   const { t, i18n } = useTranslation();
   const { db } = useApp();
   const amountText = useAmountText();
@@ -63,8 +68,11 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
   const { recipe, library } = data;
   const { version, variant } = view;
 
-  const [daysAgo, setDaysAgo] = useState(0);
-  const [servings, setServings] = useState(draft?.servings ?? version.servings);
+  const today = useToday();
+  const recentDays = [today, addDays(today, -1), addDays(today, -2)];
+  const [date, setDate] = useState(known?.date && known.date < today ? known.date : today);
+  const [isOtherDay, setOtherDay] = useState(!recentDays.includes(date));
+  const [servings, setServings] = useState(draft?.servings ?? known?.servings ?? version.servings);
   const [overall, setOverall] = useState<number | null>(null);
   const [taste, setTaste] = useState<number | null>(null);
   const [effort, setEffort] = useState<'easy' | 'ok' | 'hard' | null>(null);
@@ -74,7 +82,9 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
   const [photoIds, setPhotoIds] = useState<string[]>([]);
   const [deviations, setDeviations] = useState<Deviation[]>(draft?.deviations ?? []);
   const [freeText, setFreeText] = useState('');
-  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
+  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>(() =>
+    Object.fromEntries((known?.tasterIds ?? []).map((id) => [id, 'neutral'])),
+  );
   const [guest, setGuest] = useState('');
   const changing = deviations.filter(changesRecipe);
   const [keep, setKeep] = useState<Keep>(changing.length > 0 ? 'version' : 'none');
@@ -87,7 +97,8 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
     notes.trim() !== '' ||
     photoIds.length > 0 ||
     deviations.length > 0 ||
-    Object.keys(verdicts).length > 0;
+    Object.keys(verdicts).length > (known?.tasterIds?.length ?? 0) ||
+    Object.values(verdicts).some((verdict) => verdict !== 'neutral');
   const { leave, ...guard } = useLeaveGuard(isDirty);
 
   const before = contentOf(version);
@@ -141,7 +152,7 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
             createdFromSessionId: id,
           })) ?? created.versionId;
       }
-      const finishedAt = Date.now() - daysAgo * DAY;
+      const isToday = date === today;
       await saveCookLog(db, author, {
         id,
         resultingVersionId,
@@ -149,8 +160,9 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
         variantId,
         versionId,
         servings,
-        startedAt: daysAgo === 0 ? (draft?.startedAt ?? null) : null,
-        finishedAt,
+        startedAt: isToday ? (draft?.startedAt ?? null) : null,
+        // Nobody asks for the time of an earlier day, noon is never on the wrong date.
+        finishedAt: isToday ? Date.now() : new Date(`${date}T12:00:00`).getTime(),
         activeSeconds: draft && draft.activeSeconds > 0 ? draft.activeSeconds : null,
         deviations,
         ratingOverall: overall,
@@ -180,7 +192,10 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
         );
       }
       clearDraft(recipe.id);
-      leave(() => router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } }));
+      leave(() => {
+        router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } });
+        if (backToHistory) router.navigate('/plan/history');
+      });
     } finally {
       setBusy(false);
     }
@@ -195,15 +210,24 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
       <View style={styles.page}>
         <Text variant="title">{view.content.title}</Text>
         <View style={styles.row}>
-          {[0, 1, 2].map((days) => (
+          {recentDays.map((day, index) => (
             <Chip
-              key={days}
+              key={day}
               single
-              label={t(`cook.day${days}` as 'cook.day0')}
-              selected={daysAgo === days}
-              onPress={() => setDaysAgo(days)}
+              label={t(`cook.day${index}` as 'cook.day0')}
+              selected={!isOtherDay && date === day}
+              onPress={() => {
+                setOtherDay(false);
+                setDate(day);
+              }}
             />
           ))}
+          <Chip
+            single
+            label={t('cook.otherDay')}
+            selected={isOtherDay}
+            onPress={() => setOtherDay(true)}
+          />
           <View style={styles.grow} />
           <Stepper
             value={servings}
@@ -219,6 +243,17 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
             increaseLabel={t('recipe.increase')}
           />
         </View>
+
+        {isOtherDay ? (
+          <DateField
+            label={t('plan.day')}
+            value={date}
+            emptyText=""
+            max={today}
+            isRequired
+            onChange={(day) => day && setDate(day)}
+          />
+        ) : null}
 
         <Section title={t('cook.rating')}>
           <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />

@@ -1,6 +1,7 @@
 import { Tabs, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PhotoProvider } from '@/features/photos/PhotoProvider';
+import { useFirstPage } from '@/features/navigation/first-page';
 import { NavBar } from '@/features/navigation/NavBar';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { useTheme } from '@/theme/theme';
@@ -10,6 +11,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const wide = useWideLayout();
+  const firstPage = useFirstPage();
   // A recipe has its own actions at the bottom, where the thumb is.
   const pathname = usePathname();
   const hidden = !wide && (pathname.startsWith('/recipe') || pathname.startsWith('/cook'));
@@ -26,7 +28,10 @@ export default function TabsLayout() {
                 active={state.routes[state.index]?.name ?? '(recipes)'}
                 onSelect={(name) => {
                   const route = state.routes.find((candidate) => candidate.name === name);
-                  if (route) navigateToTab(route.key);
+                  if (!route) return;
+                  const isActive = route.key === state.routes[state.index]?.key;
+                  if (isActive || firstPage.isMissing(name)) firstPage.show(name);
+                  if (!isActive) navigateToTab(route.key);
                 }}
               />
             </>

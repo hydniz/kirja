@@ -39,7 +39,7 @@ export function CookScreen() {
       : null;
   return (
     <View style={styles.page}>
-      <Screen title={t('pantry.cookTitle')} before={<BackButton />}>
+      <Screen title={t('pantry.cookTitle')} before={<BackButton fallback="/pantry" />}>
         <TasterChips value={tasterIds} onChange={setChosen} />
         {ranked?.length === 0 ? <Text color="inkMuted">{t('pantry.nothing')}</Text> : null}
         <View>

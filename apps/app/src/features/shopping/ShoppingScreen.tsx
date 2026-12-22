@@ -1,10 +1,11 @@
+import type { Product } from '@kirja/core';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useEffectEvent, useState, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
-import { readAmount, useAmountText } from '@/lib/amount';
+import { readAmount, useAmountText, type CountedAmount } from '@/lib/amount';
 import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useShopper } from '@/features/plan/use-plan';
 import { useTheme } from '@/theme/theme';
@@ -25,6 +26,7 @@ import { ItemSheet } from './ItemSheet';
 import { ListsSheet } from './ListsSheet';
 import {
   addTyped,
+  boughtOf,
   changeBought,
   checkOff,
   removeItems,
@@ -33,33 +35,28 @@ import {
   type Purchase,
 } from './store';
 import { SwipeItem } from './SwipeItem';
-import { useShopping, type ListedItem } from './use-shopping';
+import { useShopping, type JustChecked, type ListedItem } from './use-shopping';
 
 /** While someone looks at the list, others may be checking things off in the store. */
 const SYNC_EVERY_MS = 5000;
 
-interface JustBought {
-  itemId: string;
-  name: string;
-  /** As proposed, so that only what someone changes is read again. */
-  proposed: string;
-  text: string;
-}
+/** How long checked items stay in their place after the last one. */
+const STAYS_FOR = 5000;
 
 export function ShoppingScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { db, sync } = useApp();
   const shopper = useShopper();
-  const amountText = useAmountText();
   const toPantry = useSettings()?.purchasesToPantry ?? true;
   const [listId, setListId] = useState<string | null>(null);
-  const shopping = useShopping(listId);
+  const [just, setJust] = useState<JustChecked>({});
+  const [correcting, setCorrecting] = useState(false);
+  const shopping = useShopping(listId, just);
   const [text, setText] = useState('');
   const input = useRef<InputHandle>(null);
   const [choosing, setChoosing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [bought, setBought] = useState<JustBought | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
 
@@ -71,33 +68,26 @@ export function ShoppingScreen() {
     }, [sync]),
   );
 
-  /** Writes a corrected amount, if there is one. */
-  function saveBought() {
-    if (!bought || !shopper || bought.text === bought.proposed) return;
-    const amount = readAmount(bought.text);
-    if (!amount) return;
-    setBought({ ...bought, proposed: bought.text });
-    void changeBought(db, shopper, bought.itemId, amount);
-  }
+  useEffect(() => {
+    if (correcting || Object.keys(just).length === 0) return;
+    const timer = setTimeout(() => setJust({}), STAYS_FOR);
+    return () => clearTimeout(timer);
+  }, [just, correcting]);
 
-  function check({ item, product, remaining }: ListedItem) {
+  function check({ item, remaining }: ListedItem) {
     if (!shopper) return;
-    saveBought();
     setUndo(null);
+    setJust({ ...just, [item.id]: remaining?.covered ? 'home' : 'open' });
     // What is at home already was not bought.
     const amount: Purchase = {
       quantity: remaining && !remaining.covered ? remaining.quantity : item.quantity,
       unit: item.unit,
     };
-    const proposed = amountText(amount, product);
-    setBought({ itemId: item.id, name: item.text, proposed, text: proposed });
     void checkOff(db, shopper, item.id, amount, toPantry);
   }
 
   function remove(items: readonly ListedItem[], message: string) {
     const ids = items.map(({ item }) => item.id);
-    saveBought();
-    setBought(null);
     setOpenId(null);
     void removeItems(db, ids);
     setUndo({ message, undo: () => void restoreItems(db, ids) });
@@ -107,15 +97,29 @@ export function ShoppingScreen() {
     ? [...shopping.groups.flatMap((group) => group.items), ...shopping.atHome, ...shopping.done]
     : [];
   const open = all.find(({ item }) => item.id === openId) ?? null;
-  const row = (entry: ListedItem) => (
-    <SwipeItem
-      key={entry.item.id}
-      onCheck={() => check(entry)}
-      onRemove={() => remove([entry], t('plan.removed', { title: entry.item.text }))}
-    >
-      <ItemRow entry={entry} onCheck={() => check(entry)} onOpen={() => setOpenId(entry.item.id)} />
-    </SwipeItem>
-  );
+  const row = (entry: ListedItem) => {
+    const { item } = entry;
+    const isDone = item.checkedAt !== null;
+    const toggle = () => (isDone ? void uncheck(db, item.id) : check(entry));
+    return (
+      <SwipeItem
+        key={item.id}
+        onCheck={toggle}
+        onRemove={() => remove([entry], t('plan.removed', { title: item.text }))}
+      >
+        <ItemRow entry={entry} onCheck={toggle} onOpen={() => setOpenId(item.id)}>
+          {isDone ? (
+            <BoughtField
+              amount={boughtOf(item)}
+              product={entry.product}
+              onFocusChange={setCorrecting}
+              onSave={(amount) => shopper && void changeBought(db, shopper, item.id, amount)}
+            />
+          ) : null}
+        </ItemRow>
+      </SwipeItem>
+    );
+  };
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -160,32 +164,13 @@ export function ShoppingScreen() {
                 <ItemRow
                   key={entry.item.id}
                   entry={entry}
-                  onCheck={() => {
-                    if (bought?.itemId === entry.item.id) setBought(null);
-                    void uncheck(db, entry.item.id);
-                  }}
+                  onCheck={() => void uncheck(db, entry.item.id)}
                   onOpen={() => setOpenId(entry.item.id)}
                 />
               ))}
             </Collapsed>
           ) : null}
         </Screen>
-        {bought ? (
-          <BoughtBar
-            key={bought.itemId}
-            bought={bought}
-            onChange={(next) => setBought({ ...bought, text: next })}
-            onSave={saveBought}
-            onUndo={() => {
-              setBought(null);
-              void uncheck(db, bought.itemId);
-            }}
-            onDone={() => {
-              saveBought();
-              setBought(null);
-            }}
-          />
-        ) : null}
         <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       </View>
       <View style={[styles.add, { borderTopColor: colors.line }]}>
@@ -234,10 +219,13 @@ function ItemRow({
   entry: { item, product, remaining },
   onCheck,
   onOpen,
+  children,
 }: {
   entry: ListedItem;
   onCheck: () => void;
   onOpen: () => void;
+  /** Takes the place of the amount. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -245,9 +233,7 @@ function ItemRow({
   const isDone = item.checkedAt !== null;
   const own = { quantity: item.quantity, unit: item.unit };
   const shown = isDone
-    ? item.boughtQuantity === null
-      ? own
-      : { quantity: item.boughtQuantity, unit: item.boughtUnit }
+    ? boughtOf(item)
     : remaining?.partly
       ? { quantity: remaining.quantity, unit: item.unit }
       : own;
@@ -286,73 +272,66 @@ function ItemRow({
             </Text>
           ) : null}
         </View>
-        <View style={styles.amounts}>
-          <Text variant={isDone ? 'body' : 'bodyBold'} color={isDone ? 'inkMuted' : 'ink'}>
-            {amountText(shown, product)}
-          </Text>
-          {remaining?.partly ? (
-            <Text variant="meta" color="inkMuted">
-              {t('shopping.needed', { amount: amountText(own, product) })}
+        {children ? null : (
+          <View style={styles.amounts}>
+            <Text variant={isDone ? 'body' : 'bodyBold'} color={isDone ? 'inkMuted' : 'ink'}>
+              {amountText(shown, product)}
             </Text>
-          ) : null}
-        </View>
+            {remaining?.partly ? (
+              <Text variant="meta" color="inkMuted">
+                {t('shopping.needed', { amount: amountText(own, product) })}
+              </Text>
+            ) : null}
+          </View>
+        )}
       </Pressable>
+      {children}
     </View>
   );
 }
 
-const SHOWN_FOR = 8000;
-
-/** What went into the bag, right after checking it off. Goes away on its own unless it is used. */
-function BoughtBar({
-  bought,
-  onChange,
+/** What went into the bag, in the row that was just checked off. */
+function BoughtField({
+  amount,
+  product,
+  onFocusChange,
   onSave,
-  onUndo,
-  onDone,
 }: {
-  bought: JustBought;
-  onChange: (text: string) => void;
-  onSave: () => void;
-  onUndo: () => void;
-  onDone: () => void;
+  amount: CountedAmount;
+  product: Product;
+  onFocusChange: (focused: boolean) => void;
+  onSave: (amount: CountedAmount) => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const [focused, setFocused] = useState(false);
-  const done = useEffectEvent(onDone);
-  useEffect(() => {
-    if (focused) return;
-    const timer = setTimeout(() => done(), SHOWN_FOR);
-    return () => clearTimeout(timer);
-  }, [focused]);
-  const isWrong = readAmount(bought.text) === undefined;
+  const amountText = useAmountText();
+  const [saved, setSaved] = useState(() => amountText(amount, product));
+  const [text, setText] = useState(saved);
   return (
-    <View pointerEvents="box-none" style={styles.barPlace}>
-      <View
-        role="status"
-        style={[styles.bar, { backgroundColor: colors.surface, borderColor: colors.lineStrong }]}
-      >
-        <Text style={styles.grow} numberOfLines={2}>
-          {t('shopping.boughtOf', { name: bought.name })}
-        </Text>
-        <View style={styles.boughtField}>
-          <Input
-            label={t('shopping.amount')}
-            hideLabel
-            value={bought.text}
-            error={isWrong && !focused ? t('shopping.badAmount') : undefined}
-            selectTextOnFocus
-            returnKeyType="done"
-            onFocus={() => setFocused(true)}
-            onChangeText={onChange}
-            onBlur={() => {
-              setFocused(false);
-              onSave();
-            }}
-          />
-        </View>
-        <Button label={t('common.undo')} onPress={onUndo} />
+    <View style={styles.bought}>
+      <Text variant="meta" color="inkMuted" aria-hidden>
+        {t('shopping.bought')}
+      </Text>
+      <View style={styles.boughtField}>
+        <Input
+          label={t('shopping.bought')}
+          hideLabel
+          alignEnd
+          placeholder=""
+          value={text}
+          selectTextOnFocus
+          returnKeyType="done"
+          onFocus={() => onFocusChange(true)}
+          onChangeText={setText}
+          onBlur={() => {
+            onFocusChange(false);
+            if (text === saved) return;
+            const next = readAmount(text);
+            // What is no amount goes back to the last one.
+            if (!next) return setText(saved);
+            setSaved(text);
+            onSave(next);
+          }}
+        />
       </View>
     </View>
   );
@@ -390,24 +369,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     paddingVertical: space.md,
   },
-  barPlace: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: space.md,
-    alignItems: 'center',
-    paddingHorizontal: space.lg,
-  },
-  bar: {
-    width: '100%',
-    maxWidth: 520,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.sm,
-    paddingLeft: space.lg,
-    borderWidth: 1,
-    borderRadius: radius.sheet,
-  },
-  boughtField: { width: 116 },
+  bought: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.sm },
+  boughtField: { width: 104 },
 });

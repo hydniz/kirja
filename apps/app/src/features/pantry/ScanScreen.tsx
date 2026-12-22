@@ -23,7 +23,7 @@ export function ScanScreen() {
   const [place, setPlace] = useState<Location>('fridge');
   const [pages, setPages] = useState<Page[]>([]);
   return (
-    <Screen title={t('pantry.scan')} before={<BackButton />}>
+    <Screen title={t('pantry.scan')} before={<BackButton fallback="/pantry" />}>
       <Field label={t('pantry.place')}>
         <Tabs
           label={t('pantry.place')}

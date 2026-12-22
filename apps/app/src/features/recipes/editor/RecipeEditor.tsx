@@ -275,25 +275,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
             </Field>
           </View>
 
-          <Section
-            title={t('recipe.ingredients')}
-            check={unsure('ingredients')}
-            action={
-              <Button
-                icon="plus"
-                label={t('edit.group')}
-                onPress={() =>
-                  change({
-                    ingredients: [
-                      ...draft.ingredients,
-                      emptyIngredient(newId(), true),
-                      emptyIngredient(newId()),
-                    ],
-                  })
-                }
-              />
-            }
-          >
+          <Section title={t('recipe.ingredients')} check={unsure('ingredients')}>
             <LineEditor
               rows={draft.ingredients}
               onChange={(ingredients) => change({ ingredients })}
@@ -314,16 +296,27 @@ export function RecipeEditor(props: RecipeEditorProps) {
                   : highlightIngredient(row.text, language)
               }
               below={(row, write) =>
-                row.isGroup ? null : (
+                row.isGroup ? (
+                  <GroupNames row={row} onPick={write} />
+                ) : (
                   <IngredientSuggestions text={row.text} language={language} onPick={write} />
                 )
               }
               isBold={(row) => row.isGroup}
+              before={(row, index) =>
+                !row.isGroup && draft.ingredients.slice(0, index).some((other) => other.isGroup) ? (
+                  <View style={styles.inGroup} />
+                ) : null
+              }
               labelOf={(index, row) =>
                 `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
               }
-              placeholder={t('edit.ingredient')}
+              placeholder={(row) => t(row.isGroup ? 'edit.groupExample' : 'edit.ingredient')}
               addLabel={t('edit.ingredient')}
+              addMore={{
+                label: t('edit.group'),
+                create: () => [emptyIngredient(newId(), true), emptyIngredient(newId())],
+              }}
               removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
             />
           </Section>
@@ -596,7 +589,34 @@ const inLanguage = (from: string, to: string) => (row: IngredientRow) =>
     ? { ...row, text: ingredientToText(row.line, to) }
     : row;
 
+const groupNames = ['dough', 'filling', 'sauce', 'topping', 'glaze'] as const;
+
+/** What a section is for, and the usual ones to pick from, until it has a name. */
+function GroupNames({ row, onPick }: { row: IngredientRow; onPick: (text: string) => void }) {
+  const { t } = useTranslation();
+  if (row.text.trim() !== '') return null;
+  return (
+    <View style={styles.groupNames}>
+      <Text variant="meta" color="inkMuted">
+        {t('edit.groupHint')}
+      </Text>
+      <View style={styles.groupChips}>
+        {groupNames.map((name) => (
+          <Button
+            key={name}
+            label={t(`edit.groups.${name}`)}
+            onPress={() => onPick(t(`edit.groups.${name}`))}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  inGroup: { width: space.md },
+  groupNames: { gap: space.sm, paddingBottom: space.md },
+  groupChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   panRow: { flexDirection: 'row', alignItems: 'center' },
   split: { flexDirection: 'row', gap: space.lg, paddingLeft: space.xl },
   source: { flex: 1, maxWidth: 640 },

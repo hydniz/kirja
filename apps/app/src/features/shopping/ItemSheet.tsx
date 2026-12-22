@@ -8,7 +8,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { readAmount, useAmountText, type CountedAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, ListRow, Sheet, Switch } from '@/ui';
-import { changeAmount, changeBought, setAisle, setIgnorePantry } from './store';
+import { boughtOf, changeAmount, changeBought, setAisle, setIgnorePantry } from './store';
 import type { ListedItem } from './use-shopping';
 
 interface ItemSheetProps {
@@ -47,11 +47,7 @@ function Details({ entry, onClose, onRemove }: ItemSheetProps & { entry: ListedI
       {isDone ? (
         <AmountField
           label={t('shopping.bought')}
-          value={
-            item.boughtQuantity === null
-              ? own
-              : { quantity: item.boughtQuantity, unit: item.boughtUnit }
-          }
+          value={boughtOf(item)}
           onChange={(amount) => shopper && void changeBought(db, shopper, item.id, amount)}
         />
       ) : typed ? (

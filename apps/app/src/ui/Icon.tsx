@@ -60,6 +60,7 @@ const icons = {
   forward: <Path d="m9 6 6 6-6 6" />,
   pause: <Path d="M9 6v12M15 6v12" />,
   play: <Path d="M8 5.5v13l10-6.5z" />,
+  history: <Path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4M12 8.5V12l2.5 1.5" />,
   restart: <Path d="M5 12a7 7 0 1 0 2-4.9M5 4v4h4" />,
   rotate: <Path d="M19 12a7 7 0 1 1-2-4.9M19 4v4h-4" />,
   crop: <Path d="M7 3v14h14M3 7h14v14" />,

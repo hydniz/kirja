@@ -112,6 +112,15 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Ingredient catalog in the settings: own entries to add, change and remove, AI fills the properties as a draft on request, built-in entries are shown read-only and can be replaced by an own one
 - Names of ingredients are completed while typing in the editor, pantry, shopping list, search and filters; "Basmati Reis", "Basmati-Reis" and "Basmatireis" are the same everywhere
 
+**More owner feedback (tests written, not run yet)**
+
+- Shopping list: a checked item stays in its place for a moment with the amount bought in its own row, instead of a bar over the list. Another tap takes it back
+- Amounts without a name, such as "100 g", are read again in the shopping list, the pantry and the catalog
+- A click on the open area leads to its first page. An area that was only entered from elsewhere opens with its first page
+- History: what was cooked on which day, who ate it, ratings and notes, by month and by person. Dishes that were only planned are listed apart and can be logged with one button. The cook log takes any earlier day
+- Planning a second dish for the same breakfast, lunch or dinner says so and does not stop anyone
+- Ingredient sections in the editor: an example as placeholder, usual names to pick, and the ingredients below are indented
+
 ## Next
 
 M7. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.

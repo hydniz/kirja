@@ -4,14 +4,14 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { DayField } from '@/features/plan/DayPicker';
-import { SlotChips, TasterChips } from '@/features/plan/PlanDishSheet';
+import { SlotField, TasterChips } from '@/features/plan/PlanDishSheet';
 import { planDish } from '@/features/plan/store';
 import { useShopper, useUsualTasters } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
-import { BackButton, Chip, Field, Screen, Section, Text } from '@/ui';
+import { BackButton, Chip, Screen, Section, Text } from '@/ui';
 import { DishCard } from './DishCard';
 import { NewRecipeButton } from './NewRecipeButton';
 import { useCandidates, useStockAndPlan, type DishCandidate } from './use-pantry';
@@ -71,11 +71,9 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
   }
 
   return (
-    <Screen title={t('pantry.leftovers')} before={<BackButton />}>
+    <Screen title={t('pantry.leftovers')} before={<BackButton fallback="/plan" />}>
       <DayField label={t('plan.day')} value={date} onChange={setDate} />
-      <Field label={t('plan.meal')}>
-        <SlotChips value={slot} onChange={setSlot} />
-      </Field>
+      <SlotField dates={[date]} value={slot} onChange={setSlot} />
       <TasterChips value={tasterIds} onChange={setChosen} />
       {leftovers && shown.length === 0 ? (
         <Text color="inkMuted">{t('pantry.noLeftovers')}</Text>

@@ -13,7 +13,7 @@ import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, Notice, Sheet, Text } from '@/ui';
 import { Conflicts } from './Conflicts';
 import { DayPicker } from './DayPicker';
-import { ServingsStepper, SlotChips, TasterChips } from './PlanDishSheet';
+import { ServingsStepper, SlotField, TasterChips } from './PlanDishSheet';
 import { changeEntry, type EntryChanges } from './store';
 import { useShopper, type Conflict, type PlannedMeal } from './use-plan';
 
@@ -84,9 +84,12 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
           <Button icon="copy" label={t('plan.repeat')} onPress={() => setMode('repeat')} />
         </View>
       </Field>
-      <Field label={t('plan.meal')}>
-        <SlotChips value={entry.slot} onChange={(slot) => change({ slot })} />
-      </Field>
+      <SlotField
+        dates={[entry.date]}
+        except={entry.id}
+        value={entry.slot}
+        onChange={(slot) => change({ slot })}
+      />
       {recipe && recipe.variants.length > 1 ? (
         <Field label={t('recipe.variant')}>
           <View role="radiogroup" aria-label={t('recipe.variant')} style={styles.chips}>
@@ -180,9 +183,12 @@ function Days({
         start={entry.date}
         onPick={toggle}
       />
-      <Field label={t('plan.meal')}>
-        <SlotChips value={slot} onChange={setSlot} />
-      </Field>
+      <SlotField
+        dates={dates}
+        except={mode === 'move' ? entry.id : undefined}
+        value={slot}
+        onChange={setSlot}
+      />
       <View style={styles.end}>
         <Button size="large" grow label={t('common.cancel')} onPress={onCancel} />
         <Button

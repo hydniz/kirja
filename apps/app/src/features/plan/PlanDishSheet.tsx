@@ -1,4 +1,4 @@
-import { formatNumber, mealSlots, type MealSlot, type RecipeSummary } from '@kirja/core';
+import { formatNumber, mealSlots, takenBy, type MealSlot, type RecipeSummary } from '@kirja/core';
 import { useState } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -7,12 +7,13 @@ import { useTasters } from '@/features/household/use-household';
 import { round, stepFor } from '@/features/recipes/servings';
 import { useApp } from '@/features/session/AppProvider';
 import appTexts from '@/i18n';
+import { formatDay } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Sheet, Stepper } from '@/ui';
+import { Button, Chip, Field, Notice, Sheet, Stepper } from '@/ui';
 import { DayPicker } from './DayPicker';
 import { loadVersions } from './dishes';
-import { planDish } from './store';
+import { loadPlan, planDish } from './store';
 import { useShopper, useUsualTasters } from './use-plan';
 
 export interface DishToPlan {
@@ -61,9 +62,7 @@ function Form({ dish, onPlanned }: { dish: DishToPlan } & Pick<PlanDishSheetProp
   return (
     <View style={styles.form}>
       <DayPicker label={t('plan.day')} value={[date]} onPick={setDate} />
-      <Field label={t('plan.meal')}>
-        <SlotChips value={slot} onChange={setSlot} />
-      </Field>
+      <SlotField dates={[date]} value={slot} onChange={setSlot} />
       <TasterChips value={tasterIds} onChange={setTasterIds} />
       <View style={styles.end}>
         {servings === undefined ? null : (
@@ -125,13 +124,45 @@ export function ServingsStepper({
   );
 }
 
-export function SlotChips({
-  value,
-  onChange,
-}: {
+interface SlotFieldProps {
   value: MealSlot;
   onChange: (slot: MealSlot) => void;
-}) {
+  /** Days the dish goes to. */
+  dates: readonly string[];
+  /** The entry that is being changed itself. */
+  except?: string;
+}
+
+/** Which meal, with a word when something is planned for it already. Two dishes are fine. */
+export function SlotField({ value, onChange, dates, except }: SlotFieldProps) {
+  const { t } = useTranslation();
+  const shopper = useShopper();
+  const householdId = shopper?.householdId;
+  const days = [...dates].sort();
+  const entries = useLive(['slots', householdId, ...days], async (orm) =>
+    householdId && days.length > 0 ? loadPlan(orm, householdId, days[0]!, days.at(-1)!) : [],
+  );
+  const taken = takenBy(entries ?? [], days, value, except);
+  return (
+    <Field label={t('plan.meal')}>
+      <SlotChips value={value} onChange={onChange} />
+      {taken.length > 0 ? (
+        <Notice
+          text={t('plan.taken', {
+            meal: t(`plan.slots.${value}`),
+            titles: taken
+              .map(({ date, recipeTitle }) =>
+                days.length > 1 ? `${formatDay(date)} ${recipeTitle}` : recipeTitle,
+              )
+              .join(', '),
+          })}
+        />
+      ) : null}
+    </Field>
+  );
+}
+
+function SlotChips({ value, onChange }: { value: MealSlot; onChange: (slot: MealSlot) => void }) {
   const { t } = useTranslation();
   return (
     <View role="radiogroup" aria-label={t('plan.meal')} style={styles.chips}>

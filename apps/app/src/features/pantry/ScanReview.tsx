@@ -43,7 +43,7 @@ export function ScanReview({ id }: { id: string }) {
   const [scan] = useState(() => store.get(id));
   if (!scan?.result) {
     return (
-      <Screen title={t('pantry.check')} before={<BackButton />}>
+      <Screen title={t('pantry.check')} before={<BackButton fallback="/pantry" />}>
         <Text color="inkMuted">{t('pantry.scanGone')}</Text>
       </Screen>
     );
@@ -116,7 +116,7 @@ function Review({
   return (
     <Screen
       title={t(`pantry.places.${scan.place}`)}
-      before={<BackButton />}
+      before={<BackButton fallback="/pantry" />}
       actions={
         <Button
           kind="primary"

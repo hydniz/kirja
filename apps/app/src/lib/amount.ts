@@ -1,11 +1,5 @@
 import type { Unit } from '@kirja/contracts';
-import {
-  convert,
-  formatAmount,
-  parseIngredient,
-  upperEnd,
-  type ConversionHints,
-} from '@kirja/core';
+import { convert, formatAmount, parseAmount, upperEnd, type ConversionHints } from '@kirja/core';
 import { useCallback } from 'react';
 import { useSettings } from '@/features/settings/use-settings';
 import i18next from '@/i18n';
@@ -31,7 +25,6 @@ export function useAmountText(): (amount: CountedAmount, hints?: ConversionHints
 /** Reads "500 g", "2" or nothing at all. Undefined for anything else. */
 export function readAmount(text: string): CountedAmount | undefined {
   if (text.trim() === '') return { quantity: null, unit: null };
-  const { quantity, unit, name } = parseIngredient(text, i18next.language);
-  if (quantity === null || name.trim() !== '') return undefined;
-  return { quantity: upperEnd(quantity), unit };
+  const amount = parseAmount(text, i18next.language);
+  return amount ? { quantity: upperEnd(amount.quantity), unit: amount.unit } : undefined;
 }

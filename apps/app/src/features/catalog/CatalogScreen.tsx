@@ -54,7 +54,7 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
     <View style={styles.page}>
       <Screen
         title={t('catalog.title')}
-        before={<BackButton />}
+        before={<BackButton fallback="/settings" />}
         actions={
           <Button
             kind="primary"

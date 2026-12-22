@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ingredientToText,
+  parseAmount,
   parseIngredient,
   parseIngredientText,
   updateIngredient,
@@ -224,5 +225,23 @@ describe('groups', () => {
       ['Für die Füllung', 1],
       ['Glasur', 1],
     ]);
+  });
+});
+
+describe('amounts without an ingredient', () => {
+  it.each([
+    ['500 g', 500, 'g'],
+    ['500g', 500, 'g'],
+    ['1,5 l', 1.5, 'l'],
+    ['½ TL', 0.5, 'tsp'],
+    ['3 Zehen', 3, 'clove'],
+    ['2 cm', 2, 'cm'],
+    ['2', 2, null],
+  ])('reads %s', (text, quantity, unit) => {
+    expect(parseAmount(text, 'de')).toEqual({ quantity, unit });
+  });
+
+  it.each(['', 'viel', '250 g Reis', 'g'])('refuses "%s"', (text) => {
+    expect(parseAmount(text, 'de')).toBeNull();
   });
 });

@@ -170,6 +170,18 @@ export function parseIngredient(line: string, language: string): ParsedIngredien
   };
 }
 
+/** Reads an amount without an ingredient, such as "500 g" or "2". Null for anything else. */
+export function parseAmount(
+  text: string,
+  language: string,
+): { quantity: Quantity; unit: Unit | null } | null {
+  // A unit only counts in front of a name, so the amount gets one.
+  const name = '_';
+  const parsed = parseIngredient(`${text} ${name}`, language);
+  if (parsed.quantity === null || parsed.name !== name) return null;
+  return { quantity: parsed.quantity, unit: parsed.unit };
+}
+
 function takeNumberWord(text: string, language: string): [Quantity | null, string] {
   const words = text.split(' ');
   const first = numberWords[words[0]!.toLowerCase()];

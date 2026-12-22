@@ -31,3 +31,13 @@ test('loads without console errors, outside requests or policy violations', asyn
   expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true);
   expect(problems).toEqual([]);
 });
+
+test('a click on the open area leads back to its first page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signUp(page, 'Area');
+  await page.getByRole('link', { name: 'Einstellungen' }).click();
+  await page.getByRole('button', { name: 'Zutatenkatalog' }).click();
+  await expect(page).toHaveURL(/\/settings\/catalog$/);
+  await page.getByRole('link', { name: 'Einstellungen' }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+});

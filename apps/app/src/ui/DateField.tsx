@@ -16,11 +16,15 @@ export interface DateFieldProps {
   value: string | null;
   /** Shown while there is no date. */
   emptyText: string;
+  /** The last day that can be chosen. */
+  max?: string;
+  /** The date can be changed, but not taken away. */
+  isRequired?: boolean;
   onChange: (date: string | null) => void;
 }
 
 /** A date that is picked in a small calendar, which opens below. */
-export function DateField({ label, value, emptyText, onChange }: DateFieldProps) {
+export function DateField({ label, value, emptyText, max, isRequired, onChange }: DateFieldProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
@@ -42,7 +46,7 @@ export function DateField({ label, value, emptyText, onChange }: DateFieldProps)
             {value ? `${formatDateOnly(value)} ${value.slice(0, 4)}` : emptyText}
           </Text>
         </Pressable>
-        {value ? (
+        {value && !isRequired ? (
           <IconButton
             size="field"
             icon="close"
@@ -54,6 +58,7 @@ export function DateField({ label, value, emptyText, onChange }: DateFieldProps)
       {isOpen ? (
         <Calendar
           value={value}
+          max={max}
           onChange={(date) => {
             onChange(date);
             setOpen(false);
@@ -64,7 +69,15 @@ export function DateField({ label, value, emptyText, onChange }: DateFieldProps)
   );
 }
 
-function Calendar({ value, onChange }: { value: string | null; onChange: (date: string) => void }) {
+function Calendar({
+  value,
+  max,
+  onChange,
+}: {
+  value: string | null;
+  max: string | undefined;
+  onChange: (date: string) => void;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const today = useToday();
@@ -99,14 +112,21 @@ function Calendar({ value, onChange }: { value: string | null; onChange: (date: 
         ))}
         {monthGrid(month, first).map((date) => {
           const selected = date === value;
+          const isLate = max !== undefined && date > max;
           return (
             <Pressable
               key={date}
               role="button"
               aria-label={formatDayLong(date)}
               aria-selected={selected}
+              disabled={isLate}
               onPress={() => onChange(date)}
-              style={[styles.cell, styles.day, selected && { backgroundColor: colors.ink }]}
+              style={[
+                styles.cell,
+                styles.day,
+                selected && { backgroundColor: colors.ink },
+                isLate && styles.late,
+              ]}
             >
               <Text
                 variant={date === today ? 'bodyBold' : 'body'}
@@ -145,5 +165,6 @@ const styles = StyleSheet.create({
   month: { flex: 1, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
+  late: { opacity: 0.4 },
   day: { minHeight: 40, borderRadius: radius.control },
 });

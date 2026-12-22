@@ -14,7 +14,7 @@ import {
   type Dish,
   type ShoppingLine,
 } from './shopping';
-import { addDays, monthGrid, startOfWeek } from './week';
+import { addDays, monthGrid, startOfWeek, takenBy } from './week';
 
 const catalog = new ProductCatalog([], 'de');
 const TODAY = '2026-12-21';
@@ -295,5 +295,21 @@ describe('weeks', () => {
     expect(days.length % 7).toBe(0);
     expect(days).toContain('2026-02-28');
     expect(days[0]).toBe('2026-01-26');
+  });
+});
+
+describe('meals that are taken', () => {
+  const entry = (id: string, slot: 'dinner' | 'snack') => ({ id, slot, date: '2030-05-06' });
+  const entries = [entry('a', 'dinner'), entry('b', 'snack')];
+
+  test('finds another dish for the same meal of a day', () => {
+    expect(takenBy(entries, ['2030-05-06'], 'dinner')).toEqual([entries[0]]);
+    expect(takenBy(entries, ['2030-05-07'], 'dinner')).toEqual([]);
+    expect(takenBy(entries, ['2030-05-06'], 'lunch')).toEqual([]);
+  });
+
+  test('leaves out the entry itself and things in between', () => {
+    expect(takenBy(entries, ['2030-05-06'], 'dinner', 'a')).toEqual([]);
+    expect(takenBy(entries, ['2030-05-06'], 'snack')).toEqual([]);
   });
 });

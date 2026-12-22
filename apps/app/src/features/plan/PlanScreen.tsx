@@ -6,6 +6,7 @@ import {
   daysFrom,
   formatNumber,
   startOfWeek,
+  takenBy,
   type MealSlot,
   type RecipeSummary,
 } from '@kirja/core';
@@ -45,7 +46,7 @@ import { DishPicker } from './DishPicker';
 import { DragBoard, DragHandle, DropZone } from './drag';
 import { EntrySheet } from './EntrySheet';
 import { ListSheet } from './ListSheet';
-import { SlotChips } from './PlanDishSheet';
+import { SlotField } from './PlanDishSheet';
 import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
   conflictsOf,
@@ -107,6 +108,23 @@ export function PlanScreen() {
     });
   }
 
+  /** Said after a drop, where no form could tell. Null when the meal was free. */
+  function doubled(date: string, slot: MealSlot, except?: string) {
+    const entries = (meals ?? []).map(({ entry }) => entry);
+    const titles = takenBy(entries, [date], slot, except).map((entry) => entry.recipeTitle);
+    return titles.length > 0
+      ? t('plan.alsoOnDay', { day: formatDayLong(date), titles: titles.join(', ') })
+      : null;
+  }
+
+  async function drop(recipe: { id: string; title: string }, date: string) {
+    const message = doubled(date, 'dinner');
+    const id = await add(recipe, date);
+    if (id && message) {
+      setUndo({ message, undo: () => shopper && void removeEntry(db, shopper, id) });
+    }
+  }
+
   const show = (date: string) => setChosen(startOfWeek(date, firstWeekday()));
 
   /** Moves a dish and goes along to its new week. */
@@ -116,7 +134,9 @@ export function PlanScreen() {
     void changeEntry(db, shopper, entry.id, { date, slot });
     show(date);
     setUndo({
-      message: t('plan.moved', { title: entry.recipeTitle, day: formatDayLong(date) }),
+      message:
+        doubled(date, slot, entry.id) ??
+        t('plan.moved', { title: entry.recipeTitle, day: formatDayLong(date) }),
       undo: () => {
         void changeEntry(db, shopper, entry.id, before);
         show(before.date);
@@ -161,7 +181,7 @@ export function PlanScreen() {
   return (
     <DragBoard
       onDrop={(item, date) => {
-        if (item.kind === 'recipe') void add(item, date);
+        if (item.kind === 'recipe') void drop(item, date);
         else {
           const meal = meals?.find(({ entry }) => entry.id === item.id);
           if (meal) move(meal, date, meal.entry.slot);
@@ -215,6 +235,11 @@ export function PlanScreen() {
                     params: { date: week > today ? week : today },
                   })
                 }
+              />
+              <Button
+                icon="history"
+                label={t('history.title')}
+                onPress={() => router.push('/plan/history')}
               />
               <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
             </View>
@@ -279,6 +304,7 @@ export function PlanScreen() {
       >
         {adding ? (
           <AddDish
+            date={adding}
             recipes={recipes ?? []}
             onPick={(recipe, slot) => {
               setAdding(null);
@@ -320,16 +346,18 @@ export function PlanScreen() {
 
 /** Which meal, then which recipe. */
 function AddDish({
+  date,
   recipes,
   onPick,
 }: {
+  date: string;
   recipes: readonly RecipeSummary[];
   onPick: (recipe: RecipeSummary, slot: MealSlot) => void;
 }) {
   const [slot, setSlot] = useState<MealSlot>('dinner');
   return (
     <View style={styles.adding}>
-      <SlotChips value={slot} onChange={setSlot} />
+      <SlotField dates={[date]} value={slot} onChange={setSlot} />
       <DishPicker recipes={recipes} onPick={(recipe) => onPick(recipe, slot)} />
     </View>
   );

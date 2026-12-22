@@ -121,7 +121,9 @@
     "planDays_one": "Plan {{count}} day",
     "planDays_other": "Plan {{count}} days",
     "alsoOn": "Also on {{days}}",
-    "planLeftovers": "Use leftovers"
+    "planLeftovers": "Use leftovers",
+    "taken": "{{meal}} already planned: {{titles}}",
+    "alsoOnDay": "Also planned on {{day}}: {{titles}}"
   },
   "shopping": {
     "title": "Shopping",
@@ -137,7 +139,6 @@
     "clear": "Clear",
     "cleared": "Done items removed",
     "bought": "Bought",
-    "boughtOf": "{{name}} bought",
     "check": "Check off {{name}}",
     "amount": "Amount",
     "badAmount": "For example 500 g or 2",
@@ -551,7 +552,7 @@
     "times": "Minutes",
     "total": "Total",
     "ingredient": "Ingredient",
-    "group": "Group",
+    "group": "Section",
     "step": "Step",
     "stepNumber": "Step {{number}}",
     "options": "Options",
@@ -573,7 +574,16 @@
     "updateTranslation": "{{language}} stays a translation",
     "makeOriginal": "{{language}} becomes the original",
     "findStructure": "Find the flow",
-    "structureFound": "Flow found"
+    "structureFound": "Flow found",
+    "groupExample": "For example dough",
+    "groupHint": "Heading for the ingredients below",
+    "groups": {
+      "dough": "Dough",
+      "filling": "Filling",
+      "sauce": "Sauce",
+      "topping": "Topping",
+      "glaze": "Glaze"
+    }
   },
   "equipment": {
     "oven": "Oven",
@@ -708,7 +718,8 @@
     "repeatedDraft": "Save as version",
     "effortReal": "Measured closer to {{time}}",
     "suggestSwap": "Suggest replacement",
-    "preheat": "Preheat the oven"
+    "preheat": "Preheat the oven",
+    "otherDay": "Other day"
   },
   "import": {
     "title": "Import",
@@ -917,5 +928,15 @@
     "duplicate": "Already exists",
     "fill": "Fill in properties",
     "filling": "Filling in"
+  },
+  "history": {
+    "title": "History",
+    "empty": "Nothing cooked.",
+    "add": "Log",
+    "everyone": "Everyone",
+    "onlyPlanned": "Only planned",
+    "cookedBy": "Cooked by {{name}}",
+    "removeTitle": "Delete entry",
+    "removeText": "With its ratings and notes."
   }
 }

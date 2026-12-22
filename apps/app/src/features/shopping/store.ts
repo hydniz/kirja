@@ -248,7 +248,8 @@ export function checkOff(
   });
 }
 
-const boughtOf = (item: ShoppingItem): Purchase =>
+/** The amount that went into the bag, the needed one unless it was corrected. */
+export const boughtOf = (item: ShoppingItem): Purchase =>
   item.boughtQuantity === null
     ? { quantity: item.quantity, unit: item.unit }
     : { quantity: item.boughtQuantity, unit: item.boughtUnit };

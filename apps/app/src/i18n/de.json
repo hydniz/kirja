@@ -121,7 +121,9 @@
     "planDays_one": "{{count}} Tag planen",
     "planDays_other": "{{count}} Tage planen",
     "alsoOn": "Auch am {{days}}",
-    "planLeftovers": "Reste verwerten"
+    "planLeftovers": "Reste verwerten",
+    "taken": "{{meal}} schon geplant: {{titles}}",
+    "alsoOnDay": "{{day}} auch geplant: {{titles}}"
   },
   "shopping": {
     "title": "Einkauf",
@@ -137,7 +139,6 @@
     "clear": "Leeren",
     "cleared": "Erledigtes entfernt",
     "bought": "Gekauft",
-    "boughtOf": "{{name}} gekauft",
     "check": "{{name}} abhaken",
     "amount": "Menge",
     "badAmount": "Zum Beispiel 500 g oder 2",
@@ -551,7 +552,7 @@
     "times": "Minuten",
     "total": "Gesamt",
     "ingredient": "Zutat",
-    "group": "Gruppe",
+    "group": "Abschnitt",
     "step": "Schritt",
     "stepNumber": "Schritt {{number}}",
     "options": "Optionen",
@@ -573,7 +574,16 @@
     "updateTranslation": "{{language}} bleibt Übersetzung",
     "makeOriginal": "{{language}} wird Original",
     "findStructure": "Ablauf erkennen",
-    "structureFound": "Ablauf erkannt"
+    "structureFound": "Ablauf erkannt",
+    "groupExample": "Zum Beispiel Teig",
+    "groupHint": "Überschrift für die Zutaten darunter",
+    "groups": {
+      "dough": "Teig",
+      "filling": "Füllung",
+      "sauce": "Soße",
+      "topping": "Belag",
+      "glaze": "Glasur"
+    }
   },
   "equipment": {
     "oven": "Ofen",
@@ -708,7 +718,8 @@
     "repeatedDraft": "Als Version speichern",
     "effortReal": "Gemessen eher {{time}}",
     "suggestSwap": "Ersatz vorschlagen",
-    "preheat": "Backofen vorheizen"
+    "preheat": "Backofen vorheizen",
+    "otherDay": "Anderer Tag"
   },
   "import": {
     "title": "Importieren",
@@ -917,5 +928,15 @@
     "duplicate": "Gibt es schon",
     "fill": "Eigenschaften ausfüllen",
     "filling": "Wird ausgefüllt"
+  },
+  "history": {
+    "title": "Verlauf",
+    "empty": "Nichts gekocht.",
+    "add": "Eintragen",
+    "everyone": "Alle",
+    "onlyPlanned": "Nur geplant",
+    "cookedBy": "Gekocht von {{name}}",
+    "removeTitle": "Eintrag löschen",
+    "removeText": "Mit Bewertungen und Notizen."
   }
 }

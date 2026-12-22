@@ -43,6 +43,21 @@ export const bySlot = (
   b: Pick<MealPlanEntry, 'slot' | 'createdAt'>,
 ) => mealSlots.indexOf(a.slot) - mealSlots.indexOf(b.slot) || a.createdAt - b.createdAt;
 
+const mainMeals: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
+
+/** What is planned already for the same meal. In between, several things are normal. */
+export function takenBy<E extends Pick<MealPlanEntry, 'id' | 'date' | 'slot'>>(
+  entries: readonly E[],
+  dates: readonly string[],
+  slot: MealSlot,
+  except?: string,
+): E[] {
+  if (!mainMeals.includes(slot)) return [];
+  return entries.filter(
+    (entry) => entry.slot === slot && entry.id !== except && dates.includes(entry.date),
+  );
+}
+
 /** Whether a planned dish is still ahead: not in the past and not cooked today. */
 export function isUpcoming(
   entry: Pick<MealPlanEntry, 'date' | 'recipeId'>,
