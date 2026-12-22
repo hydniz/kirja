@@ -1,5 +1,10 @@
-import type { Timer, TimerChange } from '@kirja/core';
+import { extend, type Timer, type TimerChange } from '@kirja/core';
+import { eq } from 'drizzle-orm';
 import type { LocalDatabase } from '@/data/database';
+import { tables } from '@/data/tables';
+
+/** Minutes that can be added with one tap when a timer is about to end. */
+export const extensions = [1, 2, 5] as const;
 
 export interface NewTimer {
   label: string;
@@ -32,4 +37,13 @@ export function startTimer(db: LocalDatabase, userId: string, input: NewTimer, n
 
 export function changeTimer(db: LocalDatabase, timer: Timer, change: TimerChange) {
   return db.write((tx) => tx.update('timers', timer.id, change));
+}
+
+/** For buttons outside the app, which only know the id. */
+export function extendTimer(db: LocalDatabase, id: string, minutes: number) {
+  return db.write(async (tx) => {
+    const [timer] = await tx.orm.select().from(tables.timers).where(eq(tables.timers.id, id));
+    if (!timer || timer.deletedAt !== null || timer.state === 'dismissed') return;
+    await tx.update('timers', id, extend(timer, minutes, Date.now()));
+  });
 }

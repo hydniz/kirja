@@ -19,3 +19,4 @@ expo-env.d.ts
 *.p8
 *.p12
 *.mobileprovision
+apps/app/native/*/android/build/

@@ -42,4 +42,14 @@ export default tseslint.config(
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  {
+    files: ['apps/app/service-worker.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        'self caches fetch location Request Response URL AbortSignal'
+          .split(' ')
+          .map((name) => [name, 'readonly']),
+      ),
+    },
+  },
 );

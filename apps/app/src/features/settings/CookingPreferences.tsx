@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { SoundChoice } from '@/features/timers/SoundChoice';
 import { space } from '@/theme/tokens';
 import { Field, Stepper, Tabs } from '@/ui';
 import { useChangeSettings, useSettings } from './use-settings';
@@ -37,6 +38,7 @@ export function CookingPreferences() {
           onChange={(ovenMode) => void change({ ovenMode })}
         />
       </Field>
+      <SoundChoice />
       {settings ? (
         <Field label={t('settings.kitchen')}>
           <View style={styles.kitchen}>

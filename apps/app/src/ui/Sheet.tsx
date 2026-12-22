@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
+import { useOpenDialog } from '@/lib/open-dialogs';
 import { isWeb } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -24,6 +25,7 @@ export function Sheet({ open, onClose, title, action, children }: SheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const wide = useWideLayout();
+  useOpenDialog(open);
   const reducedMotion = useReducedMotion();
   return (
     <Modal

@@ -18,10 +18,13 @@ import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { MealWatcher } from '@/features/meal/MealWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
+import { TimerShortcut } from '@/features/timers/TimerShortcut';
 import { isWeb } from '@/lib/platform';
+import { keepForOffline } from '@/lib/service-worker';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
+keepForOffline();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -74,6 +77,7 @@ function Navigation() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="cook/[id]" />
         <Stack.Screen name="meal/index" />
+        <Stack.Screen name="timer" options={{ animation: 'none' }} />
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={user !== null && !setupDone}>
@@ -92,6 +96,7 @@ function Navigation() {
       <ScanWatcher />
       <CatalogEnricher />
       <MealWatcher />
+      <TimerShortcut />
       {stack}
     </TimerProvider>
   ) : (

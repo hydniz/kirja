@@ -9,6 +9,7 @@ import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
 import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { describeDeviation } from '@/features/cook/describe';
 import { useApp } from '@/features/session/AppProvider';
+import { isWeb } from '@/lib/platform';
 import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
@@ -117,6 +118,16 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
             );
           }}
         />
+        {isWeb ? (
+          <ListRow
+            label={t('recipe.print')}
+            icon="document"
+            onPress={() => {
+              onClose();
+              window.print();
+            }}
+          />
+        ) : null}
         <ListRow label={t('recipe.copy')} icon="copy" onPress={() => next('copy')} />
         {writable ? (
           <>

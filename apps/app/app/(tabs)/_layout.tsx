@@ -1,9 +1,10 @@
-import { Tabs, usePathname } from 'expo-router';
+import { router, Tabs, useIsFocused, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PhotoProvider } from '@/features/photos/PhotoProvider';
 import { useFirstPage } from '@/features/navigation/first-page';
 import { NavBar } from '@/features/navigation/NavBar';
 import { TimerDock } from '@/features/timers/TimerDock';
+import { useGlobalShortcut } from '@/lib/use-shortcut';
 import { useTheme } from '@/theme/theme';
 import { useWideLayout } from '@/ui';
 
@@ -14,6 +15,8 @@ export default function TabsLayout() {
   const firstPage = useFirstPage();
   // A recipe has its own actions at the bottom, where the thumb is.
   const pathname = usePathname();
+  const isWriting = /\/(?:edit|new)$/.test(pathname);
+  useGlobalShortcut('n', () => router.push('/recipe/new'), useIsFocused() && !isWriting);
   const hidden = !wide && (pathname.startsWith('/recipe') || pathname.startsWith('/cook'));
   return (
     <PhotoProvider>

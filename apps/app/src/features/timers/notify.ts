@@ -1,12 +1,22 @@
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import i18n from '@/i18n';
+import { timerSoundNames, type TimerSound } from './sounds';
+import { extensions } from './store';
+
+const TIMER = 'timer';
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+  handleNotification: async ({ request }) => {
+    // The open app rings and shows the timer itself.
+    const shouldNotify = !request.identifier.startsWith(`${TIMER}:`);
+    return {
+      shouldPlaySound: shouldNotify,
+      shouldSetBadge: false,
+      shouldShowBanner: shouldNotify,
+      shouldShowList: true,
+    };
+  },
 });
 
 /** A notification for a moment that is still ahead. */
@@ -15,11 +25,39 @@ export interface Alarm {
   title: string;
   body: string;
   at: number;
+  /** Rings with this sound and offers to add minutes. Without it the device decides. */
+  sound?: TimerSound;
 }
 
 export async function askForNotifications() {
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) await Notifications.requestPermissionsAsync();
+}
+
+const channelOf = (sound: TimerSound) => `alarm-${sound}`;
+
+/** Texts follow the language of the app, so this runs again with every change of alarms. */
+async function prepare() {
+  await Notifications.setNotificationCategoryAsync(
+    TIMER,
+    extensions.map((minutes) => ({
+      identifier: String(minutes),
+      buttonTitle: i18n.t('timers.plus', { minutes }),
+      options: { opensAppToForeground: true },
+    })),
+  );
+  if (Platform.OS !== 'android') return;
+  // On Android the sound belongs to the channel and cannot change later.
+  for (const sound of timerSoundNames) {
+    await Notifications.setNotificationChannelAsync(channelOf(sound), {
+      name: `${i18n.t('timers.title')}: ${i18n.t(`timers.sound.${sound}`)}`,
+      importance: Notifications.AndroidImportance.MAX,
+      sound: `${sound}.wav`,
+      audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM },
+      vibrationPattern: [0, 500, 300, 500, 300, 500],
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    });
+  }
 }
 
 let queue: Promise<void> = Promise.resolve();
@@ -38,19 +76,49 @@ async function apply(kind: string, alarms: readonly Alarm[]) {
   const missing = new Map(
     alarms
       .filter((alarm) => alarm.at > now)
-      .map((alarm) => [`${kind}:${alarm.id}:${alarm.at}`, alarm]),
+      .map((alarm) => [`${kind}:${alarm.id}:${alarm.at}:${alarm.sound ?? ''}`, alarm]),
   );
   for (const { identifier } of await Notifications.getAllScheduledNotificationsAsync()) {
     if (!identifier.startsWith(`${kind}:`) || missing.delete(identifier)) continue;
     await Notifications.cancelScheduledNotificationAsync(identifier);
   }
-  for (const [identifier, { title, body, at }] of missing) {
+  if (missing.size > 0) await prepare();
+  for (const [identifier, { title, body, at, sound }] of missing) {
     await Notifications.scheduleNotificationAsync({
       identifier,
-      content: { title, body, sound: true },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+      content: {
+        title,
+        body,
+        sound: sound ? `${sound}.wav` : true,
+        categoryIdentifier: sound ? TIMER : undefined,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: at,
+        // Battery savers may delay everything else by minutes.
+        delivery: 'alarmClock',
+        channelId: sound ? channelOf(sound) : undefined,
+      },
     });
   }
+}
+
+/** Calls back when someone adds minutes on a notification, also when that opened the app. */
+export function listenToAlarms(run: (timerId: string, minutes: number) => void): () => void {
+  const handle = (response: Notifications.NotificationResponse) => {
+    const { identifier } = response.notification.request;
+    const minutes = Number(response.actionIdentifier);
+    const [kind, id] = identifier.split(':');
+    if (kind !== TIMER || !id || !minutes) return;
+    // Otherwise the next start of the app would add them once more.
+    Notifications.clearLastNotificationResponse();
+    void Notifications.dismissNotificationAsync(identifier);
+    run(id, minutes);
+  };
+  const opening = Notifications.getLastNotificationResponse();
+  if (opening) handle(opening);
+  const subscription = Notifications.addNotificationResponseReceivedListener(handle);
+  return () => subscription.remove();
 }
 
 /** The page title only exists on the web. */

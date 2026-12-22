@@ -162,7 +162,6 @@ function Header() {
   const { library, filter, changeFilter, recipes, activeFilters, selection } = state;
   const search = useRef<InputHandle>(null);
   useShortcut('/', () => search.current?.focus());
-  useShortcut('n', () => router.push('/recipe/new'));
   const [switching, setSwitching] = useState(false);
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);

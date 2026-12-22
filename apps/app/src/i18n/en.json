@@ -238,7 +238,8 @@
     "ovens_one": "{{count}} oven",
     "ovens_other": "{{count}} ovens",
     "fewer": "Fewer",
-    "more": "More"
+    "more": "More",
+    "timerSound": "Timer sound"
   },
   "notFound": {
     "title": "Page not found",
@@ -525,7 +526,8 @@
     "writtenAs": "Recipe says {{value}}",
     "exactly": "exactly {{amount}}",
     "toShopping": "Add to shopping list",
-    "onShopping": "On the shopping list"
+    "onShopping": "On the shopping list",
+    "print": "Print"
   },
   "pan": {
     "title": "Pan",
@@ -650,7 +652,13 @@
     "minutes": "Minutes",
     "start": "Start",
     "name": "Name",
-    "toStep": "Go to the step of {{name}}"
+    "toStep": "Go to the step of {{name}}",
+    "plus": "+{{minutes}} min",
+    "running": "Running timers",
+    "sound": {
+      "bell": "Bell",
+      "chime": "Chime"
+    }
   },
   "cook": {
     "adjust": "Adjust {{name}}",

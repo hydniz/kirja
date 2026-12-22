@@ -93,6 +93,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
     setDraft((current) => ({ ...current, step: Math.max(-1, Math.min(steps.length - 1, index)) }));
   useShortcut('ArrowRight', () => go(draft.step + 1));
   useShortcut('ArrowLeft', () => go(draft.step - 1));
+  useShortcut(' ', () => go(draft.step + 1));
   const [swipe] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, { dx, dy }) =>

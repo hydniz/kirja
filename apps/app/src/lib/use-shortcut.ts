@@ -1,20 +1,21 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent } from 'react';
-import { isWeb } from './platform';
+import { listenToKeys } from './keys';
 
 /** A single key for people with a keyboard. Does nothing while they type or a dialog is open. */
-export function useShortcut(key: string, run: () => void) {
+export function useGlobalShortcut(key: string, run: () => void, isActive = true) {
   const action = useEffectEvent(run);
   useEffect(() => {
-    if (!isWeb) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== key || event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target as HTMLElement;
-      if (target.closest('input, textarea, [contenteditable]')) return;
-      if (document.querySelector('[role=dialog]')) return;
-      event.preventDefault();
+    if (!isActive) return;
+    return listenToKeys((pressed) => {
+      if (pressed !== key) return false;
       action();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [key]);
+      return true;
+    });
+  }, [key, isActive]);
+}
+
+/** The same, only while the screen it belongs to is in front. */
+export function useShortcut(key: string, run: () => void) {
+  useGlobalShortcut(key, run, useIsFocused());
 }

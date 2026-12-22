@@ -340,6 +340,15 @@ test('works offline and catches up later', async ({ page, context }) => {
   await expect(page.getByText('Pancakes')).toBeVisible();
 });
 
+test('prints the recipe alone', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#print h1')).toHaveText('Pancakes');
+  await expect(page.locator('#print li').first()).toBeVisible();
+  await expect(button(page, 'More')).toBeHidden();
+});
+
 test.describe('with a keyboard', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 

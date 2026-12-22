@@ -17,7 +17,16 @@
       }
     },
     "android": {
-      "package": "app.kirja"
+      "package": "app.kirja",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon.png",
+        "monochromeImage": "./assets/android-monochrome.png",
+        "backgroundColor": "#F7F3EC"
+      },
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -38,7 +47,18 @@
       ],
       "expo-localization",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 160,
+          "backgroundColor": "#F7F3EC",
+          "dark": {
+            "image": "./assets/splash-dark.png",
+            "backgroundColor": "#161311"
+          }
+        }
+      ],
       "expo-sqlite",
       "expo-secure-store",
       [
@@ -58,10 +78,30 @@
         }
       ],
       "expo-sharing",
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#B5462E",
+          "sounds": [
+            "./assets/sounds/bell.wav",
+            "./assets/sounds/chime.wav"
+          ],
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }

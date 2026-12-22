@@ -41,3 +41,32 @@ test('a click on the open area leads back to its first page', async ({ page }) =
   await page.getByRole('link', { name: 'Einstellungen' }).click();
   await expect(page).toHaveURL(/\/settings$/);
 });
+
+test.describe('as an installed app', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('starts without a network', async ({ page, context }) => {
+    await signUp(page, 'Keep');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await context.setOffline(true);
+    await page.goto('/settings');
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
+    expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true);
+  });
+
+  test('describes itself for the home screen', async ({ request }) => {
+    const manifest = await (await request.get('/manifest.webmanifest')).json();
+    for (const { src } of manifest.icons) expect((await request.get(src)).ok()).toBe(true);
+  });
+});
+
+test('t opens a new timer anywhere but in a text field', async ({ page }) => {
+  await signUp(page, 'Keys');
+  await page.keyboard.press('/');
+  await page.keyboard.type('tart');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('link', { name: 'Plan' }).click();
+  await page.keyboard.press('t');
+  await expect(page.getByRole('dialog', { name: 'Timer' })).toBeVisible();
+});

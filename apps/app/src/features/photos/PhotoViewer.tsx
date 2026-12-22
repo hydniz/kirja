@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useOpenDialog } from '@/lib/open-dialogs';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { IconButton, Text } from '@/ui';
@@ -25,6 +26,7 @@ interface PhotoViewerProps {
 
 /** Photos on the whole screen. */
 export function PhotoViewer({ start, onClose, ...props }: PhotoViewerProps) {
+  useOpenDialog(start !== null);
   return (
     <Modal visible={start !== null} transparent animationType="fade" onRequestClose={onClose}>
       {start === null ? null : <Viewer start={start} onClose={onClose} {...props} />}

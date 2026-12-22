@@ -238,7 +238,8 @@
     "ovens_one": "{{count}} Ofen",
     "ovens_other": "{{count}} Öfen",
     "fewer": "Weniger",
-    "more": "Mehr"
+    "more": "Mehr",
+    "timerSound": "Timerton"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -525,7 +526,8 @@
     "writtenAs": "Im Rezept {{value}}",
     "exactly": "genau {{amount}}",
     "toShopping": "Auf die Einkaufsliste",
-    "onShopping": "Steht auf der Einkaufsliste"
+    "onShopping": "Steht auf der Einkaufsliste",
+    "print": "Drucken"
   },
   "pan": {
     "title": "Form",
@@ -650,7 +652,13 @@
     "minutes": "Minuten",
     "start": "Starten",
     "name": "Name",
-    "toStep": "Zum Schritt von {{name}}"
+    "toStep": "Zum Schritt von {{name}}",
+    "plus": "+{{minutes}} Min.",
+    "running": "Laufende Timer",
+    "sound": {
+      "bell": "Glocke",
+      "chime": "Klangspiel"
+    }
   },
   "cook": {
     "adjust": "{{name}} anpassen",

@@ -121,9 +121,18 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Planning a second dish for the same breakfast, lunch or dinner says so and does not stop anyone
 - Ingredient sections in the editor: an example as placeholder, usual names to pick, and the ingredients below are indented
 
+**M7 Platforms (tests written, not run yet)**
+
+- Export of everything a person sees as one zip file with JSON and photos, import on any server, twice without duplicates
+- Web: installable, starts offline, keys for search, new recipe, new timer and cook mode, recipes print on paper with the chosen amounts
+- New app icon in all sizes, splash screen in light and dark
+- Android: a countdown per running timer in the notifications, alarms at the exact time, both with +1, +2 and +5
+- iOS: +1, +2 and +5 on the alarm, Live Activity behind `KIRJA_IOS_LIVE_ACTIVITIES=1`, keys on iPad. Generated and bundled, not compiled
+- The sound of timers can be chosen in the settings
+
 ## Next
 
-M7. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+M8. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins are part of M8. `collection:stats` joins CI in M9.
 
 ## Environment notes
 

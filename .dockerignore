@@ -10,3 +10,4 @@ apps/app/android
 docs
 e2e
 test-results
+**/native/*/android/build

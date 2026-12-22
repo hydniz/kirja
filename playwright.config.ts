@@ -13,6 +13,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     // PLAYWRIGHT_CHANNEL=chrome uses the installed browser instead of a downloaded one.
     channel: process.env.PLAYWRIGHT_CHANNEL,
+    // Tests that go offline turn this on, everywhere else it would only answer from its cache.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     actionTimeout: 10_000,
   },

@@ -39,3 +39,8 @@ export function showInTitle(text: string | null) {
   if (typeof document === 'undefined') return;
   document.title = text ? `${text} ${baseTitle}` : baseTitle;
 }
+
+/** Notifications of a page have no buttons. */
+export function listenToAlarms(_run: (timerId: string, minutes: number) => void): () => void {
+  return () => undefined;
+}

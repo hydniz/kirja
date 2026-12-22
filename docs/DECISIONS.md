@@ -258,3 +258,23 @@ German compounds are written together, apart or with a hyphen. Names are therefo
 ## Leftovers on any day
 
 The spec planned leftovers for the weekend with a button on those days. The owner changed this: one button in the plan, any day, any meal. The passages in `docs/SPEC.md` carry a note.
+
+## An export is for a person, not for a server
+
+The export holds what one person can see, as JSON and photos. An import adds rows with ids derived from the old ones, so a second import of the same file finds everything in place. It never changes what exists. Accounts and memberships stay out, a backup of the server needs the database.
+
+## The countdown on Android is a notification, not a service
+
+Android counts a notification down by itself, so no service has to run and drain the battery. The buttons on it are links that open the app: the timer lives in the local database and only the app writes there. The alarm at the end is a separate notification, set as an alarm clock so that battery savers do not delay it.
+
+## Live Activities are left out unless asked for
+
+The packages for them add a second target and an app group to the iOS project. Without `KIRJA_IOS_LIVE_ACTIVITIES=1` neither is part of the app.
+
+## The service worker keeps files, not data
+
+It holds the files of one version and answers with them; a page is asked from the server first and taken from the store when the server is silent for four seconds. Everything under `/api` passes by, since the local database already works offline. A new version waits until the old one is closed, because its files belong together.
+
+## Printing has a page of its own
+
+The recipe for paper is plain HTML next to the app and only visible to the printer. It shows the amounts as chosen on the screen and also answers to the print command of the browser.

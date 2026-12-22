@@ -18,13 +18,10 @@ import { useLive } from '@/data/use-live';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
-import bell from '../../../assets/sounds/bell.wav';
-import chime from '../../../assets/sounds/chime.wav';
-import { askForNotifications, showInTitle, syncAlarms } from './notify';
-import { changeTimer, startTimer, type NewTimer } from './store';
-
-export const timerSounds = { bell, chime } as const;
-export type TimerSound = keyof typeof timerSounds;
+import { askForNotifications, listenToAlarms, showInTitle, syncAlarms } from './notify';
+import { listenToOngoing, showOngoing } from './ongoing';
+import { soundOf, timerSounds } from './sounds';
+import { changeTimer, extendTimer, startTimer, type NewTimer } from './store';
 
 interface TimerState {
   /** Ringing first, then running by end, then paused. */
@@ -96,8 +93,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dueKey]);
 
-  const sound = (settings?.timerSound as TimerSound | undefined) ?? 'bell';
-  const player = useAudioPlayer(timerSounds[sound] ?? timerSounds.bell);
+  const sound = soundOf(settings?.timerSound);
+  const player = useAudioPlayer(timerSounds[sound]);
   const ringing = timers.some((timer) => isRinging(timer, now));
   useEffect(() => {
     if (!ringing) return;
@@ -125,10 +122,17 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const body = t('timers.done');
     syncAlarms(
       'timer',
-      running.map(({ id, label, endsAt }) => ({ id, title: label, body, at: endsAt ?? 0 })),
+      running.map(({ id, label, endsAt }) => ({ id, title: label, body, at: endsAt ?? 0, sound })),
     );
+    showOngoing(running);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runningKey, rows === undefined]);
+  }, [runningKey, sound, rows === undefined]);
+
+  useEffect(() => {
+    const add = (id: string, minutes: number) => void extendTimer(db, id, minutes);
+    const stops = [listenToAlarms(add), listenToOngoing(add)];
+    return () => stops.forEach((stop) => stop());
+  }, [db]);
 
   const next = timers.find((timer) => timer.state === 'running' && !isDue(timer, now));
   useEffect(() => {

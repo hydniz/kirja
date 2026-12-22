@@ -21,9 +21,9 @@ export function flatten(messages: Messages, prefix = ''): Map<string, string> {
   return result;
 }
 
-export function listFiles(directory: string, pattern: RegExp): string[] {
+export function listFiles(directory: string, pattern: RegExp, sourceOnly = true): string[] {
   return readdirSync(path.join(root, directory), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && pattern.test(entry.name))
     .map((entry) => path.join(entry.parentPath, entry.name))
-    .filter((file) => !/node_modules|\.expo|dist/.test(path.relative(root, file)));
+    .filter((file) => !sourceOnly || !/node_modules|\.expo|dist/.test(path.relative(root, file)));
 }

@@ -52,6 +52,7 @@ import { languageName } from './languages';
 import { formatPan, PanSheet } from './PanSheet';
 import type { RecipeData, RecipeView } from './queries';
 import { RecipeMenu } from './RecipeMenu';
+import { RecipePrint } from './RecipePrint';
 import { round, stepFor } from './servings';
 import { StepList } from './StepList';
 import { setBestVersion } from './store';
@@ -97,6 +98,11 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
       params: { id: recipe.id, version: version.id, language: content.language },
     });
   const servings = version.servings * scale.factor;
+  const amount = formatNumber(round(servings), i18n.language, true);
+  const servingsText = content.yieldText
+    ? `${amount} ${content.yieldText}`
+    : t('recipe.servings', { count: Math.ceil(servings), amount });
+  const ovenMode = settings?.ovenMode ?? 'top_bottom';
 
   async function toShopping() {
     if (!shopper) return;
@@ -229,14 +235,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                   max={999}
                   step={stepFor(servings, 1)}
                   onChange={(value) => setScale({ factor: value / version.servings, pan: null })}
-                  text={
-                    content.yieldText
-                      ? `${formatNumber(round(servings), i18n.language, true)} ${content.yieldText}`
-                      : t('recipe.servings', {
-                          count: Math.ceil(servings),
-                          amount: formatNumber(round(servings), i18n.language, true),
-                        })
-                  }
+                  text={servingsText}
                   decreaseLabel={t('recipe.decrease')}
                   increaseLabel={t('recipe.increase')}
                 />
@@ -267,7 +266,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                 lines={lines}
                 title={content.title}
                 system={system}
-                ovenMode={settings?.ovenMode ?? 'top_bottom'}
+                ovenMode={ovenMode}
                 amountFor={(line: IngredientLine) => amountOf(line, options).text}
               />
             </View>
@@ -293,6 +292,13 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
             onChange={(pan) => setScale({ factor: pan ? panFactor(version.pan!, pan) : 1, pan })}
           />
         ) : null}
+        <RecipePrint
+          content={content}
+          source={version.source}
+          servings={servingsText}
+          options={options}
+          ovenMode={ovenMode}
+        />
         <RecipeMenu
           open={menu}
           onClose={() => setMenu(false)}
