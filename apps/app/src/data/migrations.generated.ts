@@ -547,4 +547,8 @@ CREATE INDEX \`version_nutrition_version_id\` ON \`version_nutrition\` (\`versio
     name: '0001_secret_sandman',
     sql: `ALTER TABLE \`recipes\` ADD \`source_name\` text;`,
   },
+  {
+    name: '0002_silky_butterfly',
+    sql: `ALTER TABLE \`shopping_items\` ADD \`pantry_item_id\` text;`,
+  },
 ];

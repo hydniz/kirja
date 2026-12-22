@@ -462,6 +462,7 @@ export const shoppingItems = defineEntity('shopping_items', {
     ignorePantry: f.boolean('Buy the full amount although some is in the pantry'),
     checkedAt: f.nullable(f.timestamp('When it was checked off')),
     checkedBy: f.nullable(f.id('Who checked it off', 'users')),
+    pantryItemId: f.nullable(f.id('Pantry item the purchase was added to')),
   },
   indexes: [['householdId'], ['listId']],
 });

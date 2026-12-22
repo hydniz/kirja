@@ -50,6 +50,7 @@ const item = (text: string): NewRow<Entities['shoppingItems']> => ({
   aisle: 'dairy',
   manual: true,
   ignorePantry: false,
+  pantryItemId: null,
   checkedAt: null,
   checkedBy: null,
 });

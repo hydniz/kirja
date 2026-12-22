@@ -1,0 +1,1 @@
+ALTER TABLE "shopping_items" ADD COLUMN "pantry_item_id" text;

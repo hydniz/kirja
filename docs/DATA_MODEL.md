@@ -485,6 +485,7 @@ Something to buy. Scope household, merged by field, so simultaneous check offs n
 | `aisle`          | text   | no   |         | Aisle                                       | `"dairy"`                            |
 | `manual`         | bool   | no   | false   | Typed in by a person                        | `false`                              |
 | `ignorePantry`   | bool   | no   | false   | Buy the full amount despite the pantry      | `false`                              |
+| `pantryItemId`   | text   | yes  | null    | Pantry item the purchase went to            |                                      |
 | `checkedAt`      | bigint | yes  | null    | When checked off                            | `null`                               |
 | `checkedBy`      | text   | yes  | null    | Who checked it off                          |                                      |
 

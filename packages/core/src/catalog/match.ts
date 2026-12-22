@@ -8,7 +8,13 @@ export interface NamedIngredient {
 /** Endings that only change the number or case, "Karotten" and "Karotte". */
 const stem = (word: string) =>
   word.length > 4 ? word.replace(/(?:ies|oes|es|en|er|n|s|e)$/, '') : word.replace(/s$/, '');
-const stemAll = (text: string) => normalize(text).split(' ').map(stem).join(' ');
+export const stemAll = (text: string) => normalize(text).split(' ').map(stem).join(' ');
+
+/** Whether a name is one of the names of an entry, apart from number and case. */
+export function sameName(name: string, { de, en, aliases }: NamedIngredient['names']): boolean {
+  const wanted = stemAll(name);
+  return [de, en, ...aliases].some((known) => known !== null && stemAll(known) === wanted);
+}
 
 /**
  * Finds catalog entries by name. Built once for a catalog, because the editor asks for every

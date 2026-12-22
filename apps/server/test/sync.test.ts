@@ -40,6 +40,7 @@ const item = (device: TestDevice, text: string) =>
     aisle: 'dairy',
     manual: true,
     ignorePantry: false,
+    pantryItemId: null,
     checkedAt: null,
     checkedBy: null,
   });
