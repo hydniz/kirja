@@ -206,3 +206,27 @@ The spec asks for aisles, conversions and diet flags of new ingredients without 
 ## Imports wait on the device
 
 An import from photos needs the photos on the server first, and the person may close the app in between. Pending imports are therefore kept on the device with their state, and a watcher on every screen hands them to the server once the photos are uploaded and asks for the answer. The draft opens in the normal editor, next to the source, so checking an import is the same as writing a recipe. Turning and cropping a page change only what the model reads; the photo itself stays as taken.
+
+## Products instead of names on the shopping list
+
+"Zwiebel", "Zwiebeln" and "rote Zwiebeln" from three recipes should not always become three lines, and never one wrong line. Every ingredient is looked up in the catalog; what the catalog knows is one product, everything else is its own product by its stemmed name. Amounts are added as grams, milliliters or pieces, and converted between them only where the catalog knows a density or the weight of a piece. Otherwise the list keeps two lines. This is plain code in `packages/core/src/plan`, not AI, so that the list works offline and always adds up the same way.
+
+## The main shopping list has the id of the household
+
+Two phones may create the list at the same time without a connection. With a fixed id both rows are the same one, and the merge of the sync leaves one list instead of two.
+
+## The list shows what to buy, the pantry is subtracted while showing
+
+Items store what the recipes need. What is at home is subtracted when the list is shown, so a change of the pantry counts at once and nothing has to be recalculated. What earlier dishes of the plan need stays reserved for them. An item in the pantry without an amount, such as salt, counts as enough. "Buy anyway" turns this off per item.
+
+## Bought items stay until they are cleared
+
+When the plan changes after shopping, only the difference to what was bought comes back on the list. Clearing the bought items forgets this, a later change of the plan then lists the full amount again. A recipe that is put on the list without a day gets an id of its own in place of a plan entry, so it can be taken off again.
+
+## Leftovers are what the plan does not use
+
+Leftovers for the weekend are the pantry minus what the dishes planned before that day need, plus what was bought for the plan beyond its need. Things that spoil soon weigh more. Known recipes are ranked by how much of this they use up and how little is missing. AI writes a new recipe only when someone asks for it, and the draft waits in the import list like every other one.
+
+## Photos of the pantry are deleted after the review
+
+They only serve to be read. Once the list is confirmed or discarded, the photos are removed from the server and the device.

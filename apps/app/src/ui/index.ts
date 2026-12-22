@@ -21,3 +21,5 @@ export * from './DiscardDialog';
 export * from './UndoBar';
 export * from './Label';
 export * from './RangeSlider';
+export * from './Collapsed';
+export * from './DateField';

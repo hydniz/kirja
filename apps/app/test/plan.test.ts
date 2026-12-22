@@ -1,0 +1,227 @@
+import type { IngredientLine, PantryItem, ShoppingItem, Unit } from '@kirja/contracts';
+import type { RecipeContent } from '@kirja/core';
+import { isNull } from 'drizzle-orm';
+import { beforeEach, describe, expect, test } from 'vitest';
+import { tables } from '@/data/tables';
+import * as pantry from '@/features/pantry/store';
+import * as plan from '@/features/plan/store';
+import * as recipes from '@/features/recipes/store';
+import * as shopping from '@/features/shopping/store';
+import { createTestServer, secondDevice, signUp, type Device, type Server } from './support';
+
+let server: Server;
+let anna: Device;
+let shopper: shopping.Shopper;
+let libraryId: string;
+
+const line = (displayName: string, quantity: number | null, unit: Unit | null): IngredientLine => ({
+  id: displayName,
+  quantity,
+  unit,
+  ingredientId: null,
+  displayName,
+  preparation: null,
+  optional: false,
+  note: null,
+});
+const dish = (title: string, items: IngredientLine[]): RecipeContent => ({
+  language: 'en',
+  title,
+  description: '',
+  servings: 2,
+  yieldText: '',
+  difficulty: 'easy',
+  times: { prepMin: null, activeMin: null, passiveMin: null, totalMin: null },
+  pan: null,
+  ingredientGroups: [{ name: null, items }],
+  steps: [],
+  notes: '',
+});
+const create = (title: string, items: IngredientLine[]) =>
+  recipes.createRecipe(anna.db, shopper, {
+    libraryId,
+    content: dish(title, items),
+    tags: [],
+    sourceName: null,
+    categoryIds: [],
+    photoIds: [],
+    origin: 'user',
+    source: recipes.manualSource,
+  });
+const items = async (device = anna) =>
+  (await device.db.orm
+    .select()
+    .from(tables.shoppingItems)
+    .where(isNull(tables.shoppingItems.deletedAt))) as ShoppingItem[];
+const item = async (text: string) => (await items()).find((row) => row.text === text);
+const stored = async (text: string): Promise<PantryItem | undefined> =>
+  (await pantry.loadPantry(anna.db.orm, shopper.householdId)).find((row) => row.text === text);
+const planned = (recipeId: string, over: Partial<plan.NewEntry> = {}) =>
+  plan.planDish(anna.db, shopper, {
+    date: '2030-05-06',
+    slot: 'dinner',
+    recipeId,
+    recipeTitle: 'Dish',
+    toList: true,
+    ...over,
+  });
+
+beforeEach(async () => {
+  server = await createTestServer();
+  anna = await signUp(server, 'Anna');
+  const libraries = await anna.db.orm.select().from(tables.libraries);
+  const household = libraries.find((row) => row.kind === 'household')!;
+  libraryId = household.id;
+  shopper = { userId: anna.userId, householdId: household.householdId!, language: 'en' };
+});
+
+describe('plan and list', () => {
+  test('adds up what two dishes need and follows changes of the plan', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    const bread = await create('Bread', [line('Flour', 0.5, 'kg')]);
+    const first = await planned(pancakes.recipeId);
+    await planned(bread.recipeId, { date: '2030-05-07' });
+    expect(await items()).toHaveLength(1);
+    expect((await items())[0]!.sources).toHaveLength(2);
+
+    await plan.changeEntry(anna.db, shopper, first, { servings: 4 });
+    const [flour] = await items();
+    expect(flour!.sources.find((source) => source.planEntryId === first)?.quantity).toBe(400);
+
+    await plan.removeEntry(anna.db, shopper, first);
+    expect((await items())[0]!.sources).toHaveLength(1);
+    await plan.restoreEntry(anna.db, shopper, first, true);
+    expect((await items())[0]!.sources).toHaveLength(2);
+  });
+
+  test('leaves dishes alone that are not on the list', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    const id = await planned(pancakes.recipeId, { toList: false });
+    await plan.changeEntry(anna.db, shopper, id, { servings: 6 });
+    expect(await items()).toEqual([]);
+  });
+
+  test('takes the servings of the recipe when none are given', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    await planned(pancakes.recipeId);
+    const [entry] = await plan.loadPlan(
+      anna.db.orm,
+      shopper.householdId,
+      '2030-05-06',
+      '2030-05-06',
+    );
+    expect(entry!.servings).toBe(2);
+  });
+
+  test('copies a week to the same weekdays', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    await planned(pancakes.recipeId, { date: '2030-05-08' });
+    await plan.copyWeek(anna.db, shopper, '2030-05-06', '2030-05-13');
+    const next = await plan.loadPlan(anna.db.orm, shopper.householdId, '2030-05-13', '2030-05-19');
+    expect(next.map((entry) => entry.date)).toEqual(['2030-05-15']);
+  });
+
+  test('puts a single recipe on the list and takes it off again', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    const versions = await anna.db.orm.select().from(tables.recipeVersions);
+    const version = versions.find((row) => row.id === pancakes.versionId)!;
+    const { recipeId } = pancakes;
+    const id = await shopping.addRecipeToList(anna.db, shopper, { recipeId, version, factor: 2 });
+    expect((await items())[0]!.sources[0]).toMatchObject({ planEntryId: id, quantity: 400 });
+    await shopping.removeRecipeFromList(anna.db, shopper, id);
+    expect(await items()).toEqual([]);
+  });
+
+  test('two devices that start a list offline end up with one', async () => {
+    const phone = await secondDevice(server, anna);
+    phone.online = false;
+    await shopping.addTyped(anna.db, shopper, null, '2 lemons');
+    await shopping.addTyped(phone.db, shopper, null, '1 l milk');
+    phone.online = true;
+    await anna.settle();
+    await phone.settle();
+    await anna.settle();
+    const lists = await anna.db.orm.select().from(tables.shoppingLists);
+    expect(lists).toHaveLength(1);
+    expect(await items()).toHaveLength(2);
+    expect(await items(phone)).toHaveLength(2);
+  });
+});
+
+describe('purchases', () => {
+  const buy = async (text: string, quantity: number, unit: Unit | null, toPantry = true) => {
+    const { id } = (await item(text))!;
+    await shopping.checkOff(anna.db, shopper, id, { quantity, unit }, toPantry);
+    return id;
+  };
+
+  test('go to the pantry and come back out when unchecked', async () => {
+    await shopping.addTyped(anna.db, shopper, null, '500 g flour');
+    const id = await buy('flour', 1, 'kg');
+    expect(await stored('flour')).toMatchObject({ quantity: 1, unit: 'kg', location: 'pantry' });
+    await shopping.changeBought(anna.db, shopper, id, { quantity: 2, unit: 'kg' });
+    expect(await stored('flour')).toMatchObject({ quantity: 2, unit: 'kg' });
+    await shopping.uncheck(anna.db, id);
+    expect(await stored('flour')).toBeUndefined();
+    expect(await item('flour')).toMatchObject({ checkedAt: null, boughtQuantity: null });
+  });
+
+  test('are added to what is there in its unit', async () => {
+    await pantry.addToPantry(anna.db, shopper, '1 kg flour', null);
+    await shopping.addTyped(anna.db, shopper, null, '500 g flour');
+    await buy('flour', 500, 'g');
+    expect(await stored('flour')).toMatchObject({ quantity: 1.5, unit: 'kg' });
+  });
+
+  test('stay out of the pantry when the household does not want that', async () => {
+    await shopping.addTyped(anna.db, shopper, null, '500 g flour');
+    await buy('flour', 500, 'g', false);
+    expect(await stored('flour')).toBeUndefined();
+  });
+});
+
+describe('pantry', () => {
+  test('takes used amounts out and removes what is used up', async () => {
+    const ids = await pantry.addToPantry(anna.db, shopper, '1 kg flour\n3 eggs\nsalt', null);
+    await pantry.deduct(anna.db, [
+      { id: ids[0]!, taken: 250 },
+      { id: ids[1]!, taken: 3 },
+      { id: ids[2]!, taken: 5 },
+    ]);
+    expect(await stored('flour')).toMatchObject({ quantity: 0.75, unit: 'kg' });
+    expect(await stored('eggs')).toBeUndefined();
+    expect(await stored('salt')).toMatchObject({ quantity: null });
+  });
+
+  test('a photo changes only the place it shows', async () => {
+    await pantry.addToPantry(anna.db, shopper, '6 eggs\n200 g butter\n1 l milk', 'fridge');
+    await pantry.addToPantry(anna.db, shopper, '1 kg flour', 'pantry');
+    const eggs = (await stored('eggs'))!;
+    const butter = (await stored('butter'))!;
+    await pantry.applyScan(
+      anna.db,
+      shopper,
+      'fridge',
+      [
+        { text: '2 eggs', existing: eggs, mode: 'replace' },
+        { text: '250 g butter', existing: butter, mode: 'add' },
+        { text: '1 cucumber', existing: null, mode: 'replace' },
+      ],
+      true,
+    );
+    expect(await stored('eggs')).toMatchObject({ quantity: 2 });
+    expect(await stored('butter')).toMatchObject({ quantity: 450 });
+    expect(await stored('cucumber')).toMatchObject({ quantity: 1, location: 'fridge' });
+    expect(await stored('milk')).toBeUndefined();
+    expect(await stored('flour')).toMatchObject({ quantity: 1, unit: 'kg' });
+  });
+
+  test('a photo without an amount keeps the known one', async () => {
+    await pantry.addToPantry(anna.db, shopper, '200 g butter\n1 l milk', 'fridge');
+    const butter = (await stored('butter'))!;
+    const lines = [{ text: 'butter', existing: butter, mode: 'replace' as const }];
+    await pantry.applyScan(anna.db, shopper, 'fridge', lines, false);
+    expect(await stored('butter')).toMatchObject({ quantity: 200, unit: 'g' });
+    expect(await stored('milk')).toBeDefined();
+  });
+});

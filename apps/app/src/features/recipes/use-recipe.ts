@@ -1,5 +1,5 @@
 import type { IngredientFlag, IngredientLine, RecipeVariant } from '@kirja/contracts';
-import { flagsOf, type ConversionHints } from '@kirja/core';
+import { flagsOf, type ConversionHints, type RecipeSummary } from '@kirja/core';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tables } from '@/data/tables';
@@ -8,7 +8,7 @@ import { useActiveHousehold } from '@/features/household/use-household';
 import { isWritable, useLibraries } from '@/features/library/use-libraries';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
-import { loadRecipe, type RecipeData } from './queries';
+import { loadRecipe, loadSummaries, type RecipeData } from './queries';
 import { baseIndex, FIRST_VARIANT, forkRecipe, type Author } from './store';
 
 /** Undefined while loading, null when the recipe is not on this device. */
@@ -93,4 +93,23 @@ export function useVariantName(data: RecipeData | null | undefined) {
     }
     return variant.name === FIRST_VARIANT ? t('recipe.original') : variant.name;
   };
+}
+
+/** Recipes that can be planned or cooked, also those of the collection. Undefined while loading. */
+export function useCookable(): RecipeSummary[] | undefined {
+  const languages = useSettings()?.recipeLanguages;
+  const libraries = useLibraries();
+  const all = useLive(['summaries', languages?.join()], (orm) =>
+    loadSummaries(orm, languages ?? []),
+  );
+  return useMemo(() => {
+    if (!all || !libraries || !languages) return undefined;
+    const kinds = new Map(libraries.map((library) => [library.id, library.kind]));
+    return all.filter(
+      (recipe) =>
+        recipe.archivedAt === null &&
+        kinds.has(recipe.libraryId) &&
+        recipe.languages.some((language) => languages.includes(language)),
+    );
+  }, [all, libraries, languages]);
 }

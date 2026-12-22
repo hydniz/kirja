@@ -35,3 +35,29 @@ export const formatRating = (rating: number): string =>
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(rating);
+
+const dayFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(i18next.language, { ...options, timeZone: 'UTC' });
+const atNoon = (date: string) => Date.parse(`${date}T12:00:00Z`);
+
+/** A day of the plan, YYYY-MM-DD, for example "Mo 21". */
+export function formatDay(date: string): string {
+  const weekday = dayFormat({ weekday: 'short' }).format(atNoon(date)).replace(/\.$/, '');
+  return `${weekday} ${Number(date.slice(8))}`;
+}
+
+/** For example "Montag, 21. Dez.". */
+export const formatDayLong = (date: string): string =>
+  dayFormat({ weekday: 'long', day: 'numeric', month: 'short' }).format(atNoon(date));
+
+/** For example "21. Dez.". */
+export const formatDateOnly = (date: string): string =>
+  dayFormat({ day: 'numeric', month: 'short' }).format(atNoon(date));
+
+/** For example "Dezember 2026". */
+export const formatMonth = (date: string): string =>
+  dayFormat({ month: 'long', year: 'numeric' }).format(atNoon(date));
+
+/** For example "Mo", from any date of that weekday. */
+export const formatWeekday = (date: string): string =>
+  dayFormat({ weekday: 'short' }).format(atNoon(date)).replace(/\.$/, '');

@@ -3,12 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
-import { AddPhotos } from '@/features/photos/PhotoRows';
-import { Photo } from '@/features/photos/Photo';
-import { useApp } from '@/features/session/AppProvider';
-import { platform } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import {
   BackButton,
   Button,
@@ -21,12 +17,11 @@ import {
   Text,
   type IconName,
 } from '@/ui';
-import { CropSheet } from './CropSheet';
+import { PageList } from './PageList';
+import { readErrorKey } from './errors';
 import { splitRecipeText } from './draft';
-import { useImports, useImportStore } from './ImportWatcher';
+import { useImports, useImportStore, useStartImport } from './ImportWatcher';
 import type { ImportKind, Page, PendingImport } from './store';
-
-const MAX_PAGES = 8;
 
 /** Reads a recipe from photos of a book page, a web page or pasted text. */
 export function ImportScreen({ initial }: { initial: ImportKind }) {
@@ -55,100 +50,13 @@ export function ImportScreen({ initial }: { initial: ImportKind }) {
   );
 }
 
-function useStart() {
-  const { i18n } = useTranslation();
-  const { sync } = useApp();
-  const store = useImportStore();
-  return (kind: ImportKind, fields: Partial<PendingImport>) => {
-    const item: PendingImport = {
-      id: platform.newId(),
-      kind,
-      createdAt: Date.now(),
-      language: i18n.language,
-      pages: [],
-      url: '',
-      text: '',
-      jobId: null,
-      state: 'waiting',
-      error: null,
-      result: null,
-      model: null,
-      ...fields,
-    };
-    store.add(item);
-    // Photos and their rows go to the server with the next sync.
-    if (kind === 'photo') void sync.run();
-    return item;
-  };
-}
-
 function PhotoForm() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const start = useStart();
+  const start = useStartImport();
   const [pages, setPages] = useState<Page[]>([]);
-  const [cropping, setCropping] = useState<string | null>(null);
-  const change = (mediaId: string, changes: Partial<Page>) =>
-    setPages((now) =>
-      now.map((page) => (page.mediaId === mediaId ? { ...page, ...changes } : page)),
-    );
-  const open = pages.find((page) => page.mediaId === cropping) ?? null;
   return (
     <View style={styles.form}>
-      {pages.map((page, index) => (
-        <View key={page.mediaId} style={[styles.page, { borderColor: colors.line }]}>
-          <View style={styles.thumb}>
-            <Photo
-              mediaId={page.mediaId}
-              size="320"
-              title=""
-              style={[
-                StyleSheet.absoluteFill,
-                { transform: [{ rotate: `${page.turns * 90}deg` }] },
-              ]}
-            />
-          </View>
-          <View style={styles.grow}>
-            <Text variant="bodyBold">{t('import.page', { number: index + 1 })}</Text>
-            {page.crop ? (
-              <Text variant="small" color="inkMuted">
-                {t('import.cropped')}
-              </Text>
-            ) : null}
-          </View>
-          <IconButton
-            kind="quiet"
-            icon="rotate"
-            label={t('import.turn', { number: index + 1 })}
-            onPress={() => change(page.mediaId, { turns: (page.turns + 1) % 4, crop: null })}
-          />
-          <IconButton
-            kind="quiet"
-            icon="crop"
-            label={t('import.cropPage', { number: index + 1 })}
-            onPress={() => setCropping(page.mediaId)}
-          />
-          <IconButton
-            kind="quiet"
-            icon="trash"
-            label={`${t('common.remove')} ${t('import.page', { number: index + 1 })}`}
-            onPress={() => setPages((now) => now.filter((other) => other !== page))}
-          />
-        </View>
-      ))}
-      {pages.length < MAX_PAGES ? (
-        <AddPhotos
-          recipeId={null}
-          onAdded={(ids) =>
-            setPages((now) =>
-              [...now, ...ids.map((mediaId) => ({ mediaId, turns: 0, crop: null }))].slice(
-                0,
-                MAX_PAGES,
-              ),
-            )
-          }
-        />
-      ) : null}
+      <PageList pages={pages} onChange={setPages} />
       <View style={styles.start}>
         <Button
           kind="primary"
@@ -160,19 +68,13 @@ function PhotoForm() {
           }}
         />
       </View>
-      <CropSheet
-        key={cropping ?? ''}
-        page={open}
-        onClose={() => setCropping(null)}
-        onChange={(crop) => open && change(open.mediaId, { crop })}
-      />
     </View>
   );
 }
 
 function UrlForm() {
   const { t } = useTranslation();
-  const start = useStart();
+  const start = useStartImport();
   const [url, setUrl] = useState('');
   const [wrong, setWrong] = useState(false);
   function submit() {
@@ -210,7 +112,7 @@ function UrlForm() {
 
 function TextForm({ ai }: { ai: boolean }) {
   const { t, i18n } = useTranslation();
-  const start = useStart();
+  const start = useStartImport();
   const [text, setText] = useState('');
   const enough = text.trim().length >= 20;
   return (
@@ -249,17 +151,12 @@ function TextForm({ ai }: { ai: boolean }) {
   );
 }
 
-const errorCodes = [
-  'ai_unavailable',
-  'ai_failed',
-  'ai_refused',
-  'ai_limit',
-  'page_unreachable',
-  'no_recipe_found',
-  'upload_failed',
-] as const;
-
-const kindIcons: Record<ImportKind, IconName> = { photo: 'camera', url: 'link', text: 'document' };
+const kindIcons: Record<ImportKind, IconName> = {
+  photo: 'camera',
+  url: 'link',
+  text: 'document',
+  leftovers: 'pantry',
+};
 
 function ImportList() {
   const { t } = useTranslation();
@@ -269,10 +166,8 @@ function ImportList() {
   if (items.length === 0) return null;
 
   function stateText(item: PendingImport) {
-    if (item.state === 'failed') {
-      const code = errorCodes.find((known) => known === item.error) ?? 'ai_failed';
-      return t(`import.errors.${code}`);
-    }
+    if (item.state === 'failed') return t(readErrorKey(item.error));
+    if (item.state === 'reading' && item.kind === 'leftovers') return t('ai.writing');
     if (item.state === 'waiting' && item.kind === 'photo') return t('import.uploading');
     return t(`import.states.${item.state}`);
   }
@@ -280,6 +175,7 @@ function ImportList() {
   function name(item: PendingImport) {
     if (item.result?.title) return item.result.title;
     if (item.kind === 'photo') return t('import.pages', { count: item.pages.length });
+    if (item.kind === 'leftovers') return t('import.kinds.leftovers');
     if (item.kind === 'url') {
       try {
         return new URL(item.url).hostname;
@@ -355,15 +251,6 @@ const styles = StyleSheet.create({
   form: { gap: space.md },
   grow: { flex: 1 },
   start: { flexDirection: 'row', justifyContent: 'flex-end' },
-  page: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    borderWidth: 1,
-    borderRadius: radius.sheet,
-    padding: space.sm,
-  },
-  thumb: { width: 64, height: 64, overflow: 'hidden', borderRadius: radius.control },
   item: {
     flexDirection: 'row',
     alignItems: 'center',

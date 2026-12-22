@@ -1,7 +1,15 @@
 import type { Deviation, StepTimer } from '@kirja/contracts';
-import { ingredientLines, translateTimerLabels, builtInCategories } from '@kirja/core';
+import {
+  addDays,
+  builtInCategories,
+  dayOf,
+  ingredientLines,
+  translateTimerLabels,
+} from '@kirja/core';
 import type { RecipeContent, TranslatedTexts } from '@kirja/core';
 import { tables } from '@/data/tables';
+import { addToPantry, changePantryItem, loadPantry } from '@/features/pantry/store';
+import { planDish } from '@/features/plan/store';
 import {
   emptyStep,
   toContent,
@@ -9,6 +17,7 @@ import {
   type IngredientRow,
 } from '@/features/recipes/editor/draft';
 import * as store from '@/features/recipes/store';
+import { addTyped } from '@/features/shopping/store';
 import type { Device } from '../../apps/app/test/device';
 import { buns, bunVariants, otherRecipes, type DemoRecipe, type DemoVariant } from './content';
 import { pictures } from './pictures';
@@ -297,6 +306,46 @@ export async function seedDemo(device: Device, language: Language): Promise<void
   await cooked(added.get('Kichererbsen-Curry mit Reis')!, 12, 5, '', ['liked', 'liked']);
   await cooked(added.get('Rote Linsensuppe')!, 33, 4, '');
   await cooked(added.get('Ofengemüse mit Feta')!, 18, 3, '', ['neutral', 'disliked']);
+
+  // The week ahead, most of it already on the shopping list, and what is at home.
+  const shopper = { userId: device.userId, householdId, language };
+  const today = dayOf(now);
+  await addToPantry(
+    db,
+    shopper,
+    say(
+      '500 g Spaghetti\n1 kg Mehl\n6 Eier\n200 g Feta\n250 g Butter\n3 Zitronen\nSalz\nOlivenöl',
+      '500 g spaghetti\n1 kg flour\n6 eggs\n200 g feta\n250 g butter\n3 lemons\nsalt\nolive oil',
+    ),
+    null,
+  );
+  await addToPantry(db, shopper, say('400 g Erbsen', '400 g peas'), 'freezer');
+  const feta = (await loadPantry(db.orm, householdId)).find(
+    (item) => item.text === 'Feta' || item.text === 'feta',
+  );
+  if (feta) await changePantryItem(db, shopper, feta.id, { expiresOn: addDays(today, 3) });
+  const dishes: [title: string, inDays: number, isListed: boolean][] = [
+    ['Zitronenpasta mit Erbsen', 0, true],
+    ['Kichererbsen-Curry mit Reis', 1, true],
+    ['Rote Linsensuppe', 3, true],
+    ['Ofengemüse mit Feta', 4, false],
+  ];
+  for (const [title, inDays, toList] of dishes) {
+    const recipe = added.get(title)!;
+    const { title: german } = await versionOf(recipe.versionId);
+    const english = otherRecipes.find((other) => other.title.de === title)!.title.en;
+    await planDish(db, shopper, {
+      date: addDays(today, inDays),
+      slot: 'dinner',
+      recipeId: recipe.recipeId,
+      variantId: recipe.variantId,
+      recipeTitle: say(german, english),
+      servings: 2,
+      tasterIds: tasterIds.slice(0, 1),
+      toList,
+    });
+  }
+  await addTyped(db, shopper, null, say('2 l Milch\nBackpapier', '2 l milk\nbaking paper'));
 
   // Photos and rows go out in turns.
   await device.settle();

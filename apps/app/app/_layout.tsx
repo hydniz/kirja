@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CatalogEnricher } from '@/features/ai/CatalogEnricher';
+import { ScanWatcher } from '@/features/pantry/scans';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
@@ -81,6 +82,7 @@ function Navigation() {
   return user !== null && setupDone ? (
     <TimerProvider>
       <ImportWatcher />
+      <ScanWatcher />
       <CatalogEnricher />
       {stack}
     </TimerProvider>

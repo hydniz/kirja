@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSwallowClick } from '@/lib/use-swallow-click';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Icon, Text, type IconName } from '@/ui';
@@ -8,6 +9,8 @@ import { Icon, Text, type IconName } from '@/ui';
 export interface SwipeAction {
   label: string;
   icon: IconName;
+  /** `strong` when left out. */
+  tone?: 'strong' | 'accent' | 'positive';
   onPress: () => void;
 }
 
@@ -35,28 +38,18 @@ function Swiping({ actions, children }: { actions: SwipeAction[]; children: Reac
   const { offset, swiped } = responder;
   const row = useRef<ComponentRef<typeof View>>(null);
 
-  useEffect(() => {
-    const node = row.current as unknown as HTMLElement | null;
-    if (Platform.OS !== 'web' || !node) return;
-    const swallow = (event: MouseEvent) => {
-      if (!swiped.value) return;
-      swiped.value = false;
-      event.stopPropagation();
-      event.preventDefault();
-    };
-    node.addEventListener('click', swallow, true);
-    return () => node.removeEventListener('click', swallow, true);
-  }, [swiped]);
+  useSwallowClick(row, swiped);
 
-  const tones = [
-    { backgroundColor: colors.ink, color: 'bg' as const },
-    { backgroundColor: colors.accent, color: 'accentInk' as const },
-  ];
+  const tones = {
+    strong: { backgroundColor: colors.ink, color: 'bg' },
+    accent: { backgroundColor: colors.accent, color: 'accentInk' },
+    positive: { backgroundColor: colors.positive, color: 'positiveInk' },
+  } as const;
   return (
     <View style={styles.frame}>
       <View style={[styles.actions, { width }]}>
-        {actions.map((action, index) => {
-          const { backgroundColor, color } = tones[index % tones.length]!;
+        {actions.map((action) => {
+          const { backgroundColor, color } = tones[action.tone ?? 'strong'];
           return (
             <Pressable
               key={action.label}

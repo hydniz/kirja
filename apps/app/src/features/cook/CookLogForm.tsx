@@ -7,6 +7,8 @@ import { StyleSheet, View } from 'react-native';
 import { eq } from 'drizzle-orm';
 import { tables } from '@/data/tables';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
+import { deduct } from '@/features/pantry/store';
+import { usePantryUse } from '@/features/pantry/use-pantry';
 import { Photo } from '@/features/photos/Photo';
 import { AddPhotos } from '@/features/photos/PhotoRows';
 import { ChangeList } from '@/features/recipes/ChangeList';
@@ -15,6 +17,7 @@ import { round, stepFor } from '@/features/recipes/servings';
 import { contentOf, createVariant, saveVersion, setBestVersion } from '@/features/recipes/store';
 import { useAuthor, useOwnCopy } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
+import { useAmountText } from '@/lib/amount';
 import { platform } from '@/lib/platform';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { space } from '@/theme/tokens';
@@ -26,6 +29,7 @@ import {
   Field,
   IconButton,
   Input,
+  ListRow,
   Screen,
   Section,
   Stepper,
@@ -51,6 +55,7 @@ interface CookLogFormProps {
 export function CookLogForm({ data, view, draft }: CookLogFormProps) {
   const { t, i18n } = useTranslation();
   const { db } = useApp();
+  const amountText = useAmountText();
   const author = useAuthor();
   const ownCopy = useOwnCopy();
   const household = useActiveHousehold();
@@ -91,6 +96,9 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
   const bestRating = averageRating(data, variant.bestVersionId ?? version.id);
   const [markBest, setMarkBest] = useState(true);
   const betterThanBest = overall !== null && (bestRating === null || overall > bestRating);
+
+  const uses = usePantryUse(after, servings / version.servings);
+  const [deducting, setDeducting] = useState(true);
 
   async function save() {
     setBusy(true);
@@ -164,6 +172,12 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
           .from(tables.recipeVariants)
           .where(eq(tables.recipeVariants.id, variantId));
         if (row) await setBestVersion(db, row, resultingVersionId);
+      }
+      if (deducting) {
+        await deduct(
+          db,
+          uses.map((use) => ({ id: use.item.id, taken: use.taken })),
+        );
       }
       clearDraft(recipe.id);
       leave(() => router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } }));
@@ -324,6 +338,21 @@ export function CookLogForm({ data, view, draft }: CookLogFormProps) {
               />
             </View>
           </Section>
+        ) : null}
+
+        {uses.length > 0 ? (
+          <View>
+            <Switch label={t('pantry.deduct')} value={deducting} onChange={setDeducting} />
+            {deducting
+              ? uses.map((use) => (
+                  <ListRow
+                    key={use.item.id}
+                    label={use.item.text}
+                    value={amountText({ quantity: use.taken, unit: use.unit }, use.product)}
+                  />
+                ))
+              : null}
+          </View>
         ) : null}
 
         <Section title={t('cook.differences')}>

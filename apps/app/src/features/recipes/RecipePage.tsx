@@ -11,7 +11,7 @@ import {
   type DietWarning,
 } from '@kirja/core';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,7 +23,11 @@ import { isWritable, useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
-import { formatDate } from '@/lib/format';
+import { PlanDishSheet } from '@/features/plan/PlanDishSheet';
+import { removeEntry } from '@/features/plan/store';
+import { useShopper } from '@/features/plan/use-plan';
+import { addRecipeToList, removeRecipeFromList } from '@/features/shopping/store';
+import { formatDate, formatDayLong } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
@@ -37,7 +41,9 @@ import {
   Stepper,
   Tag,
   Text,
+  UndoBar,
   useSplitLayout,
+  type Undo,
 } from '@/ui';
 import { Gallery } from './Gallery';
 import { amountOf, IngredientList } from './IngredientList';
@@ -68,6 +74,10 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   const { variant, version, content, missing } = view;
   const [menu, setMenu] = useState(false);
   const [choosingPan, setChoosingPan] = useState(false);
+  const [planning, setPlanning] = useState(false);
+  const shopper = useShopper();
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const clearUndo = useCallback(() => setUndo(null), []);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [scale, setScale] = useState<{ factor: number; pan: Pan | null }>({ factor: 1, pan: null });
 
@@ -87,185 +97,226 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
     });
   const servings = version.servings * scale.factor;
 
+  async function toShopping() {
+    if (!shopper) return;
+    const id = await addRecipeToList(db, shopper, {
+      recipeId: recipe.id,
+      version,
+      factor: scale.factor,
+    });
+    setUndo({
+      message: t('recipe.onShopping'),
+      undo: () => void removeRecipeFromList(db, shopper, id),
+    });
+  }
+
   const buttons = (
     <>
       {split ? <View style={styles.grow} /> : <BackButton />}
       {split ? null : <View style={styles.grow} />}
+      <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
       <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
       <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
     </>
   );
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
-      {pictures.length > 0 ? (
-        <View>
-          <Gallery key={recipe.id} photos={pictures} title={content.title} />
-          <View style={[styles.floating, { top: insets.top + space.md }]}>{buttons}</View>
-        </View>
-      ) : (
-        <View style={[styles.bar, { paddingTop: insets.top + space.md }]}>{buttons}</View>
-      )}
-      <View style={styles.page}>
-        <View style={styles.head}>
-          <View style={styles.titleRow}>
-            <Text variant="display" style={styles.grow}>
-              {content.title}
-            </Text>
-            {data.versions.length > 1 ? (
-              <VersionButton
-                number={version.number}
-                isBest={view.isBest}
+    <View style={styles.grow}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+        {pictures.length > 0 ? (
+          <View>
+            <Gallery key={recipe.id} photos={pictures} title={content.title} />
+            <View style={[styles.floating, { top: insets.top + space.md }]}>{buttons}</View>
+          </View>
+        ) : (
+          <View style={[styles.bar, { paddingTop: insets.top + space.md }]}>{buttons}</View>
+        )}
+        <View style={styles.page}>
+          <View style={styles.head}>
+            <View style={styles.titleRow}>
+              <Text variant="display" style={styles.grow}>
+                {content.title}
+              </Text>
+              {data.versions.length > 1 ? (
+                <VersionButton
+                  number={version.number}
+                  isBest={view.isBest}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/recipe/[id]/versions',
+                      params: { id: recipe.id, variant: variant.id },
+                    })
+                  }
+                />
+              ) : null}
+            </View>
+            <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
+            {content.description ? <Text>{content.description}</Text> : null}
+            <CookActions data={data} view={view} />
+            <RecipeTaskNotices recipeId={recipe.id} />
+          </View>
+
+          {missing > 0 && !readOnly ? (
+            <Notice text={t('recipe.incomplete')}>
+              <Button
+                label={t('recipe.translate')}
                 onPress={() =>
                   router.push({
-                    pathname: '/recipe/[id]/versions',
-                    params: { id: recipe.id, variant: variant.id },
+                    pathname: '/recipe/[id]/translate',
+                    params: { id: recipe.id, version: version.id, language: content.language },
                   })
                 }
               />
-            ) : null}
-          </View>
-          <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
-          {content.description ? <Text>{content.description}</Text> : null}
-          <CookActions data={data} view={view} />
-          <RecipeTaskNotices recipeId={recipe.id} />
-        </View>
-
-        {missing > 0 && !readOnly ? (
-          <Notice text={t('recipe.incomplete')}>
-            <Button
-              label={t('recipe.translate')}
-              onPress={() =>
-                router.push({
-                  pathname: '/recipe/[id]/translate',
-                  params: { id: recipe.id, version: version.id, language: content.language },
-                })
-              }
-            />
-          </Notice>
-        ) : null}
-        {view.isBest ? null : (
-          <Notice text={t('recipe.version', { number: version.number })}>
-            <Button
-              label={t('recipe.showBest')}
-              onPress={() => onSelect({ variant: variant.id })}
-            />
-            {readOnly ? null : (
+            </Notice>
+          ) : null}
+          {view.isBest ? null : (
+            <Notice text={t('recipe.version', { number: version.number })}>
               <Button
-                label={t('recipe.makeBest')}
-                onPress={() =>
-                  void setBestVersion(db, variant, version.id).then(() =>
-                    onSelect({ variant: variant.id }),
-                  )
-                }
+                label={t('recipe.showBest')}
+                onPress={() => onSelect({ variant: variant.id })}
               />
-            )}
-          </Notice>
-        )}
-
-        {variants.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            role="radiogroup"
-            aria-label={t('recipe.variants')}
-            style={styles.variants}
-            contentContainerStyle={styles.variantRow}
-          >
-            {variants.map((item) => (
-              <Chip
-                key={item.id}
-                single
-                label={nameOf(item, content.language)}
-                selected={item.id === variant.id}
-                onPress={() => onSelect({ variant: item.id })}
-              />
-            ))}
-          </ScrollView>
-        ) : null}
-        {variant.description ? <Text color="inkMuted">{variant.description}</Text> : null}
-        <DietWarnings warnings={warnings} />
-
-        <View style={styles.columns}>
-          <View style={styles.ingredients}>
-            <View style={styles.sectionHead}>
-              <Text variant="heading" style={styles.grow}>
-                {t('recipe.ingredients')}
-              </Text>
-              {version.pan ? (
+              {readOnly ? null : (
                 <Button
-                  label={formatPan(scale.pan ?? version.pan, i18n.language)}
-                  onPress={() => setChoosingPan(true)}
+                  label={t('recipe.makeBest')}
+                  onPress={() =>
+                    void setBestVersion(db, variant, version.id).then(() =>
+                      onSelect({ variant: variant.id }),
+                    )
+                  }
                 />
-              ) : null}
-              <Stepper
-                value={servings}
-                min={stepFor(servings, -1)}
-                max={999}
-                step={stepFor(servings, 1)}
-                onChange={(value) => setScale({ factor: value / version.servings, pan: null })}
-                text={
-                  content.yieldText
-                    ? `${formatNumber(round(servings), i18n.language, true)} ${content.yieldText}`
-                    : t('recipe.servings', {
-                        count: Math.ceil(servings),
-                        amount: formatNumber(round(servings), i18n.language, true),
-                      })
-                }
-                decreaseLabel={t('recipe.decrease')}
-                increaseLabel={t('recipe.increase')}
+              )}
+            </Notice>
+          )}
+
+          {variants.length > 1 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              role="radiogroup"
+              aria-label={t('recipe.variants')}
+              style={styles.variants}
+              contentContainerStyle={styles.variantRow}
+            >
+              {variants.map((item) => (
+                <Chip
+                  key={item.id}
+                  single
+                  label={nameOf(item, content.language)}
+                  selected={item.id === variant.id}
+                  onPress={() => onSelect({ variant: item.id })}
+                />
+              ))}
+            </ScrollView>
+          ) : null}
+          {variant.description ? <Text color="inkMuted">{variant.description}</Text> : null}
+          <DietWarnings warnings={warnings} />
+
+          <View style={styles.columns}>
+            <View style={styles.ingredients}>
+              <View style={styles.sectionHead}>
+                <Text variant="heading" style={styles.grow}>
+                  {t('recipe.ingredients')}
+                </Text>
+                {version.pan ? (
+                  <Button
+                    label={formatPan(scale.pan ?? version.pan, i18n.language)}
+                    onPress={() => setChoosingPan(true)}
+                  />
+                ) : null}
+                <Stepper
+                  value={servings}
+                  min={stepFor(servings, -1)}
+                  max={999}
+                  step={stepFor(servings, 1)}
+                  onChange={(value) => setScale({ factor: value / version.servings, pan: null })}
+                  text={
+                    content.yieldText
+                      ? `${formatNumber(round(servings), i18n.language, true)} ${content.yieldText}`
+                      : t('recipe.servings', {
+                          count: Math.ceil(servings),
+                          amount: formatNumber(round(servings), i18n.language, true),
+                        })
+                  }
+                  decreaseLabel={t('recipe.decrease')}
+                  increaseLabel={t('recipe.increase')}
+                />
+                <IconButton
+                  icon="shopping"
+                  label={t('recipe.toShopping')}
+                  disabled={!shopper}
+                  onPress={() => void toShopping()}
+                />
+              </View>
+              <IngredientList
+                groups={content.ingredientGroups}
+                checked={checked}
+                onToggle={(id) => {
+                  const next = new Set(checked);
+                  if (!next.delete(id)) next.add(id);
+                  setChecked(next);
+                }}
+                {...options}
               />
             </View>
-            <IngredientList
-              groups={content.ingredientGroups}
-              checked={checked}
-              onToggle={(id) => {
-                const next = new Set(checked);
-                if (!next.delete(id)) next.add(id);
-                setChecked(next);
-              }}
-              {...options}
-            />
-          </View>
-          <View style={styles.steps}>
-            <View style={styles.sectionHead}>
-              <Text variant="heading">{t('recipe.steps')}</Text>
+            <View style={styles.steps}>
+              <View style={styles.sectionHead}>
+                <Text variant="heading">{t('recipe.steps')}</Text>
+              </View>
+              <StepList
+                steps={content.steps}
+                lines={lines}
+                title={content.title}
+                system={system}
+                ovenMode={settings?.ovenMode ?? 'top_bottom'}
+                amountFor={(line: IngredientLine) => amountOf(line, options).text}
+              />
             </View>
-            <StepList
-              steps={content.steps}
-              lines={lines}
-              title={content.title}
-              system={system}
-              ovenMode={settings?.ovenMode ?? 'top_bottom'}
-              amountFor={(line: IngredientLine) => amountOf(line, options).text}
-            />
           </View>
-        </View>
 
-        {content.notes ? (
-          <Section title={t('recipe.notes')}>
-            <Text selectable>{content.notes}</Text>
-          </Section>
+          {content.notes ? (
+            <Section title={t('recipe.notes')}>
+              <Text selectable>{content.notes}</Text>
+            </Section>
+          ) : null}
+          <NutritionPanel version={version} writable={isWritable(library)} />
+          <Source
+            version={version}
+            scans={photos.filter((photo) => photo.role === 'source_scan')}
+          />
+        </View>
+        {version.pan ? (
+          <PanSheet
+            open={choosingPan}
+            onClose={() => setChoosingPan(false)}
+            pan={scale.pan ?? version.pan}
+            clearLabel={t('pan.reset')}
+            onChange={(pan) => setScale({ factor: pan ? panFactor(version.pan!, pan) : 1, pan })}
+          />
         ) : null}
-        <NutritionPanel version={version} writable={isWritable(library)} />
-        <Source version={version} scans={photos.filter((photo) => photo.role === 'source_scan')} />
-      </View>
-      {version.pan ? (
-        <PanSheet
-          open={choosingPan}
-          onClose={() => setChoosingPan(false)}
-          pan={scale.pan ?? version.pan}
-          clearLabel={t('pan.reset')}
-          onChange={(pan) => setScale({ factor: pan ? panFactor(version.pan!, pan) : 1, pan })}
+        <RecipeMenu
+          open={menu}
+          onClose={() => setMenu(false)}
+          data={data}
+          view={view}
+          onSelect={onSelect}
         />
-      ) : null}
-      <RecipeMenu
-        open={menu}
-        onClose={() => setMenu(false)}
-        data={data}
-        view={view}
-        onSelect={onSelect}
-      />
-    </ScrollView>
+        <PlanDishSheet
+          dish={
+            planning
+              ? { recipeId: recipe.id, title: content.title, variantId: variant.id, servings }
+              : null
+          }
+          onClose={() => setPlanning(false)}
+          onPlanned={(entryId, date) => {
+            setPlanning(false);
+            setUndo({
+              message: t('plan.planned', { title: content.title, day: formatDayLong(date) }),
+              undo: () => shopper && void removeEntry(db, shopper, entryId),
+            });
+          }}
+        />
+      </ScrollView>
+      <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
+    </View>
   );
 }
 

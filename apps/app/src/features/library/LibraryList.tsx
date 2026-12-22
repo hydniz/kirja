@@ -7,8 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { NewRecipeSheet } from '@/features/imports/NewRecipeSheet';
 import { Photo } from '@/features/photos/Photo';
+import { dishOf, PlanDishSheet, type DishToPlan } from '@/features/plan/PlanDishSheet';
+import { removeEntry } from '@/features/plan/store';
+import { useShopper } from '@/features/plan/use-plan';
 import { archiveRecipes, copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { formatDayLong } from '@/lib/format';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -40,11 +44,13 @@ export function LibraryList() {
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
   const { db } = useApp();
+  const shopper = useShopper();
   const { recipes, library, libraries, inLibrary, selection, setSelection, isArchive } =
     useLibrary();
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
   const [moving, setMoving] = useState<RecipeSummary | null>(null);
+  const [planning, setPlanning] = useState<DishToPlan | null>(null);
   // Everything in the collection arrived at once, "new" would mark all of it.
   const shared = new Set(libraries.filter((item) => !isWritable(item)).map((item) => item.id));
 
@@ -60,9 +66,22 @@ export function LibraryList() {
     if (isArchive) {
       return [{ label: t('recipes.restore'), icon: 'back', onPress: () => archive(recipe, false) }];
     }
+    const plan: SwipeAction = {
+      label: t('plan.add'),
+      icon: 'plan',
+      tone: 'positive',
+      onPress: () => setPlanning(dishOf(recipe)),
+    };
+    if (shared.has(recipe.libraryId)) return [plan];
     return [
+      plan,
       { label: t('common.move'), icon: 'forward', onPress: () => setMoving(recipe) },
-      { label: t('recipes.archive'), icon: 'archive', onPress: () => archive(recipe, true) },
+      {
+        label: t('recipes.archive'),
+        icon: 'archive',
+        tone: 'accent',
+        onPress: () => archive(recipe, true),
+      },
     ];
   }
 
@@ -77,7 +96,7 @@ export function LibraryList() {
         data={recipes}
         keyExtractor={(recipe) => recipe.id}
         renderItem={({ item }) => (
-          <SwipeRow actions={selection || shared.has(item.libraryId) ? [] : actionsOf(item)}>
+          <SwipeRow actions={selection ? [] : actionsOf(item)}>
             <RecipeRow
               recipe={item}
               canBeNew={!isArchive && !shared.has(item.libraryId)}
@@ -117,6 +136,17 @@ export function LibraryList() {
         onPick={(target) => {
           if (moving) void moveRecipes(db, [moving.id], target.id);
           setMoving(null);
+        }}
+      />
+      <PlanDishSheet
+        dish={planning}
+        onClose={() => setPlanning(null)}
+        onPlanned={(entryId, date) => {
+          setUndo({
+            message: t('plan.planned', { title: planning?.title, day: formatDayLong(date) }),
+            undo: () => shopper && void removeEntry(db, shopper, entryId),
+          });
+          setPlanning(null);
         }}
       />
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />

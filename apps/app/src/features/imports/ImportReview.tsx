@@ -19,8 +19,18 @@ import { fromImport, uncertainOf } from './draft';
 import { useImportStore } from './ImportWatcher';
 import type { PendingImport } from './store';
 
-const origins = { photo: 'imported_photo', url: 'imported_url', text: 'imported_text' } as const;
-const tasks = { photo: 'import_photo', url: 'import_url', text: 'import_text' } as const;
+const origins = {
+  photo: 'imported_photo',
+  url: 'imported_url',
+  text: 'imported_text',
+  leftovers: 'ai',
+} as const;
+const tasks = {
+  photo: 'import_photo',
+  url: 'import_url',
+  text: 'import_text',
+  leftovers: 'leftover_recipe',
+} as const;
 
 /** The draft of an import in the editor, next to what it was read from. */
 export function ImportReview({ id }: { id: string }) {
@@ -89,7 +99,7 @@ function Review({
           photoIds,
           origin: origins[item.kind],
           source: {
-            kind: item.kind,
+            kind: item.kind === 'leftovers' ? 'ai_leftovers' : item.kind,
             url,
             mediaIds: item.pages.map((page) => page.mediaId),
             attribution: sourceName,

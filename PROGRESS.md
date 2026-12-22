@@ -70,7 +70,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The cook log warns before leaving without saving. A timer of a recipe leads back to its step in cook mode. A step timer runs once: tapping it again shows the running one, and its button shows the time left
 - The timer card fits the sidebar: the name gets two lines, pause and restart are symbols
 
-**M4 AI (in progress)**
+**M4 AI (tests written, not run yet)**
 
 - Server: providers for Anthropic (official SDK, answers bound to a JSON schema, fallback model when a request is declined by mistake), OpenAI and openai-compatible servers such as Ollama; every answer checked, one retry with the error
 - Queue of AI tasks in Postgres, daily limit per user, at most three open tasks, reuse of answers that depend only on the input
@@ -80,11 +80,22 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Imports open in the editor as a draft with the photos or the page next to it (above it on phones), uncertain fields marked "Check", proposed categories offered; without AI, links with recipe data and pasted text still work
 - Variants: presets, "lower fat", "kid friendly", taster chips, excluded ingredients and a wish; suggestions from cook logs. Both are reviewed change by change (old struck through, new, reason) and saved as a variant or version with the "AI" chip
 - Nutrition per serving estimated as a draft and kept on request; translation fills only missing texts; the editor finds the flow of steps; cook mode suggests replacements; new catalog entries are described in the background without overwriting
-- Settings show whether the server offers AI and how much of the daily limit is used. The leftover recipe gets its button with the leftovers in M5
+- Settings show whether the server offers AI and how much of the daily limit is used.
+
+**M5 Plan, shopping, pantry (tests written, not run yet)**
+
+- Core: products and amounts across units, combining recipes into a list, pantry reserved by the plan, difference after a changed plan, leftovers and ranking of recipes
+- Week plan with meals, servings, tasters and warnings about diets and dislikes; drag between days, copy a week, repeat a dish; month view; planning from the recipe page and with a swipe in the library
+- Shopping list by aisle and store, swipe right checks off and left removes, undo, amounts really bought, own lists, purchases go to the pantry, refresh every few seconds while open. A recipe can go on the list without a day
+- Pantry by place with amounts, best before and opened dates, hints for what to use up, "What to cook" ranked by what is at home, deduction after cooking in the cook log
+- Pantry from photos: AI reads photos of the fridge, freezer or cupboard, a person checks the list, chooses to add or replace, per item too, and only then it is written
+- Leftovers for the weekend: what the plan leaves over, five fitting recipes with what is missing, or a new recipe drafted by AI
+- Total time in the editor follows its parts; recipes follow a change of the app language
+- `pnpm seed:demo` has a week plan, a list and a pantry
 
 ## Next
 
-M4, then the full test round. Planning from a swipe comes with M5. Later wishes: swipe in the shopping list (M5), setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+M6. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 
