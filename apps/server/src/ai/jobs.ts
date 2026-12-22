@@ -1,4 +1,3 @@
-import { setInterval, setTimeout } from 'node:timers';
 import {
   aiInputSchemas,
   aiResultSchemas,
@@ -14,6 +13,7 @@ import type { Config } from '../config';
 import type { Db } from '../db/database';
 import { aiJobs, mediaFiles } from '../db/schema';
 import { ApiError } from '../errors';
+import { every } from '../every';
 import { newId, sha256 } from '../ids';
 import { logEvent } from '../log';
 import type { MediaStorage } from '../media/storage';
@@ -56,23 +56,15 @@ export interface AiJobDeps {
 /** Queue and workers for AI tasks. Started jobs run in the background, clients poll the row. */
 export class AiJobs {
   private running = 0;
-  private readonly timers: NodeJS.Timeout[];
 
   constructor(private readonly deps: AiJobDeps) {
-    this.timers = [
-      setInterval(() => this.kick(), 5000),
-      setInterval(() => void this.cleanUp(), 60 * 60 * 1000),
-    ];
-    for (const timer of this.timers) timer.unref();
+    every(5000, () => this.kick());
+    every(60 * 60 * 1000, () => void this.cleanUp());
     void this.cleanUp();
   }
 
   get enabled() {
     return this.deps.provider !== null;
-  }
-
-  stop() {
-    for (const timer of this.timers) clearInterval(timer);
   }
 
   async start(userId: string, task: AiTask, rawInput: unknown): Promise<AiJob> {

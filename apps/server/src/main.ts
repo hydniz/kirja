@@ -10,6 +10,7 @@ import { ConfigError, loadConfig } from './config';
 import type { Db } from './db/database';
 import { importCollections } from './collection/import';
 import { prepareDatabase } from './db/setup';
+import { every } from './every';
 import { logEvent } from './log';
 import { DiskStorage } from './media/storage';
 
@@ -32,7 +33,7 @@ async function start() {
   const cleanUp = () =>
     sessions.removeExpired(db).catch(() => logEvent('cleanup_failed', { task: 'sessions' }));
   void cleanUp();
-  setInterval(cleanUp, DAY).unref();
+  every(DAY, cleanUp);
 
   const storage = new DiskStorage(config.MEDIA_ROOT);
   if (config.COLLECTIONS_ENABLED) {

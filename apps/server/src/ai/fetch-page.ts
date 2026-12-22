@@ -2,7 +2,6 @@ import { lookup } from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import { BlockList, isIP, type LookupFunction } from 'node:net';
-import { setTimeout } from 'node:timers';
 import { AiError } from './provider';
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -94,7 +93,9 @@ function get(url: URL): Promise<{ location: string | null; body: string }> {
       url,
       {
         lookup: safeLookup,
+        // Without an answer for a while, and for the whole page.
         timeout: TIMEOUT_MS,
+        signal: AbortSignal.timeout(TIMEOUT_MS * 2),
         headers: {
           'User-Agent': 'Kirja recipe import',
           Accept: 'text/html,application/xhtml+xml',
@@ -129,6 +130,5 @@ function get(url: URL): Promise<{ location: string | null; body: string }> {
     );
     request.on('timeout', () => request.destroy());
     request.on('error', fail);
-    setTimeout(() => request.destroy(), TIMEOUT_MS * 2).unref();
   });
 }
