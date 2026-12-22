@@ -3,6 +3,7 @@ import {
   CLIENT_HEADER,
   type Endpoint,
   type ErrorCode,
+  type ImportResult,
   type MediaVariant,
   type Tokens,
   type UploadResponse,
@@ -47,6 +48,10 @@ export interface ApiClientOptions {
 
 const TIMEOUT_MS = 20_000;
 const UPLOAD_TIMEOUT_MS = 180_000;
+const IMPORT_TIMEOUT_MS = 60 * 60_000;
+export const EXPORT_PATH = '/api/export';
+export const importPath = (householdId: string) =>
+  `/api/import?household=${encodeURIComponent(householdId)}`;
 const sessionErrors: readonly string[] = ['unauthorized', 'session_expired'];
 
 export class ApiClient {
@@ -90,6 +95,31 @@ export class ApiClient {
     const request = () =>
       this.send('/api/media', { method: 'POST', body: form, timeoutMs: UPLOAD_TIMEOUT_MS });
     return (await this.withSession(request)) as UploadResponse;
+  }
+
+  /** Adds what an export holds. Large files take their time, so this waits up to an hour. */
+  async importFile(file: Blob, householdId: string): Promise<ImportResult> {
+    const request = () =>
+      this.send(importPath(householdId), {
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': 'application/zip' },
+        timeoutMs: IMPORT_TIMEOUT_MS,
+      });
+    return (await this.withSession(request)) as ImportResult;
+  }
+
+  /** Address and headers for a large file that the system sends or loads by itself. */
+  async transferSource(path: string): Promise<{ url: string; headers: Record<string, string> }> {
+    // Such a request cannot renew the session half way, so it starts with a fresh one.
+    await this.withSession(() => this.send(api.sessions.path, { method: api.sessions.method }));
+    return {
+      url: this.baseUrl + path,
+      headers: {
+        [CLIENT_HEADER]: this.options.tokens ? 'native' : 'web',
+        ...(this.current ? { Authorization: `Bearer ${this.current.accessToken}` } : {}),
+      },
+    };
   }
 
   /** Where a photo can be loaded from. Browsers send their cookies along, apps need a header. */

@@ -47,6 +47,8 @@ async function start() {
   const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
     logEvent('started', { port });
   });
+  // Reading an import with many photos can take longer than the five minutes Node allows.
+  if ('requestTimeout' in server) server.requestTimeout = 60 * 60 * 1000;
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
       server.close(() => void pool.end().then(() => process.exit(0)));

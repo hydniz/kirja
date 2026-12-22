@@ -20,6 +20,7 @@ import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
 import { syncRoutes } from './routes/sync';
+import { transferRoutes } from './routes/transfer';
 import { securityHeaders } from './security-headers';
 import { ChangeNotifier } from './sync/notifier';
 import { serveWeb } from './web';
@@ -88,8 +89,9 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
     };
   });
 
-  // Before the limit for JSON, photos are larger.
+  // Before the limit for JSON, photos and exports are larger.
   mediaRoutes(app, deps);
+  transferRoutes(app, deps);
   app.use(
     '/api/*',
     bodyLimit({

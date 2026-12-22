@@ -53,6 +53,12 @@ To restore the database into an empty installation:
 docker compose exec -T postgres pg_restore -U kirja -d kirja --clean --if-exists < kirja.dump
 ```
 
+## Moving one person's data
+
+In the settings everyone can export what they see: recipes, plans, lists, pantry, logs and photos, as one zip file. Importing it on another server, or on the same one, adds what is missing and changes nothing that exists. The file is no replacement for a backup, accounts and memberships are not in it.
+
+Imports can be large. `MAX_IMPORT_MB` limits them (2048 by default), and the proxy has to let them through as well, see `docker/examples/nginx.conf`.
+
 ## Upgrades
 
 Back up first, then get the new version and run `docker compose up -d --build`.

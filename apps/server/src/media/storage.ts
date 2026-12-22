@@ -1,10 +1,11 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Where photo files live. Keys are random and never come from a user. */
 export interface MediaStorage {
   put(key: string, name: string, data: Uint8Array): Promise<void>;
   get(key: string, name: string): Promise<Uint8Array | null>;
+  has(key: string, name: string): Promise<boolean>;
   remove(key: string): Promise<void>;
 }
 
@@ -24,6 +25,13 @@ export class DiskStorage implements MediaStorage {
       if (error.code === 'ENOENT') return null;
       throw error;
     });
+  }
+
+  async has(key: string, name: string): Promise<boolean> {
+    return access(this.file(key, name)).then(
+      () => true,
+      () => false,
+    );
   }
 
   async remove(key: string): Promise<void> {

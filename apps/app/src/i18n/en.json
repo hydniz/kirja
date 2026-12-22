@@ -938,5 +938,18 @@
     "cookedBy": "Cooked by {{name}}",
     "removeTitle": "Delete entry",
     "removeText": "With its ratings and notes."
+  },
+  "data": {
+    "title": "Data",
+    "export": "Export",
+    "import": "Import",
+    "importText": "Adds what is missing. Shared things go to {{name}}. What is there stays as it is.",
+    "running": "Importing",
+    "done_one": "{{count}} recipe and {{photos}} photos imported.",
+    "done_other": "{{count}} recipes and {{photos}} photos imported.",
+    "nothingNew": "No new recipes in the file.",
+    "failed_one": "{{count}} entry could not be imported.",
+    "failed_other": "{{count}} entries could not be imported.",
+    "wrongFile": "This is not an export of Kirja."
   }
 }

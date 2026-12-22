@@ -15,6 +15,7 @@ import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
 import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
 import { useChangeSettings, useSettings } from '@/features/settings/use-settings';
+import { DataSection } from '@/features/transfer/DataSection';
 import { languageChoices, setLanguage, storedLanguage } from '@/i18n';
 import { formatMoment } from '@/lib/format';
 import { isWeb } from '@/lib/platform';
@@ -112,6 +113,7 @@ export default function SettingsScreen() {
       <RecipeLanguages />
       <AiSection />
       <SyncSection />
+      <DataSection />
       {isWeb ? null : <ServerSection />}
     </Screen>
   );

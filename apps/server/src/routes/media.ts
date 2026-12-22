@@ -1,14 +1,12 @@
-import { randomBytes } from 'node:crypto';
 import { mediaVariantSchema, type UploadResponse } from '@kirja/contracts';
-import { and, eq, isNull } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { media, mediaFiles } from '../db/schema';
+import { mediaFiles } from '../db/schema';
 import { ApiError, errorJson } from '../errors';
 import { identify, requireSameOrigin } from '../http';
-import { processImage } from '../media/images';
+import { storePhoto } from '../media/store-photo';
 import { canSee, loadAccess } from '../policy';
-import { updateRow } from '../sync/store';
 import type { RouteDeps } from './deps';
 
 const MAX_FILES = 20;
@@ -42,7 +40,7 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
       for (const [id, file] of files) {
         try {
           if (file.size > maxFile) throw new ApiError('payload_too_large', 'Photo is too large');
-          await store(userId, id, new Uint8Array(await file.arrayBuffer()));
+          await storePhoto(deps, userId, id, new Uint8Array(await file.arrayBuffer()));
           results.push({ id, ok: true, code: null });
         } catch (error) {
           if (!(error instanceof ApiError)) throw error;
@@ -53,32 +51,6 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
       return c.json({ results } satisfies UploadResponse);
     },
   );
-
-  async function store(userId: string, mediaId: string, data: Uint8Array): Promise<void> {
-    const [row] = await db
-      .select({ uploadedAt: media.uploadedAt })
-      .from(media)
-      .where(and(eq(media.id, mediaId), eq(media.ownerUserId, userId), isNull(media.deletedAt)));
-    // The row comes first through sync, it says who may see the photo.
-    if (!row) throw new ApiError('not_found', 'Unknown photo');
-    // The answer to an earlier upload got lost. The photo is here already.
-    if (row.uploadedAt !== null) return;
-
-    const { files, ...details } = await processImage(data);
-    const fileKey = randomBytes(16).toString('hex');
-    await Promise.all(files.map((file) => storage.put(fileKey, file.name, file.data)));
-    const stored = await db.transaction(async (tx) => {
-      const inserted = await tx
-        .insert(mediaFiles)
-        .values({ mediaId, fileKey })
-        .onConflictDoNothing()
-        .returning();
-      if (inserted.length === 0) return false;
-      await updateRow(tx, 'media', mediaId, { ...details, uploadedAt: Date.now() });
-      return true;
-    });
-    if (!stored) await storage.remove(fileKey);
-  }
 
   app.get('/api/media/:id/:variant', async (c) => {
     const { userId } = await identify(c, db, sessions);
