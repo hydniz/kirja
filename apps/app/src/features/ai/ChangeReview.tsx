@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { RecipeData } from '@/features/recipes/queries';
+import { viewRecipe, type RecipeData } from '@/features/recipes/queries';
 import { createVariant, saveVersion } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
@@ -30,7 +30,10 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
   const { db, sync } = useApp();
   const author = useAuthor();
   const store = useRecipeTaskStore();
-  const base = data.versions.find((version) => version.id === task.versionId) ?? null;
+  // In a translation the result becomes a version written in that language. Its old original turns
+  // into a translation where the changed lines are missing, instead of quietly being out of date.
+  const base =
+    viewRecipe(data, { versionId: task.versionId, language: task.language }, [])?.content ?? null;
   const [accepted, setAccepted] = useState(() => changes.map(() => true));
   const [name, setName] = useState(proposed);
   const [saving, setSaving] = useState(false);
@@ -72,7 +75,11 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
       void sync.run();
       router.replace({
         pathname: '/recipe/[id]',
-        params: { id: data.recipe.id, version: versionId ?? base.id },
+        params: {
+          id: data.recipe.id,
+          version: versionId ?? base.id,
+          language: base.language,
+        },
       });
     } finally {
       setSaving(false);

@@ -162,7 +162,7 @@ export function saveVersion(
   return db.write(async (tx) => {
     const base = await one<RecipeVersion>(tx.orm, recipeVersions, baseId);
     const content = await withCatalog(tx, author, input.content);
-    const changeSummary = diffContent(contentOf(base), content);
+    const changeSummary = diffContent(await contentIn(tx.orm, base, content.language), content);
     if (changeSummary.length === 0 && same(contentOf(base), content)) return null;
     const variant = await one<RecipeVariant>(tx.orm, recipeVariants, base.variantId);
     const recipe = await one<Recipe>(tx.orm, recipes, base.recipeId);
@@ -204,6 +204,22 @@ function editedOrigin({ origin, aiModel, aiTask }: Pick<Recipe, 'origin' | 'aiMo
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** A version as it reads in `language`, so that a change of language is not a change of every line. */
+async function contentIn(orm: Orm, version: RecipeVersion, language: string) {
+  if (version.language === language) return contentOf(version);
+  const [translation] = await orm
+    .select()
+    .from(recipeTranslations)
+    .where(
+      and(
+        eq(recipeTranslations.versionId, version.id),
+        eq(recipeTranslations.language, language),
+        isNull(recipeTranslations.deletedAt),
+      ),
+    );
+  return translation ? applyTranslation(contentOf(version), translation) : contentOf(version);
+}
 
 async function carryTranslations(
   tx: Writer,
@@ -325,7 +341,9 @@ export function createVariant(
       origin: drafted ? 'ai' : base.origin,
       aiModel: drafted ? drafted.model : base.aiModel,
       aiTask: drafted ? drafted.task : base.aiTask,
-      changeSummary: drafted ? diffContent(contentOf(base), content) : [],
+      changeSummary: drafted
+        ? diffContent(await contentIn(tx.orm, base, content.language), content)
+        : [],
       changeNote: null,
       createdFromSessionId: null,
       createdByUserId: author.userId,

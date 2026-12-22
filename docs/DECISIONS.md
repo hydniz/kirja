@@ -107,6 +107,8 @@ Changes are sent in the order of the model (recipes before variants before versi
 
 When a recipe is edited in a language it was translated into, the save dialog asks which language stays the original. Either the translation is updated and only amounts and structure change in the original, or the edited language becomes the original and the old one becomes a translation. Nothing is translated automatically.
 
+New variants and drafts by AI also use the language the recipe is read in. A draft changes what steps say, so its version is written in that language: the old original becomes a translation in which the changed lines are missing. Keeping it as the original would leave steps there that no longer fit the ingredients.
+
 ## Photos are not part of versions
 
 The gallery belongs to the recipe. A version can say which one a picture shows, but adding a photo creates no version.

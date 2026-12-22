@@ -285,6 +285,19 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await expect(page.getByText('4 servings')).toBeVisible();
 });
 
+test('a new variant is written in the language the recipe was read in', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await button(page, 'My recipes').click();
+  await sheet(page).getByText('Kirja').click();
+  // Written in Finnish, with translations into German and English.
+  await page.getByText('Korvapuusti').click();
+  await button(page, 'More').click();
+  await sheet(page).getByText('New variant').click();
+  await sheet(page).getByLabel('Name', { exact: true }).fill('With almonds');
+  await sheet(page).getByRole('button', { name: 'Add' }).click();
+  await expect(page.getByRole('textbox', { name: 'Step 1' })).toHaveValue(/yeast/i);
+});
+
 test('photos appear on the second device of a person', async ({ page, browser }) => {
   const email = await signUp(page, 'Cook', 'en');
   await writePancakes(page);

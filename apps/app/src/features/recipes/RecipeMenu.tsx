@@ -55,10 +55,10 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   async function suggest() {
     onClose();
     const code = await start.improvements(
-      { recipeId: recipe.id, versionId: version.id, content: version },
+      { recipeId: recipe.id, versionId: version.id, content },
       [...cooked].sort((a, b) => b.finishedAt - a.finishedAt),
       (session) =>
-        session.deviations.map((deviation) => describeDeviation(deviation, t, version.language)),
+        session.deviations.map((deviation) => describeDeviation(deviation, t, content.language)),
     );
     setProblem(code);
   }
@@ -158,7 +158,7 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
         variant={follow === 'variant' ? variant : null}
         versionId={version.id}
         recipeId={recipe.id}
-        content={version}
+        content={content}
         isDefault={recipe.defaultVariantId === variant.id}
         ownCopy={writable ? undefined : () => ownCopy(recipe.id, version.id)}
         onCreated={({ recipeId, variantId, versionId }) => {
@@ -166,7 +166,12 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           else onSelect({ variant: variantId });
           router.push({
             pathname: '/recipe/[id]/edit',
-            params: { id: recipeId ?? recipe.id, version: versionId },
+            // Written in the language that was read, not in the one of the original.
+            params: {
+              id: recipeId ?? recipe.id,
+              version: versionId,
+              language: content.language,
+            },
           });
         }}
         onDeleted={() => onSelect({})}

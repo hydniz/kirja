@@ -31,7 +31,7 @@ interface VariantSheetProps {
   isDefault: boolean;
   /** Set for recipes of the collection: the variant goes into an own copy. */
   ownCopy?: () => Promise<{ recipeId: string; versionId: string }>;
-  /** The content of `versionId`, which AI adapts. */
+  /** The content of `versionId` as it is shown, which AI adapts. */
   content: RecipeContent;
   /** The recipe of `versionId`. */
   recipeId: string;

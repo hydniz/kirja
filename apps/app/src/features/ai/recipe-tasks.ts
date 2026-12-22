@@ -11,6 +11,8 @@ export interface RecipeTask {
   recipeId: string;
   /** The version the changes apply to. */
   versionId: string;
+  /** What the recipe was read in, and the changes are written in. */
+  language?: string;
   createdAt: number;
   dietTags: DietTag[];
   without: string[];
