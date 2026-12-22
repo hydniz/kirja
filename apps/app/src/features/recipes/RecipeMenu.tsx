@@ -89,6 +89,17 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           </>
         ) : null}
         <ListRow
+          label={t('meal.title')}
+          icon="clock"
+          onPress={() => {
+            onClose();
+            router.push({
+              pathname: '/meal',
+              params: { recipes: recipe.id, variant: variant.id },
+            });
+          }}
+        />
+        <ListRow
           label={t('recipe.share')}
           icon="share"
           value={copied ? t('common.copied') : undefined}

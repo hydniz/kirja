@@ -1,4 +1,3 @@
-import type { Timer } from '@kirja/core';
 import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
@@ -10,39 +9,49 @@ Notifications.setNotificationHandler({
   }),
 });
 
-const scheduled = new Map<string, { id: string; endsAt: number }>();
+/** A notification for a moment that is still ahead. */
+export interface Alarm {
+  id: string;
+  title: string;
+  body: string;
+  at: number;
+}
 
 export async function askForNotifications() {
   const { granted } = await Notifications.getPermissionsAsync();
   if (!granted) await Notifications.requestPermissionsAsync();
 }
 
-/** Each device schedules its own notification for every running timer it knows. */
-export async function syncNotifications(timers: readonly Timer[], body: (timer: Timer) => string) {
-  const running = new Map(
-    timers.flatMap((timer) =>
-      timer.state === 'running' && timer.endsAt !== null && timer.endsAt > Date.now()
-        ? [[timer.id, timer] as const]
-        : [],
-    ),
+let queue: Promise<void> = Promise.resolve();
+
+/**
+ * Each device schedules its own notifications. `alarms` are all of this kind, others of it are
+ * taken back, also those from before a restart.
+ */
+export function syncAlarms(kind: string, alarms: readonly Alarm[]): void {
+  queue = queue.then(() => apply(kind, alarms)).catch(() => undefined);
+}
+
+async function apply(kind: string, alarms: readonly Alarm[]) {
+  const now = Date.now();
+  // The time is part of the name, so a moved alarm counts as a new one.
+  const missing = new Map(
+    alarms
+      .filter((alarm) => alarm.at > now)
+      .map((alarm) => [`${kind}:${alarm.id}:${alarm.at}`, alarm]),
   );
-  for (const [timerId, entry] of scheduled) {
-    if (running.get(timerId)?.endsAt === entry.endsAt) continue;
-    scheduled.delete(timerId);
-    await Notifications.cancelScheduledNotificationAsync(entry.id);
+  for (const { identifier } of await Notifications.getAllScheduledNotificationsAsync()) {
+    if (!identifier.startsWith(`${kind}:`) || missing.delete(identifier)) continue;
+    await Notifications.cancelScheduledNotificationAsync(identifier);
   }
-  for (const [timerId, timer] of running) {
-    if (scheduled.has(timerId)) continue;
-    const id = await Notifications.scheduleNotificationAsync({
-      content: { title: timer.label, body: body(timer), sound: true },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: timer.endsAt! },
+  for (const [identifier, { title, body, at }] of missing) {
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { title, body, sound: true },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
     });
-    scheduled.set(timerId, { id, endsAt: timer.endsAt! });
   }
 }
 
 /** The page title only exists on the web. */
 export function showInTitle(_text: string | null) {}
-
-/** Native notifications are scheduled ahead, nothing to do when a timer ends. */
-export function notifyNow(_timer: Timer, _body: string) {}

@@ -1,5 +1,13 @@
 import type { Taster } from '@kirja/contracts';
-import { addDays, bySlot, daysFrom, formatNumber, startOfWeek, weekdayOf } from '@kirja/core';
+import {
+  addDays,
+  bySlot,
+  clockOf,
+  daysFrom,
+  formatNumber,
+  startOfWeek,
+  weekdayOf,
+} from '@kirja/core';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +15,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTasters } from '@/features/household/use-household';
 import { SwipeRow } from '@/features/library/SwipeRow';
+import { useMeal } from '@/features/meal/use-meal';
 import { Photo } from '@/features/photos/Photo';
 import { round } from '@/features/recipes/servings';
 import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
@@ -56,6 +65,7 @@ export function PlanScreen() {
   const week = chosen ?? thisWeek;
   const end = addDays(week, 6);
   const shopper = useShopper();
+  const cooking = useMeal();
   const usualTasters = useUsualTasters();
   const meals = useMeals(week, end);
   const recipes = useCookable();
@@ -111,13 +121,20 @@ export function PlanScreen() {
           <Screen
             title={t('plan.title')}
             actions={
-              <Button
-                kind="strong"
-                icon="shopping"
-                label={t('plan.toList')}
-                disabled={!shopper}
-                onPress={() => setSheet('list')}
-              />
+              <>
+                <IconButton
+                  icon="clock"
+                  label={t('meal.title')}
+                  onPress={() => router.push('/meal')}
+                />
+                <Button
+                  kind="strong"
+                  icon="shopping"
+                  label={t('plan.toList')}
+                  disabled={!shopper}
+                  onPress={() => setSheet('list')}
+                />
+              </>
             }
           >
             <View style={styles.weekBar}>
@@ -139,6 +156,11 @@ export function PlanScreen() {
               )}
               <IconButton icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
             </View>
+            {cooking ? (
+              <Notice text={t('meal.running', { time: clockOf(cooking.readyAt) })}>
+                <Button label={t('meal.open')} onPress={() => router.push('/meal')} />
+              </Notice>
+            ) : null}
             {notCounted.length > 0 ? (
               <Notice text={t('plan.notCounted', { titles: notCounted.join(', ') })}>
                 <Button label={t('common.ok')} onPress={() => setNotCounted([])} />
@@ -259,6 +281,14 @@ function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayP
             kind="quiet"
             label={t('plan.leftover')}
             onPress={() => router.push({ pathname: '/plan/leftovers', params: { date } })}
+          />
+        ) : null}
+        {date >= today && meals.some(({ version }) => version !== null) ? (
+          <IconButton
+            kind="quiet"
+            icon="clock"
+            label={`${t('meal.title')}, ${label}`}
+            onPress={() => router.push({ pathname: '/meal', params: { date } })}
           />
         ) : null}
         <IconButton

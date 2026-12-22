@@ -18,7 +18,7 @@ import {
   type IconName,
 } from '@/ui';
 import { PageList } from './PageList';
-import { readErrorKey } from './errors';
+import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { splitRecipeText } from './draft';
 import { useImports, useImportStore, useStartImport } from './ImportWatcher';
 import type { ImportKind, Page, PendingImport } from './store';
@@ -166,7 +166,7 @@ function ImportList() {
   if (items.length === 0) return null;
 
   function stateText(item: PendingImport) {
-    if (item.state === 'failed') return t(readErrorKey(item.error));
+    if (item.state === 'failed') return t(aiErrorKey(item.error));
     if (item.state === 'reading' && item.kind === 'leftovers') return t('ai.writing');
     if (item.state === 'waiting' && item.kind === 'photo') return t('import.uploading');
     return t(`import.states.${item.state}`);

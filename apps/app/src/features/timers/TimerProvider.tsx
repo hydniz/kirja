@@ -20,7 +20,7 @@ import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
 import bell from '../../../assets/sounds/bell.wav';
 import chime from '../../../assets/sounds/chime.wav';
-import { askForNotifications, notifyNow, showInTitle, syncNotifications } from './notify';
+import { askForNotifications, showInTitle, syncAlarms } from './notify';
 import { changeTimer, startTimer, type NewTimer } from './store';
 
 export const timerSounds = { bell, chime } as const;
@@ -91,10 +91,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const due = timers.filter((timer) => isDue(timer, now));
   const dueKey = due.map((timer) => timer.id).join();
   useEffect(() => {
-    for (const timer of due) {
-      notifyNow(timer, t('timers.done'));
-      void changeTimer(db, timer, { state: 'finished' });
-    }
+    for (const timer of due) void changeTimer(db, timer, { state: 'finished' });
     // Only a new set of due timers matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dueKey]);
@@ -124,9 +121,14 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const running = rows?.filter((timer) => timer.state === 'running') ?? [];
   const runningKey = running.map((timer) => `${timer.id}:${timer.endsAt}`).join();
   useEffect(() => {
-    void syncNotifications(running, () => t('timers.done'));
+    if (!rows) return;
+    const body = t('timers.done');
+    syncAlarms(
+      'timer',
+      running.map(({ id, label, endsAt }) => ({ id, title: label, body, at: endsAt ?? 0 })),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runningKey]);
+  }, [runningKey, rows === undefined]);
 
   const next = timers.find((timer) => timer.state === 'running' && !isDue(timer, now));
   useEffect(() => {

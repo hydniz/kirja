@@ -1,6 +1,8 @@
-import type { Timer } from '@kirja/core';
+import type { Alarm } from './notify';
 
 const baseTitle = typeof document === 'undefined' ? 'Kirja' : document.title;
+/** Browsers cannot wait longer in one go. */
+const MAX_WAIT = 2 ** 31 - 1;
 
 export async function askForNotifications() {
   if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
@@ -8,15 +10,28 @@ export async function askForNotifications() {
   }
 }
 
-/** The browser cannot schedule ahead, the tab shows a notification when a timer ends. */
-export async function syncNotifications(
-  _timers: readonly Timer[],
-  _body: (timer: Timer) => string,
-) {}
+const waiting = new Map<string, { at: number; timer: ReturnType<typeof setTimeout> }>();
 
-export function notifyNow(timer: Timer, body: string) {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  new Notification(timer.label, { body, tag: timer.id });
+/** The browser cannot schedule ahead, so the open tab waits and notifies. */
+export function syncAlarms(kind: string, alarms: readonly Alarm[]): void {
+  const now = Date.now();
+  const wanted = new Map(alarms.map((alarm) => [`${kind}:${alarm.id}`, alarm]));
+  for (const [key, { at, timer }] of waiting) {
+    if (!key.startsWith(`${kind}:`) || wanted.get(key)?.at === at) continue;
+    // What is due right now still rings, its timer is just about to end.
+    if (at <= now) continue;
+    clearTimeout(timer);
+    waiting.delete(key);
+  }
+  for (const [key, { title, body, at }] of wanted) {
+    if (waiting.has(key) || at <= now || at - now > MAX_WAIT) continue;
+    const timer = setTimeout(() => {
+      waiting.delete(key);
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      new Notification(title, { body, tag: key });
+    }, at - now);
+    waiting.set(key, { at, timer });
+  }
 }
 
 /** The countdown of the next timer in the tab title. */

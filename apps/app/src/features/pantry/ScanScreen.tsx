@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { readErrorKey } from '@/features/imports/errors';
+import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { PageList } from '@/features/imports/PageList';
 import type { Page } from '@/features/imports/store';
 import { useShopper } from '@/features/plan/use-plan';
@@ -72,7 +72,7 @@ function ScanList() {
   if (scans.length === 0) return null;
 
   function stateText({ state, error, result }: PendingScan) {
-    if (state === 'failed') return t(readErrorKey(error));
+    if (state === 'failed') return t(aiErrorKey(error));
     if (state === 'waiting') return t('import.uploading');
     if (state === 'ready') return t('pantry.found', { count: result?.items.length ?? 0 });
     return t('import.states.reading');

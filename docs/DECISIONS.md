@@ -230,3 +230,19 @@ Leftovers for the weekend are the pantry minus what the dishes planned before th
 ## Photos of the pantry are deleted after the review
 
 They only serve to be read. Once the list is confirmed or discarded, the photos are removed from the server and the device.
+
+## The cook plan stays on the device that made it
+
+A cook plan is what one kitchen does for an evening, like the notes of cook mode. It is kept on the device, with a copy of the steps, so an edited recipe does not change a meal that is on the stove. Its timers are ordinary timers and therefore ring on every device. Half a day after the meal it counts as over.
+
+## The schedule warns, it does not rearrange the kitchen
+
+Steps are placed as late as possible before the meal. When burners or ovens do not suffice, a dish waits too long or the meal gets late, the plan says so and the cook decides, by dragging a step or typing another start. A step that takes longer than planned moves everything that depends on it.
+
+## Steps without a time get five minutes and a mark
+
+A plan needs a duration for every step. Where a recipe gives none, five minutes are assumed and shown as estimated. AI can be asked for better values; they count for this plan only, never overwrite what the recipe or a person says, and are not written into the recipe.
+
+## Menus are rows like recipes
+
+Menus of the collection are synced rows that only the server writes, so they work offline and in both languages without a request.

@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CatalogEnricher } from '@/features/ai/CatalogEnricher';
 import { ScanWatcher } from '@/features/pantry/scans';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
+import { MealWatcher } from '@/features/meal/MealWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
@@ -67,6 +68,7 @@ function Navigation() {
       <Stack.Protected guard={user !== null && setupDone}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="cook/[id]" />
+        <Stack.Screen name="meal/index" />
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={user !== null && !setupDone}>
@@ -84,6 +86,7 @@ function Navigation() {
       <ImportWatcher />
       <ScanWatcher />
       <CatalogEnricher />
+      <MealWatcher />
       {stack}
     </TimerProvider>
   ) : (

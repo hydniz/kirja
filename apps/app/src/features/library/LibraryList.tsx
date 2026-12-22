@@ -398,6 +398,15 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
           onPress={() => setAction('delete')}
         />
       )}
+      <Button
+        grow
+        label={t('meal.title')}
+        disabled={disabled}
+        onPress={() => {
+          finish();
+          router.push({ pathname: '/meal', params: { recipes: ids.join() } });
+        }}
+      />
       <LibraryPicker
         open={action === 'move' || action === 'copy'}
         onClose={() => setAction(null)}

@@ -15,7 +15,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 
 **M1 Accounts, households, sync**
 
-- One description of all 25 synced tables, with Postgres and SQLite tables, migrations and validation derived from it
+- One description of all synced tables, with Postgres and SQLite tables, migrations and validation derived from it
 - Accounts with Argon2id, rotating sessions, rate limits, invites, roles, administration, account deletion
 - Policy module, tested from the view of a stranger
 - Sync with outbox, hybrid clocks, merge per row or field, tombstones, access removal and recovery after a restored backup, see `docs/SYNC.md`
@@ -93,9 +93,17 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Total time in the editor follows its parts; recipes follow a change of the app language
 - `pnpm seed:demo` has a week plan, a list and a pantry
 
+**M6 Cook plan for several dishes (tests written, not run yet)**
+
+- Core: scheduler that counts back from the time of the meal, with work and waiting per step, order of steps, burners, ovens, number of cooks, keeping warm, chosen starts and the real progress
+- Cook plan: dishes from the week plan, the library, a recipe or a menu of the collection, time of the meal, "Start now"; one line of time with done, running and coming steps, the next thing to do as one button, pause, drag or type another start, warnings when something does not fit
+- Steps without a time are marked as estimated; on request AI fills only what the recipe leaves open
+- Notifications for timers and for the start of every step, scheduled once per device and correct after a restart
+- Settings for cooks, burners and ovens
+
 ## Next
 
-M6. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
+M7. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.
 
 ## Environment notes
 
