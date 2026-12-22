@@ -40,6 +40,48 @@ async function setUp() {
   return { server, folder, original, write, run, reader };
 }
 
+describe('menus', () => {
+  test('follow their files and point at the imported recipes', async () => {
+    const { run, folder, reader } = await setUp();
+    const file = path.join(folder, 'menus', 'abend.yaml');
+    const menu = {
+      origin: 'ai',
+      authors: [{ name: 'AI (test-model)' }],
+      license: 'CC-BY-4.0',
+      serve_at: '19:00',
+      servings: 4,
+      courses: [{ recipe: 'kaesespaetzle' }, { recipe: 'salat' }],
+      texts: { de: { title: 'Abend' }, en: { title: 'Evening' } },
+    };
+    await mkdir(path.dirname(file));
+    // The second recipe does not exist, so the whole menu is left out.
+    await writeFile(file, stringify(menu));
+    expect(await run()).toMatchObject({ created: 1, problems: 1 });
+    expect(await reader.rows('menus')).toEqual([]);
+
+    const recipe = await readFile(path.join(folder, 'recipes/kaesespaetzle.yaml'), 'utf8');
+    await writeFile(path.join(folder, 'recipes/salat.yaml'), recipe);
+    await run();
+    const [row] = await reader.rows('menus');
+    const recipes = await reader.rows('recipes');
+    expect(row).toMatchObject({
+      slug: 'abend',
+      serveAt: '19:00',
+      texts: { de: { title: 'Abend', description: '' } },
+    });
+    expect(row!.courses.map((course) => course.recipeId).sort()).toEqual(
+      recipes.map(({ id }) => id).sort(),
+    );
+
+    await writeFile(file, stringify({ ...menu, serve_at: '20:00' }));
+    await run();
+    expect(await reader.rows('menus')).toMatchObject([{ id: row!.id, serveAt: '20:00' }]);
+    await rm(file);
+    await run();
+    expect(await reader.rows('menus')).toEqual([]);
+  });
+});
+
 describe('collection import', () => {
   test('a new file becomes a recipe everybody can read', async () => {
     const { run, reader } = await setUp();

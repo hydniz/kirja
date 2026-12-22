@@ -15,6 +15,7 @@ import {
   collectionFiles,
   libraries,
   mediaFiles,
+  menus,
   recipeCategories,
   recipeMedia,
   recipeTranslations,
@@ -135,7 +136,57 @@ export async function importCollection(
     });
     result.archived += 1;
   }
+  await importMenus(db, source);
   return result;
+}
+
+/** Menus have no history: they are brought up to date in place and go when their file does. */
+async function importMenus(db: Db, source: CollectionSource): Promise<void> {
+  await db.transaction(async (tx) => {
+    const files = new Map(
+      (
+        await tx.select().from(collectionFiles).where(eq(collectionFiles.collectionKey, source.key))
+      ).map((row) => [row.slug, row]),
+    );
+    const rows = await rowsOf(
+      tx,
+      'menus',
+      and(eq(menus.collectionKey, source.key), isNull(menus.deletedAt)),
+    );
+    const old = new Map(rows.map((row) => [row.slug, row]));
+    for (const { slug, menu } of source.menus) {
+      const courses = menu.courses.flatMap(({ recipe, variant }) => {
+        const file = files.get(recipe);
+        return file
+          ? [{ recipeId: file.recipeId, variantId: (variant && file.variantIds[variant]) ?? null }]
+          : [];
+      });
+      const values = {
+        texts: Object.fromEntries(
+          Object.entries(menu.texts).map(([language, { title, description = '' }]) => [
+            language,
+            { title, description },
+          ]),
+        ),
+        serveAt: menu.serve_at,
+        servings: menu.servings,
+        courses,
+      };
+      const row = old.get(slug);
+      old.delete(slug);
+      if (!row) {
+        const base = { householdId: null, collectionKey: source.key, slug };
+        await createRow(tx, 'menus', { ...base, ...values });
+      } else if (
+        (Object.keys(values) as (keyof typeof values)[]).some((key) => !same(row[key], values[key]))
+      ) {
+        await updateRow(tx, 'menus', row.id, values);
+      }
+    }
+    for (const row of old.values()) {
+      await updateRow(tx, 'menus', row.id, { deletedAt: Date.now() });
+    }
+  });
 }
 
 async function ensureLibrary(db: Db, source: CollectionSource): Promise<string> {

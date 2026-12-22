@@ -1,6 +1,6 @@
 # Data model
 
-Kirja stores everything as rows of 25 synced tables. The same description in `packages/contracts/src/model` produces the Postgres tables of the server, the SQLite tables of every device and the validation of all requests. The column reference with every type is generated into [DATA_MODEL.generated.md](DATA_MODEL.generated.md). This file explains what the tables mean and how they work together.
+Kirja stores everything as rows of 26 synced tables. The same description in `packages/contracts/src/model` produces the Postgres tables of the server, the SQLite tables of every device and the validation of all requests. The column reference with every type is generated into [DATA_MODEL.generated.md](DATA_MODEL.generated.md). This file explains what the tables mean and how they work together.
 
 ## 1. Glossary
 
@@ -55,6 +55,7 @@ erDiagram
   INGREDIENT ||--o{ SHOPPING_ITEM : "bought as"
   INGREDIENT ||--o{ PANTRY_ITEM : "kept as"
   RECIPE ||--o{ MEAL_PLAN_ENTRY : planned
+  MENU }o--o{ RECIPE : "serves"
 ```
 
 Recipes:
@@ -442,6 +443,10 @@ A kitchen timer of one user, shared by all their devices. Scope user, merged by 
 | `remainingSecWhenPaused` | int    | yes  | null        | Rest while paused                            | `null`          |
 
 A timer stores its end time, never a countdown, so it is right after a restart and on every device.
+
+### menus
+
+Several dishes of a collection that make one meal. Written by the server when it reads `menus/` of a collection, visible to everybody, merged by row. Fields: `householdId` (always null), `collectionKey`, `slug`, `texts` (`{"de": {"title": "Kaffeetafel", "description": ""}}`), `serveAt` (`"15:30"`), `servings`, `courses` (`[{"recipeId": "...", "variantId": null}]`).
 
 ### meal_plan_entries
 

@@ -421,6 +421,24 @@ A kitchen timer. Stored by its end time, so it survives restarts and syncs.
 | `ends_at`                   | bigint  | yes  | End while running.                                                  |
 | `remaining_sec_when_paused` | integer | yes  | Rest while paused.                                                  |
 
+## menus
+
+Several dishes of the collection that make one meal, for the cooking timeline.
+
+- Access: category, written by the server only
+- Merge: row, the newest write replaces the row
+- Indexes: `menus_server_rev`
+
+| Column           | Type             | Null | Description                                                                    |
+| ---------------- | ---------------- | ---- | ------------------------------------------------------------------------------ |
+| `household_id`   | text             | yes  | Always null, menus come from a collection. Links to [households](#households). |
+| `collection_key` | text             |      | Collection it belongs to.                                                      |
+| `slug`           | text             |      | File name in the collection.                                                   |
+| `texts`          | jsonb            |      | Title and description per language.                                            |
+| `serve_at`       | text             |      | When it goes on the table, for example 19:30.                                  |
+| `servings`       | double precision |      | Number of people it is for.                                                    |
+| `courses`        | jsonb            |      | Its dishes, null means the default variant.                                    |
+
 ## meal_plan_entries
 
 A dish on a day of the plan.

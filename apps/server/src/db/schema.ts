@@ -225,6 +225,7 @@ export const {
   tasterFeedback,
   sessionMedia,
   timers,
+  menus,
   mealPlanEntries,
   shoppingLists,
   shoppingItems,

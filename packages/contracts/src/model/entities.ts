@@ -396,6 +396,28 @@ export const timers = defineEntity('timers', {
   indexes: [['userId']],
 });
 
+export const menus = defineEntity('menus', {
+  description: 'Several dishes of the collection that make one meal, for the cooking timeline.',
+  scope: 'category',
+  merge: 'row',
+  serverManaged: true,
+  fields: {
+    householdId: f.nullable(f.id('Always null, menus come from a collection', 'households')),
+    collectionKey: f.text('Collection it belongs to', 80),
+    slug: f.text('File name in the collection', 120),
+    texts: f.json(
+      z.record(languageSchema, z.object({ title: z.string(), description: z.string() })),
+      'Title and description per language',
+    ),
+    serveAt: f.text('When it goes on the table, for example 19:30', 5),
+    servings: f.real('Number of people it is for'),
+    courses: f.json(
+      z.array(z.object({ recipeId: z.uuid(), variantId: z.uuid().nullable() })),
+      'Its dishes, null means the default variant',
+    ),
+  },
+});
+
 export const mealPlanEntries = defineEntity('meal_plan_entries', {
   description: 'A dish on a day of the plan.',
   scope: 'household',
@@ -518,6 +540,7 @@ export const entities = {
   tasterFeedback,
   sessionMedia,
   timers,
+  menus,
   mealPlanEntries,
   shoppingLists,
   shoppingItems,
@@ -551,6 +574,7 @@ export type CookSession = RowOf<'cookSessions'>;
 export type TasterFeedback = RowOf<'tasterFeedback'>;
 export type SessionMedia = RowOf<'sessionMedia'>;
 export type Timer = RowOf<'timers'>;
+export type Menu = RowOf<'menus'>;
 export type MealPlanEntry = RowOf<'mealPlanEntries'>;
 export type ShoppingList = RowOf<'shoppingLists'>;
 export type ShoppingItem = RowOf<'shoppingItems'>;
