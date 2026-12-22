@@ -1,21 +1,14 @@
-import {
-  addDays,
-  daysFrom,
-  FITS_WELL,
-  leftoversOf,
-  rankForLeftovers,
-  weekdayOf,
-} from '@kirja/core';
+import { addDays, FITS_WELL, leftoversOf, rankForLeftovers, type MealSlot } from '@kirja/core';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { TasterChips } from '@/features/plan/PlanDishSheet';
+import { DayField } from '@/features/plan/DayPicker';
+import { SlotChips, TasterChips } from '@/features/plan/PlanDishSheet';
 import { planDish } from '@/features/plan/store';
 import { useShopper, useUsualTasters } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
-import { formatDay } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { BackButton, Chip, Field, Screen, Section, Text } from '@/ui';
@@ -26,18 +19,16 @@ import { bestVariants, useSuitable } from './use-suitable';
 
 const SHOWN = 5;
 const SHOWN_LEFTOVERS = 16;
-const isWeekend = (date: string) => weekdayOf(date) === 0 || weekdayOf(date) === 6;
 
-/** Finds a dish for the weekend that uses what the planned ones leave over. */
+/** Finds a dish for a day that uses what the planned ones leave over. */
 export function LeftoverScreen({ initial }: { initial: string | null }) {
   const { t } = useTranslation();
   const { db } = useApp();
   const shopper = useShopper();
   const today = useToday();
   const amountText = useAmountText();
-  const days = daysFrom(today, 14).filter(isWeekend);
-  const [date, setDate] = useState(() => (initial && initial >= today ? initial : days[0]!));
-  const offered = days.includes(date) ? days : [date, ...days];
+  const [date, setDate] = useState(() => (initial && initial >= today ? initial : today));
+  const [slot, setSlot] = useState<MealSlot>('dinner');
   const usual = useUsualTasters();
   const [chosen, setChosen] = useState<string[] | null>(null);
   const tasterIds = chosen ?? usual ?? [];
@@ -68,7 +59,7 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
     setBusy(true);
     await planDish(db, shopper, {
       date,
-      slot: 'dinner',
+      slot,
       recipeId: dish.recipeId,
       variantId: dish.variantId,
       recipeTitle: dish.title,
@@ -81,18 +72,9 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
 
   return (
     <Screen title={t('pantry.leftovers')} before={<BackButton />}>
-      <Field label={t('plan.day')}>
-        <View role="radiogroup" aria-label={t('plan.day')} style={styles.chips}>
-          {offered.map((day) => (
-            <Chip
-              key={day}
-              single
-              label={formatDay(day)}
-              selected={day === date}
-              onPress={() => setDate(day)}
-            />
-          ))}
-        </View>
+      <DayField label={t('plan.day')} value={date} onChange={setDate} />
+      <Field label={t('plan.meal')}>
+        <SlotChips value={slot} onChange={setSlot} />
       </Field>
       <TasterChips value={tasterIds} onChange={setChosen} />
       {leftovers && shown.length === 0 ? (

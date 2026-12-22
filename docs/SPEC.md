@@ -70,7 +70,7 @@ These are the features most recipe apps lack. They are the reason Kirja exists a
 4. **Taster memory.** Record what other people thought, including people without an account (e.g. "Mom: didn't like it"). The planner warns when you plan a dish for someone who disliked it.
 5. **Multi-dish timeline.** Pick main, side and sauce, set "everything ready at 19:00", get a backward-scheduled timeline that tells you when to start what, with notifications.
 6. **Unlimited parallel timers** that start from the recipe text, survive app restarts, show on the lock screen, and sync across your devices.
-7. **Leftover-aware planning.** The shopping list shows exactly what the recipes need. When checking an item off you can type what you actually bought; the app computes what is left over (plus what is in the pantry) and suggests weekend recipes that use it up.
+7. **Leftover-aware planning.** The shopping list shows exactly what the recipes need. When checking an item off you can type what you actually bought; the app computes what is left over (plus what is in the pantry) and suggests recipes for any day that use it up. *(Corrected by the owner on 2026-12-22, was: weekend recipes.)*
 8. **Photo-to-recipe with verification.** Photograph a cookbook page (multiple pages possible); the result is shown side by side with the photo, with uncertain fields highlighted.
 9. **Variant generation with explanations.** "Make this vegan / gluten-free / without cardamom" produces a draft with a reason for every change, reviewed as a diff before saving.
 10. **Effort reality check.** Cook mode measures how long a recipe actually took you vs. what the recipe claims.
@@ -613,7 +613,7 @@ After cook mode (or manually via "I cooked this"):
 - Week view (Mon-Sun, locale-aware first day), slots per day. Add recipes via search or drag (tablet/desktop), set servings and tasters.
 - Warnings when a planned taster disliked the dish or it conflicts with a taster's avoid list / diet tags.
 - "Generate shopping list" for a date range.
-- **Leftover planning** (7.3): after planning e.g. Mon-Fri, choose "Plan a leftover meal" for Sat and/or Sun.
+- **Leftover planning** (7.3): one central button in the week planner, "Plan a leftover meal", for any day and any meal. *(Corrected by the owner on 2026-12-22, was: only Sat and/or Sun, with a button on those days.)*
 - Copy a past week, repeat a meal.
 
 ### 5.13 Shopping list
@@ -702,11 +702,11 @@ Scale every planned recipe to its servings -> convert to canonical base unit per
 ### 7.2 What was bought
 When an item is checked off, the user may enter the amount actually bought (default: the needed amount). Bought amounts go into the pantry if "Gekauftes in den Vorrat" is on. Nothing is guessed: if no bought amount differs from the needed amount and the pantry is empty, there are no leftovers.
 
-### 7.3 Leftovers and the weekend meal
+### 7.3 Leftovers and the leftover meal
 1. `leftover = bought (as entered, 7.2) + pantry_before - needed` per ingredient, for the planned range. Pantry items with high perishability or a near expiry count more.
 2. Score each recipe variant in the library: weighted coverage of leftovers (weight by perishability and expiry), minus penalty per extra ingredient that would need buying, filtered by tasters' avoid lists, diet tags and "disliked" history.
 3. Show the top 5. Per recipe: the leftovers it uses as small chips (amount + ingredient) and the extra items to buy, or nothing if none. No explanatory sentence.
-4. Choosing one adds it to Sat/Sun with `is_leftover_meal = true` and updates the shopping list.
+4. Choosing one adds it to the chosen day and meal *(corrected by the owner on 2026-12-22, was: Sat/Sun)* with `is_leftover_meal = true` and updates the shopping list.
 5. If nothing fits well and AI is enabled: "Create a recipe from these leftovers" -> `leftover_recipe` draft.
 
 ---
@@ -958,7 +958,7 @@ Cook mode, last-time banner, timer engine and dock, local notifications, cook lo
 Provider abstraction, job queue, photo import with side-by-side review, URL import (JSON-LD first), text import, variant generation with per-change reasons, improvement suggestions, nutrition, ingredient enrichment, substitutions in cook mode. Everything hidden when `AI_PROVIDER=none`.
 
 **M5: Plan, shopping, pantry**
-Week planner with taster warnings, shopping list aggregation (exact amounts, no package rounding) and aisle grouping, bought amounts on check-off, live shared list with per-field merge, pantry, deduct after cooking, "What can I cook?", leftover calculation and weekend leftover meal.
+Week planner with taster warnings, shopping list aggregation (exact amounts, no package rounding) and aisle grouping, bought amounts on check-off, live shared list with per-field merge, pantry, deduct after cooking, "What can I cook?", leftover calculation and leftover meal on any day *(corrected by the owner on 2026-12-22, was: weekend)*.
 
 **M6: Multi-dish timeline**
 Backward scheduler, timeline UI with now line, equipment and cook constraints, notifications for upcoming starts, adjustments.

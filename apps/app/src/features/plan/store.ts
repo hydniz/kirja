@@ -112,23 +112,32 @@ export function restoreEntry(
   });
 }
 
-/** Plans the same dish once more, for as many people as before. */
-export const repeatEntry = (
+/** Plans the same dish on more days, for as many people as before. Returns the new entries. */
+export async function repeatEntry(
   db: LocalDatabase,
   shopper: Shopper,
   entry: MealPlanEntry,
-  date: string,
-) =>
-  planDish(db, shopper, {
-    date,
-    slot: entry.slot,
-    recipeId: entry.recipeId,
-    recipeTitle: entry.recipeTitle,
-    variantId: entry.variantId,
-    versionId: entry.versionId,
-    servings: entry.servings,
-    tasterIds: entry.tasterIds,
-  });
+  dates: readonly string[],
+  slot: MealSlot,
+): Promise<string[]> {
+  const ids: string[] = [];
+  for (const date of dates) {
+    const { recipeId, recipeTitle, variantId, versionId, servings, tasterIds } = entry;
+    ids.push(
+      await planDish(db, shopper, {
+        date,
+        slot,
+        recipeId,
+        recipeTitle,
+        variantId,
+        versionId,
+        servings,
+        tasterIds,
+      }),
+    );
+  }
+  return ids;
+}
 
 /** Copies a week to another one, every dish to the same day of the week. */
 export function copyWeek(

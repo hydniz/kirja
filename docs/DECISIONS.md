@@ -225,7 +225,7 @@ When the plan changes after shopping, only the difference to what was bought com
 
 ## Leftovers are what the plan does not use
 
-Leftovers for the weekend are the pantry minus what the dishes planned before that day need, plus what was bought for the plan beyond its need. Things that spoil soon weigh more. Known recipes are ranked by how much of this they use up and how little is missing. AI writes a new recipe only when someone asks for it, and the draft waits in the import list like every other one.
+Leftovers for a day are the pantry minus what the dishes planned before that day need, plus what was bought for the plan beyond its need. Things that spoil soon weigh more. Known recipes are ranked by how much of this they use up and how little is missing. AI writes a new recipe only when someone asks for it, and the draft waits in the import list like every other one.
 
 ## Photos of the pantry are deleted after the review
 
@@ -246,3 +246,15 @@ A plan needs a duration for every step. Where a recipe gives none, five minutes 
 ## Menus are rows like recipes
 
 Menus of the collection are synced rows that only the server writes, so they work offline and in both languages without a request.
+
+## Own catalog entries win over built-in ones
+
+The built-in catalog is part of the app and stays read-only, so an update can correct it. A household that disagrees writes an entry of its own. It wins when it has the name of the ingredient, or the name of the built-in entry behind it: an own "Reis" also decides about "Basmatireis". Every entry remembers whether a person or AI described it, and the warnings say so.
+
+## Names are compared without spaces and hyphens
+
+German compounds are written together, apart or with a hyphen. Names are therefore also compared with the spaces taken out. In a search this counts for words of five letters or more, otherwise short words would be found across the border of two others.
+
+## Leftovers on any day
+
+The spec planned leftovers for the weekend with a button on those days. The owner changed this: one button in the plan, any day, any meal. The passages in `docs/SPEC.md` carry a note.

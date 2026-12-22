@@ -1,5 +1,5 @@
 import type { IngredientLine, PantryItem, ShoppingItem, Unit } from '@kirja/contracts';
-import type { RecipeContent } from '@kirja/core';
+import { parseIngredient, upperEnd, type RecipeContent } from '@kirja/core';
 import { isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
@@ -56,6 +56,24 @@ const items = async (device = anna) =>
 const item = async (text: string) => (await items()).find((row) => row.text === text);
 const stored = async (text: string): Promise<PantryItem | undefined> =>
   (await pantry.loadPantry(anna.db.orm, shopper.householdId)).find((row) => row.text === text);
+/** Puts things in the pantry, given like "1 kg flour". */
+const keep = async (texts: string[], location: pantry.Location = 'pantry') => {
+  const ids: string[] = [];
+  for (const text of texts) {
+    const { quantity, unit, name } = parseIngredient(text, 'en');
+    ids.push(
+      await pantry.addToPantry(anna.db, shopper, {
+        text: name,
+        quantity: quantity === null ? null : upperEnd(quantity),
+        unit,
+        location,
+        expiresOn: null,
+        openedOn: null,
+      }),
+    );
+  }
+  return ids;
+};
 const planned = (recipeId: string, over: Partial<plan.NewEntry> = {}) =>
   plan.planDish(anna.db, shopper, {
     date: '2030-05-06',
@@ -99,6 +117,29 @@ describe('plan and list', () => {
     const id = await planned(pancakes.recipeId, { toList: false });
     await plan.changeEntry(anna.db, shopper, id, { servings: 6 });
     expect(await items()).toEqual([]);
+  });
+
+  test('takes a planned dish off the list and leaves it in the plan', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    const id = await planned(pancakes.recipeId);
+    await shopping.takePlanFromList(anna.db, shopper, [id]);
+    expect(await items()).toEqual([]);
+    const day = '2030-05-06';
+    expect(await plan.loadPlan(anna.db.orm, shopper.householdId, day, day)).toHaveLength(1);
+  });
+
+  test('repeats a dish on several days', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    await planned(pancakes.recipeId, { servings: 3 });
+    const load = () => plan.loadPlan(anna.db.orm, shopper.householdId, '2030-05-06', '2030-05-31');
+    const [entry] = await load();
+    const dates = ['2030-05-14', '2030-05-22'];
+    expect(await plan.repeatEntry(anna.db, shopper, entry!, dates, 'lunch')).toHaveLength(2);
+    const added = (await load()).slice(1);
+    expect(added.map((row) => [row.date, row.slot, row.servings])).toEqual([
+      ['2030-05-14', 'lunch', 3],
+      ['2030-05-22', 'lunch', 3],
+    ]);
   });
 
   test('takes the servings of the recipe when none are given', async () => {
@@ -167,7 +208,7 @@ describe('purchases', () => {
   });
 
   test('are added to what is there in its unit', async () => {
-    await pantry.addToPantry(anna.db, shopper, '1 kg flour', null);
+    await keep(['1 kg flour']);
     await shopping.addTyped(anna.db, shopper, null, '500 g flour');
     await buy('flour', 500, 'g');
     expect(await stored('flour')).toMatchObject({ quantity: 1.5, unit: 'kg' });
@@ -182,7 +223,7 @@ describe('purchases', () => {
 
 describe('pantry', () => {
   test('takes used amounts out and removes what is used up', async () => {
-    const ids = await pantry.addToPantry(anna.db, shopper, '1 kg flour\n3 eggs\nsalt', null);
+    const ids = await keep(['1 kg flour', '3 eggs', 'salt']);
     await pantry.deduct(anna.db, [
       { id: ids[0]!, taken: 250 },
       { id: ids[1]!, taken: 3 },
@@ -194,8 +235,8 @@ describe('pantry', () => {
   });
 
   test('a photo changes only the place it shows', async () => {
-    await pantry.addToPantry(anna.db, shopper, '6 eggs\n200 g butter\n1 l milk', 'fridge');
-    await pantry.addToPantry(anna.db, shopper, '1 kg flour', 'pantry');
+    await keep(['6 eggs', '200 g butter', '1 l milk'], 'fridge');
+    await keep(['1 kg flour']);
     const eggs = (await stored('eggs'))!;
     const butter = (await stored('butter'))!;
     await pantry.applyScan(
@@ -217,7 +258,7 @@ describe('pantry', () => {
   });
 
   test('a photo without an amount keeps the known one', async () => {
-    await pantry.addToPantry(anna.db, shopper, '200 g butter\n1 l milk', 'fridge');
+    await keep(['200 g butter', '1 l milk'], 'fridge');
     const butter = (await stored('butter'))!;
     const lines = [{ text: 'butter', existing: butter, mode: 'replace' as const }];
     await pantry.applyScan(anna.db, shopper, 'fridge', lines, false);

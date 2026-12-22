@@ -1,4 +1,4 @@
-import type { NewRow, Entities, PantryItem, ShoppingItem } from '@kirja/contracts';
+import type { PantryItem, ShoppingItem } from '@kirja/contracts';
 import {
   cleanSum,
   convertMeasure,
@@ -113,42 +113,25 @@ async function reduce(tx: Writer, row: PantryItem, amount: number): Promise<void
   else await tx.remove('pantryItems', row.id);
 }
 
-/** Understands "500 g Mehl", one item per line. Without a location each goes to its usual one. */
+export type PantryValues = Pick<
+  PantryItem,
+  'text' | 'quantity' | 'unit' | 'location' | 'expiresOn' | 'openedOn'
+>;
+
+/** Writes something down that is at home. It stands next to older packages of the same thing. */
 export function addToPantry(
   db: LocalDatabase,
   { householdId, language }: Keeper,
-  text: string,
-  location: Location | null,
-): Promise<string[]> {
+  values: PantryValues,
+): Promise<string> {
   return db.write(async (tx) => {
     const catalog = await loadCatalog(tx.orm, householdId, language);
-    const ids: string[] = [];
-    for (const line of text.split('\n').map((part) => part.trim())) {
-      if (line) ids.push((await tx.insert('pantryItems', parsed(line))).id);
-    }
-    return ids;
-
-    function parsed(line: string): NewRow<Entities['pantryItems']> {
-      const { quantity, unit, name } = parseIngredient(line, language);
-      const shown = (name || line).slice(0, 200);
-      const product = catalog.find(shown);
-      return {
-        householdId,
-        ingredientId: product.ingredientId,
-        text: shown,
-        quantity: quantity === null ? null : upperEnd(quantity),
-        unit,
-        location: location ?? usualLocation(product),
-        expiresOn: null,
-        openedOn: null,
-      };
-    }
+    const { ingredientId } = catalog.find(values.text);
+    return (await tx.insert('pantryItems', { householdId, ingredientId, ...values })).id;
   });
 }
 
-export type PantryChanges = Partial<
-  Pick<PantryItem, 'text' | 'quantity' | 'unit' | 'location' | 'expiresOn' | 'openedOn'>
->;
+export type PantryChanges = Partial<PantryValues>;
 
 export function changePantryItem(
   db: LocalDatabase,

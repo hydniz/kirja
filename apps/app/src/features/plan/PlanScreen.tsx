@@ -6,7 +6,8 @@ import {
   daysFrom,
   formatNumber,
   startOfWeek,
-  weekdayOf,
+  type MealSlot,
+  type RecipeSummary,
 } from '@kirja/core';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -20,13 +21,13 @@ import { Photo } from '@/features/photos/Photo';
 import { round } from '@/features/recipes/servings';
 import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
-import { formatDateOnly, formatDayLong } from '@/lib/format';
+import { addPlanToList, takePlanFromList } from '@/features/shopping/store';
+import { formatDayLong } from '@/lib/format';
 import { firstWeekday, useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
   Button,
-  Icon,
   IconButton,
   Notice,
   Screen,
@@ -37,12 +38,15 @@ import {
   useSplitLayout,
   type Undo,
 } from '@/ui';
+import { Conflicts } from './Conflicts';
 import { CopyWeekSheet } from './CopyWeekSheet';
+import { WeekTitle } from './DayPicker';
 import { DishPicker } from './DishPicker';
 import { DragBoard, DragHandle, DropZone } from './drag';
 import { EntrySheet } from './EntrySheet';
 import { ListSheet } from './ListSheet';
-import { changeEntry, planDish, removeEntry, restoreEntry } from './store';
+import { SlotChips } from './PlanDishSheet';
+import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
   conflictsOf,
   useMeals,
@@ -88,14 +92,59 @@ export function PlanScreen() {
       factsOf,
     );
 
-  async function add(recipe: { id: string; title: string }, date: string) {
+  async function add(
+    recipe: { id: string; title: string },
+    date: string,
+    slot: MealSlot = 'dinner',
+  ) {
     if (!shopper) return null;
     return planDish(db, shopper, {
       date,
-      slot: 'dinner',
+      slot,
       recipeId: recipe.id,
       recipeTitle: recipe.title,
       tasterIds: usualTasters ?? [],
+    });
+  }
+
+  const show = (date: string) => setChosen(startOfWeek(date, firstWeekday()));
+
+  /** Moves a dish and goes along to its new week. */
+  function move({ entry }: PlannedMeal, date: string, slot: MealSlot) {
+    if (!shopper || (date === entry.date && slot === entry.slot)) return;
+    const before = { date: entry.date, slot: entry.slot };
+    void changeEntry(db, shopper, entry.id, { date, slot });
+    show(date);
+    setUndo({
+      message: t('plan.moved', { title: entry.recipeTitle, day: formatDayLong(date) }),
+      undo: () => {
+        void changeEntry(db, shopper, entry.id, before);
+        show(before.date);
+      },
+    });
+  }
+
+  async function repeat({ entry }: PlannedMeal, dates: readonly string[], slot: MealSlot) {
+    if (!shopper) return;
+    const ids = await repeatEntry(db, shopper, entry, dates, slot);
+    setUndo({
+      message: t('plan.repeated', { title: entry.recipeTitle, count: dates.length }),
+      undo: () => {
+        for (const id of ids) void removeEntry(db, shopper, id);
+      },
+    });
+  }
+
+  /** Puts what a dish needs on the shopping list, or takes it off again. */
+  async function toggleList({ entry, isListed }: PlannedMeal) {
+    if (!shopper) return;
+    const put = () => addPlanToList(db, shopper, [entry.id]);
+    const take = () => takePlanFromList(db, shopper, [entry.id]);
+    const unknown = isListed ? await take() : await put();
+    if (unknown && unknown.length > 0) return setNotCounted(unknown);
+    setUndo({
+      message: t(isListed ? 'plan.offList' : 'plan.onList', { title: entry.recipeTitle }),
+      undo: () => void (isListed ? put() : take()),
     });
   }
 
@@ -113,7 +162,10 @@ export function PlanScreen() {
     <DragBoard
       onDrop={(item, date) => {
         if (item.kind === 'recipe') void add(item, date);
-        else if (shopper) void changeEntry(db, shopper, item.id, { date });
+        else {
+          const meal = meals?.find(({ entry }) => entry.id === item.id);
+          if (meal) move(meal, date, meal.entry.slot);
+        }
       }}
     >
       <View style={styles.columns}>
@@ -143,9 +195,7 @@ export function PlanScreen() {
                 label={t('plan.previousWeek')}
                 onPress={() => setChosen(addDays(week, -7))}
               />
-              <Text variant="bodyBold" style={styles.range} aria-live="polite">
-                {t('plan.range', { from: formatDateOnly(week), to: formatDateOnly(end) })}
-              </Text>
+              <WeekTitle week={week} />
               <IconButton
                 icon="forward"
                 label={t('plan.nextWeek')}
@@ -154,7 +204,19 @@ export function PlanScreen() {
               {week === thisWeek ? null : (
                 <Button label={t('plan.today')} onPress={() => setChosen(null)} />
               )}
-              <IconButton icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
+            </View>
+            <View style={styles.weekActions}>
+              <Button
+                icon="pantry"
+                label={t('plan.planLeftovers')}
+                onPress={() =>
+                  router.push({
+                    pathname: '/plan/leftovers',
+                    params: { date: week > today ? week : today },
+                  })
+                }
+              />
+              <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
             </View>
             {cooking ? (
               <Notice text={t('meal.running', { time: clockOf(cooking.readyAt) })}>
@@ -179,6 +241,7 @@ export function PlanScreen() {
                   onAdd={() => setAdding(date)}
                   onOpen={(meal) => setOpenId(meal.entry.id)}
                   onRemove={remove}
+                  onToggleList={(meal) => void toggleList(meal)}
                 />
               ))}
             </View>
@@ -215,11 +278,11 @@ export function PlanScreen() {
         title={adding ? t('plan.addTo', { day: formatDayLong(adding) }) : ''}
       >
         {adding ? (
-          <DishPicker
+          <AddDish
             recipes={recipes ?? []}
-            onPick={(recipe) => {
+            onPick={(recipe, slot) => {
               setAdding(null);
-              void add(recipe, adding).then(setOpenId);
+              void add(recipe, adding, slot).then(setOpenId);
             }}
           />
         ) : null}
@@ -229,6 +292,15 @@ export function PlanScreen() {
         conflicts={open ? conflictsFor(open) : []}
         onClose={() => setOpenId(null)}
         onRemove={() => open && remove(open)}
+        onToggleList={() => open && void toggleList(open)}
+        onMove={(date, slot) => {
+          setOpenId(null);
+          if (open) move(open, date, slot);
+        }}
+        onRepeat={(dates, slot) => {
+          setOpenId(null);
+          if (open) void repeat(open, dates, slot);
+        }}
       />
       <CopyWeekSheet open={sheet === 'copy'} onClose={() => setSheet(null)} week={week} />
       <ListSheet
@@ -246,6 +318,23 @@ export function PlanScreen() {
   );
 }
 
+/** Which meal, then which recipe. */
+function AddDish({
+  recipes,
+  onPick,
+}: {
+  recipes: readonly RecipeSummary[];
+  onPick: (recipe: RecipeSummary, slot: MealSlot) => void;
+}) {
+  const [slot, setSlot] = useState<MealSlot>('dinner');
+  return (
+    <View style={styles.adding}>
+      <SlotChips value={slot} onChange={setSlot} />
+      <DishPicker recipes={recipes} onPick={(recipe) => onPick(recipe, slot)} />
+    </View>
+  );
+}
+
 interface DayProps {
   date: string;
   today: string;
@@ -256,9 +345,8 @@ interface DayProps {
   onAdd: () => void;
   onOpen: (meal: PlannedMeal) => void;
   onRemove: (meal: PlannedMeal) => void;
+  onToggleList: (meal: PlannedMeal) => void;
 }
-
-const isWeekend = (date: string) => weekdayOf(date) === 0 || weekdayOf(date) === 6;
 
 function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayProps) {
   const { t } = useTranslation();
@@ -276,13 +364,6 @@ function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayP
         >
           {label}
         </Text>
-        {isWeekend(date) && date >= today ? (
-          <Button
-            kind="quiet"
-            label={t('plan.leftover')}
-            onPress={() => router.push({ pathname: '/plan/leftovers', params: { date } })}
-          />
-        ) : null}
         {date >= today && meals.some(({ version }) => version !== null) ? (
           <IconButton
             kind="quiet"
@@ -320,6 +401,7 @@ function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayP
               conflicts={conflictsFor(meal)}
               canDrag={canDrag}
               onPress={() => on.onOpen(meal)}
+              onToggleList={() => on.onToggleList(meal)}
             />
           </SwipeRow>
         ))}
@@ -333,85 +415,77 @@ function Meal({
   conflicts,
   canDrag,
   onPress,
+  onToggleList,
 }: {
   meal: PlannedMeal;
   names: readonly string[];
   conflicts: readonly Conflict[];
   canDrag: boolean;
   onPress: () => void;
+  onToggleList: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const title = version?.title ?? entry.recipeTitle;
   return (
-    <View style={styles.mealRow}>
-      {canDrag ? <DragHandle key={entry.id} item={{ kind: 'entry', id: entry.id, title }} /> : null}
-      <Pressable
-        role="button"
-        onPress={onPress}
-        style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
-      >
-        <Photo
-          mediaId={coverMediaId}
-          size="320"
-          title={title}
-          letterSize={20}
-          style={styles.photo}
-        />
-        <View style={styles.mealText}>
-          <View style={styles.titleRow}>
-            <Text variant="listTitle" numberOfLines={2} style={styles.title}>
-              {title}
-            </Text>
-            {entry.isLeftoverMeal ? <Tag kind="quiet" label={t('plan.leftover')} /> : null}
-          </View>
-          <View style={styles.meta}>
-            <Text variant="meta" color="inkMuted">
-              {t(`plan.slots.${entry.slot}`)}
-            </Text>
-            <Text variant="meta" color="inkMuted">
-              {t('recipe.servings', {
-                count: Math.ceil(entry.servings),
-                amount: formatNumber(round(entry.servings), i18n.language, true),
-              })}
-            </Text>
-            {names.length > 0 ? (
+    <View>
+      <View style={styles.mealRow}>
+        {canDrag ? (
+          <DragHandle key={entry.id} item={{ kind: 'entry', id: entry.id, title }} />
+        ) : null}
+        <Pressable
+          role="button"
+          onPress={onPress}
+          style={({ pressed }) => [styles.meal, pressed && styles.pressed]}
+        >
+          <Photo
+            mediaId={coverMediaId}
+            size="320"
+            title={title}
+            letterSize={20}
+            style={styles.photo}
+          />
+          <View style={styles.mealText}>
+            <View style={styles.titleRow}>
+              <Text variant="listTitle" numberOfLines={2} style={styles.title}>
+                {title}
+              </Text>
+              {entry.isLeftoverMeal ? <Tag kind="quiet" label={t('plan.leftover')} /> : null}
+            </View>
+            <View style={styles.meta}>
               <Text variant="meta" color="inkMuted">
-                {names.join(', ')}
+                {t(`plan.slots.${entry.slot}`)}
+              </Text>
+              <Text variant="meta" color="inkMuted">
+                {t('recipe.servings', {
+                  count: Math.ceil(entry.servings),
+                  amount: formatNumber(round(entry.servings), i18n.language, true),
+                })}
+              </Text>
+              {names.length > 0 ? (
+                <Text variant="meta" color="inkMuted">
+                  {names.join(', ')}
+                </Text>
+              ) : null}
+            </View>
+            {entry.note ? (
+              <Text variant="meta" color="inkMuted" numberOfLines={2}>
+                {entry.note}
               </Text>
             ) : null}
           </View>
-          {entry.note ? (
-            <Text variant="meta" color="inkMuted" numberOfLines={2}>
-              {entry.note}
-            </Text>
-          ) : null}
-          <Conflicts conflicts={conflicts} />
-        </View>
-        {isListed ? (
-          <View role="img" aria-label={t('plan.listed')}>
-            <Icon name="shopping" size={18} color="inkMuted" />
-          </View>
-        ) : null}
-      </Pressable>
+        </Pressable>
+        <IconButton
+          kind={isListed ? 'strong' : 'outline'}
+          icon="shopping"
+          label={t(isListed ? 'plan.takeOff' : 'plan.putOn', { title })}
+          aria-pressed={isListed}
+          disabled={!isListed && !version}
+          onPress={onToggleList}
+        />
+      </View>
+      <Conflicts conflicts={conflicts} />
     </View>
   );
-}
-
-/** One line per person the dish does not suit. */
-export function Conflicts({ conflicts }: { conflicts: readonly Conflict[] }) {
-  const { t } = useTranslation();
-  return conflicts.map(({ tasterId, name, disliked, ingredients }) => (
-    <View key={tasterId} style={styles.conflict}>
-      <Icon name="warning" size={14} color="warning" />
-      <Text variant="meta" style={styles.grow}>
-        {ingredients.length > 0
-          ? t('plan.conflict', { name, ingredients: ingredients.join(', ') })
-          : disliked
-            ? t('plan.dislikes', { name })
-            : name}
-      </Text>
-    </View>
-  ));
 }
 
 const styles = StyleSheet.create({
@@ -420,10 +494,11 @@ const styles = StyleSheet.create({
   side: { width: 360, borderLeftWidth: 1 },
   grow: { flex: 1 },
   weekBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  range: { flex: 1, textAlign: 'center' },
+  weekActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  adding: { gap: space.lg },
   day: { borderTopWidth: 1, paddingBottom: space.sm, minHeight: 60 },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
-  mealRow: { flexDirection: 'row', alignItems: 'center' },
+  mealRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   meal: {
     flex: 1,
     flexDirection: 'row',
@@ -437,5 +512,4 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   title: { flexShrink: 1 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: 2 },
-  conflict: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

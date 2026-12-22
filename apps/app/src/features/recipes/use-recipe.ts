@@ -1,15 +1,23 @@
-import type { IngredientFlag, IngredientLine, RecipeVariant } from '@kirja/contracts';
-import { flagsOf, type ConversionHints, type RecipeSummary } from '@kirja/core';
+import type { Ingredient, IngredientFlag, IngredientLine, RecipeVariant } from '@kirja/contracts';
+import {
+  flagsOf,
+  ProductCatalog,
+  textLanguage,
+  type ConversionHints,
+  type RecipeSummary,
+} from '@kirja/core';
+import { isNull } from 'drizzle-orm';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { isWritable, useLibraries } from '@/features/library/use-libraries';
+import appTexts from '@/i18n';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { loadRecipe, loadSummaries, type RecipeData } from './queries';
-import { baseIndex, FIRST_VARIANT, forkRecipe, type Author } from './store';
+import { FIRST_VARIANT, forkRecipe, type Author } from './store';
 
 /** Undefined while loading, null when the recipe is not on this device. */
 export const useRecipe = (id: string): RecipeData | null | undefined =>
@@ -56,24 +64,39 @@ export function useOwnCopy() {
 export interface IngredientFacts extends ConversionHints {
   flags: IngredientFlag[];
   indivisible: boolean;
+  /** Where this is known from, null for ingredients nobody described. */
+  entry: { name: string; isBuiltIn: boolean; origin: Ingredient['origin'] } | null;
 }
 
+/** What it takes to look an ingredient up. */
+export type NamedIngredient = Pick<IngredientLine, 'ingredientId' | 'displayName'>;
+
 /** What is known about an ingredient, from the catalog of a household or the built-in one. */
-export function useIngredientFacts(): (line: IngredientLine) => IngredientFacts {
-  const rows = useLive(['ingredients'], (orm) => orm.select().from(tables.ingredients));
-  const byId = useMemo(() => new Map(rows?.map((row) => [row.id, row])), [rows]);
+export function useIngredientFacts(): (line: NamedIngredient) => IngredientFacts {
+  const { i18n } = useTranslation(undefined, { i18n: appTexts });
+  const language = textLanguage(i18n.language);
+  const rows = useLive(['ingredients'], (orm) =>
+    orm.select().from(tables.ingredients).where(isNull(tables.ingredients.deletedAt)),
+  );
+  const catalog = useMemo(() => new ProductCatalog(rows ?? [], language), [rows, language]);
   return useCallback(
-    (line) => {
-      const entry = byId.get(line.ingredientId ?? '') ?? baseIndex.find(line.displayName);
-      const flags = flagsOf(line.displayName, entry?.flags ?? []);
+    ({ displayName, ingredientId }) => {
+      const { own, base } = catalog.lookup(displayName, ingredientId);
+      const entry = own ?? base;
+      const names = own?.names ?? base;
       return {
-        flags,
+        flags: flagsOf(displayName, entry?.flags ?? []),
         densityGPerMl: entry?.densityGPerMl,
         isLiquid: entry?.defaultUnit === 'ml' || entry?.defaultUnit === 'l',
         indivisible: entry?.flags.includes('egg') ?? false,
+        entry: names && {
+          name: names[language] ?? names.de ?? names.en ?? displayName,
+          isBuiltIn: own ? own.baseKey !== null : true,
+          origin: own?.origin ?? null,
+        },
       };
     },
-    [byId],
+    [catalog, language],
   );
 }
 

@@ -12,6 +12,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="account" />
       <Stack.Screen name="household" />
+      <Stack.Screen name="catalog" />
       <Stack.Protected guard={user?.isAdmin ?? false}>
         <Stack.Screen name="users" />
       </Stack.Protected>

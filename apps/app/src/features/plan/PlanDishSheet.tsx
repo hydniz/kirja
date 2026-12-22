@@ -10,7 +10,7 @@ import appTexts from '@/i18n';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Sheet, Stepper } from '@/ui';
-import { DayChips } from './DayChips';
+import { DayPicker } from './DayPicker';
 import { loadVersions } from './dishes';
 import { planDish } from './store';
 import { useShopper, useUsualTasters } from './use-plan';
@@ -60,9 +60,7 @@ function Form({ dish, onPlanned }: { dish: DishToPlan } & Pick<PlanDishSheetProp
   const servings = chosen ?? usual;
   return (
     <View style={styles.form}>
-      <Field label={t('plan.day')}>
-        <DayChips label={t('plan.day')} from={today} count={14} value={date} onChange={setDate} />
-      </Field>
+      <DayPicker label={t('plan.day')} value={[date]} onPick={setDate} />
       <Field label={t('plan.meal')}>
         <SlotChips value={slot} onChange={setSlot} />
       </Field>

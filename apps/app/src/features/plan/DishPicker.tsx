@@ -1,4 +1,10 @@
-import { compareRecipes, formatDuration, normalize, type RecipeSummary } from '@kirja/core';
+import {
+  compareRecipes,
+  containsWords,
+  formatDuration,
+  normalize,
+  type RecipeSummary,
+} from '@kirja/core';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -21,12 +27,12 @@ export function DishPicker({ recipes, onPick, before }: DishPickerProps) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [search, setSearch] = useState('');
-  const words = normalize(search).split(' ').filter(Boolean);
+  const isSearching = normalize(search) !== '';
   const byName = compareRecipes('name', i18n.language);
   const found = recipes
-    .filter((recipe) => words.every((word) => recipe.searchText.includes(word)))
+    .filter((recipe) => containsWords(recipe.searchText, search))
     .sort((a, b) =>
-      words.length > 0
+      isSearching
         ? byName(a, b)
         : Number(b.lastCookedAt !== null) - Number(a.lastCookedAt !== null) ||
           (a.lastCookedAt ?? 0) - (b.lastCookedAt ?? 0) ||

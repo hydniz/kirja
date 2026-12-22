@@ -3,6 +3,7 @@ import { formatDuration, minuteStops, recipeSorts, sourcesOf, timeHistogram } fr
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, RangeSlider, Sheet, Switch, Tabs } from '@/ui';
@@ -25,6 +26,18 @@ export function FilterSheet({ open, onClose }: { open: boolean; onClose: () => v
     <Sheet open={open} onClose={onClose} title={t('filter.title')}>
       {open ? <Filters onClose={onClose} /> : null}
     </Sheet>
+  );
+}
+
+/** Completes the last of several names with commas in between. */
+function LastWordSuggestions({ text, onPick }: { text: string; onPick: (text: string) => void }) {
+  const start = text.lastIndexOf(',') + 1;
+  return (
+    <IngredientSuggestions
+      onlyUsed
+      text={text.slice(start).trim()}
+      onPick={(name) => onPick(`${text.slice(0, start)}${start > 0 ? ' ' : ''}${name}`)}
+    />
   );
 }
 
@@ -111,11 +124,25 @@ function Filters({ onClose }: { onClose: () => void }) {
           changeFilter({ withIngredients: toWords(text) });
         }}
       />
+      <LastWordSuggestions
+        text={withText}
+        onPick={(text) => {
+          setWithText(text);
+          changeFilter({ withIngredients: toWords(text) });
+        }}
+      />
       <Input
         label={t('filter.without')}
         value={withoutText}
         autoCapitalize="none"
         onChangeText={(text) => {
+          setWithoutText(text);
+          changeFilter({ withoutIngredients: toWords(text) });
+        }}
+      />
+      <LastWordSuggestions
+        text={withoutText}
+        onPick={(text) => {
           setWithoutText(text);
           changeFilter({ withoutIngredients: toWords(text) });
         }}

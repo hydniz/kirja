@@ -5,10 +5,19 @@ import {
   dayOf,
   ingredientLines,
   translateTimerLabels,
+  parseIngredient,
+  upperEnd,
 } from '@kirja/core';
 import type { RecipeContent, TranslatedTexts } from '@kirja/core';
 import { tables } from '@/data/tables';
-import { addToPantry, changePantryItem, loadPantry } from '@/features/pantry/store';
+import {
+  addToPantry,
+  changePantryItem,
+  loadPantry,
+  usualLocation,
+  type Location,
+} from '@/features/pantry/store';
+import { loadCatalog } from '@/features/plan/dishes';
 import { planDish } from '@/features/plan/store';
 import {
   emptyStep,
@@ -310,16 +319,28 @@ export async function seedDemo(device: Device, language: Language): Promise<void
   // The week ahead, most of it already on the shopping list, and what is at home.
   const shopper = { userId: device.userId, householdId, language };
   const today = dayOf(now);
-  await addToPantry(
-    db,
-    shopper,
+  const keep = async (texts: string, location: Location | null) => {
+    const catalog = await loadCatalog(db.orm, householdId, language);
+    for (const line of texts.split('\n')) {
+      const { quantity, unit, name } = parseIngredient(line, language);
+      await addToPantry(db, shopper, {
+        text: name,
+        quantity: quantity === null ? null : upperEnd(quantity),
+        unit,
+        location: location ?? usualLocation(catalog.find(name)),
+        expiresOn: null,
+        openedOn: null,
+      });
+    }
+  };
+  await keep(
     say(
       '500 g Spaghetti\n1 kg Mehl\n6 Eier\n200 g Feta\n250 g Butter\n3 Zitronen\nSalz\nOlivenöl',
       '500 g spaghetti\n1 kg flour\n6 eggs\n200 g feta\n250 g butter\n3 lemons\nsalt\nolive oil',
     ),
     null,
   );
-  await addToPantry(db, shopper, say('400 g Erbsen', '400 g peas'), 'freezer');
+  await keep(say('400 g Erbsen', '400 g peas'), 'freezer');
   const feta = (await loadPantry(db.orm, householdId)).find(
     (item) => item.text === 'Feta' || item.text === 'feta',
   );

@@ -3,7 +3,6 @@ import {
   addDays,
   clockOf,
   dayOf,
-  daysUntil,
   earliestReady,
   mealSlots,
   momentOf,
@@ -17,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
-import { DayChips } from '@/features/plan/DayChips';
+import { DayField } from '@/features/plan/DayPicker';
 import { DishPicker } from '@/features/plan/DishPicker';
 import { ServingsStepper } from '@/features/plan/PlanDishSheet';
 import { loadPlan } from '@/features/plan/store';
@@ -34,7 +33,6 @@ import { space } from '@/theme/tokens';
 import {
   BackButton,
   Button,
-  Field,
   IconButton,
   ListRow,
   Notice,
@@ -50,7 +48,6 @@ import { useKitchen } from './use-meal';
 import { plansOf } from './view';
 
 const MINUTE = 60_000;
-const DAYS = 7;
 const usualTimes: Partial<Record<MealSlot, string>> = {
   breakfast: '09:00',
   lunch: '12:30',
@@ -239,15 +236,7 @@ function Form({ meal, wanted, day, time: wantedTime }: FormProps) {
           </View>
         </Section>
       ) : null}
-      <Field label={t('plan.day')}>
-        <DayChips
-          label={t('plan.day')}
-          from={today}
-          count={Math.max(DAYS, daysUntil(date, today) + 1)}
-          value={date}
-          onChange={setDate}
-        />
-      </Field>
+      <DayField label={t('plan.day')} value={date} onChange={setDate} />
       <TimeField
         label={t('meal.readyAt')}
         value={time}

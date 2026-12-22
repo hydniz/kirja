@@ -1,4 +1,4 @@
-import { startOfWeek } from '@kirja/core';
+import type { MealSlot } from '@kirja/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,13 +8,13 @@ import { useLibraries } from '@/features/library/use-libraries';
 import { forkRecipe } from '@/features/recipes/store';
 import { useAuthor, useRecipe, useVariantName } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
-import { firstWeekday, useToday } from '@/lib/week';
+import { formatDayLong } from '@/lib/format';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, Notice, Sheet, Text } from '@/ui';
-import { DayChips } from './DayChips';
+import { Conflicts } from './Conflicts';
+import { DayPicker } from './DayPicker';
 import { ServingsStepper, SlotChips, TasterChips } from './PlanDishSheet';
-import { Conflicts } from './PlanScreen';
-import { changeEntry, repeatEntry, type EntryChanges } from './store';
+import { changeEntry, type EntryChanges } from './store';
 import { useShopper, type Conflict, type PlannedMeal } from './use-plan';
 
 interface EntrySheetProps {
@@ -22,6 +22,9 @@ interface EntrySheetProps {
   conflicts: readonly Conflict[];
   onClose: () => void;
   onRemove: () => void;
+  onToggleList: () => void;
+  onMove: (date: string, slot: MealSlot) => void;
+  onRepeat: (dates: string[], slot: MealSlot) => void;
 }
 
 /** One planned dish. Every change counts right away. */
@@ -37,37 +40,29 @@ export function EntrySheet({ meal, ...props }: EntrySheetProps) {
   );
 }
 
-function Entry({ meal, conflicts, onClose, onRemove }: EntrySheetProps & { meal: PlannedMeal }) {
+function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: PlannedMeal }) {
   const { t } = useTranslation();
   const { db } = useApp();
   const shopper = useShopper();
-  const today = useToday();
   const { entry } = meal;
   const recipe = useRecipe(entry.recipeId);
   const nameOf = useVariantName(recipe);
   const [note, setNote] = useState(entry.note);
-  const [repeating, setRepeating] = useState(false);
-  // The days shown stay where they are when the dish moves to another one.
-  const [firstDay] = useState(() => startOfWeek(entry.date, firstWeekday()));
+  const [mode, setMode] = useState<'move' | 'repeat' | null>(null);
   const change = (changes: EntryChanges) => {
     if (shopper) void changeEntry(db, shopper, entry.id, changes);
   };
-  if (repeating) {
+  if (mode) {
     return (
-      <View style={styles.form}>
-        <Field label={t('plan.repeatOn')}>
-          <DayChips
-            label={t('plan.repeatOn')}
-            from={today}
-            count={21}
-            value={null}
-            onChange={(date) => {
-              if (shopper) void repeatEntry(db, shopper, entry, date);
-              onClose();
-            }}
-          />
-        </Field>
-      </View>
+      <Days
+        key={mode}
+        mode={mode}
+        meal={meal}
+        onCancel={() => setMode(null)}
+        onDone={(dates, slot) =>
+          mode === 'move' ? on.onMove(dates[0]!, slot) : on.onRepeat(dates, slot)
+        }
+      />
     );
   }
   const variantId = entry.variantId ?? recipe?.recipe.defaultVariantId;
@@ -77,17 +72,17 @@ function Entry({ meal, conflicts, onClose, onRemove }: EntrySheetProps & { meal:
       <ShareNotice meal={meal} onShared={change} />
       {conflicts.length > 0 ? (
         <View style={styles.conflicts}>
-          <Conflicts conflicts={conflicts} />
+          <Conflicts conflicts={conflicts} onLeave={onClose} />
         </View>
       ) : null}
       <Field label={t('plan.day')}>
-        <DayChips
-          label={t('plan.day')}
-          from={firstDay}
-          count={14}
-          value={entry.date}
-          onChange={(date) => change({ date })}
-        />
+        <View style={styles.day}>
+          <Text variant="bodyBold" style={styles.grow}>
+            {formatDayLong(entry.date)}
+          </Text>
+          <Button icon="plan" label={t('plan.move')} onPress={() => setMode('move')} />
+          <Button icon="copy" label={t('plan.repeat')} onPress={() => setMode('repeat')} />
+        </View>
       </Field>
       <Field label={t('plan.meal')}>
         <SlotChips value={entry.slot} onChange={(slot) => change({ slot })} />
@@ -120,6 +115,14 @@ function Entry({ meal, conflicts, onClose, onRemove }: EntrySheetProps & { meal:
       <View style={styles.end}>
         <ServingsStepper value={entry.servings} onChange={(servings) => change({ servings })} />
       </View>
+      <Button
+        size="large"
+        kind={meal.isListed ? 'outline' : 'primary'}
+        icon="shopping"
+        label={t(meal.isListed ? 'plan.takeOffList' : 'plan.putOnList')}
+        disabled={!meal.isListed && !meal.version}
+        onPress={on.onToggleList}
+      />
       <View style={styles.end}>
         {recipe ? (
           <Button
@@ -138,8 +141,58 @@ function Entry({ meal, conflicts, onClose, onRemove }: EntrySheetProps & { meal:
             }}
           />
         ) : null}
-        <Button label={t('plan.repeat')} onPress={() => setRepeating(true)} />
-        <Button icon="trash" label={t('common.remove')} onPress={onRemove} />
+        <Button icon="trash" label={t('common.remove')} onPress={on.onRemove} />
+      </View>
+    </View>
+  );
+}
+
+/** Chooses where a dish goes: one day to move it to, or several to cook it again. */
+function Days({
+  mode,
+  meal: { entry },
+  onCancel,
+  onDone,
+}: {
+  mode: 'move' | 'repeat';
+  meal: PlannedMeal;
+  onCancel: () => void;
+  onDone: (dates: string[], slot: MealSlot) => void;
+}) {
+  const { t } = useTranslation();
+  const [dates, setDates] = useState<string[]>(mode === 'move' ? [entry.date] : []);
+  const [slot, setSlot] = useState(entry.slot);
+  const isSame = mode === 'move' && dates[0] === entry.date && slot === entry.slot;
+  const toggle = (date: string) =>
+    setDates((current) =>
+      mode === 'move'
+        ? [date]
+        : current.includes(date)
+          ? current.filter((other) => other !== date)
+          : [...current, date].sort(),
+    );
+  return (
+    <View style={styles.form}>
+      <DayPicker
+        label={t(mode === 'move' ? 'plan.moveTo' : 'plan.repeatOn')}
+        multiple={mode === 'repeat'}
+        value={dates}
+        start={entry.date}
+        onPick={toggle}
+      />
+      <Field label={t('plan.meal')}>
+        <SlotChips value={slot} onChange={setSlot} />
+      </Field>
+      <View style={styles.end}>
+        <Button size="large" grow label={t('common.cancel')} onPress={onCancel} />
+        <Button
+          size="large"
+          grow
+          kind="primary"
+          label={mode === 'move' ? t('plan.move') : t('plan.planDays', { count: dates.length })}
+          disabled={dates.length === 0 || isSame}
+          onPress={() => onDone(dates, slot)}
+        />
       </View>
     </View>
   );
@@ -180,6 +233,8 @@ function ShareNotice({
 const styles = StyleSheet.create({
   form: { gap: space.lg, paddingTop: space.xs },
   conflicts: { gap: space.xs },
+  grow: { flex: 1 },
+  day: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   end: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

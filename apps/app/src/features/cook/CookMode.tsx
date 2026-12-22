@@ -28,6 +28,7 @@ import { useShortcut } from '@/lib/use-shortcut';
 import { space } from '@/theme/tokens';
 import { Button, IconButton, Notice, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
+import { PrepList, prepTasks } from './PrepList';
 import { clearDraft, writeDraft, type CookDraft } from './draft';
 
 const TICK = 5;
@@ -130,19 +131,25 @@ export function CookMode({ data, view, initial }: CookModeProps) {
       ],
     }));
 
+  const toggleChecked = (id: string) =>
+    setDraft((current) => ({
+      ...current,
+      checked: current.checked.includes(id)
+        ? current.checked.filter((item) => item !== id)
+        : [...current.checked, id],
+    }));
+
+  const ovenMode = settings?.ovenMode ?? 'top_bottom';
+  const tasks = prepTasks(content, { amountFor, system, ovenMode, t });
+  // Without anything to chop or heat the ingredients take the place of the tasks.
+  const ingredientsAside = wide && (step !== null || overview || tasks.length > 0);
+
   const ingredients = (
     <View style={styles.section}>
       <IngredientList
         groups={ingredientGroupsWithOmitted(view.content, content)}
         checked={new Set(draft.checked)}
-        onToggle={(id) =>
-          setDraft((current) => ({
-            ...current,
-            checked: current.checked.includes(id)
-              ? current.checked.filter((item) => item !== id)
-              : [...current.checked, id],
-          }))
-        }
+        onToggle={toggleChecked}
         onAdjust={(line) =>
           setAdjusting(ingredientLines(view.content).find(({ id }) => id === line.id) ?? line)
         }
@@ -214,7 +221,10 @@ export function CookMode({ data, view, initial }: CookModeProps) {
     <View style={styles.section}>
       {lastNotes ? <Notice text={t('cook.lastTime', { notes: lastNotes })} /> : null}
       <Text variant="heading">{t('cook.prepare')}</Text>
-      {wide ? null : ingredients}
+      {tasks.length > 0 ? (
+        <PrepList tasks={tasks} checked={new Set(draft.checked)} onToggle={toggleChecked} />
+      ) : null}
+      {ingredientsAside ? null : ingredients}
     </View>
   );
 
@@ -256,7 +266,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         />
       </View>
       <View style={[styles.body, wide && styles.bodyWide]}>
-        {wide ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
+        {ingredientsAside ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
         <ScrollView style={styles.grow} contentContainerStyle={styles.main}>
           {overview ? (
             <StepList

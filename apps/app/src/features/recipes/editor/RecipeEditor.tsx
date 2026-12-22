@@ -50,6 +50,7 @@ import {
 } from './draft';
 import { highlightIngredient, highlightStep } from './highlight';
 import { applyStructure, useStepStructure } from './step-structure';
+import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { LineEditor } from './LineEditor';
 import { StepSheet } from './StepSheet';
 
@@ -311,6 +312,11 @@ export function RecipeEditor(props: RecipeEditorProps) {
                 row.isGroup
                   ? [{ text: row.text, kind: null }]
                   : highlightIngredient(row.text, language)
+              }
+              below={(row, write) =>
+                row.isGroup ? null : (
+                  <IngredientSuggestions text={row.text} language={language} onPick={write} />
+                )
               }
               isBold={(row) => row.isGroup}
               labelOf={(index, row) =>

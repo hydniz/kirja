@@ -857,7 +857,7 @@ function newIngredient(
 ): NewRow<Entities['ingredients']> {
   if (base) {
     const { key, de, en, aliases, ...values } = base;
-    return { householdId, baseKey: key, names: { de, en, aliases }, ...values };
+    return { householdId, baseKey: key, names: { de, en, aliases }, ...values, origin: null };
   }
   const isGerman = textLanguage(language) === 'de';
   return {
@@ -870,6 +870,7 @@ function newIngredient(
     flags: [],
     perishability: 'medium',
     defaultUnit: null,
+    origin: null,
   };
 }
 

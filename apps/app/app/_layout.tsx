@@ -18,6 +18,7 @@ import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { MealWatcher } from '@/features/meal/MealWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { TimerProvider } from '@/features/timers/TimerProvider';
+import { isWeb } from '@/lib/platform';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -57,6 +58,10 @@ export default function RootLayout() {
 function Background() {
   const { colors, scheme } = useTheme();
   useEffect(() => void SystemUI.setBackgroundColorAsync(colors.bg), [colors.bg]);
+  useEffect(() => {
+    // Scrollbars and native controls of the browser follow the theme.
+    if (isWeb) document.documentElement.style.colorScheme = scheme;
+  }, [scheme]);
   return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
 }
 

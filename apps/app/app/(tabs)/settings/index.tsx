@@ -61,6 +61,11 @@ export default function SettingsScreen() {
           value={t('household.title')}
           onPress={() => router.push('/settings/household')}
         />
+        <ListRow
+          icon="shopping"
+          label={t('catalog.title')}
+          onPress={() => router.push('/settings/catalog')}
+        />
         {user.isAdmin ? (
           <ListRow
             icon="people"

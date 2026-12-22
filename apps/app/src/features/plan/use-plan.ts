@@ -1,5 +1,11 @@
 import type { IngredientLine, MealPlanEntry, RecipeVersion, Taster } from '@kirja/contracts';
-import { checkDiet, ingredientLines, ProductCatalog, textLanguage } from '@kirja/core';
+import {
+  checkDiet,
+  ingredientLines,
+  ProductCatalog,
+  textLanguage,
+  type DietWarning,
+} from '@kirja/core';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -127,7 +133,7 @@ export interface Conflict {
   /** Said so in a cook log. */
   disliked: boolean;
   /** Ingredients that do not fit a diet or that the person avoids. */
-  ingredients: string[];
+  warnings: DietWarning[];
 }
 
 /** Reasons why a dish does not suit the people it is planned for. */
@@ -144,17 +150,13 @@ export function conflictsOf(
       tasterId: taster.id,
       name: taster.name,
       disliked: dislikedBy.includes(taster.id),
-      ingredients: version
-        ? [
-            ...new Set(
-              checkDiet(
-                { dietTags: taster.dietTags, excludedIngredients: taster.avoidIngredients },
-                ingredientLines(version),
-                (line) => factsOf(line).flags,
-              ).map((warning) => warning.name),
-            ),
-          ]
+      warnings: version
+        ? checkDiet(
+            { dietTags: taster.dietTags, excludedIngredients: taster.avoidIngredients },
+            ingredientLines(version),
+            (line) => factsOf(line).flags,
+          )
         : [],
     }))
-    .filter((conflict) => conflict.disliked || conflict.ingredients.length > 0);
+    .filter((conflict) => conflict.disliked || conflict.warnings.length > 0);
 }

@@ -101,6 +101,17 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Notifications for timers and for the start of every step, scheduled once per device and correct after a restart
 - Settings for cooks, burners and ovens
 
+**Owner feedback on plan and pantry (tests written, not run yet)**
+
+- Diet warnings open on a tap: which rule, whose rule, what the catalog says about the ingredient and where the entry comes from
+- Moving and repeating a dish: one named week at a time with what is planned on each day, several days for repeating, the plan goes along to the new week, undo
+- Leftovers on any day and for any meal, one central button in the plan; `docs/SPEC.md` corrected with a note
+- Shopping list from the plan: a button on every dish and in its sheet, for whole days in the header
+- Pantry: one card per place, a form with name suggestions, amount, unit, place, best before with quick choices and opened
+- Cook mode: "Prepare" lists the oven and everything to chop or grate; without such work it shows the ingredients also on wide screens. Browser scrollbars follow the theme
+- Ingredient catalog in the settings: own entries to add, change and remove, AI fills the properties as a draft on request, built-in entries are shown read-only and can be replaced by an own one
+- Names of ingredients are completed while typing in the editor, pantry, shopping list, search and filters; "Basmati Reis", "Basmati-Reis" and "Basmatireis" are the same everywhere
+
 ## Next
 
 M7. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins (M8). `collection:stats` joins CI in M9.

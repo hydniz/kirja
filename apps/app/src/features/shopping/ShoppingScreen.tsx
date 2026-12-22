@@ -1,14 +1,26 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { readAmount, useAmountText } from '@/lib/amount';
+import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useShopper } from '@/features/plan/use-plan';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Button, Collapsed, Icon, IconButton, Input, Screen, Text, UndoBar, type Undo } from '@/ui';
+import {
+  Button,
+  Collapsed,
+  Icon,
+  IconButton,
+  Input,
+  Screen,
+  Text,
+  UndoBar,
+  type Undo,
+  type InputHandle,
+} from '@/ui';
 import { ItemSheet } from './ItemSheet';
 import { ListsSheet } from './ListsSheet';
 import {
@@ -44,6 +56,7 @@ export function ShoppingScreen() {
   const [listId, setListId] = useState<string | null>(null);
   const shopping = useShopping(listId);
   const [text, setText] = useState('');
+  const input = useRef<InputHandle>(null);
   const [choosing, setChoosing] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [bought, setBought] = useState<JustBought | null>(null);
@@ -177,7 +190,15 @@ export function ShoppingScreen() {
       </View>
       <View style={[styles.add, { borderTopColor: colors.line }]}>
         <View style={styles.grow}>
+          <IngredientSuggestions
+            text={text}
+            onPick={(next) => {
+              setText(next);
+              input.current?.focus();
+            }}
+          />
           <Input
+            ref={input}
             label={t('shopping.addItem')}
             hideLabel
             icon="plus"

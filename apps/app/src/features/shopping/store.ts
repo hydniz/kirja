@@ -131,6 +131,17 @@ export async function writePlanToList(
 export const addPlanToList = (db: LocalDatabase, shopper: Shopper, entryIds: readonly string[]) =>
   db.write((tx) => writePlanToList(tx, shopper, entryIds));
 
+/** Takes what plan entries need off the list, they stay planned. */
+export const takePlanFromList = (
+  db: LocalDatabase,
+  shopper: Shopper,
+  entryIds: readonly string[],
+): Promise<void> =>
+  db.write(async (tx) => {
+    const list = await mainList(tx, shopper.householdId);
+    await writeList(tx, shopper, list.id, [], new Set(entryIds));
+  });
+
 /** After a change of the plan: entries that are on the list already get their new amounts. */
 export async function refreshListed(
   tx: Writer,
@@ -343,7 +354,8 @@ async function learn(tx: Writer, shopper: Shopper, name: string): Promise<string
     pieceWeightG: product.pieceWeightG,
     flags: product.flags,
     perishability: product.perishability,
-    defaultUnit: null,
+    defaultUnit: product.defaultUnit,
+    origin: null,
   };
   return (await tx.insert('ingredients', values)).id;
 }

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { NewRecipeSheet } from '@/features/imports/NewRecipeSheet';
 import { Photo } from '@/features/photos/Photo';
+import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { dishOf, PlanDishSheet, type DishToPlan } from '@/features/plan/PlanDishSheet';
 import { removeEntry } from '@/features/plan/store';
 import { useShopper } from '@/features/plan/use-plan';
@@ -233,6 +234,11 @@ function Header() {
           onPress={() => setFiltering(true)}
         />
       </View>
+      <IngredientSuggestions
+        onlyUsed
+        text={filter.search}
+        onPick={(search) => changeFilter({ search })}
+      />
       <CategoryChips />
       {isFiltered || selection ? null : <CookAgain />}
       <View style={styles.listHeader}>

@@ -31,6 +31,12 @@ const icons = {
   hourglass: (
     <Path d="M6 4h12M6 20h12M8 4v3c0 2.5 4 3.5 4 5s-4 2.5-4 5v3M16 4v3c0 2.5-4 3.5-4 5s4 2.5 4 5v3" />
   ),
+  info: (
+    <>
+      <Circle cx="12" cy="12" r="8" />
+      <Path d="M12 11.5V16M12 8.2h.01" />
+    </>
+  ),
   copy: (
     <>
       <Rect x="8" y="8" width="12" height="12" rx="1.5" />

@@ -24,6 +24,7 @@ import { OriginTag } from '@/features/library/RecipeRow';
 import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { PlanDishSheet } from '@/features/plan/PlanDishSheet';
+import { WarningReasons } from './WarningReasons';
 import { removeEntry } from '@/features/plan/store';
 import { useShopper } from '@/features/plan/use-plan';
 import { addRecipeToList, removeRecipeFromList } from '@/features/shopping/store';
@@ -466,19 +467,23 @@ function Facts({
   );
 }
 
-/** One line per broken promise: the diet, then what breaks it. */
+/** One line per broken promise: the diet, then what breaks it. A tap tells why. */
 export function DietWarnings({ warnings }: { warnings: readonly DietWarning[] }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const groups = new Map<string, string[]>();
-  for (const { dietTag, excluded, name } of warnings) {
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = new Map<string, DietWarning[]>();
+  for (const warning of warnings) {
+    const { dietTag, excluded } = warning;
     const title = dietTag ? t(`diet.${dietTag}`) : t('recipe.without', { name: excluded });
-    groups.set(title, [...(groups.get(title) ?? []), name]);
+    groups.set(title, [...(groups.get(title) ?? []), warning]);
   }
-  return [...groups].map(([title, names]) => (
-    <View
+  return [...groups].map(([title, own]) => (
+    <Pressable
       key={title}
-      role="status"
+      role="button"
+      aria-expanded={open === title}
+      onPress={() => setOpen(open === title ? null : title)}
       style={[styles.warning, { backgroundColor: colors.warningSoft }]}
     >
       <Icon name="warning" size={18} color="warningSoftInk" />
@@ -487,10 +492,12 @@ export function DietWarnings({ warnings }: { warnings: readonly DietWarning[] })
           {title}
         </Text>
         <Text variant="small" color="warningSoftInk">
-          {names.join(', ')}
+          {[...new Set(own.map(({ name }) => name))].join(', ')}
         </Text>
+        {open === title ? <WarningReasons warnings={own} color="warningSoftInk" /> : null}
       </View>
-    </View>
+      <Icon name="info" size={18} color="warningSoftInk" />
+    </Pressable>
   ));
 }
 

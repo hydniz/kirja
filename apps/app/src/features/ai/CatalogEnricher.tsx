@@ -20,6 +20,7 @@ let busy = false;
 /** Entries nobody has described yet: added by name, nothing known about them. */
 const isBlank = (entry: Ingredient) =>
   entry.baseKey === null &&
+  entry.origin === null &&
   entry.aisle === 'other' &&
   entry.flags.length === 0 &&
   entry.densityGPerMl === null &&
@@ -104,6 +105,7 @@ export function CatalogEnricher() {
         pieceWeightG: found.pieceWeightG && found.pieceWeightG > 0 ? found.pieceWeightG : null,
         flags: [...new Set(found.flags)],
         perishability: found.perishability,
+        origin: 'ai',
       });
     });
   });
