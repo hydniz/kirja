@@ -14,7 +14,6 @@ import type { LocalDatabase, Orm, Writer } from '@/data/database';
 import { tables } from '@/data/tables';
 import { inLanguage, loadCatalog, loadDishes } from '@/features/plan/dishes';
 import { putAway, takeBack } from '@/features/pantry/store';
-import { platform } from '@/lib/platform';
 
 /** Everything that changes shopping lists. */
 
@@ -175,7 +174,7 @@ export function addRecipeToList(
   { recipeId, version, factor }: { recipeId: string; version: RecipeVersion; factor: number },
 ): Promise<string> {
   return db.write(async (tx) => {
-    const id = platform.newId();
+    const id = db.platform.newId();
     const shown = (await inLanguage(tx.orm, [version], shopper.language)).get(version.id)!;
     const list = await mainList(tx, shopper.householdId);
     const dish: Dish = {
