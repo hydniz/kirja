@@ -23,6 +23,8 @@ export * from './version';
 export * from './collection/menu-file';
 export * from './collection/recipe-file';
 export * from './collection/stats';
+export * from './cook/clock';
+export * from './cook/schedule';
 export * from './cook/timers';
 export * from './cook/deviations';
 export * from './plan/leftovers';
