@@ -52,6 +52,8 @@ function BottomBar({ active, onSelect }: NavBarProps) {
             <Icon name={item.icon} size={24} color={selected ? 'accent' : 'inkMuted'} />
             <Text
               variant="meta"
+              // Four words side by side, larger ones would run into each other.
+              maxFontSizeMultiplier={1.4}
               color={selected ? 'accent' : 'inkMuted'}
               style={selected && styles.selected}
             >

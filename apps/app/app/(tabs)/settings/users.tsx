@@ -70,7 +70,11 @@ export default function UsersScreen() {
       >
         <View style={styles.sheet}>
           <Text color="inkMuted">{selected?.email}</Text>
-          {error ? <Text color="accent">{error}</Text> : null}
+          {error ? (
+            <Text color="accent" role="alert">
+              {error}
+            </Text>
+          ) : null}
           <Button
             size="large"
             label={t(selected?.isAdmin ? 'users.removeAdmin' : 'users.makeAdmin')}

@@ -199,7 +199,11 @@ function MemberSheet({
               {t(member?.role === 'owner' ? 'household.owner' : 'household.member')}
             </Text>
           )}
-          {error ? <Text color="accent">{error}</Text> : null}
+          {error ? (
+            <Text color="accent" role="alert">
+              {error}
+            </Text>
+          ) : null}
           {isSelf || canManage ? (
             <Button
               size="large"
@@ -220,7 +224,11 @@ function MemberSheet({
           await remove();
         }}
       >
-        {error ? <Text color="accent">{error}</Text> : null}
+        {error ? (
+          <Text color="accent" role="alert">
+            {error}
+          </Text>
+        ) : null}
       </Confirm>
     </>
   );

@@ -36,6 +36,7 @@ import {
   Button,
   Chip,
   Icon,
+  Reach,
   IconButton,
   Notice,
   Section,
@@ -347,6 +348,7 @@ function VersionButton({
       onPress={onPress}
       style={[styles.version, { borderColor: colors.line }]}
     >
+      <Reach x={6} y={6} />
       {isBest ? <Icon name="star" size={14} color="accent" /> : null}
       <Text variant="small">{`V${number}`}</Text>
     </Pressable>
@@ -439,6 +441,7 @@ function Facts({
               router.navigate('/');
             }}
           >
+            <Reach x={4} y={12} />
             <Text variant="small" color="ink">
               {t('recipe.from', { name: recipe.sourceName })}
             </Text>
@@ -457,6 +460,7 @@ function Facts({
                   hitSlop={12}
                   onPress={() => onLanguage(language)}
                 >
+                  <Reach x={space.md / 2} y={12} />
                   <Text
                     variant={current ? 'overline' : 'small'}
                     color={current ? 'ink' : 'inkMuted'}
@@ -560,7 +564,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 32,
+    minHeight: 32,
     paddingHorizontal: 10,
     borderWidth: 1,
     borderRadius: radius.control,

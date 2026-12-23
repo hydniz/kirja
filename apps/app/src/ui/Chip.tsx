@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
+import { Reach } from './Reach';
 import { Text } from './Text';
 
 export interface ChipProps {
@@ -29,6 +30,7 @@ export function Chip({ label, selected, onPress, single, suggested }: ChipProps)
         suggested && { borderStyle: 'dashed', borderColor: colors.lineStrong },
       ]}
     >
+      <Reach y={4} />
       <Text variant="small" color={selected ? 'bg' : 'ink'}>
         {label}
       </Text>
@@ -38,7 +40,8 @@ export function Chip({ label, selected, onPress, single, suggested }: ChipProps)
 
 const styles = StyleSheet.create({
   chip: {
-    height: 36,
+    minHeight: 36,
+    paddingVertical: 4,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderWidth: 1,

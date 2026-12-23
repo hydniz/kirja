@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
+import { Reach } from './Reach';
 import { Text } from './Text';
 
 export interface TagProps {
@@ -27,6 +28,7 @@ export function Tag({ label, kind = 'outline', onPress }: TagProps) {
   if (!onPress) return <View style={frame}>{text}</View>;
   return (
     <Pressable role="button" hitSlop={12} onPress={onPress} style={frame}>
+      <Reach x={6} y={12} />
       {text}
     </Pressable>
   );

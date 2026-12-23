@@ -7,7 +7,7 @@ import {
   type RecipeSort,
   type RecipeSummary,
 } from '@kirja/core';
-import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { useLive } from '@/data/use-live';
@@ -48,9 +48,17 @@ interface LibraryState {
   /** Ids of chosen recipes, null while nothing can be chosen. */
   selection: ReadonlySet<string> | null;
   setSelection: (selection: ReadonlySet<string> | null) => void;
+  /** Chooses a recipe or takes the choice back. Always the same function. */
+  toggleSelected: (id: string) => void;
 }
 
 const LibraryContext = createContext<LibraryState | null>(null);
+
+function toggled(selection: ReadonlySet<string> | null, id: string): ReadonlySet<string> {
+  const next = new Set(selection);
+  if (!next.delete(id)) next.add(id);
+  return next;
+}
 
 /** The recipe list and how it is filtered. Lives above list and detail, so going back keeps it. */
 export function LibraryProvider({ children }: { children: ReactNode }) {
@@ -67,6 +75,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [sort, setSort] = useState<RecipeSort>('added');
   const [showAllLanguages, setShowAllLanguages] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
+
+  const toggleSelected = useCallback(
+    (id: string) => setSelection((current) => toggled(current, id)),
+    [],
+  );
 
   const now = useNow(60 * 60 * 1000);
   const household = useActiveHousehold();
@@ -132,6 +145,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setShowAllLanguages,
       selection,
       setSelection,
+      toggleSelected,
     };
   }, [
     needs,
@@ -145,6 +159,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     sort,
     showAllLanguages,
     selection,
+    toggleSelected,
     now,
     i18n.language,
   ]);

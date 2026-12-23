@@ -1,6 +1,6 @@
 import type { RecipeSummary } from '@kirja/core';
 import { router, useGlobalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,7 @@ import {
   Chip,
   Confirm,
   Icon,
+  Reach,
   IconButton,
   Input,
   Text,
@@ -46,7 +47,7 @@ export function LibraryList() {
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
   const { db } = useApp();
   const shopper = useShopper();
-  const { recipes, library, libraries, inLibrary, selection, setSelection, isArchive } =
+  const { recipes, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
     useLibrary();
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
@@ -55,58 +56,33 @@ export function LibraryList() {
   // Everything in the collection arrived at once, "new" would mark all of it.
   const shared = new Set(libraries.filter((item) => !isWritable(item)).map((item) => item.id));
 
-  function archive(recipe: RecipeSummary, value: boolean) {
-    void archiveRecipes(db, [recipe.id], value);
-    setUndo({
-      message: t(value ? 'recipes.archived' : 'recipes.restored', { title: recipe.title }),
-      undo: () => void archiveRecipes(db, [recipe.id], !value),
-    });
-  }
-
-  function actionsOf(recipe: RecipeSummary): SwipeAction[] {
-    if (isArchive) {
-      return [{ label: t('recipes.restore'), icon: 'back', onPress: () => archive(recipe, false) }];
-    }
-    const plan: SwipeAction = {
-      label: t('plan.add'),
-      icon: 'plan',
-      tone: 'positive',
-      onPress: () => setPlanning(dishOf(recipe)),
-    };
-    if (shared.has(recipe.libraryId)) return [plan];
-    return [
-      plan,
-      { label: t('common.move'), icon: 'forward', onPress: () => setMoving(recipe) },
-      {
-        label: t('recipes.archive'),
-        icon: 'archive',
-        tone: 'accent',
-        onPress: () => archive(recipe, true),
-      },
-    ];
-  }
-
-  function toggle(id: string) {
-    const next = new Set(selection);
-    if (!next.delete(id)) next.add(id);
-    setSelection(next);
-  }
+  const archive = useCallback(
+    (recipe: RecipeSummary, value: boolean) => {
+      void archiveRecipes(db, [recipe.id], value);
+      setUndo({
+        message: t(value ? 'recipes.archived' : 'recipes.restored', { title: recipe.title }),
+        undo: () => void archiveRecipes(db, [recipe.id], !value),
+      });
+    },
+    [db, t],
+  );
   return (
     <View style={styles.page}>
       <FlatList
         data={recipes}
         keyExtractor={(recipe) => recipe.id}
         renderItem={({ item }) => (
-          <SwipeRow actions={selection ? [] : actionsOf(item)}>
-            <RecipeRow
-              recipe={item}
-              canBeNew={!isArchive && !shared.has(item.libraryId)}
-              isOpen={item.id === openId}
-              selected={selection?.has(item.id)}
-              onPress={() => (selection ? toggle(item.id) : router.push(`/recipe/${item.id}`))}
-              onLongPress={() => toggle(item.id)}
-            />
-          </SwipeRow>
+          <Row
+            recipe={item}
+            isArchive={isArchive}
+            isShared={shared.has(item.libraryId)}
+            isOpen={item.id === openId}
+            selected={selection?.has(item.id)}
+            onToggle={toggleSelected}
+            onArchive={archive}
+            onMove={setMoving}
+            onPlan={setPlanning}
+          />
         )}
         ListHeaderComponent={<Header />}
         ListEmptyComponent={
@@ -123,6 +99,8 @@ export function LibraryList() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         initialNumToRender={12}
+        // Four screens above and below are enough, more would only be drawn for nothing.
+        windowSize={9}
         contentContainerStyle={{
           paddingTop: insets.top + space.xl,
           paddingBottom: space.xxl,
@@ -154,6 +132,59 @@ export function LibraryList() {
     </View>
   );
 }
+
+interface RowProps {
+  recipe: RecipeSummary;
+  isArchive: boolean;
+  /** From a library that cannot be changed. */
+  isShared: boolean;
+  isOpen: boolean;
+  selected: boolean | undefined;
+  onToggle: (id: string) => void;
+  onArchive: (recipe: RecipeSummary, value: boolean) => void;
+  onMove: (recipe: RecipeSummary) => void;
+  onPlan: (dish: DishToPlan) => void;
+}
+
+/** Drawn again only when something about this recipe changes, not with every letter of a search. */
+const Row = memo(function Row(props: RowProps) {
+  const { recipe, isArchive, isShared, isOpen, selected, onToggle } = props;
+  const { t } = useTranslation();
+  const isSelecting = selected !== undefined;
+  const plan: SwipeAction = {
+    label: t('plan.add'),
+    icon: 'plan',
+    tone: 'positive',
+    onPress: () => props.onPlan(dishOf(recipe)),
+  };
+  const own: SwipeAction[] = [
+    { label: t('common.move'), icon: 'forward', onPress: () => props.onMove(recipe) },
+    {
+      label: t('recipes.archive'),
+      icon: 'archive',
+      tone: 'accent',
+      onPress: () => props.onArchive(recipe, true),
+    },
+  ];
+  const restore: SwipeAction = {
+    label: t('recipes.restore'),
+    icon: 'back',
+    onPress: () => props.onArchive(recipe, false),
+  };
+  const actions = isArchive ? [restore] : isShared ? [plan] : [plan, ...own];
+  return (
+    <SwipeRow actions={isSelecting ? [] : actions}>
+      <RecipeRow
+        recipe={recipe}
+        canBeNew={!isArchive && !isShared}
+        isOpen={isOpen}
+        selected={selected}
+        onPress={() => (isSelecting ? onToggle(recipe.id) : router.push(`/recipe/${recipe.id}`))}
+        onLongPress={() => onToggle(recipe.id)}
+      />
+    </SwipeRow>
+  );
+});
 
 function Header() {
   const { t } = useTranslation();
@@ -251,6 +282,7 @@ function Header() {
         )}
         {recipes.length > 0 && !selection ? (
           <Pressable role="button" hitSlop={12} onPress={() => state.setSelection(new Set())}>
+            <Reach x={12} y={12} />
             <Text variant="small">{t('recipes.select')}</Text>
           </Pressable>
         ) : null}

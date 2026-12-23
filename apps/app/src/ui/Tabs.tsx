@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
-import { radius } from '@/theme/tokens';
+import { radius, touch } from '@/theme/tokens';
 import { Text } from './Text';
 
 export interface TabsProps<T extends string> {
@@ -23,7 +23,6 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Tabs
             key={option.value}
             role="radio"
             aria-checked={selected}
-            hitSlop={{ top: 2, bottom: 2 }}
             onPress={() => onChange(option.value)}
             style={[
               styles.option,
@@ -44,10 +43,16 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Tabs
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    height: 40,
+    minHeight: touch,
     borderWidth: 1,
     borderRadius: radius.control,
     overflow: 'hidden',
   },
-  option: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  option: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
 });

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
 import { Icon } from './Icon';
+import { Reach } from './Reach';
 import { Text } from './Text';
 
 export interface StepperProps {
@@ -38,6 +39,7 @@ export function Stepper({
         onPress={() => change(-step)}
         style={[styles.button, value <= min && styles.disabled]}
       >
+        <Reach x={2} y={5} />
         <Icon name="minus" size={16} />
       </Pressable>
       <Text variant="small" aria-live="polite">
@@ -51,6 +53,7 @@ export function Stepper({
         onPress={() => change(step)}
         style={[styles.button, value >= max && styles.disabled]}
       >
+        <Reach x={2} y={5} />
         <Icon name="plus" size={16} />
       </Pressable>
     </View>
@@ -61,7 +64,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 36,
+    minHeight: 36,
     borderWidth: 1,
     borderRadius: radius.control,
   },

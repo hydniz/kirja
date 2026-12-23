@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type Palette } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
+import { Reach } from './Reach';
 import { Text } from './Text';
 
 type Kind = 'primary' | 'strong' | 'outline' | 'quiet';
@@ -46,6 +47,8 @@ export function Button({
 }: ButtonProps) {
   const frame = useFrame(kind);
   const large = size === 'large';
+  // Large system texts wrap, cut off labels would say nothing.
+  const lines = useWindowDimensions().fontScale > 1.2 ? 3 : 1;
   return (
     <Pressable
       role="button"
@@ -55,14 +58,24 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         frame,
-        { height: large ? 52 : 40, paddingHorizontal: large ? space.xl : 14 },
+        {
+          minHeight: large ? 52 : 40,
+          paddingVertical: space.xs,
+          paddingHorizontal: large ? space.xl : 14,
+        },
         grow && styles.grow,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
+      {large ? null : <Reach x={2} y={2} />}
       {icon ? <Icon name={icon} size={16} color={textColor[kind]} /> : null}
-      <Text variant={large ? 'action' : 'label'} color={textColor[kind]} numberOfLines={1}>
+      <Text
+        variant={large ? 'action' : 'label'}
+        color={textColor[kind]}
+        numberOfLines={lines}
+        style={styles.label}
+      >
         {label}
       </Text>
     </Pressable>
@@ -95,6 +108,7 @@ export function IconButton({
         disabled && styles.disabled,
       ]}
     >
+      {size === 'small' ? <Reach x={2} y={2} /> : null}
       <Icon name={icon} size={size === 'large' ? 22 : 18} color={textColor[kind]} />
     </Pressable>
   );
@@ -109,6 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     borderWidth: 1,
   },
+  label: { flexShrink: 1, textAlign: 'center' },
   grow: { flex: 1 },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.45 },

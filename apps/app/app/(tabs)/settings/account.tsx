@@ -67,7 +67,11 @@ export default function AccountScreen() {
           });
         }}
       >
-        {error ? <Text color="accent">{error}</Text> : null}
+        {error ? (
+          <Text color="accent" role="alert">
+            {error}
+          </Text>
+        ) : null}
       </Confirm>
       <Confirm
         open={dialog === 'delete'}
