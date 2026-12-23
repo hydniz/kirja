@@ -130,9 +130,21 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - iOS: +1, +2 and +5 on the alarm, Live Activity behind `KIRJA_IOS_LIVE_ACTIVITIES=1`, keys on iPad. Generated and bundled, not compiled
 - The sound of timers can be chosen in the settings
 
+**M8 Polish and docs (tests written, not run yet)**
+
+- `setup.sh` asks for address, port and AI, creates the secrets and starts Docker, in German or English
+- `docker-compose.yml` runs a finished image without building, or builds. It now passes the AI settings and the folder of the collection to the server, both were missing. Checked with Podman: `setup.sh` from start to finish with an own build, a finished image without building, settings, restart with the same data
+- Setup assistant for the first admin: server name, registration, kitchen, phones and invites with a code to scan, AI. The same later under Settings, Server admin
+- Notice about new releases, off until an admin turns it on. Kirja installs nothing
+- An address without https in the browser says what is missing and opens the app instead
+- Accessibility: touch areas of 44 points in the browser too, labels that wrap with large system text, errors are read out
+- The recipe list draws only the rows that changed; loading 500 recipes from the local database takes about 25 ms, filtering about 1 ms (measured in Node)
+- New variants and AI drafts use the language the recipe is read in
+- README in English and German with features and all settings. Its screenshots are from M2 and are taken again in the last check
+
 ## Next
 
-M8. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. Later wishes: setup script and setup assistant, compose check with the published image and the update notice for admins are part of M8. `collection:stats` joins CI in M9.
+M9. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. That check also covers a complete look at every screen, a screen reader and the list with 500 recipes on a phone. `collection:stats` joins CI in M9.
 
 ## Environment notes
 

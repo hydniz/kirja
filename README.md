@@ -1,22 +1,80 @@
 # Kirja
 
-Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. You keep your own dishes, cook them, note how they turned out, and improve them version by version. It is made for Android, iOS, iPadOS and the web.
+Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. You keep your own dishes, cook them, note how they turned out, and improve them version by version. One server is enough for a household or a few friends, with apps for Android, iOS, iPadOS and the web.
 
-Kirja is in early development. `PROGRESS.md` says what works already.
+![A recipe next to the list of recipes, in German](docs/screenshots/recipe-desktop-light-de.png)
 
-## Try it
+| Recipe on a phone                                    | Versions of a recipe on a tablet                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Recipe](docs/screenshots/recipe-phone-dark-en.png) | ![Versions](docs/screenshots/versions-tablet-landscape-dark-en.png) |
 
-You need Docker.
+## What it does
+
+- **Recipes with a history.** Every change becomes a version you can compare and go back to. Variants, such as a vegan one, live next to the original.
+- **Cook mode.** One step at a time in large type, with timers that ring on the lock screen. Change an amount while cooking and Kirja remembers it.
+- **Cooking journal.** Rate a dish, note who ate it and what you would do differently. The history shows what was on the table on which day.
+- **Several dishes at once.** Say when you want to eat, and Kirja works out when to start what, with your burners and ovens in mind.
+- **Week plan, shopping and pantry.** A plan turns into a shopping list by aisle, without what is already at home. What you buy goes into the pantry.
+- **People and what they eat.** What everyone at the table does not eat or does not like is checked when you plan.
+- **Several languages.** A recipe can exist in more than one language, and everyone reads it in theirs. The app itself speaks German and English.
+- **Works offline.** Everything is on your device and syncs when there is a connection. Two people can use the same shopping list at once.
+- **A collection to start with.** Open recipes come with the server. They were written by AI and say so.
+- **AI only if you want it.** With a key of your own, or a local model, Kirja reads recipes from photos, drafts variants, translates and estimates nutrition. Every draft is checked by a person before it is saved. Without AI these buttons do not appear.
+- **Your data stays yours.** No telemetry, no accounts elsewhere. Everyone can export all their recipes and photos as one file.
+
+## Quick start
+
+You need a machine with Docker. Get the code, then run this in its folder:
+
+```sh
+./setup.sh
+```
+
+The script asks for the address, the port and AI, creates the secrets, writes `.env` and starts Kirja. Open the address and create the first account. It becomes the admin, and Kirja leads you through the rest: name of the server, who may register, your kitchen, and codes to connect phones and invite others.
+
+By hand it is just as short:
 
 ```sh
 cp .env.example .env
 # set AUTH_SECRET and POSTGRES_PASSWORD in .env
-docker compose up -d
+docker compose up -d --build
 ```
 
-Then open `http://localhost:3000`. `docs/SELF_HOSTING.md` covers reverse proxies, backups and upgrades.
+[Self-hosting](docs/SELF_HOSTING.md) covers https, backups, updates and AI. In a browser Kirja needs https, or `localhost`.
 
-## Develop
+## Apps
+
+There are no apps in the stores yet, you build them yourself. [Building the apps](docs/BUILDING_APPS.md) explains how, and [iOS with a free account](docs/IOS_FREE_ACCOUNT.md) what works without a paid Apple account. Without a build, open Kirja in the browser of the phone and add it to the home screen.
+
+## Configuration
+
+All settings are environment variables in `.env`. [.env.example](.env.example) explains each of them.
+
+| Variable                           | Default                 | Meaning                                                       |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------- |
+| `AUTH_SECRET`                      | none, required          | Signs sessions, at least 32 characters                        |
+| `POSTGRES_PASSWORD`                | none, required          | Password of the bundled database                              |
+| `PUBLIC_URL`                       | `http://localhost:3000` | Address people open Kirja with                                |
+| `PORT`                             | `3000`                  | Port on the host                                              |
+| `KIRJA_IMAGE`                      | empty                   | Finished image to run. Empty builds it from this folder       |
+| `TRUST_PROXY`                      | `false`                 | `true` behind a reverse proxy, and only then                  |
+| `SERVER_NAME`                      | `Kirja`                 | Name of the server until an admin changes it in the app       |
+| `REGISTRATION_MODE`                | `invite`                | `invite`, `open` or `closed` until an admin changes it        |
+| `MAX_UPLOAD_MB`                    | `15`                    | Largest photo                                                 |
+| `MAX_IMPORT_MB`                    | `2048`                  | Largest file with exported data                               |
+| `COLLECTIONS_ENABLED`              | `true`                  | Whether the recipe collection is shown                        |
+| `COLLECTION_PATHS`                 | `/app/collection`       | Folders with collections, separated by commas                 |
+| `UPDATE_REPOSITORY`                | set in the image        | GitHub repository to look for updates in, as `owner/name`     |
+| `AI_PROVIDER`                      | `none`                  | `anthropic`, `openai`, `openai-compatible` or `none`          |
+| `AI_API_KEY`                       | empty                   | Key of the provider. It never leaves the server               |
+| `AI_BASE_URL`                      | empty                   | Address of a local or compatible model server                 |
+| `AI_MODEL`                         | `claude-sonnet-5-5`     | Model for recipes, required for all providers but `anthropic` |
+| `AI_MODEL_FAST`                    | `claude-haiku-5-5`      | Model for small tasks, otherwise `AI_MODEL`                   |
+| `AI_MAX_REQUESTS_PER_USER_PER_DAY` | `100`                   | AI tasks per person and day                                   |
+
+Without Docker Compose the server also needs `DATABASE_URL` (Postgres), `MEDIA_ROOT` for photos and `WEB_ROOT` with the built web app.
+
+## Development
 
 Node 26 and pnpm:
 
@@ -26,7 +84,7 @@ pnpm build:web && pnpm build:server
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-`pnpm seed:demo` registers a demo account on a running server and fills it with eight recipes in German and English, variants, versions, a gallery, cook logs and tasters. It uses the public API like a phone would. `KIRJA_URL` (default `http://localhost:3000`), `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_LANGUAGE` (`de` or `en`) change the defaults, a password is generated when none is given. The server has to allow registration. Never run it against a server people use.
+`pnpm seed:demo` registers a demo account on a running server and fills it with recipes, versions, cook logs, a week plan, a shopping list and a pantry. It uses the public API like a phone would. `KIRJA_URL` (default `http://localhost:3000`), `DEMO_EMAIL`, `DEMO_PASSWORD` and `DEMO_LANGUAGE` (`de` or `en`) change the defaults, a password is generated when none is given. The server has to allow registration. Never run it against a server people use.
 
 | Folder               | Content                                   |
 | -------------------- | ----------------------------------------- |
@@ -36,10 +94,10 @@ pnpm lint && pnpm typecheck && pnpm test
 | `packages/contracts` | Schemas shared by app and server          |
 | `collection`         | Open recipe collection                    |
 
-`docs/BUILDING_APPS.md` explains how to build the mobile apps.
+[Data model](docs/DATA_MODEL.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md) and [known issues](docs/KNOWN_ISSUES.md) explain how it works inside. [Contributing](CONTRIBUTING.md) also covers recipes for the collection.
 
 ## License
 
 Code: AGPL-3.0. Recipe collection: CC BY 4.0.
 
-Deutsche Fassung: `README.de.md`
+Deutsche Fassung: [README.de.md](README.de.md)

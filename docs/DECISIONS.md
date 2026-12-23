@@ -280,3 +280,23 @@ It holds the files of one version and answers with them; a page is asked from th
 ## Printing has a page of its own
 
 The recipe for paper is plain HTML next to the app and only visible to the printer. It shows the amounts as chosen on the screen and also answers to the print command of the browser.
+
+## Server settings in the app
+
+Name, registration and the update check can be changed by admins. They live in `server_settings`, a table with one row that is not synced. Empty columns fall back to the environment, so existing installations keep their values. Keys and addresses stay in the environment: a leaked admin session must not be able to read a key or send recipes to another AI server.
+
+## Setup script
+
+`setup.sh` is plain shell, because a machine that only runs Docker has no Node. It changes single lines of `.env` and keeps comments and everything it does not ask about. Secrets are created once, since a new database password would lock Kirja out of its own database.
+
+## Codes for phones
+
+A code contains a normal https link to the server. A camera opens it without any app, and that page offers to continue in the app through the `kirja://` scheme with the address of the server filled in. Universal links would need a domain known when the app is built. The code is drawn by `uqr`, a package without dependencies, on white in both themes because some cameras do not read inverted codes.
+
+## Look for updates
+
+The server asks the public GitHub API for the latest release, only when an admin turned it on and opens the settings. The answer is kept for twelve hours, a failure for one. Kirja shows the command and does not run it: a container that can replace itself would need access to Docker, and with that to the whole machine.
+
+## Touch areas in the browser
+
+React Native for the web ignores `hitSlop`. `Reach` puts an invisible area of the same size into small controls there.
