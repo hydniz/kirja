@@ -10,11 +10,11 @@ import { Button, Screen, Text } from '@/ui';
 
 /** Target of invite links, for new people and for those who have an account already. */
 export default function InviteScreen() {
-  const { code } = useLocalSearchParams<{ code: string }>();
+  const { code, server } = useLocalSearchParams<{ code: string; server?: string }>();
   const { user, setupDone } = useSession();
   // Registering with the code has joined the household already.
   if (user && !setupDone) return <Redirect href="/setup" />;
-  return user ? <Join code={code} /> : <Welcome inviteCode={code} />;
+  return user ? <Join code={code} /> : <Welcome inviteCode={code} server={server} />;
 }
 
 function Join({ code }: { code: string }) {

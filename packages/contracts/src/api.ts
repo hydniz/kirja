@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { aiJobSchema, startAiJobSchema } from './ai';
-import { healthResponseSchema, metaResponseSchema } from './meta';
+import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
 
 export const MIN_PASSWORD_LENGTH = 10;
@@ -50,6 +50,29 @@ export const adminUserSchema = userSchema.extend({
   createdAt: z.number(),
   disabledAt: z.number().nullable(),
 });
+
+export const releaseSchema = z.object({
+  version: z.string(),
+  url: z.url().describe('Page of the release on GitHub'),
+  notes: z.string().describe('What changed, as Markdown'),
+  publishedAt: z.number().describe('Milliseconds since 1970'),
+});
+export type Release = z.infer<typeof releaseSchema>;
+
+const serverName = z.string().trim().min(1).max(60).describe('Shown when an app connects');
+const checkUpdates = z.boolean().describe('Whether GitHub may be asked for new releases');
+
+export const serverInfoSchema = z.object({
+  name: serverName,
+  registration: registrationModeSchema,
+  checkUpdates,
+  version: z.string(),
+  publicUrl: z.string().describe('Address from the configuration, for apps on other devices'),
+  ai: z.string().nullable().describe('Model for recipes, null without AI'),
+  canCheckUpdates: z.boolean().describe('False for own builds, their releases are unknown'),
+  update: releaseSchema.nullable().describe('A release newer than this server'),
+});
+export type ServerInfo = z.infer<typeof serverInfoSchema>;
 
 export interface Endpoint {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -250,6 +273,25 @@ export const api = define({
     params: byId,
     body: z.object({ disabled: z.boolean().optional(), isAdmin: z.boolean().optional() }),
     response: ok,
+  },
+  adminServer: {
+    method: 'GET',
+    path: '/api/admin/server',
+    summary: 'Settings of this server and a newer release, if the check is turned on',
+    access: 'admin',
+    response: serverInfoSchema,
+  },
+  adminUpdateServer: {
+    method: 'PATCH',
+    path: '/api/admin/server',
+    summary: 'Change the settings of this server',
+    access: 'admin',
+    body: z.object({
+      name: serverName.optional(),
+      registration: registrationModeSchema.optional(),
+      checkUpdates: checkUpdates.optional(),
+    }),
+    response: serverInfoSchema,
   },
   startAiJob: {
     method: 'POST',

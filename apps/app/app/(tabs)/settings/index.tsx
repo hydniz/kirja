@@ -11,6 +11,7 @@ import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { followAppLanguage } from '@/features/recipes/languages';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
+import { useServerInfo } from '@/features/server/use-server-info';
 import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
 import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
@@ -44,6 +45,7 @@ export default function SettingsScreen() {
   const change = useChangeSettings();
   const { choice, setChoice } = useTheme();
   const user = useUser();
+  const { info: server } = useServerInfo();
   const household = useActiveHousehold();
   const wide = useWideLayout();
   const [language, setLanguageState] = useState(storedLanguage);
@@ -73,6 +75,18 @@ export default function SettingsScreen() {
             label={t('users.title')}
             value={t('users.admin')}
             onPress={() => router.push('/settings/users')}
+          />
+        ) : null}
+        {user.isAdmin ? (
+          <ListRow
+            icon="server"
+            label={t('serverAdmin.title')}
+            value={
+              server?.update
+                ? t('serverAdmin.update', { version: server.update.version })
+                : undefined
+            }
+            onPress={() => router.push('/settings/server')}
           />
         ) : null}
       </View>

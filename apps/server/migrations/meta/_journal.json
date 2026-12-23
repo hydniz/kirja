@@ -50,6 +50,13 @@
       "when": 1797967033735,
       "tag": "0006_busy_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797970808274,
+      "tag": "0007_server_settings",
+      "breakpoints": true
     }
   ]
 }

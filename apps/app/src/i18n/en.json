@@ -23,7 +23,9 @@
     "undone": "Discard",
     "required": "required",
     "optional": "optional",
-    "check": "Check"
+    "check": "Check",
+    "copy": "Copy",
+    "less": "Less"
   },
   "nav": {
     "label": "Main navigation",
@@ -249,7 +251,9 @@
     "elsewhere": "Kirja is open in another tab",
     "useHere": "Use here",
     "failed": "Storage not available",
-    "failedHint": "Kirja keeps recipes in the browser. Private windows often do not allow that."
+    "failedHint": "Kirja keeps recipes in the browser. Private windows often do not allow that.",
+    "insecure": "Kirja needs https in the browser",
+    "insecureHint": "With an address without https Kirja runs in the app only."
   },
   "server": {
     "title": "Server",
@@ -266,7 +270,8 @@
     "updateApp": "This app is too old for the server. Please update it.",
     "updateServer": "The server is too old for this app.",
     "loseLocal": "The data of this server will be removed from the device.",
-    "losePending": "Changes that were not sent are lost if the server cannot be reached."
+    "losePending": "Changes that were not sent are lost if the server cannot be reached.",
+    "openInApp": "Open in the app"
   },
   "account": {
     "mode": "Account",
@@ -294,7 +299,14 @@
     "title": "Your kitchen",
     "skip": "Skip",
     "done": "Done",
-    "eaters": "Who do you cook for?"
+    "eaters": "Who do you cook for?",
+    "server": "Your server",
+    "kitchen": "Your kitchen",
+    "devices": "Devices and people",
+    "ai": "AI",
+    "people": "Invite others",
+    "next": "Next",
+    "step": "Step {{number}} of {{count}}"
   },
   "household": {
     "title": "Household",
@@ -959,5 +971,23 @@
     "failed_one": "{{count}} entry could not be imported.",
     "failed_other": "{{count}} entries could not be imported.",
     "wrongFile": "This is not an export of Kirja."
+  },
+  "serverAdmin": {
+    "title": "Server admin",
+    "name": "Name of the server",
+    "registration": "New accounts",
+    "invite": "Invite",
+    "open": "Everyone",
+    "closed": "Nobody",
+    "checkUpdates": "Look for updates on GitHub",
+    "update": "Version {{version}} available",
+    "changes": "Changes",
+    "howToUpdate": "Back up first, then on the server:",
+    "phone": "Connect a phone",
+    "onlyLocal": "Other devices cannot reach this address. Set PUBLIC_URL on the server, easiest with ./setup.sh.",
+    "version": "Kirja {{version}}",
+    "aiModel": "On, with {{model}}",
+    "aiOff": "Off. Turn it on at the server:",
+    "release": "View on GitHub"
   }
 }

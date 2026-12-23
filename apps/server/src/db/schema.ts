@@ -162,6 +162,22 @@ export const syncState = pgTable(
   (t) => [check('sync_state_single_row', sql`${t.id} = 1`)],
 );
 
+/** What admins changed about the server in the app, a single row. Empty fields: see the environment. */
+export const serverSettings = pgTable(
+  'server_settings',
+  {
+    /** Always 1 */
+    id: integer('id').primaryKey(),
+    /** Name shown when an app connects, instead of SERVER_NAME */
+    name: text('name'),
+    /** Who may register, instead of REGISTRATION_MODE */
+    registration: text('registration', { enum: ['invite', 'open', 'closed'] }),
+    /** Whether GitHub may be asked for new releases */
+    checkUpdates: boolean('check_updates').notNull().default(false),
+  },
+  (t) => [check('server_settings_single_row', sql`${t.id} = 1`)],
+);
+
 /**
  * Tasks for the AI model. Rows are claimed with SKIP LOCKED, so several server processes can
  * share the queue. Finished rows are removed after a week.

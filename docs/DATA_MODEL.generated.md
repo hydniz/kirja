@@ -629,6 +629,17 @@ so revisions become visible in order and a pull can never skip one.
 | `id`   | integer |      | Always 1.                   |
 | `rev`  | bigint  |      | Highest revision given out. |
 
+## server_settings
+
+What admins changed about the server in the app, a single row. Empty fields: see the environment.
+
+| Column          | Type    | Null | Description                                              |
+| --------------- | ------- | ---- | -------------------------------------------------------- |
+| `id`            | integer |      | Always 1.                                                |
+| `name`          | text    | yes  | Name shown when an app connects, instead of SERVER_NAME. |
+| `registration`  | text    | yes  | Who may register, instead of REGISTRATION_MODE.          |
+| `check_updates` | boolean |      | Whether GitHub may be asked for new releases.            |
+
 ## ai_jobs
 
 Tasks for the AI model. Rows are claimed with SKIP LOCKED, so several server processes can

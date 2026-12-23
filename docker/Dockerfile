@@ -14,6 +14,9 @@ RUN pnpm --filter @kirja/server deploy --legacy --prod /out
 
 FROM docker.io/library/node:26-alpine
 WORKDIR /app
+# Where the releases of this image are, for the notice about updates. Empty for own builds.
+ARG IMAGE_REPOSITORY=
+ENV IMAGE_REPOSITORY=$IMAGE_REPOSITORY
 ENV NODE_ENV=production PORT=3000 WEB_ROOT=/app/web MEDIA_ROOT=/data/media \
     COLLECTION_PATHS=/app/collection
 COPY --from=build /out/node_modules ./node_modules

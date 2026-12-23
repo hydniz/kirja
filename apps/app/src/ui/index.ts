@@ -21,6 +21,8 @@ export * from './DiscardDialog';
 export * from './UndoBar';
 export * from './Label';
 export * from './RangeSlider';
+export * from './QrCode';
+export * from './Reach';
 export * from './Collapsed';
 export * from './DateField';
 export * from './TimeField';

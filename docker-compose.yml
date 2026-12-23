@@ -1,5 +1,7 @@
 services:
   app:
+    # The finished image when KIRJA_IMAGE names one, otherwise it is built from this folder.
+    image: ${KIRJA_IMAGE:-localhost/kirja}
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -15,9 +17,15 @@ services:
       REGISTRATION_MODE: ${REGISTRATION_MODE:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-}
       MAX_IMPORT_MB: ${MAX_IMPORT_MB:-}
+      UPDATE_REPOSITORY: ${UPDATE_REPOSITORY:-}
       AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_MODEL_FAST: ${AI_MODEL_FAST:-}
+      AI_MAX_REQUESTS_PER_USER_PER_DAY: ${AI_MAX_REQUESTS_PER_USER_PER_DAY:-}
       COLLECTIONS_ENABLED: ${COLLECTIONS_ENABLED:-}
-      COLLECTION_PATHS: ${COLLECTION_PATHS:-}
+      COLLECTION_PATHS: ${COLLECTION_PATHS:-/app/collection}
     volumes:
       - media:/data/media
     depends_on:

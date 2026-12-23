@@ -9,9 +9,11 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { isWeb } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Text } from '@/ui';
 import { startBackgroundSync } from './background-sync';
+import { OpenInApp } from './OpenInApp';
 import { Runtime } from './runtime';
 import { claimDatabase } from './tab-lock';
 
@@ -71,8 +73,20 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
   return <Blocked failed={state.step === 'failed'} onRetry={takeOver} />;
 }
 
+/** Browsers keep files for a page only over https, or on the machine itself. */
+const isInsecure = () => isWeb && !window.isSecureContext;
+
 function Blocked({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
   const { t } = useTranslation();
+  if (failed && isInsecure()) {
+    return (
+      <View style={styles.blocked}>
+        <Text variant="heading">{t('start.insecure')}</Text>
+        <Text color="inkMuted">{t('start.insecureHint')}</Text>
+        <OpenInApp path={window.location.pathname.slice(1) || 'welcome'} />
+      </View>
+    );
+  }
   return (
     <View style={styles.blocked}>
       <Text variant="heading">{t(failed ? 'start.failed' : 'start.elsewhere')}</Text>

@@ -147,6 +147,13 @@ const icons = {
       <Path d="m20 20-4-4" />
     </>
   ),
+  server: (
+    <>
+      <Rect x={4} y={4} width={16} height={7} rx={1.5} />
+      <Rect x={4} y={13} width={16} height={7} rx={1.5} />
+      <Path d="M8 7.5h.01M8 16.5h.01" />
+    </>
+  ),
   shopping: (
     <>
       <Path d="M9 6h11M9 12h11M9 18h11" />

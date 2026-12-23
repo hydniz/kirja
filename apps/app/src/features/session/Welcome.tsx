@@ -1,4 +1,5 @@
 import { api, type MetaResponse } from '@kirja/contracts';
+import { parseServerAddress } from '@kirja/core';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -9,6 +10,7 @@ import { space } from '@/theme/tokens';
 import { Button, Notice, Tabs, Text } from '@/ui';
 import { AccountForm } from './AccountForm';
 import { useApp } from './AppProvider';
+import { OpenInApp } from './OpenInApp';
 import { ServerForm, versionProblem } from './ServerForm';
 
 const languages = [
@@ -16,8 +18,14 @@ const languages = [
   { value: 'en', label: 'English' },
 ] as const;
 
+interface WelcomeProps {
+  inviteCode?: string;
+  /** Address from a link, only filled in. Nobody is connected without looking at it. */
+  server?: string;
+}
+
 /** First screen without an account: language, server, then sign in or register. */
-export function Welcome({ inviteCode }: { inviteCode?: string }) {
+export function Welcome({ inviteCode, server }: WelcomeProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const runtime = useApp();
@@ -25,7 +33,8 @@ export function Welcome({ inviteCode }: { inviteCode?: string }) {
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [offline, setOffline] = useState(false);
-  const needsServer = !isWeb && address === '';
+  const isOther = server !== undefined && parseServerAddress(server) !== address;
+  const needsServer = !isWeb && (address === '' || isOther);
 
   useEffect(() => {
     if (needsServer) return;
@@ -61,9 +70,10 @@ export function Welcome({ inviteCode }: { inviteCode?: string }) {
           />
         </View>
       </View>
+      <OpenInApp path={inviteCode ? `invite/${inviteCode}` : 'welcome'} />
       {needsServer ? (
         <ServerForm
-          initial=""
+          initial={server ?? ''}
           onConnect={(next, found) => {
             runtime.connect(next);
             setMeta(found);

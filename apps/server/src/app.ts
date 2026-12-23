@@ -19,10 +19,13 @@ import { authRoutes } from './routes/auth';
 import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
+import { serverRoutes } from './routes/server';
 import { syncRoutes } from './routes/sync';
 import { transferRoutes } from './routes/transfer';
 import { securityHeaders } from './security-headers';
+import { readServerSettings } from './server-settings';
 import { ChangeNotifier } from './sync/notifier';
+import { UpdateCheck } from './updates';
 import { serveWeb } from './web';
 
 export const SERVER_VERSION = '0.1.0';
@@ -70,11 +73,12 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   const jobs = new AiJobs({ db, config, storage, provider });
 
   deps.handle(api.meta, async () => {
+    const settings = await readServerSettings(db, config);
     // The first account needs no invite, nobody could have sent one.
     const isFresh = (await db.$count(users)) === 0;
     const ai = jobs.enabled;
     return {
-      name: config.SERVER_NAME,
+      name: settings.name,
       version: SERVER_VERSION,
       apiVersion: API_VERSION,
       features: {
@@ -83,7 +87,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
         aiVariants: ai,
         aiNutrition: ai,
         urlImport: true,
-        registration: isFresh ? 'open' : config.REGISTRATION_MODE,
+        registration: isFresh ? 'open' : settings.registration,
       },
       minClientVersion: MIN_CLIENT_VERSION,
     };
@@ -101,6 +105,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   );
   authRoutes(deps);
   householdRoutes(deps);
+  serverRoutes(deps, SERVER_VERSION, new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION));
   syncRoutes(deps);
   aiRoutes(deps, jobs);
 

@@ -23,7 +23,9 @@
     "undone": "Verwerfen",
     "required": "Pflicht",
     "optional": "optional",
-    "check": "Prüfen"
+    "check": "Prüfen",
+    "copy": "Kopieren",
+    "less": "Weniger"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -249,7 +251,9 @@
     "elsewhere": "Kirja ist in einem anderen Tab offen",
     "useHere": "Hier verwenden",
     "failed": "Speicher nicht verfügbar",
-    "failedHint": "Kirja speichert Rezepte im Browser. Im privaten Modus geht das oft nicht."
+    "failedHint": "Kirja speichert Rezepte im Browser. Im privaten Modus geht das oft nicht.",
+    "insecure": "Im Browser braucht Kirja https",
+    "insecureHint": "Mit einer Adresse ohne https läuft Kirja nur in der App."
   },
   "server": {
     "title": "Server",
@@ -266,7 +270,8 @@
     "updateApp": "Diese App ist zu alt für den Server. Bitte aktualisieren.",
     "updateServer": "Der Server ist zu alt für diese App.",
     "loseLocal": "Die Daten dieses Servers werden vom Gerät entfernt.",
-    "losePending": "Nicht gesendete Änderungen gehen verloren, wenn der Server nicht erreichbar ist."
+    "losePending": "Nicht gesendete Änderungen gehen verloren, wenn der Server nicht erreichbar ist.",
+    "openInApp": "In der App öffnen"
   },
   "account": {
     "mode": "Konto",
@@ -294,7 +299,14 @@
     "title": "Deine Küche",
     "skip": "Überspringen",
     "done": "Fertig",
-    "eaters": "Für wen kochst du?"
+    "eaters": "Für wen kochst du?",
+    "server": "Dein Server",
+    "kitchen": "Deine Küche",
+    "devices": "Geräte und Leute",
+    "ai": "KI",
+    "people": "Mitbewohner einladen",
+    "next": "Weiter",
+    "step": "Schritt {{number}} von {{count}}"
   },
   "household": {
     "title": "Haushalt",
@@ -959,5 +971,23 @@
     "failed_one": "{{count}} Eintrag ließ sich nicht übernehmen.",
     "failed_other": "{{count}} Einträge ließen sich nicht übernehmen.",
     "wrongFile": "Das ist kein Export von Kirja."
+  },
+  "serverAdmin": {
+    "title": "Serververwaltung",
+    "name": "Name des Servers",
+    "registration": "Neue Konten",
+    "invite": "Einladung",
+    "open": "Alle",
+    "closed": "Niemand",
+    "checkUpdates": "Auf GitHub nach Updates sehen",
+    "update": "Version {{version}} verfügbar",
+    "changes": "Änderungen",
+    "howToUpdate": "Erst sichern, dann auf dem Server:",
+    "phone": "Handy verbinden",
+    "onlyLocal": "Andere Geräte erreichen diese Adresse nicht. Setz PUBLIC_URL auf dem Server, am einfachsten mit ./setup.sh.",
+    "version": "Kirja {{version}}",
+    "aiModel": "An, mit {{model}}",
+    "aiOff": "Aus. Einschalten kannst du sie auf dem Server:",
+    "release": "Auf GitHub ansehen"
   }
 }

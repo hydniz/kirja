@@ -9,6 +9,8 @@ const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema);
 
+const repository = z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'must look like owner/name');
+
 const envSchema = z.object({
   PORT: optional(z.coerce.number().int().min(1).max(65535).default(3000)),
   DATABASE_URL: optional(z.string().startsWith('postgres').optional()),
@@ -36,6 +38,9 @@ const envSchema = z.object({
           .filter(Boolean),
       ),
   ),
+  UPDATE_REPOSITORY: optional(repository.optional()),
+  /** Set by the published image. A variable of its own, because compose passes empty values. */
+  IMAGE_REPOSITORY: optional(repository.optional()),
   AI_PROVIDER: optional(
     z.enum(['anthropic', 'openai', 'openai-compatible', 'none']).default('none'),
   ),
@@ -66,6 +71,7 @@ const withAi = envSchema
   })
   .transform((env) => ({
     ...env,
+    UPDATE_REPOSITORY: env.UPDATE_REPOSITORY ?? env.IMAGE_REPOSITORY,
     AI_MODEL: env.AI_MODEL ?? DEFAULT_MODELS.model,
     // A chosen main model also does the small tasks unless a fast one is named.
     AI_MODEL_FAST: env.AI_MODEL_FAST ?? env.AI_MODEL ?? DEFAULT_MODELS.fast,

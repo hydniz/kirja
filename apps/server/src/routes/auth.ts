@@ -17,6 +17,7 @@ import {
   REFRESH_COOKIE,
 } from '../http';
 import { logEvent } from '../log';
+import { readServerSettings } from '../server-settings';
 import type { RouteDeps } from './deps';
 
 const invalidCredentials = () =>
@@ -67,10 +68,11 @@ export function authRoutes({ handle, db, config, sessions, storage, notifier }: 
       await tx.select().from(syncState).for('update');
       const [existing] = await tx.select({ total: count() }).from(users);
       const isFirst = existing!.total === 0;
-      if (!isFirst && config.REGISTRATION_MODE === 'closed') {
+      const { registration } = await readServerSettings(tx, config);
+      if (!isFirst && registration === 'closed') {
         throw new ApiError('registration_closed', 'Registration is closed');
       }
-      if (!isFirst && config.REGISTRATION_MODE === 'invite' && !body.inviteCode) {
+      if (!isFirst && registration === 'invite' && !body.inviteCode) {
         throw new ApiError('invite_required', 'An invite is needed');
       }
       const invite = body.inviteCode ? await consumeInvite(tx, body.inviteCode) : null;
