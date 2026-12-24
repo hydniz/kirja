@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, soup, guests]
+difficulty: hard
+servings: 6
+times: { prep_min: 40, active_min: 50, passive_min: 400, total_min: 480 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - id: broth
+    items:
+      - { id: bones, amount: 2, unit: kg }
+      - { id: brisket, amount: 600, unit: g }
+      - { id: onions, amount: 2 }
+      - { id: ginger, amount: 80, unit: g }
+      - { id: anise, amount: 5 }
+      - { id: cinnamon, amount: 1 }
+      - { id: cloves, amount: 4 }
+      - { id: coriander_seed, amount: 1, unit: tbsp }
+      - { id: fish_sauce, amount: 5, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tbsp }
+      - { id: water, amount: 4, unit: l }
+  - id: bowl
+    items:
+      - { id: noodles, amount: 500, unit: g }
+      - { id: steak, amount: 300, unit: g }
+      - { id: spring_onions, amount: 4 }
+      - { id: sprouts, amount: 200, unit: g }
+      - { id: thai_basil, amount: 1, unit: bunch }
+      - { id: lime, amount: 2 }
+      - { id: chili, amount: 2, optional: true }
+
+steps:
+  - id: blanch
+    uses: [bones]
+    timers:
+      - { id: blanch, minutes: 10, kind: passive }
+    equipment: [burner]
+  - id: char
+    depends_on: []
+    uses: [onions, ginger]
+    timers:
+      - { id: char, minutes: 10, kind: passive }
+    temperature: { value: 250, unit: C, oven_mode: grill }
+    can_hold_min: 60
+    equipment: [oven]
+  - id: spices
+    depends_on: []
+    uses: [anise, cinnamon, cloves, coriander_seed]
+    timers:
+      - { id: toast, minutes: 2, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: simmer
+    depends_on: [blanch, char]
+    uses: [brisket, water]
+    timers:
+      - { id: brisket, minutes: { min: 90, max: 120 }, kind: passive }
+    equipment: [burner]
+  - id: long
+    timers:
+      - { id: long, minutes: 240, kind: passive }
+    equipment: [burner]
+  - id: season
+    depends_on: [long, spices]
+    uses: [fish_sauce, sugar]
+    timers:
+      - { id: infuse, minutes: 45, kind: passive }
+    equipment: [burner]
+  - id: noodles
+    depends_on: [season]
+    uses: [noodles]
+    timers:
+      - { id: noodles, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: serve
+    uses: [steak, spring_onions, sprouts, thai_basil, lime, chili]
+
+texts:
+  de:
+    title: Phở Bò
+    description: >-
+      Vietnamesische Nudelsuppe mit klarer, lange gekochter Rinderbrühe und hauchdünnem Fleisch.
+    notes: >-
+      Die Brühe lässt sich gut einfrieren. Gleich die doppelte Menge kochen lohnt sich.
+    ingredients:
+      bones: { name: Rinderknochen, note: mit Mark }
+      brisket: Suppenfleisch
+      onions: { name: Zwiebeln, preparation: halbiert }
+      ginger: { name: Ingwer, preparation: längs halbiert }
+      anise: Sternanis
+      cinnamon: Zimtstange
+      cloves: Gewürznelken
+      coriander_seed: Koriandersamen
+      fish_sauce: Fischsauce
+      sugar: Zucker
+      water: Wasser
+      noodles: flache Reisnudeln
+      steak: { name: Rinderfilet, preparation: hauchdünn geschnitten }
+      spring_onions: { name: Frühlingszwiebeln, preparation: in feinen Ringen }
+      sprouts: Sojasprossen
+      thai_basil: Thai-Basilikum
+      lime: { name: Limetten, preparation: in Spalten }
+      chili: { name: Chilischoten, preparation: in Ringen }
+    groups:
+      broth: Brühe
+      bowl: Einlage
+    steps:
+      blanch: >-
+        Die Knochen in kochendem Wasser 10 Minuten blanchieren, abgießen und gründlich abspülen.
+        So bleibt die Brühe klar.
+      char: >-
+        Zwiebeln und Ingwer unter dem Backofengrill bei 250 °C 10 Minuten rösten, bis sie dunkle
+        Stellen haben.
+      spices: Die Gewürze ohne Fett 2 Minuten rösten und in ein Teesieb geben.
+      simmer: >-
+        Knochen, Suppenfleisch, Zwiebeln und Ingwer mit dem Wasser aufsetzen und 90-120 Minuten
+        leise sieden, bis das Fleisch weich ist. Schaum abschöpfen. Das Fleisch herausnehmen und
+        kühl stellen.
+      long: Die Brühe weitere 4 Stunden leise sieden lassen. Sie darf nie sprudeln.
+      season: >-
+        Die Gewürze zugeben und 45 Minuten ziehen lassen. Durch ein feines Sieb gießen, mit
+        Fischsauce und Zucker kräftig abschmecken.
+      noodles: >-
+        Die Nudeln nach Packungsangabe etwa 5 Minuten garen und auf Schalen verteilen.
+      serve: >-
+        Suppenfleisch in Scheiben und rohes Filet auf die Nudeln legen. Mit sprudelnd kochender
+        Brühe übergießen, sie gart das Filet. Mit Frühlingszwiebeln, Sprossen, Kräutern, Limette
+        und Chili servieren.
+    timers:
+      blanch: Knochen blanchieren
+      char: Zwiebeln rösten
+      toast: Gewürze rösten
+      brisket: Fleisch garen
+      long: Brühe weiter sieden
+      infuse: Gewürze ziehen
+      noodles: Nudeln garen
+  en:
+    title: Phở bò
+    description: >-
+      Vietnamese noodle soup with a clear, long-simmered beef broth and paper-thin beef.
+    notes: The broth freezes well, so it pays to make double.
+    ingredients:
+      bones: { name: beef bones, note: with marrow }
+      brisket: beef brisket
+      onions: { name: onions, preparation: halved }
+      ginger: { name: ginger, preparation: halved lengthwise }
+      anise: star anise
+      cinnamon: cinnamon stick
+      cloves: whole cloves
+      coriander_seed: coriander seeds
+      fish_sauce: fish sauce
+      sugar: sugar
+      water: water
+      noodles: flat rice noodles
+      steak: { name: beef fillet, preparation: sliced paper-thin }
+      spring_onions: { name: spring onions, preparation: thinly sliced }
+      sprouts: bean sprouts
+      thai_basil: Thai basil
+      lime: { name: limes, preparation: cut into wedges }
+      chili: { name: chilies, preparation: sliced }
+    groups:
+      broth: Broth
+      bowl: To serve
+    steps:
+      blanch: >-
+        Boil the bones for 10 minutes, drain and rinse well. This keeps the broth clear.
+      char: >-
+        Char the onions and ginger under the grill at 250 °C for 10 minutes until blackened in
+        spots.
+      spices: Toast the spices in a dry pan for 2 minutes and put them in a tea infuser.
+      simmer: >-
+        Cover the bones, brisket, onions and ginger with the water and simmer very gently for
+        90-120 minutes until the brisket is tender, skimming off the foam. Take out the brisket
+        and chill it.
+      long: Simmer the broth gently for another 4 hours. It must never boil hard.
+      season: >-
+        Add the spices and infuse for 45 minutes. Strain through a fine sieve and season boldly
+        with the fish sauce and sugar.
+      noodles: >-
+        Cook the noodles as the packet says, about 5 minutes, and divide between bowls.
+      serve: >-
+        Lay the sliced brisket and raw fillet on the noodles. Pour over the broth at a rolling
+        boil, which cooks the fillet. Serve with the spring onions, sprouts, herbs, lime and
+        chilies.
+    timers:
+      blanch: Blanch bones
+      char: Char onions
+      toast: Toast spices
+      brisket: Cook brisket
+      long: Simmer broth
+      infuse: Infuse spices
+      noodles: Cook noodles

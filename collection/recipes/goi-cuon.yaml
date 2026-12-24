@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [starter, snack, savory, asian, guests]
+difficulty: easy
+servings: 4
+times: { prep_min: 30, active_min: 10, passive_min: 0, total_min: 40 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - id: rolls
+    items:
+      - { id: noodles, amount: 100, unit: g }
+      - { id: shrimp, amount: 200, unit: g }
+      - { id: paper, amount: 12, unit: sheet }
+      - { id: lettuce, amount: 0.5, unit: head }
+      - { id: cucumber, amount: 0.5 }
+      - { id: mint, amount: 0.5, unit: bunch }
+      - { id: coriander, amount: 0.5, unit: bunch }
+  - id: sauce
+    items:
+      - { id: peanut, amount: 4, unit: tbsp }
+      - { id: hoisin, amount: 3, unit: tbsp }
+      - { id: water, amount: 5, unit: tbsp }
+      - { id: lime, amount: 1, unit: tbsp }
+
+steps:
+  - id: noodles
+    uses: [noodles]
+    timers:
+      - { id: cook, minutes: 4, kind: passive }
+    equipment: [burner]
+  - id: sauce
+    depends_on: []
+    uses: [peanut, hoisin, water, lime]
+    can_hold_min: 240
+  - id: roll
+    depends_on: [noodles]
+    uses: [shrimp, paper, lettuce, cucumber, mint, coriander]
+    timers:
+      - { id: roll, minutes: 20, kind: active }
+  - id: serve
+    depends_on: [roll, sauce]
+
+texts:
+  de:
+    title: Gỏi Cuốn
+    description: >-
+      Vietnamesische Sommerrollen mit Garnelen, Reisnudeln und vielen Kräutern, dazu Erdnusssoße.
+    notes: Gleich essen, im Kühlschrank wird das Reispapier zäh.
+    ingredients:
+      noodles: dünne Reisnudeln
+      shrimp: { name: Garnelen, preparation: gegart und längs halbiert }
+      paper: Reispapier
+      lettuce: Kopfsalat
+      cucumber: { name: Salatgurke, preparation: in Stiften }
+      mint: Minze
+      coriander: Koriandergrün
+      peanut: Erdnussbutter
+      hoisin: Hoisinsauce
+      water: warmes Wasser
+      lime: Limettensaft
+    groups:
+      rolls: Rollen
+      sauce: Erdnusssoße
+    steps:
+      noodles: >-
+        Die Nudeln mit kochendem Wasser übergießen, 4 Minuten ziehen lassen und kalt abspülen.
+      sauce: Alle Zutaten für die Soße glatt rühren.
+      roll: >-
+        Ein Blatt Reispapier kurz in warmes Wasser tauchen. Salat, Nudeln, Gurke und Kräuter auf
+        das untere Drittel legen, Garnelen darüber, Seiten einschlagen und fest aufrollen. Für
+        alle zwölf brauchst du etwa 20 Minuten.
+      serve: Mit der Erdnusssoße servieren.
+    timers:
+      cook: Nudeln garen
+      roll: Rollen wickeln
+  en:
+    title: Gỏi cuốn
+    description: >-
+      Vietnamese summer rolls with prawns, rice noodles and plenty of herbs, with peanut sauce.
+    notes: Eat them soon, the rice paper toughens in the fridge.
+    ingredients:
+      noodles: rice vermicelli
+      shrimp: { name: cooked prawns, preparation: halved lengthwise }
+      paper: rice paper
+      lettuce: lettuce
+      cucumber: { name: cucumber, preparation: cut into batons }
+      mint: mint
+      coriander: fresh coriander
+      peanut: peanut butter
+      hoisin: hoisin sauce
+      water: warm water
+      lime: lime juice
+    groups:
+      rolls: Rolls
+      sauce: Peanut sauce
+    steps:
+      noodles: >-
+        Pour boiling water over the noodles, leave for 4 minutes and rinse in cold water.
+      sauce: Stir all the sauce ingredients until smooth.
+      roll: >-
+        Dip a sheet of rice paper briefly in warm water. Lay lettuce, noodles, cucumber and herbs
+        on the lower third, prawns above, fold in the sides and roll up tightly. Allow about 20
+        minutes for all twelve.
+      serve: Serve with the peanut sauce.
+    timers:
+      cook: Cook noodles
+      roll: Roll up
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free]
+    texts:
+      de:
+        name: Mit Tofu
+        ingredients:
+          shrimp: { name: Räuchertofu, preparation: in Stiften }
+        steps:
+          roll: >-
+            Ein Blatt Reispapier kurz in warmes Wasser tauchen. Salat, Nudeln, Gurke, Kräuter und
+            Tofu auf das untere Drittel legen, Seiten einschlagen und fest aufrollen. Für alle
+            zwölf brauchst du etwa 20 Minuten.
+      en:
+        name: With tofu
+        ingredients:
+          shrimp: { name: smoked tofu, preparation: cut into batons }
+        steps:
+          roll: >-
+            Dip a sheet of rice paper briefly in warm water. Lay lettuce, noodles, cucumber, herbs
+            and tofu on the lower third, fold in the sides and roll up tightly. Allow about 20
+            minutes for all twelve.

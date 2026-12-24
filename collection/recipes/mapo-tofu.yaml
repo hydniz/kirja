@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 15, passive_min: 0, total_min: 25 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: tofu, amount: 500, unit: g }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: pork, amount: 150, unit: g }
+      - { id: doubanjiang, amount: 2, unit: tbsp }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: ginger, amount: 15, unit: g }
+      - { id: stock, amount: 300, unit: ml }
+      - { id: soy, amount: 1, unit: tbsp }
+      - { id: starch, amount: 1, unit: tbsp }
+      - { id: water, amount: 3, unit: tbsp }
+      - { id: pepper, amount: 1, unit: tsp }
+      - { id: spring_onions, amount: 2 }
+
+steps:
+  - id: tofu
+    uses: [tofu]
+    timers:
+      - { id: soak, minutes: 5, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: pork
+    depends_on: []
+    uses: [oil, pork]
+    timers:
+      - { id: fry, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: paste
+    uses: [doubanjiang, garlic, ginger]
+    timers:
+      - { id: paste, minutes: 1, kind: active }
+    equipment: [burner]
+  - id: simmer
+    depends_on: [tofu, paste]
+    uses: [stock, soy]
+    timers:
+      - { id: simmer, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: thicken
+    uses: [starch, water, pepper, spring_onions]
+    equipment: [burner]
+
+texts:
+  de:
+    title: Mapo Tofu
+    description: >-
+      Seidiger Tofu in scharfer, betäubend prickelnder Bohnensoße aus Sichuan. Dazu Reis.
+    ingredients:
+      tofu: { name: weicher Tofu, preparation: gewürfelt }
+      oil: Pflanzenöl
+      pork: Schweinehackfleisch
+      doubanjiang: Doubanjiang
+      garlic: { name: Knoblauch, preparation: fein gehackt }
+      ginger: { name: Ingwer, preparation: fein gehackt }
+      stock: Hühnerbrühe
+      soy: Sojasauce
+      starch: Speisestärke
+      water: kaltes Wasser
+      pepper: { name: Szechuanpfeffer, preparation: geröstet und gemahlen }
+      spring_onions: { name: Frühlingszwiebeln, preparation: in Ringen }
+    steps:
+      tofu: >-
+        Den Tofu in heißem, leicht gesalzenem Wasser 5 Minuten ziehen lassen, so zerfällt er
+        weniger. Abgießen.
+      pork: Das Hackfleisch im Öl 4 Minuten krümelig und knusprig braten.
+      paste: >-
+        Doubanjiang, Knoblauch und Ingwer zugeben und eine Minute rösten, bis das Öl rot ist.
+      simmer: >-
+        Brühe, Sojasauce und Tofu zugeben und 5 Minuten leise köcheln, dabei nur vorsichtig
+        schieben statt rühren.
+      thicken: >-
+        Die Stärke mit dem Wasser verrühren und in zwei Portionen zugeben, bis die Soße glänzt.
+        Mit Szechuanpfeffer und Frühlingszwiebeln bestreuen.
+    timers:
+      soak: Tofu ziehen
+      fry: Hackfleisch braten
+      paste: Paste rösten
+      simmer: Tofu köcheln
+  en:
+    title: Mapo tofu
+    description: Silky tofu in a hot, tingling bean sauce from Sichuan. Serve with rice.
+    ingredients:
+      tofu: { name: soft tofu, preparation: cubed }
+      oil: vegetable oil
+      pork: minced pork
+      doubanjiang: doubanjiang
+      garlic: { name: garlic, preparation: finely chopped }
+      ginger: { name: ginger, preparation: finely chopped }
+      stock: chicken stock
+      soy: soy sauce
+      starch: cornstarch
+      water: cold water
+      pepper: { name: Sichuan pepper, preparation: toasted and ground }
+      spring_onions: { name: spring onions, preparation: sliced }
+    steps:
+      tofu: >-
+        Steep the tofu in hot, lightly salted water for 5 minutes so it holds together better.
+        Drain.
+      pork: Fry the pork in the oil for 4 minutes until crumbly and crisp.
+      paste: >-
+        Add the doubanjiang, garlic and ginger and fry for a minute until the oil turns red.
+      simmer: >-
+        Add the stock, soy sauce and tofu and simmer gently for 5 minutes, pushing rather than
+        stirring.
+      thicken: >-
+        Mix the cornstarch with the water and add in two goes until the sauce is glossy. Scatter
+        with the Sichuan pepper and spring onions.
+    timers:
+      soak: Steep tofu
+      fry: Fry pork
+      paste: Fry paste
+      simmer: Simmer tofu
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free]
+    steps:
+      - id: pork
+        depends_on: []
+        uses: [oil, pork]
+        timers:
+          - { id: fry, minutes: 6, kind: active }
+        equipment: [burner]
+    texts:
+      de:
+        name: Mit Shiitake
+        ingredients:
+          pork: { name: Shiitake, preparation: fein gehackt }
+          stock: Gemüsebrühe
+        steps:
+          pork: Die Pilze im Öl 6 Minuten kräftig braun braten.
+        timers:
+          fry: Pilze braten
+      en:
+        name: With shiitake
+        ingredients:
+          pork: { name: shiitake mushrooms, preparation: finely chopped }
+          stock: vegetable stock
+        steps:
+          pork: Fry the mushrooms in the oil for 6 minutes until well browned.
+        timers:
+          fry: Fry mushrooms

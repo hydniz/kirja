@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, soup, pasta, guests]
+difficulty: hard
+servings: 4
+times: { prep_min: 50, active_min: 60, passive_min: 690, total_min: 780 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - id: broth
+    items:
+      - { id: chicken, amount: 1.5, unit: kg }
+      - { id: water, amount: 3, unit: l }
+      - { id: ginger, amount: 30, unit: g }
+      - { id: garlic, amount: 4, unit: clove }
+      - { id: leek, amount: 1 }
+      - { id: kombu, amount: 10, unit: g }
+  - id: pork
+    items:
+      - { id: belly, amount: 600, unit: g }
+      - { id: soy, amount: 150, unit: ml }
+      - { id: mirin, amount: 100, unit: ml }
+      - { id: sake, amount: 100, unit: ml }
+      - { id: sugar, amount: 3, unit: tbsp }
+      - { id: pwater, amount: 400, unit: ml }
+      - { id: eggs, amount: 4 }
+  - id: bowl
+    items:
+      - { id: noodles, amount: 500, unit: g }
+      - { id: sesame_oil, amount: 4, unit: tsp }
+      - { id: spring_onions, amount: 4 }
+      - { id: nori, amount: 4, unit: sheet, optional: true }
+
+steps:
+  - id: broth
+    uses: [chicken, water, ginger, garlic, leek]
+    timers:
+      - { id: broth, minutes: 240, kind: passive }
+    equipment: [burner]
+  - id: kombu
+    uses: [kombu]
+    timers:
+      - { id: kombu, minutes: 30, kind: passive }
+    can_hold_min: 1440
+  - id: pork
+    depends_on: []
+    uses: [belly, soy, mirin, sake, sugar, pwater]
+    timers:
+      - { id: braise, minutes: 120, kind: passive }
+    equipment: [burner]
+  - id: eggs
+    depends_on: []
+    uses: [eggs]
+    timers:
+      - { id: boil, minutes: 7, kind: passive }
+    equipment: [burner]
+  - id: marinate
+    depends_on: [pork, eggs]
+    timers:
+      - { id: marinate, minutes: 480, kind: passive }
+    can_hold_min: 960
+    equipment: [fridge]
+  - id: slice
+    depends_on: [marinate]
+  - id: heat
+    depends_on: [kombu, slice]
+    timers:
+      - { id: heat, minutes: 5, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: noodles
+    depends_on: [heat]
+    uses: [noodles, sesame_oil]
+    timers:
+      - { id: noodles, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: serve
+    uses: [spring_onions, nori]
+
+texts:
+  de:
+    title: Shoyu-Ramen
+    description: >-
+      Japanische Nudelsuppe mit klarer Hühnerbrühe, Sojawürze, geschmortem Schweinebauch und
+      mariniertem Ei.
+    notes: Brühe, Fleisch und Eier am Vortag machen. Am Tisch zählt dann jede Minute.
+    ingredients:
+      chicken: Suppenhuhn
+      water: Wasser
+      ginger: { name: Ingwer, preparation: in Scheiben }
+      garlic: Knoblauch
+      leek: { name: Lauch, preparation: in Stücken }
+      kombu: Kombu
+      belly: { name: Schweinebauch, preparation: gerollt und gebunden }
+      soy: Sojasauce
+      mirin: Mirin
+      sake: Sake
+      sugar: Zucker
+      pwater: Wasser
+      eggs: Eier
+      noodles: { name: Ramen-Nudeln, note: frisch }
+      sesame_oil: Sesamöl
+      spring_onions: { name: Frühlingszwiebeln, preparation: in feinen Ringen }
+      nori: { name: Noriblätter, preparation: halbiert }
+    groups:
+      broth: Brühe
+      pork: Schweinebauch und Eier
+      bowl: Zum Anrichten
+    steps:
+      broth: >-
+        Das Huhn mit dem Wasser aufkochen und abschäumen. Ingwer, Knoblauch und Lauch zugeben und
+        4 Stunden leise sieden lassen.
+      kombu: >-
+        Vom Herd nehmen, den Kombu 30 Minuten darin ziehen lassen und die Brühe durch ein feines
+        Sieb gießen.
+      pork: >-
+        Den Schweinebauch rundherum anbraten. Sojasauce, Mirin, Sake, Zucker und Wasser zugeben
+        und zugedeckt 2 Stunden bei kleiner Hitze schmoren, dabei wenden.
+      eggs: Die Eier 7 Minuten kochen, sofort in Eiswasser abkühlen und pellen.
+      marinate: >-
+        Fleisch und Eier im abgekühlten Schmorsud mindestens 8 Stunden im Kühlschrank ziehen
+        lassen.
+      slice: >-
+        Das Fleisch in dünne Scheiben schneiden, die Eier halbieren. Den Sud einmal kräftig
+        aufkochen, er ist die Würzsoße.
+      heat: >-
+        Die Brühe in 5 Minuten sprudelnd heiß werden lassen. In jede Schale 3 EL Würzsoße und 1 TL
+        Sesamöl geben.
+      noodles: >-
+        Die Nudeln 2 Minuten in viel Wasser ohne Salz kochen und gut abtropfen lassen.
+      serve: >-
+        Brühe in die Schalen gießen, Nudeln hineingeben und mit Fleisch, Ei, Frühlingszwiebeln und
+        Nori belegen. Sofort essen.
+    timers:
+      broth: Brühe sieden
+      kombu: Kombu ziehen
+      braise: Schweinebauch schmoren
+      boil: Eier kochen
+      marinate: Marinieren
+      heat: Brühe erhitzen
+      noodles: Nudeln kochen
+  en:
+    title: Shoyu ramen
+    description: >-
+      Japanese noodle soup with a clear chicken broth, soy seasoning, braised pork belly and
+      marinated eggs.
+    notes: >-
+      Make the broth, pork and eggs the day before. On the day it all comes together fast.
+    ingredients:
+      chicken: whole chicken
+      water: water
+      ginger: { name: ginger, preparation: sliced }
+      garlic: garlic
+      leek: { name: leek, preparation: cut into pieces }
+      kombu: kombu
+      belly: { name: pork belly, preparation: rolled and tied }
+      soy: soy sauce
+      mirin: mirin
+      sake: sake
+      sugar: sugar
+      pwater: water
+      eggs: eggs
+      noodles: { name: ramen noodles, note: fresh }
+      sesame_oil: sesame oil
+      spring_onions: { name: spring onions, preparation: thinly sliced }
+      nori: { name: nori, preparation: halved }
+    groups:
+      broth: Broth
+      pork: Pork belly and eggs
+      bowl: To serve
+    steps:
+      broth: >-
+        Bring the chicken and water to the boil and skim. Add the ginger, garlic and leek and
+        simmer very gently for 4 hours.
+      kombu: >-
+        Take off the heat, steep the kombu in it for 30 minutes and strain through a fine sieve.
+      pork: >-
+        Brown the pork belly all over. Add the soy sauce, mirin, sake, sugar and water, cover and
+        braise gently for 2 hours, turning now and then.
+      eggs: Boil the eggs for 7 minutes, cool at once in iced water and peel.
+      marinate: >-
+        Leave the pork and eggs in the cooled braising liquid in the fridge for at least 8 hours.
+      slice: >-
+        Slice the pork thinly and halve the eggs. Bring the braising liquid to a hard boil, this
+        is your seasoning.
+      heat: >-
+        Bring the broth to a rolling boil, about 5 minutes. Put 3 tbsp of the seasoning and 1 tsp
+        of sesame oil in each bowl.
+      noodles: Boil the noodles in plenty of unsalted water for 2 minutes and drain well.
+      serve: >-
+        Pour the broth into the bowls, add the noodles and top with pork, egg, spring onions and
+        nori. Eat at once.
+    timers:
+      broth: Simmer broth
+      kombu: Steep kombu
+      braise: Braise pork
+      boil: Boil eggs
+      marinate: Marinate
+      heat: Heat broth
+      noodles: Cook noodles

@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, weeknight]
+difficulty: medium
+servings: 2
+times: { prep_min: 25, active_min: 10, passive_min: 20, total_min: 45 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: noodles, amount: 200, unit: g }
+      - { id: tamarind, amount: 3, unit: tbsp }
+      - { id: fish_sauce, amount: 3, unit: tbsp }
+      - { id: sugar, amount: 3, unit: tbsp }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: shrimp, amount: 200, unit: g }
+      - { id: tofu, amount: 100, unit: g }
+      - { id: shallots, amount: 2 }
+      - { id: eggs, amount: 2 }
+      - { id: sprouts, amount: 150, unit: g }
+      - { id: chives, amount: 0.5, unit: bunch }
+      - { id: peanuts, amount: 50, unit: g }
+      - { id: lime, amount: 1 }
+
+steps:
+  - id: soak
+    uses: [noodles]
+    timers:
+      - { id: soak, minutes: 20, kind: passive }
+  - id: sauce
+    depends_on: []
+    uses: [tamarind, fish_sauce, sugar]
+    timers:
+      - { id: melt, minutes: 2, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: shrimp
+    depends_on: []
+    uses: [shrimp, oil]
+    timers:
+      - { id: shrimp, minutes: 3, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: noodles
+    depends_on: [soak, sauce, shrimp]
+    uses: [tofu, shallots]
+    timers:
+      - { id: noodles, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: eggs
+    uses: [eggs]
+    equipment: [burner]
+  - id: finish
+    uses: [sprouts, chives, peanuts, lime]
+
+texts:
+  de:
+    title: Pad Thai
+    description: >-
+      Gebratene Reisnudeln mit Garnelen, Ei und Tamarinde. Alles vorher bereitstellen, am Herd
+      geht es schnell.
+    notes: >-
+      Nie mehr als zwei Portionen auf einmal braten, sonst werden die Nudeln weich statt gebraten.
+    ingredients:
+      noodles: breite Reisnudeln
+      tamarind: Tamarindenpaste
+      fish_sauce: Fischsauce
+      sugar: Palmzucker
+      oil: Pflanzenöl
+      shrimp: { name: Garnelen, preparation: geschält }
+      tofu: { name: fester Tofu, preparation: in Stiften }
+      shallots: { name: Schalotten, preparation: fein gewürfelt }
+      eggs: Eier
+      sprouts: Sojasprossen
+      chives: { name: Schnittlauch, preparation: in langen Stücken }
+      peanuts: { name: geröstete Erdnüsse, preparation: gehackt }
+      lime: { name: Limette, preparation: in Spalten }
+    steps:
+      soak: >-
+        Die Nudeln in lauwarmem Wasser 20 Minuten einweichen, bis sie biegsam, aber noch fest sind.
+      sauce: >-
+        Tamarinde, Fischsauce und Zucker 2 Minuten erwärmen, bis der Zucker gelöst ist.
+      shrimp: >-
+        Die Garnelen in 1 EL Öl bei starker Hitze 3 Minuten braten und herausnehmen.
+      noodles: >-
+        Tofu und Schalotten im übrigen Öl anbraten. Nudeln und Soße zugeben und 4 Minuten unter
+        Rühren braten, bis die Nudeln weich sind.
+      eggs: >-
+        Die Nudeln zur Seite schieben, die Eier in die Pfanne schlagen, stocken lassen und
+        unterheben.
+      finish: >-
+        Garnelen, Sprossen und Schnittlauch kurz unterschwenken. Mit Erdnüssen und Limette
+        servieren.
+    timers:
+      soak: Nudeln einweichen
+      melt: Soße rühren
+      shrimp: Garnelen braten
+      noodles: Nudeln braten
+  en:
+    title: Pad thai
+    description: >-
+      Stir-fried rice noodles with prawns, egg and tamarind. Have everything ready, the cooking is
+      quick.
+    notes: Never fry more than two portions at once or the noodles turn soggy.
+    ingredients:
+      noodles: flat rice noodles
+      tamarind: tamarind paste
+      fish_sauce: fish sauce
+      sugar: palm sugar
+      oil: vegetable oil
+      shrimp: { name: prawns, preparation: peeled }
+      tofu: { name: firm tofu, preparation: cut into batons }
+      shallots: { name: shallots, preparation: finely diced }
+      eggs: eggs
+      sprouts: bean sprouts
+      chives: { name: chives, preparation: cut into lengths }
+      peanuts: { name: roasted peanuts, preparation: chopped }
+      lime: { name: lime, preparation: cut into wedges }
+    steps:
+      soak: >-
+        Soak the noodles in lukewarm water for 20 minutes until pliable but still firm.
+      sauce: >-
+        Warm the tamarind, fish sauce and sugar for 2 minutes until the sugar dissolves.
+      shrimp: >-
+        Fry the prawns in 1 tbsp of the oil over high heat for 3 minutes and take them out.
+      noodles: >-
+        Fry the tofu and shallots in the rest of the oil. Add the noodles and sauce and stir-fry
+        for 4 minutes until the noodles are soft.
+      eggs: Push the noodles aside, crack in the eggs, let them set and toss through.
+      finish: >-
+        Toss in the prawns, bean sprouts and chives. Serve with the peanuts and lime.
+    timers:
+      soak: Soak noodles
+      melt: Make sauce
+      shrimp: Fry prawns
+      noodles: Fry noodles

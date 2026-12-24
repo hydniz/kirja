@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, savory, asian, soup, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 15, active_min: 10, passive_min: 15, total_min: 35 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: coconut, amount: 800, unit: ml }
+      - { id: stock, amount: 400, unit: ml }
+      - { id: lemongrass, amount: 2, unit: stalk }
+      - { id: galangal, amount: 40, unit: g }
+      - { id: lime_leaves, amount: 5, unit: leaf }
+      - { id: chicken, amount: 500, unit: g }
+      - { id: mushrooms, amount: 200, unit: g }
+      - { id: chili, amount: 2 }
+      - { id: fish_sauce, amount: 3, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tsp }
+      - { id: lime, amount: { min: 3, max: 4 }, unit: tbsp }
+      - { id: coriander, amount: 0.5, unit: bunch, optional: true }
+
+steps:
+  - id: infuse
+    uses: [coconut, stock, lemongrass, galangal, lime_leaves]
+    timers:
+      - { id: infuse, minutes: 10, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: cook
+    uses: [chicken, mushrooms, chili, fish_sauce, sugar]
+    timers:
+      - { id: cook, minutes: { min: 5, max: 6 }, kind: passive }
+    equipment: [burner]
+  - id: season
+    uses: [lime, coriander]
+
+texts:
+  de:
+    title: Tom Kha Gai
+    description: >-
+      Thailändische Kokossuppe mit Hähnchen, Galgant und Zitronengras. Sauer, scharf und mild
+      zugleich.
+    notes: >-
+      Zitronengras, Galgant und Limettenblätter geben Geschmack, werden aber nicht mitgegessen.
+    ingredients:
+      coconut: Kokosmilch
+      stock: Hühnerbrühe
+      lemongrass: { name: Zitronengras, preparation: 'angedrückt, in Stücken' }
+      galangal: { name: Galgant, preparation: in Scheiben }
+      lime_leaves: Limettenblätter
+      chicken: { name: Hähnchenbrust, preparation: in dünnen Scheiben }
+      mushrooms: { name: Champignons, preparation: halbiert }
+      chili: { name: Chilischoten, preparation: angedrückt }
+      fish_sauce: Fischsauce
+      sugar: Palmzucker
+      lime: Limettensaft
+      coriander: Koriandergrün
+    steps:
+      infuse: >-
+        Kokosmilch und Brühe mit Zitronengras, Galgant und Limettenblättern aufkochen und 10
+        Minuten leise ziehen lassen.
+      cook: >-
+        Hähnchen, Pilze, Chili, Fischsauce und Zucker zugeben und 5-6 Minuten köcheln lassen, bis
+        das Fleisch ganz durch ist.
+      season: >-
+        Vom Herd nehmen, erst jetzt den Limettensaft einrühren und mit Koriandergrün servieren.
+    timers:
+      infuse: Aromen ziehen
+      cook: Hähnchen garen
+  en:
+    title: Tom kha gai
+    description: >-
+      Thai coconut soup with chicken, galangal and lemongrass. Sour, hot and gentle all at once.
+    notes: >-
+      The lemongrass, galangal and lime leaves are for flavour only, leave them in the bowl.
+    ingredients:
+      coconut: coconut milk
+      stock: chicken stock
+      lemongrass: { name: lemongrass, preparation: 'bruised, cut into pieces' }
+      galangal: { name: galangal, preparation: sliced }
+      lime_leaves: lime leaves
+      chicken: { name: chicken breast, preparation: thinly sliced }
+      mushrooms: { name: mushrooms, preparation: halved }
+      chili: { name: chilies, preparation: bruised }
+      fish_sauce: fish sauce
+      sugar: palm sugar
+      lime: lime juice
+      coriander: fresh coriander
+    steps:
+      infuse: >-
+        Bring the coconut milk and stock to the boil with the lemongrass, galangal and lime leaves
+        and simmer gently for 10 minutes.
+      cook: >-
+        Add the chicken, mushrooms, chilies, fish sauce and sugar and simmer for 5-6 minutes until
+        the chicken is cooked through.
+      season: >-
+        Take off the heat, only now stir in the lime juice and serve with the coriander.
+    timers:
+      infuse: Infuse
+      cook: Cook chicken

@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, bowl, weeknight]
+difficulty: easy
+servings: 2
+times: { prep_min: 10, active_min: 15, passive_min: 0, total_min: 25 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: rice, amount: 300, unit: g }
+      - { id: dashi, amount: 150, unit: ml }
+      - { id: soy, amount: 2, unit: tbsp }
+      - { id: mirin, amount: 2, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tsp }
+      - { id: onion, amount: 1 }
+      - { id: chicken, amount: 250, unit: g }
+      - { id: eggs, amount: 3 }
+      - { id: spring_onions, amount: 1, optional: true }
+
+steps:
+  - id: simmer
+    uses: [dashi, soy, mirin, sugar, onion]
+    timers:
+      - { id: simmer, minutes: 4, kind: passive }
+    equipment: [burner]
+  - id: chicken
+    uses: [chicken]
+    timers:
+      - { id: cook, minutes: { min: 6, max: 7 }, kind: active }
+    equipment: [burner]
+  - id: eggs
+    uses: [eggs]
+    timers:
+      - { id: set, minutes: { min: 1, max: 2 }, kind: passive }
+    equipment: [burner]
+  - id: serve
+    uses: [rice, spring_onions]
+
+texts:
+  de:
+    title: Oyakodon
+    description: >-
+      Hähnchen und Ei in süßlicher Brühe, auf einer Schale Reis. Japanische Alltagsküche in einer
+      Pfanne.
+    ingredients:
+      rice: { name: gekochter Sushireis, preparation: heiß }
+      dashi: Dashi
+      soy: Sojasauce
+      mirin: Mirin
+      sugar: Zucker
+      onion: { name: Zwiebel, preparation: in feinen Streifen }
+      chicken: { name: Hähnchenoberkeulen, preparation: 'ohne Knochen, klein geschnitten' }
+      eggs: { name: Eier, note: sehr frisch }
+      spring_onions: { name: Frühlingszwiebel, preparation: in Ringen }
+    steps:
+      simmer: >-
+        Dashi, Sojasauce, Mirin und Zucker mit der Zwiebel in einer kleinen Pfanne 4 Minuten
+        köcheln.
+      chicken: >-
+        Das Hähnchen zugeben und 6-7 Minuten garen, bis es ganz durch ist. Einmal wenden.
+      eggs: >-
+        Die Eier nur grob verquirlen, darübergießen und zugedeckt 1-2 Minuten stocken lassen.
+      serve: Auf den heißen Reis gleiten lassen und mit Frühlingszwiebel bestreuen.
+    timers:
+      simmer: Zwiebel köcheln
+      cook: Hähnchen garen
+      set: Eier stocken
+  en:
+    title: Oyakodon
+    description: >-
+      Chicken and egg in a sweet, savoury broth on a bowl of rice. Japanese home cooking in one
+      pan.
+    ingredients:
+      rice: { name: cooked sushi rice, preparation: hot }
+      dashi: dashi
+      soy: soy sauce
+      mirin: mirin
+      sugar: sugar
+      onion: { name: onion, preparation: thinly sliced }
+      chicken: { name: boneless chicken thighs, preparation: cut into small pieces }
+      eggs: { name: eggs, note: very fresh }
+      spring_onions: { name: spring onion, preparation: sliced }
+    steps:
+      simmer: >-
+        Simmer the dashi, soy sauce, mirin and sugar with the onion in a small frying pan for 4
+        minutes.
+      chicken: >-
+        Add the chicken and cook for 6-7 minutes until cooked through, turning once.
+      eggs: >-
+        Beat the eggs only roughly, pour them over, cover and let them set for 1-2 minutes.
+      serve: Slide onto the hot rice and scatter with the spring onion.
+    timers:
+      simmer: Simmer onion
+      cook: Cook chicken
+      set: Set eggs

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [drink, breakfast, sweet, indian, weeknight]
+difficulty: easy
+servings: 2
+times: { prep_min: 10, active_min: 0, passive_min: 0, total_min: 10 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: mango, amount: 1 }
+      - { id: yogurt, amount: 300, unit: g }
+      - { id: milk, amount: 100, unit: ml }
+      - { id: sugar, amount: { min: 1, max: 2 }, unit: tbsp }
+      - { id: cardamom, amount: 1, unit: pinch }
+
+steps:
+  - id: blend
+    uses: [mango, yogurt, milk, sugar, cardamom]
+    equipment: [mixer]
+  - id: serve
+
+texts:
+  de:
+    title: Mango-Lassi
+    description: Dicker, kalter Joghurtdrink mit reifer Mango und einer Prise Kardamom.
+    yield: Gläser
+    notes: Mit Mangopüree aus der Dose schmeckt er das ganze Jahr.
+    ingredients:
+      mango: { name: reife Mango, preparation: gewürfelt }
+      yogurt: { name: Naturjoghurt, preparation: kalt }
+      milk: { name: Milch, preparation: kalt }
+      sugar: Zucker
+      cardamom: gemahlener Kardamom
+    steps:
+      blend: Alles im Mixer cremig pürieren und mit Zucker abschmecken.
+      serve: In Gläser füllen und sofort trinken.
+  en:
+    title: Mango lassi
+    description: A thick, cold yoghurt drink with ripe mango and a pinch of cardamom.
+    yield: glasses
+    notes: Canned mango purée makes it good all year round.
+    ingredients:
+      mango: { name: ripe mango, preparation: diced }
+      yogurt: { name: plain yogurt, preparation: cold }
+      milk: { name: milk, preparation: cold }
+      sugar: sugar
+      cardamom: ground cardamom
+    steps:
+      blend: Blend everything until creamy and sweeten to taste.
+      serve: Pour into glasses and drink straight away.
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          yogurt: { name: Sojajoghurt, preparation: kalt }
+          milk: { name: Kokosmilch, preparation: kalt }
+      en:
+        name: Vegan
+        ingredients:
+          yogurt: { name: soy yogurt, preparation: cold }
+          milk: { name: coconut milk, preparation: cold }

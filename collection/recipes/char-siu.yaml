@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, guests]
+difficulty: medium
+servings: 4
+times: { prep_min: 15, active_min: 15, passive_min: 1485, total_min: 1510 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: pork, amount: 1, unit: kg }
+      - { id: hoisin, amount: 3, unit: tbsp }
+      - { id: soy, amount: 3, unit: tbsp }
+      - { id: wine, amount: 3, unit: tbsp }
+      - { id: honey, amount: 4, unit: tbsp }
+      - { id: sugar, amount: 2, unit: tbsp }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: spice, amount: 1, unit: tsp }
+
+steps:
+  - id: marinate
+    uses: [pork, hoisin, soy, wine, sugar, garlic, spice, honey]
+    timers:
+      - { id: marinate, minutes: 1440, kind: passive }
+    can_hold_min: 1440
+    equipment: [fridge]
+  - id: preheat
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: roast
+    timers:
+      - { id: roast, minutes: { min: 30, max: 35 }, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: glaze
+    depends_on: [marinate]
+    timers:
+      - { id: boil, minutes: 3, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: grill
+    depends_on: [roast, glaze]
+    timers:
+      - { id: grill, minutes: { min: 6, max: 8 }, kind: active }
+    temperature: { value: 240, unit: C, oven_mode: grill }
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 30
+
+texts:
+  de:
+    title: Char Siu
+    description: >-
+      Kantonesischer Grillbraten vom Schwein, süßlich glasiert und an den Rändern dunkel
+      karamellisiert.
+    notes: Reste passen in gebratenen Reis oder Nudelsuppe.
+    ingredients:
+      pork: { name: Schweinenacken, preparation: in 5 cm breiten Streifen }
+      hoisin: Hoisinsauce
+      soy: Sojasauce
+      wine: Shaoxing-Wein
+      honey: Honig
+      sugar: brauner Zucker
+      garlic: { name: Knoblauch, preparation: fein gerieben }
+      spice: Fünf-Gewürze-Pulver
+    steps:
+      marinate: >-
+        Alle Zutaten mit der Hälfte des Honigs verrühren, das Fleisch darin wenden und 24 Stunden
+        im Kühlschrank marinieren.
+      preheat: >-
+        Den Backofen auf 200 °C Ober- und Unterhitze vorheizen. Ein Blech mit Wasser unter das
+        Gitter stellen.
+      roast: >-
+        Das Fleisch auf das Gitter legen, die Marinade aufheben. Bei 200 °C 30-35 Minuten rösten,
+        einmal wenden.
+      glaze: >-
+        Die Marinade mit dem übrigen Honig 3 Minuten sprudelnd kochen. Sie war mit rohem Fleisch
+        in Berührung und muss deshalb gekocht werden.
+      grill: >-
+        Das Fleisch mit der Glasur bestreichen und unter dem Grill bei 240 °C 6-8 Minuten
+        karamellisieren, dabei einmal wenden und wieder bestreichen. Innen sollte es mindestens 70
+        °C haben.
+      rest: 10 Minuten ruhen lassen und in Scheiben schneiden.
+    timers:
+      marinate: Fleisch marinieren
+      roast: Fleisch rösten
+      boil: Glasur kochen
+      grill: Glasieren
+      rest: Fleisch ruhen
+  en:
+    title: Char siu
+    description: >-
+      Cantonese barbecued pork, sweetly glazed and darkly caramelised at the edges.
+    notes: Leftovers are good in fried rice or noodle soup.
+    ingredients:
+      pork: { name: pork neck, preparation: cut into strips 5 cm wide }
+      hoisin: hoisin sauce
+      soy: soy sauce
+      wine: Shaoxing wine
+      honey: honey
+      sugar: brown sugar
+      garlic: { name: garlic, preparation: finely grated }
+      spice: five-spice powder
+    steps:
+      marinate: >-
+        Mix all the ingredients with half the honey, turn the pork in it and marinate in the
+        fridge for 24 hours.
+      preheat: >-
+        Heat the oven to 200 °C, top and bottom heat. Put a tray of water under the rack.
+      roast: >-
+        Lay the pork on the rack and keep the marinade. Roast at 200 °C for 30-35 minutes, turning
+        once.
+      glaze: >-
+        Boil the marinade hard with the rest of the honey for 3 minutes. It has touched raw meat,
+        so it must be boiled.
+      grill: >-
+        Brush the pork with the glaze and caramelise under the grill at 240 °C for 6-8 minutes,
+        turning and brushing once more. It should reach at least 70 °C inside.
+      rest: Rest for 10 minutes and slice.
+    timers:
+      marinate: Marinate pork
+      roast: Roast pork
+      boil: Boil glaze
+      grill: Glaze
+      rest: Rest pork

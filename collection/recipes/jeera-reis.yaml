@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, indian, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 5, active_min: 5, passive_min: 45, total_min: 55 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: rice, amount: 300, unit: g }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: cumin, amount: 2, unit: tsp }
+      - { id: bay, amount: 1, unit: leaf }
+      - { id: water, amount: 450, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: soak
+    uses: [rice]
+    timers:
+      - { id: soak, minutes: 20, kind: passive }
+  - id: toast
+    uses: [oil, cumin, bay]
+    timers:
+      - { id: toast, minutes: 1, kind: active }
+    equipment: [burner]
+  - id: cook
+    uses: [water, salt]
+    timers:
+      - { id: cook, minutes: 12, kind: passive }
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 30
+
+texts:
+  de:
+    title: Jeera-Reis
+    description: Lockerer Basmatireis mit geröstetem Kreuzkümmel. Passt zu jedem Curry.
+    ingredients:
+      rice: Basmatireis
+      oil: Pflanzenöl
+      cumin: Kreuzkümmelsamen
+      bay: Lorbeerblatt
+      water: Wasser
+      salt: Salz
+    steps:
+      soak: >-
+        Den Reis waschen, bis das Wasser klar bleibt, 20 Minuten einweichen und abgießen.
+      toast: Kreuzkümmel und Lorbeer im heißen Öl eine Minute rösten.
+      cook: >-
+        Den Reis kurz mitrühren, Wasser und Salz zugeben und aufkochen. Fest zugedeckt bei
+        kleinster Hitze 12 Minuten garen.
+      rest: Vom Herd nehmen, 10 Minuten geschlossen ruhen lassen und auflockern.
+    timers:
+      soak: Reis einweichen
+      toast: Kreuzkümmel rösten
+      cook: Reis garen
+      rest: Reis ruhen
+  en:
+    title: Jeera rice
+    description: Fluffy basmati rice with toasted cumin. Goes with any curry.
+    ingredients:
+      rice: basmati rice
+      oil: vegetable oil
+      cumin: cumin seeds
+      bay: bay leaf
+      water: water
+      salt: salt
+    steps:
+      soak: Wash the rice until the water runs clear, soak for 20 minutes and drain.
+      toast: Toast the cumin and bay leaf in the hot oil for a minute.
+      cook: >-
+        Stir in the rice, add the water and salt and bring to the boil. Cover tightly and cook
+        over the lowest heat for 12 minutes.
+      rest: Take off the heat, rest with the lid on for 10 minutes and fluff up.
+    timers:
+      soak: Soak rice
+      toast: Toast cumin
+      cook: Cook rice
+      rest: Rest rice
