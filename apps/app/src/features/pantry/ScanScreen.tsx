@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -20,7 +20,10 @@ export function ScanScreen() {
   const { sync } = useApp();
   const shopper = useShopper();
   const store = useScanStore();
-  const [place, setPlace] = useState<Location>('fridge');
+  const { place: wanted } = useLocalSearchParams<{ place?: string }>();
+  const [place, setPlace] = useState<Location>(
+    () => locations.find((value) => value === wanted) ?? 'fridge',
+  );
   const [pages, setPages] = useState<Page[]>([]);
   return (
     <Screen title={t('pantry.scan')} before={<BackButton fallback="/pantry" />}>

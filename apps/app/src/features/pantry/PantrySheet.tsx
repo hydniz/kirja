@@ -1,8 +1,10 @@
 import type { PantryItem, Unit } from '@kirja/contracts';
 import { addDays, parseIngredient, upperEnd } from '@kirja/core';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { useServerFeatures } from '@/features/ai/features';
 import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
@@ -40,13 +42,23 @@ interface PantrySheetProps {
 export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
   const { t } = useTranslation();
   const [round, setRound] = useState(0);
+  const features = useServerFeatures();
   const isNew = target?.kind === 'new';
+
+  function openScan() {
+    const place = target?.kind === 'new' ? target.location : null;
+    onClose();
+    router.push({ pathname: '/pantry/scan', params: place ? { place } : {} });
+  }
   return (
     <Sheet
       open={target !== null}
       onClose={onClose}
       title={target?.kind === 'item' ? target.item.text : t('pantry.new')}
     >
+      {isNew && features?.aiPhotoImport ? (
+        <Button icon="camera" label={t('pantry.fromPhotos')} onPress={openScan} />
+      ) : null}
       {target ? (
         <Form
           key={target.kind === 'item' ? target.item.id : round}

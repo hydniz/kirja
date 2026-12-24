@@ -7,7 +7,10 @@ import { DiskStorage } from '../src/media/storage';
 import { createTestServer, PASSWORD, TestDevice } from './support';
 
 /** The real server with a database in memory, for browser tests. Nothing is kept. */
+const ai = Object.entries(process.env).filter(([name]) => name.startsWith('AI_'));
 const { app, db, mediaRoot } = await createTestServer({
+  // Off unless someone starts it with a provider of their own.
+  ...(Object.fromEntries(ai) as Record<string, string>),
   WEB_ROOT: process.env.WEB_ROOT!,
   // Tests pretend to come from different addresses, otherwise they share one rate limit.
   TRUST_PROXY: 'true',

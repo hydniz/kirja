@@ -219,7 +219,8 @@
     "weeks_one": "{{count}} Woche",
     "weeks_other": "{{count}} Wochen",
     "months_one": "{{count}} Monat",
-    "months_other": "{{count}} Monate"
+    "months_other": "{{count}} Monate",
+    "fromPhotos": "Aus Fotos"
   },
   "settings": {
     "title": "Einstellungen",
