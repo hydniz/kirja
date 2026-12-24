@@ -91,10 +91,7 @@
         {
           "icon": "./assets/notification.png",
           "color": "#B5462E",
-          "sounds": [
-            "./assets/sounds/bell.wav",
-            "./assets/sounds/chime.wav"
-          ],
+          "sounds": ["./assets/sounds/bell.wav", "./assets/sounds/chime.wav"],
           "enableRemoteNotifications": false
         }
       ]

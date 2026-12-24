@@ -8,3 +8,8 @@ nodeLinker: hoisted
 # Install scripts are blocked by default; only packages listed here may run them.
 allowBuilds:
   esbuild: true
+
+# react-native-svg brings an old version for parsing CSS in SVG files, which Kirja never does.
+# Can go once `pnpm audit --audit-level high` is clean without it.
+overrides:
+  domutils: ^4.1.0
