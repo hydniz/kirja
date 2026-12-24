@@ -1,0 +1,209 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, mexican, latin_american, guests, holiday]
+difficulty: hard
+servings: 8
+times: { prep_min: 45, active_min: 75, passive_min: 60, total_min: 180 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - id: chicken
+    items:
+      - { id: chicken, amount: 2, unit: kg }
+      - { id: water, amount: 2, unit: l }
+      - { id: onion, amount: 1 }
+      - { id: csalt, amount: 2, unit: tsp }
+  - id: mole
+    items:
+      - { id: ancho, amount: 5 }
+      - { id: mulato, amount: 4 }
+      - { id: pasilla, amount: 3 }
+      - { id: lard, amount: 5, unit: tbsp }
+      - { id: almonds, amount: 60, unit: g }
+      - { id: peanuts, amount: 50, unit: g }
+      - { id: sesame, amount: 40, unit: g }
+      - { id: raisins, amount: 40, unit: g }
+      - { id: tortilla, amount: 2 }
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: garlic, amount: 4, unit: clove }
+      - { id: cinnamon, amount: 1, unit: tsp }
+      - { id: cloves, amount: 0.25, unit: tsp }
+      - { id: anise, amount: 0.25, unit: tsp }
+      - { id: chocolate, amount: 60, unit: g }
+      - { id: sugar, amount: { min: 1, max: 2 }, unit: tbsp }
+      - { id: salt, amount: 2, unit: tsp }
+
+steps:
+  - id: poach
+    uses: [chicken, water, onion, csalt]
+    timers:
+      - { id: poach, minutes: 40, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: chilies
+    depends_on: []
+    uses: [ancho, mulato, pasilla, lard]
+    timers:
+      - { id: toast, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: soak
+    timers:
+      - { id: soak, minutes: 20, kind: passive }
+    can_hold_min: 120
+  - id: nuts
+    depends_on: [chilies]
+    uses: [almonds, peanuts, sesame, raisins, tortilla]
+    timers:
+      - { id: nuts, minutes: 10, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: tomatoes
+    depends_on: [nuts]
+    uses: [tomatoes, garlic]
+    timers:
+      - { id: char, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: blend
+    depends_on: [soak, tomatoes, poach]
+    uses: [cinnamon, cloves, anise]
+    timers:
+      - { id: blend, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: cook
+    uses: [chocolate, sugar, salt]
+    timers:
+      - { id: cook, minutes: 45, kind: active }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: serve
+    timers:
+      - { id: warm, minutes: 5, kind: passive }
+    equipment: [burner]
+
+texts:
+  de:
+    title: Mole poblano mit Hähnchen
+    description: >-
+      Dunkle Soße aus getrockneten Chilis, Nüssen, Gewürzen und etwas Schokolade. In Puebla das
+      Essen für große Feste.
+    notes: Die Soße ohne Hähnchen hält sich tiefgekühlt drei Monate.
+    ingredients:
+      chicken: Hähnchenschenkel
+      water: Wasser
+      onion: { name: Zwiebel, preparation: halbiert }
+      csalt: Salz
+      ancho: getrocknete Ancho-Chilis
+      mulato: getrocknete Mulato-Chilis
+      pasilla: getrocknete Pasilla-Chilis
+      lard: Schweineschmalz
+      almonds: Mandeln
+      peanuts: Erdnüsse
+      sesame: Sesam
+      raisins: Rosinen
+      tortilla: { name: Maistortillas, preparation: in Stücken }
+      tomatoes: { name: Tomaten, preparation: halbiert }
+      garlic: Knoblauch
+      cinnamon: Zimt
+      cloves: gemahlene Nelken
+      anise: Anis
+      chocolate: Zartbitterschokolade
+      sugar: Zucker
+      salt: Salz
+    groups:
+      chicken: Hähnchen
+      mole: Mole
+    steps:
+      poach: >-
+        Das Hähnchen mit Wasser, Zwiebel und Salz 40 Minuten sieden, bis es am Knochen mindestens
+        75 °C hat. Die Brühe aufheben.
+      chilies: >-
+        Die Chilis entkernen und in 2 EL Schmalz portionsweise insgesamt etwa 2 Minuten rösten.
+        Sie sollen duften, aber nicht verbrennen, sonst wird die Mole bitter.
+      soak: Mit heißem Wasser bedecken und 20 Minuten einweichen.
+      nuts: >-
+        Mandeln, Erdnüsse, Sesam, Rosinen und Tortillas nacheinander in 1 EL Schmalz rösten,
+        zusammen etwa 10 Minuten.
+      tomatoes: >-
+        Tomaten und Knoblauch in der trockenen Pfanne 10 Minuten rösten, bis sie dunkle Stellen
+        haben.
+      blend: >-
+        Die Chilis abgießen und mit Nüssen, Tomaten, Gewürzen und etwa 500 ml Brühe portionsweise
+        8 Minuten sehr fein pürieren. Durch ein Sieb streichen.
+      cook: >-
+        Das Püree im übrigen Schmalz unter Rühren anbraten, weitere 500 ml Brühe zugeben und 45
+        Minuten bei kleiner Hitze köcheln, dabei oft rühren. Schokolade, Zucker und Salz
+        einrühren.
+      serve: Das Hähnchen in der Mole 5 Minuten erhitzen und mit Reis servieren.
+    timers:
+      poach: Hähnchen garen
+      toast: Chilis rösten
+      soak: Chilis einweichen
+      nuts: Nüsse rösten
+      char: Tomaten rösten
+      blend: Mole pürieren
+      cook: Mole kochen
+      warm: Hähnchen erwärmen
+  en:
+    title: Mole poblano with chicken
+    description: >-
+      A dark sauce of dried chilies, nuts, spices and a little chocolate. In Puebla, the dish for
+      big celebrations.
+    notes: Without the chicken, the sauce keeps for three months in the freezer.
+    ingredients:
+      chicken: chicken legs
+      water: water
+      onion: { name: onion, preparation: halved }
+      csalt: salt
+      ancho: dried ancho chilies
+      mulato: dried mulato chilies
+      pasilla: dried pasilla chilies
+      lard: lard
+      almonds: almonds
+      peanuts: peanuts
+      sesame: sesame seeds
+      raisins: raisins
+      tortilla: { name: corn tortillas, preparation: torn }
+      tomatoes: { name: tomatoes, preparation: halved }
+      garlic: garlic
+      cinnamon: cinnamon
+      cloves: ground cloves
+      anise: aniseed
+      chocolate: dark chocolate
+      sugar: sugar
+      salt: salt
+    groups:
+      chicken: Chicken
+      mole: Mole
+    steps:
+      poach: >-
+        Simmer the chicken with the water, onion and salt for 40 minutes until it is at least 75
+        °C at the bone. Keep the broth.
+      chilies: >-
+        Seed the chilies and toast them in batches in 2 tbsp of the lard, about 2 minutes in all.
+        They should smell good but not burn or the mole turns bitter.
+      soak: Cover with hot water and soak for 20 minutes.
+      nuts: >-
+        Fry the almonds, peanuts, sesame, raisins and tortillas one after another in 1 tbsp of the
+        lard, about 10 minutes in all.
+      tomatoes: >-
+        Char the tomatoes and garlic in a dry pan for 10 minutes until blackened in spots.
+      blend: >-
+        Drain the chilies and blend in batches with the nuts, tomatoes, spices and about 500 ml of
+        the broth until very smooth, about 8 minutes. Press through a sieve.
+      cook: >-
+        Fry the purée in the rest of the lard, stirring, add another 500 ml of the broth and
+        simmer gently for 45 minutes, stirring often. Stir in the chocolate, sugar and salt.
+      serve: Heat the chicken in the mole for 5 minutes and serve with rice.
+    timers:
+      poach: Poach chicken
+      toast: Toast chilies
+      soak: Soak chilies
+      nuts: Toast nuts
+      char: Char tomatoes
+      blend: Blend mole
+      cook: Cook mole
+      warm: Warm chicken

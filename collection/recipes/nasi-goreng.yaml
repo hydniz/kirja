@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, breakfast, savory, asian, weeknight]
+difficulty: easy
+servings: 2
+times: { prep_min: 15, active_min: 12, passive_min: 0, total_min: 30 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: shallots, amount: 3 }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: chili, amount: 1 }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: chicken, amount: 200, unit: g }
+      - { id: rice, amount: 400, unit: g }
+      - { id: kecap, amount: 3, unit: tbsp }
+      - { id: fish_sauce, amount: 1, unit: tbsp }
+      - { id: eggs, amount: 2 }
+      - { id: cucumber, amount: 0.5, optional: true }
+
+steps:
+  - id: base
+    uses: [shallots, garlic, chili, oil]
+    timers:
+      - { id: base, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: chicken
+    uses: [chicken]
+    timers:
+      - { id: chicken, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: rice
+    uses: [rice, kecap, fish_sauce]
+    timers:
+      - { id: rice, minutes: 4, kind: active }
+    can_hold_min: 10
+    equipment: [burner]
+  - id: eggs
+    depends_on: [chicken]
+    uses: [eggs]
+    timers:
+      - { id: eggs, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: serve
+    depends_on: [rice, eggs]
+    uses: [cucumber]
+
+texts:
+  de:
+    title: Nasi Goreng
+    description: >-
+      Indonesischer gebratener Reis mit Kecap Manis und Spiegelei. Dafür braucht es kalten Reis
+      vom Vortag.
+    notes: >-
+      Gekochten Reis rasch abkühlen und höchstens einen Tag im Kühlschrank aufheben.
+    ingredients:
+      shallots: { name: Schalotten, preparation: fein gewürfelt }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      chili: { name: Chilischote, preparation: in Ringen }
+      oil: Pflanzenöl
+      chicken: { name: Hähnchenbrust, preparation: klein gewürfelt }
+      rice: { name: gekochter Jasminreis, preparation: kalt }
+      kecap: Kecap Manis
+      fish_sauce: Fischsauce
+      eggs: Eier
+      cucumber: { name: Salatgurke, preparation: in Scheiben }
+    steps:
+      base: >-
+        Schalotten, Knoblauch und Chili in 2 EL Öl bei starker Hitze 2 Minuten braten.
+      chicken: Das Hähnchen zugeben und 4 Minuten braten, bis es durchgegart ist.
+      rice: >-
+        Den Reis mit den Händen lockern, zugeben und 4 Minuten kräftig braten. Kecap Manis und
+        Fischsauce untermischen.
+      eggs: >-
+        Die Eier in einer zweiten Pfanne im übrigen Öl 3 Minuten als Spiegeleier braten.
+      serve: Den Reis mit je einem Ei und den Gurkenscheiben anrichten.
+    timers:
+      base: Schalotten braten
+      chicken: Hähnchen braten
+      rice: Reis braten
+      eggs: Eier braten
+  en:
+    title: Nasi goreng
+    description: >-
+      Indonesian fried rice with kecap manis and a fried egg. It needs cold rice from the day
+      before.
+    notes: Cool cooked rice quickly and keep it in the fridge for no more than a day.
+    ingredients:
+      shallots: { name: shallots, preparation: finely diced }
+      garlic: { name: garlic, preparation: chopped }
+      chili: { name: chili, preparation: sliced }
+      oil: vegetable oil
+      chicken: { name: chicken breast, preparation: finely diced }
+      rice: { name: cooked jasmine rice, preparation: cold }
+      kecap: kecap manis
+      fish_sauce: fish sauce
+      eggs: eggs
+      cucumber: { name: cucumber, preparation: sliced }
+    steps:
+      base: >-
+        Fry the shallots, garlic and chili in 2 tbsp of the oil over high heat for 2 minutes.
+      chicken: Add the chicken and fry for 4 minutes until cooked through.
+      rice: >-
+        Loosen the rice with your hands, add it and fry hard for 4 minutes. Toss in the kecap
+        manis and fish sauce.
+      eggs: >-
+        In a second pan, fry the eggs in the rest of the oil for 3 minutes, sunny side up.
+      serve: Serve the rice topped with an egg, with the cucumber alongside.
+    timers:
+      base: Fry shallots
+      chicken: Fry chicken
+      rice: Fry rice
+      eggs: Fry eggs

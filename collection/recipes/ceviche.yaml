@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [starter, main, savory, latin_american, guests]
+difficulty: easy
+servings: 4
+times: { prep_min: 25, active_min: 0, passive_min: 10, total_min: 35 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: fish, amount: 600, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: lime, amount: 150, unit: ml }
+      - { id: chili, amount: 1 }
+      - { id: coriander, amount: 0.5, unit: bunch }
+      - { id: salt, amount: 1.5, unit: tsp }
+      - { id: sweet_potato, amount: 1 }
+      - { id: corn, amount: 1, optional: true }
+
+steps:
+  - id: onion
+    uses: [onion]
+  - id: fish
+    uses: [fish, salt]
+  - id: cure
+    uses: [lime, chili, coriander]
+    timers:
+      - { id: cure, minutes: { min: 5, max: 10 }, kind: passive }
+    equipment: [fridge]
+  - id: serve
+    uses: [sweet_potato, corn]
+
+texts:
+  de:
+    title: Ceviche
+    description: >-
+      Peruanischer Klassiker: roher Fisch, kurz in Limettensaft mariniert, mit Zwiebel und Chili.
+      Süßkartoffel nimmt die Schärfe.
+    notes: >-
+      Der Fisch bleibt roh. Nur Fisch in Sushi-Qualität nehmen und sofort essen. Nichts für
+      Schwangere und kleine Kinder.
+    ingredients:
+      fish: { name: Wolfsbarschfilet, note: 'in Sushi-Qualität, sehr kalt' }
+      onion: { name: rote Zwiebel, preparation: in hauchdünnen Streifen }
+      lime: { name: Limettensaft, preparation: frisch gepresst }
+      chili: { name: Chilischote, preparation: fein gehackt }
+      coriander: { name: Koriandergrün, preparation: gehackt }
+      salt: Salz
+      sweet_potato: { name: Süßkartoffel, preparation: 'gekocht, in Scheiben' }
+      corn: { name: Maiskolben, preparation: gekocht }
+    steps:
+      onion: Die Zwiebel in Eiswasser legen, so wird sie milder.
+      fish: Den Fisch in Würfel von 2 cm schneiden, salzen und vermengen.
+      cure: >-
+        Limettensaft, Chili und Koriandergrün zugeben und 5-10 Minuten im Kühlschrank ziehen
+        lassen, bis der Fisch außen milchig ist.
+      serve: >-
+        Die abgetropfte Zwiebel unterheben und sofort mit Süßkartoffel und Mais servieren.
+    timers:
+      cure: Fisch marinieren
+  en:
+    title: Ceviche
+    description: >-
+      The Peruvian classic: raw fish briefly cured in lime juice with onion and chili. Sweet
+      potato tames the heat.
+    notes: >-
+      The fish stays raw. Use only sushi-grade fish and eat it at once. Not suitable for pregnant
+      women or small children.
+    ingredients:
+      fish: { name: sea bass fillet, note: 'sushi grade, very cold' }
+      onion: { name: red onion, preparation: very thinly sliced }
+      lime: { name: lime juice, preparation: freshly squeezed }
+      chili: { name: chili, preparation: finely chopped }
+      coriander: { name: fresh coriander, preparation: chopped }
+      salt: salt
+      sweet_potato: { name: sweet potato, preparation: boiled and sliced }
+      corn: { name: corn on the cob, preparation: cooked }
+    steps:
+      onion: Put the onion in iced water to make it milder.
+      fish: Cut the fish into 2 cm cubes, salt and toss.
+      cure: >-
+        Add the lime juice, chili and coriander and chill for 5-10 minutes until the fish turns
+        milky on the outside.
+      serve: >-
+        Fold in the drained onion and serve at once with the sweet potato and corn.
+    timers:
+      cure: Cure fish

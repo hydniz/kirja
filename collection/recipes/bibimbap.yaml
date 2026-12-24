@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, bowl]
+difficulty: medium
+servings: 4
+times: { prep_min: 35, active_min: 25, passive_min: 0, total_min: 60 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - id: bowl
+    items:
+      - { id: rice, amount: 300, unit: g }
+      - { id: beef, amount: 300, unit: g }
+      - { id: soy, amount: 3, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tbsp }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: spinach, amount: 300, unit: g }
+      - { id: sprouts, amount: 200, unit: g }
+      - { id: carrots, amount: 2 }
+      - { id: courgette, amount: 1 }
+      - { id: sesame_oil, amount: 2, unit: tbsp }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: eggs, amount: 4 }
+      - { id: sesame, amount: 1, unit: tbsp }
+  - id: sauce
+    items:
+      - { id: gochujang, amount: 4, unit: tbsp }
+      - { id: vinegar, amount: 1, unit: tbsp }
+      - { id: ssugar, amount: 1, unit: tbsp }
+      - { id: water, amount: 1, unit: tbsp }
+
+steps:
+  - id: rice
+    uses: [rice]
+    timers:
+      - { id: rice, minutes: 25, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: marinate
+    depends_on: []
+    uses: [beef, soy, sugar, garlic]
+    can_hold_min: 60
+  - id: sauce
+    depends_on: []
+    uses: [gochujang, vinegar, ssugar, water]
+    can_hold_min: 480
+  - id: blanch
+    depends_on: []
+    uses: [spinach, sprouts, sesame_oil]
+    timers:
+      - { id: blanch, minutes: 3, kind: active }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: fry
+    depends_on: [blanch]
+    uses: [carrots, courgette, oil]
+    timers:
+      - { id: fry, minutes: 6, kind: active }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: beef
+    depends_on: [marinate, fry]
+    timers:
+      - { id: beef, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: eggs
+    depends_on: [beef]
+    uses: [eggs]
+    timers:
+      - { id: eggs, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: serve
+    depends_on: [rice, sauce, eggs]
+    uses: [sesame]
+
+texts:
+  de:
+    title: Bibimbap
+    description: >-
+      Koreanische Reisschale mit einzeln gewürztem Gemüse, Rindfleisch, Spiegelei und scharfer
+      Gochujang-Soße.
+    notes: Alles bis auf Eier und Reis lässt sich gut vorbereiten und kalt anrichten.
+    ingredients:
+      rice: Rundkornreis
+      beef: { name: Rindfleisch, preparation: in dünnen Streifen }
+      soy: Sojasauce
+      sugar: Zucker
+      garlic: { name: Knoblauch, preparation: fein gerieben }
+      spinach: Blattspinat
+      sprouts: Sojasprossen
+      carrots: { name: Karotten, preparation: in feinen Stiften }
+      courgette: { name: Zucchini, preparation: in feinen Stiften }
+      sesame_oil: Sesamöl
+      oil: Pflanzenöl
+      eggs: Eier
+      sesame: { name: Sesam, preparation: geröstet }
+      gochujang: Gochujang
+      vinegar: Reisessig
+      ssugar: Zucker
+      water: Wasser
+    groups:
+      bowl: Schale
+      sauce: Soße
+    steps:
+      rice: >-
+        Den Reis waschen, mit 400 ml Wasser aufkochen und zugedeckt bei kleinster Hitze garen und
+        nachziehen lassen, zusammen 25 Minuten.
+      marinate: Das Fleisch mit Sojasauce, Zucker und Knoblauch mischen.
+      sauce: Die Zutaten für die Soße glatt rühren.
+      blanch: >-
+        Spinat und Sprossen nacheinander insgesamt 3 Minuten blanchieren, abschrecken und
+        ausdrücken. Getrennt mit Salz und Sesamöl würzen.
+      fry: >-
+        Karotten und Zucchini getrennt in etwas Öl braten, zusammen 6 Minuten, und salzen.
+      beef: Das Fleisch bei starker Hitze 4 Minuten braten.
+      eggs: Die Eier im übrigen Öl 3 Minuten als Spiegeleier braten.
+      serve: >-
+        Den Reis auf Schalen verteilen, Gemüse und Fleisch in Häufchen daraufsetzen, das Ei in die
+        Mitte geben. Mit Sesam bestreuen, die Soße dazu reichen und am Tisch alles vermischen.
+    timers:
+      rice: Reis garen
+      blanch: Gemüse blanchieren
+      fry: Gemüse braten
+      beef: Fleisch braten
+      eggs: Eier braten
+  en:
+    title: Bibimbap
+    description: >-
+      Korean rice bowl with separately seasoned vegetables, beef, a fried egg and spicy gochujang
+      sauce.
+    notes: Everything but the eggs and rice can be made ahead and served cold.
+    ingredients:
+      rice: short-grain rice
+      beef: { name: beef, preparation: cut into thin strips }
+      soy: soy sauce
+      sugar: sugar
+      garlic: { name: garlic, preparation: finely grated }
+      spinach: spinach
+      sprouts: bean sprouts
+      carrots: { name: carrots, preparation: cut into matchsticks }
+      courgette: { name: courgette, preparation: cut into matchsticks }
+      sesame_oil: sesame oil
+      oil: vegetable oil
+      eggs: eggs
+      sesame: { name: sesame seeds, preparation: toasted }
+      gochujang: gochujang
+      vinegar: rice vinegar
+      ssugar: sugar
+      water: water
+    groups:
+      bowl: Bowl
+      sauce: Sauce
+    steps:
+      rice: >-
+        Wash the rice, bring to the boil with 400 ml water, then cook covered over the lowest heat
+        and leave to stand, 25 minutes in all.
+      marinate: Mix the beef with the soy sauce, sugar and garlic.
+      sauce: Stir the sauce ingredients until smooth.
+      blanch: >-
+        Blanch the spinach and bean sprouts one after the other, 3 minutes in all, cool and
+        squeeze out. Season separately with salt and sesame oil.
+      fry: >-
+        Fry the carrots and courgette separately in a little oil, 6 minutes in all, and season
+        with salt.
+      beef: Fry the beef over high heat for 4 minutes.
+      eggs: Fry the eggs in the rest of the oil for 3 minutes, sunny side up.
+      serve: >-
+        Divide the rice between bowls, arrange the vegetables and beef in little heaps and put an
+        egg in the middle. Scatter with sesame, serve the sauce alongside and mix it all at the
+        table.
+    timers:
+      rice: Cook rice
+      blanch: Blanch vegetables
+      fry: Fry vegetables
+      beef: Fry beef
+      eggs: Fry eggs
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian, lactose_free]
+    steps:
+      - id: beef
+        depends_on: [marinate, fry]
+        timers:
+          - { id: beef, minutes: 6, kind: active }
+        equipment: [burner]
+    texts:
+      de:
+        name: Mit Tofu
+        ingredients:
+          beef: { name: fester Tofu, preparation: in Streifen }
+        steps:
+          marinate: Den Tofu mit Sojasauce, Zucker und Knoblauch mischen.
+          beef: Den Tofu bei starker Hitze 6 Minuten knusprig braten.
+          serve: >-
+            Den Reis auf Schalen verteilen, Gemüse und Tofu in Häufchen daraufsetzen, das Ei in
+            die Mitte geben. Mit Sesam bestreuen, die Soße dazu reichen und am Tisch alles
+            vermischen.
+        timers:
+          beef: Tofu braten
+      en:
+        name: With tofu
+        ingredients:
+          beef: { name: firm tofu, preparation: cut into strips }
+        steps:
+          marinate: Mix the tofu with the soy sauce, sugar and garlic.
+          beef: Fry the tofu over high heat for 6 minutes until crisp.
+          serve: >-
+            Divide the rice between bowls, arrange the vegetables and tofu in little heaps and put
+            an egg in the middle. Scatter with sesame, serve the sauce alongside and mix it all at
+            the table.
+        timers:
+          beef: Fry tofu

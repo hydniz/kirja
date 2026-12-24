@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, guests, holiday]
+difficulty: hard
+servings: 6
+times: { prep_min: 40, active_min: 50, passive_min: 150, total_min: 230 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - id: paste
+    items:
+      - { id: shallots, amount: 8 }
+      - { id: garlic, amount: 5, unit: clove }
+      - { id: ginger, amount: 30, unit: g }
+      - { id: galangal, amount: 30, unit: g }
+      - { id: chilies, amount: 8 }
+      - { id: turmeric, amount: 1, unit: tsp }
+  - id: beef
+    items:
+      - { id: oil, amount: 4, unit: tbsp }
+      - { id: lemongrass, amount: 2, unit: stalk }
+      - { id: lime_leaves, amount: 5, unit: leaf }
+      - { id: cinnamon, amount: 1 }
+      - { id: anise, amount: 2 }
+      - { id: beef, amount: 1.2, unit: kg }
+      - { id: coconut, amount: 800, unit: ml }
+      - { id: tamarind, amount: 1, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tbsp }
+      - { id: salt, amount: 2, unit: tsp }
+      - { id: desiccated, amount: 60, unit: g }
+
+steps:
+  - id: paste
+    uses: [shallots, garlic, ginger, galangal, chilies, turmeric]
+    can_hold_min: 1440
+    equipment: [mixer]
+  - id: coconut
+    depends_on: []
+    uses: [desiccated]
+    timers:
+      - { id: toast, minutes: 6, kind: active }
+    can_hold_min: 1440
+    equipment: [burner]
+  - id: fry
+    depends_on: [paste, coconut]
+    uses: [oil, lemongrass, lime_leaves, cinnamon, anise]
+    timers:
+      - { id: fry, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [beef, coconut, tamarind, sugar, salt]
+    timers:
+      - { id: simmer, minutes: { min: 120, max: 150 }, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: dry
+    timers:
+      - { id: dry, minutes: 25, kind: active }
+    can_hold_min: 120
+    equipment: [burner]
+
+texts:
+  de:
+    title: Rendang
+    description: >-
+      Rindfleisch aus Sumatra, in Kokosmilch und Gewürzen gegart, bis die Soße verschwindet und
+      das Fleisch dunkel glänzt.
+    notes: Rendang hält sich im Kühlschrank vier Tage und wird dabei besser.
+    ingredients:
+      shallots: Schalotten
+      garlic: Knoblauch
+      ginger: Ingwer
+      galangal: Galgant
+      chilies: { name: getrocknete Chilischoten, preparation: eingeweicht }
+      turmeric: Kurkuma
+      oil: Pflanzenöl
+      lemongrass: { name: Zitronengras, preparation: angedrückt }
+      lime_leaves: Limettenblätter
+      cinnamon: Zimtstange
+      anise: Sternanis
+      beef: { name: Rindergulasch, preparation: in großen Würfeln }
+      coconut: Kokosmilch
+      tamarind: Tamarindenpaste
+      sugar: Palmzucker
+      salt: Salz
+      desiccated: Kokosraspel
+    groups:
+      paste: Würzpaste
+      beef: Fleisch
+    steps:
+      paste: Alle Zutaten für die Würzpaste fein pürieren.
+      coconut: >-
+        Die Kokosraspel ohne Fett 6 Minuten unter Rühren goldbraun rösten und im Mörser fein
+        zerstoßen, bis sie ölig werden.
+      fry: >-
+        Die Paste mit Zitronengras, Limettenblättern, Zimt und Sternanis im Öl 8 Minuten rösten,
+        bis sie duftet.
+      simmer: >-
+        Fleisch, Kokosmilch, Tamarinde, Zucker und Salz zugeben und offen bei kleiner Hitze
+        120-150 Minuten köcheln. Ab und zu umrühren.
+      dry: >-
+        Den Kokos unterrühren und weitere 25 Minuten unter häufigem Rühren braten, bis die
+        Flüssigkeit verschwunden und das Fleisch dunkelbraun ist.
+    timers:
+      toast: Kokos rösten
+      fry: Paste rösten
+      simmer: Fleisch schmoren
+      dry: Einkochen
+  en:
+    title: Rendang
+    description: >-
+      Beef from Sumatra cooked in coconut milk and spices until the sauce disappears and the meat
+      turns dark and glossy.
+    notes: Rendang keeps for four days in the fridge and gets better.
+    ingredients:
+      shallots: shallots
+      garlic: garlic
+      ginger: ginger
+      galangal: galangal
+      chilies: { name: dried chilies, preparation: soaked }
+      turmeric: turmeric
+      oil: vegetable oil
+      lemongrass: { name: lemongrass, preparation: bruised }
+      lime_leaves: lime leaves
+      cinnamon: cinnamon stick
+      anise: star anise
+      beef: { name: stewing beef, preparation: cut into large cubes }
+      coconut: coconut milk
+      tamarind: tamarind paste
+      sugar: palm sugar
+      salt: salt
+      desiccated: desiccated coconut
+    groups:
+      paste: Spice paste
+      beef: Beef
+    steps:
+      paste: Blend all the spice paste ingredients until fine.
+      coconut: >-
+        Toast the coconut in a dry pan for 6 minutes, stirring, until golden, then pound in a
+        mortar until oily.
+      fry: >-
+        Fry the paste with the lemongrass, lime leaves, cinnamon and star anise in the oil for 8
+        minutes until fragrant.
+      simmer: >-
+        Add the beef, coconut milk, tamarind, sugar and salt and simmer gently, uncovered, for
+        120-150 minutes. Stir now and then.
+      dry: >-
+        Stir in the coconut and fry for another 25 minutes, stirring often, until the liquid has
+        gone and the beef is dark brown.
+    timers:
+      toast: Toast coconut
+      fry: Fry paste
+      simmer: Simmer beef
+      dry: Reduce

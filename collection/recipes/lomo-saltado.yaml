@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, latin_american, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 20, active_min: 20, passive_min: 0, total_min: 40 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: fries, amount: 500, unit: g }
+      - { id: beef, amount: 600, unit: g }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: onion, amount: 2 }
+      - { id: tomatoes, amount: 3 }
+      - { id: chili, amount: 1, unit: tbsp }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: soy, amount: 4, unit: tbsp }
+      - { id: vinegar, amount: 2, unit: tbsp }
+      - { id: coriander, amount: 0.5, unit: bunch }
+
+steps:
+  - id: preheat
+    temperature: { value: 220, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: fries
+    uses: [fries]
+    timers:
+      - { id: fries, minutes: 20, kind: passive }
+    temperature: { value: 220, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: beef
+    depends_on: [preheat]
+    uses: [beef, oil]
+    timers:
+      - { id: sear, minutes: 4, kind: active }
+    can_hold_min: 10
+    equipment: [burner]
+  - id: vegetables
+    uses: [onion, chili, garlic, tomatoes]
+    timers:
+      - { id: fry, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: finish
+    depends_on: [vegetables, fries]
+    uses: [soy, vinegar, coriander]
+    equipment: [burner]
+
+texts:
+  de:
+    title: Lomo Saltado
+    description: >-
+      Peruanische Rindfleischpfanne mit Zwiebeln, Tomaten und Pommes. Die chinesische Küche Limas
+      lässt grüßen.
+    ingredients:
+      fries: { name: Pommes frites, note: tiefgekühlt }
+      beef: { name: Rinderfilet, preparation: in Streifen }
+      oil: Pflanzenöl
+      onion: { name: rote Zwiebeln, preparation: in dicken Spalten }
+      tomatoes: { name: Tomaten, preparation: in Spalten }
+      chili: Aji-Amarillo-Paste
+      garlic: { name: Knoblauch, preparation: gehackt }
+      soy: Sojasauce
+      vinegar: Rotweinessig
+      coriander: { name: Koriandergrün, preparation: gehackt }
+    steps:
+      preheat: Den Backofen auf 220 °C Umluft vorheizen.
+      fries: Die Pommes bei 220 °C etwa 20 Minuten knusprig backen.
+      beef: >-
+        Das Fleisch portionsweise in sehr heißem Öl anbraten, insgesamt 4 Minuten, und
+        herausnehmen.
+      vegetables: >-
+        Zwiebeln, Aji Amarillo und Knoblauch 3 Minuten braten, die Zwiebeln sollen Biss behalten.
+        Die Tomaten kurz mitbraten.
+      finish: >-
+        Fleisch, Sojasauce und Essig zugeben und einmal aufkochen. Pommes und Koriandergrün
+        unterheben und sofort mit Reis servieren.
+    timers:
+      fries: Pommes backen
+      sear: Fleisch anbraten
+      fry: Gemüse braten
+  en:
+    title: Lomo saltado
+    description: >-
+      Peruvian stir-fried beef with onions, tomatoes and chips, a legacy of Lima's Chinese
+      kitchens.
+    ingredients:
+      fries: { name: oven chips, note: frozen }
+      beef: { name: beef fillet, preparation: cut into strips }
+      oil: vegetable oil
+      onion: { name: red onions, preparation: cut into thick wedges }
+      tomatoes: { name: tomatoes, preparation: cut into wedges }
+      chili: aji amarillo paste
+      garlic: { name: garlic, preparation: chopped }
+      soy: soy sauce
+      vinegar: red wine vinegar
+      coriander: { name: fresh coriander, preparation: chopped }
+    steps:
+      preheat: Heat the oven to 220 °C fan.
+      fries: Bake the chips at 220 °C for about 20 minutes until crisp.
+      beef: >-
+        Sear the beef in batches in very hot oil, 4 minutes in all, and take it out.
+      vegetables: >-
+        Fry the onions, aji amarillo and garlic for 3 minutes, keeping the onions crunchy. Add the
+        tomatoes for a moment.
+      finish: >-
+        Return the beef, add the soy sauce and vinegar and bring to the boil once. Toss in the
+        chips and coriander and serve at once with rice.
+    timers:
+      fries: Bake chips
+      sear: Sear beef
+      fry: Fry vegetables

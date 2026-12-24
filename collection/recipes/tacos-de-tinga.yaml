@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, mexican, latin_american, weeknight, guests]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 20, passive_min: 25, total_min: 65 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: chicken, amount: 600, unit: g }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: onions, amount: 2 }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: tomatoes, amount: 1, unit: can }
+      - { id: chipotle, amount: 2, unit: tbsp }
+      - { id: oregano, amount: 1, unit: tsp }
+      - { id: tortillas, amount: 12 }
+      - { id: avocado, amount: 1 }
+      - { id: cream, amount: 100, unit: g, optional: true }
+      - { id: coriander, amount: 0.5, unit: bunch }
+      - { id: lime, amount: 2 }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: poach
+    uses: [chicken]
+    timers:
+      - { id: poach, minutes: { min: 18, max: 20 }, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: sauce
+    depends_on: []
+    uses: [garlic, tomatoes, chipotle, oregano, salt]
+    can_hold_min: 480
+    equipment: [mixer]
+  - id: onions
+    depends_on: [poach]
+    uses: [oil, onions]
+    timers:
+      - { id: soften, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: simmer
+    depends_on: [onions, sauce]
+    timers:
+      - { id: simmer, minutes: 10, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: tortillas
+    depends_on: [onions]
+    uses: [tortillas]
+    timers:
+      - { id: warm, minutes: 6, kind: active }
+    can_hold_min: 15
+    equipment: [burner]
+  - id: serve
+    depends_on: [simmer, tortillas]
+    uses: [avocado, cream, coriander, lime]
+
+texts:
+  de:
+    title: Tacos de Tinga
+    description: >-
+      Gezupftes Hähnchen in rauchiger Tomatensoße mit Chipotle, auf warmen Maistortillas.
+    ingredients:
+      chicken: Hähnchenbrust
+      oil: Pflanzenöl
+      onions: { name: Zwiebeln, preparation: in feinen Streifen }
+      garlic: Knoblauch
+      tomatoes: geschälte Tomaten
+      chipotle: Chipotle in Adobo
+      oregano: Oregano
+      tortillas: Maistortillas
+      avocado: { name: Avocado, preparation: in Scheiben }
+      cream: saure Sahne
+      coriander: Koriandergrün
+      lime: { name: Limetten, preparation: in Spalten }
+      salt: Salz
+    steps:
+      poach: >-
+        Das Hähnchen in Salzwasser 18-20 Minuten sieden, bis es innen mindestens 75 °C hat. Mit
+        zwei Gabeln zerzupfen, 100 ml vom Sud aufheben.
+      sauce: Knoblauch, Tomaten, Chipotle, Oregano und Salz pürieren.
+      onions: Die Zwiebeln im Öl 8 Minuten weich dünsten.
+      simmer: >-
+        Soße, Sud und Hähnchen zugeben und 10 Minuten köcheln, bis alles saftig, aber nicht mehr
+        flüssig ist.
+      tortillas: >-
+        Die Tortillas in einer trockenen Pfanne nacheinander erwärmen, zusammen etwa 6 Minuten,
+        und in ein Tuch wickeln.
+      serve: >-
+        Tortillas mit Tinga, Avocado, saurer Sahne und Koriandergrün belegen und mit Limette
+        servieren.
+    timers:
+      poach: Hähnchen garen
+      soften: Zwiebeln dünsten
+      simmer: Tinga köcheln
+      warm: Tortillas erwärmen
+  en:
+    title: Chicken tinga tacos
+    description: >-
+      Shredded chicken in a smoky tomato and chipotle sauce on warm corn tortillas.
+    ingredients:
+      chicken: chicken breast
+      oil: vegetable oil
+      onions: { name: onions, preparation: thinly sliced }
+      garlic: garlic
+      tomatoes: peeled tomatoes
+      chipotle: chipotle in adobo
+      oregano: oregano
+      tortillas: corn tortillas
+      avocado: { name: avocado, preparation: sliced }
+      cream: sour cream
+      coriander: fresh coriander
+      lime: { name: limes, preparation: cut into wedges }
+      salt: salt
+    steps:
+      poach: >-
+        Simmer the chicken in salted water for 18-20 minutes until at least 75 °C inside. Shred
+        with two forks and keep 100 ml of the liquid.
+      sauce: Blend the garlic, tomatoes, chipotle, oregano and salt.
+      onions: Soften the onions in the oil for 8 minutes.
+      simmer: >-
+        Add the sauce, liquid and chicken and simmer for 10 minutes until juicy but no longer
+        runny.
+      tortillas: >-
+        Warm the tortillas one by one in a dry pan, about 6 minutes in all, and wrap them in a
+        cloth.
+      serve: >-
+        Fill the tortillas with tinga, avocado, sour cream and coriander and serve with lime.
+    timers:
+      poach: Poach chicken
+      soften: Soften onions
+      simmer: Simmer tinga
+      warm: Warm tortillas

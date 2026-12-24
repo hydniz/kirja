@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, asian, stew, soup, weeknight]
+difficulty: easy
+servings: 2
+times: { prep_min: 10, active_min: 10, passive_min: 20, total_min: 40 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: pork, amount: 200, unit: g }
+      - { id: kimchi, amount: 300, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: flakes, amount: 1, unit: tbsp }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: water, amount: 500, unit: ml }
+      - { id: soy, amount: 1, unit: tbsp }
+      - { id: tofu, amount: 200, unit: g }
+      - { id: spring_onions, amount: 2 }
+
+steps:
+  - id: fry
+    uses: [pork, kimchi]
+    timers:
+      - { id: fry, minutes: 6, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [onion, flakes, garlic, water, soy]
+    timers:
+      - { id: simmer, minutes: 15, kind: passive }
+    equipment: [burner]
+  - id: tofu
+    uses: [tofu, spring_onions]
+    timers:
+      - { id: tofu, minutes: 5, kind: passive }
+    can_hold_min: 15
+    equipment: [burner]
+
+texts:
+  de:
+    title: Kimchi-Jjigae
+    description: >-
+      Koreanischer Eintopf aus gut gereiftem Kimchi, Schweinebauch und Tofu. Kommt kochend heiß
+      auf den Tisch, mit Reis dazu.
+    notes: Je älter und saurer das Kimchi, desto besser der Eintopf.
+    ingredients:
+      pork: { name: Schweinebauch, preparation: in Scheiben }
+      kimchi: { name: Kimchi, preparation: grob geschnitten }
+      onion: { name: Zwiebel, preparation: in Streifen }
+      flakes: Gochugaru
+      garlic: { name: Knoblauch, preparation: gehackt }
+      water: Wasser
+      soy: Sojasauce
+      tofu: { name: Tofu, preparation: in Scheiben }
+      spring_onions: { name: Frühlingszwiebeln, preparation: in Ringen }
+    steps:
+      fry: >-
+        Den Schweinebauch in einem Topf auslassen, das Kimchi zugeben und zusammen 6 Minuten
+        braten.
+      simmer: >-
+        Zwiebel, Gochugaru, Knoblauch, Wasser und Sojasauce zugeben und 15 Minuten köcheln lassen.
+      tofu: >-
+        Den Tofu auflegen und weitere 5 Minuten köcheln. Mit Frühlingszwiebeln bestreuen.
+    timers:
+      fry: Kimchi anbraten
+      simmer: Eintopf köcheln
+      tofu: Tofu erhitzen
+  en:
+    title: Kimchi jjigae
+    description: >-
+      Korean stew of well-aged kimchi, pork belly and tofu. Served bubbling hot with rice.
+    notes: The older and sourer the kimchi, the better the stew.
+    ingredients:
+      pork: { name: pork belly, preparation: sliced }
+      kimchi: { name: kimchi, preparation: roughly chopped }
+      onion: { name: onion, preparation: sliced }
+      flakes: gochugaru
+      garlic: { name: garlic, preparation: chopped }
+      water: water
+      soy: soy sauce
+      tofu: { name: tofu, preparation: sliced }
+      spring_onions: { name: spring onions, preparation: sliced }
+    steps:
+      fry: >-
+        Fry the pork belly in a pot until the fat runs, add the kimchi and fry for 6 minutes in
+        all.
+      simmer: >-
+        Add the onion, gochugaru, garlic, water and soy sauce and simmer for 15 minutes.
+      tofu: >-
+        Lay the tofu on top and simmer for another 5 minutes. Scatter with the spring onions.
+    timers:
+      fry: Fry kimchi
+      simmer: Simmer stew
+      tofu: Heat tofu

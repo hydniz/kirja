@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [sauce, starter, snack, savory, mexican, latin_american, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 0, passive_min: 0, total_min: 10 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: avocado, amount: 3 }
+      - { id: lime, amount: 2, unit: tbsp }
+      - { id: onion, amount: 0.5 }
+      - { id: chili, amount: 1 }
+      - { id: coriander, amount: 0.5, unit: bunch }
+      - { id: tomato, amount: 1, optional: true }
+      - { id: salt, amount: 0.5, unit: tsp }
+
+steps:
+  - id: mash
+    uses: [avocado, lime, salt]
+  - id: fold
+    uses: [onion, chili, coriander, tomato]
+
+texts:
+  de:
+    title: Guacamole
+    description: >-
+      Grob zerdrückte Avocado mit Limette, Zwiebel und Koriander. Mehr braucht es nicht.
+    notes: Am besten sofort essen. Direkt aufgelegte Folie bremst das Braunwerden.
+    ingredients:
+      avocado: reife Avocados
+      lime: Limettensaft
+      onion: { name: rote Zwiebel, preparation: sehr fein gewürfelt }
+      chili: { name: grüne Chilischote, preparation: fein gehackt }
+      coriander: { name: Koriandergrün, preparation: gehackt }
+      tomato: { name: Tomate, preparation: entkernt und gewürfelt }
+      salt: Salz
+    steps:
+      mash: Die Avocados mit Limettensaft und Salz grob zerdrücken.
+      fold: Zwiebel, Chili, Koriandergrün und Tomate unterheben und abschmecken.
+  en:
+    title: Guacamole
+    description: >-
+      Roughly mashed avocado with lime, onion and coriander. It needs nothing more.
+    notes: >-
+      Best eaten straight away. Film pressed onto the surface slows the browning.
+    ingredients:
+      avocado: ripe avocados
+      lime: lime juice
+      onion: { name: red onion, preparation: very finely diced }
+      chili: { name: green chili, preparation: finely chopped }
+      coriander: { name: fresh coriander, preparation: chopped }
+      tomato: { name: tomato, preparation: seeded and diced }
+      salt: salt
+    steps:
+      mash: Roughly mash the avocados with the lime juice and salt.
+      fold: >-
+        Fold in the onion, chili, coriander and tomato, then taste for salt and lime.

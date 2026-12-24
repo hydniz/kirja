@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, sweet, american, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 15, passive_min: 5, total_min: 30 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: flour, amount: 250, unit: g }
+      - { id: sugar, amount: 2, unit: tbsp }
+      - { id: powder, amount: 2, unit: tsp }
+      - { id: soda, amount: 0.5, unit: tsp }
+      - { id: salt, amount: 0.5, unit: tsp }
+      - { id: buttermilk, amount: 400, unit: ml }
+      - { id: eggs, amount: 2 }
+      - { id: butter, amount: 50, unit: g }
+      - { id: fat, amount: 1, unit: tbsp }
+      - { id: syrup, amount: 100, unit: ml }
+
+steps:
+  - id: batter
+    uses: [flour, sugar, powder, soda, salt, buttermilk, eggs, butter]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 5, kind: passive }
+    can_hold_min: 20
+  - id: cook
+    uses: [fat]
+    timers:
+      - { id: side, minutes: { min: 2, max: 3 }, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: serve
+    uses: [syrup]
+
+texts:
+  de:
+    title: Buttermilk Pancakes
+    description: >-
+      Dicke, luftige Pfannkuchen aus den USA, gestapelt und mit Ahornsirup übergossen.
+    notes: Fertige Pancakes bei 80 °C im Ofen warm halten.
+    ingredients:
+      flour: Weizenmehl
+      sugar: Zucker
+      powder: Backpulver
+      soda: Natron
+      salt: Salz
+      buttermilk: Buttermilch
+      eggs: Eier
+      butter: { name: Butter, preparation: zerlassen }
+      fat: { name: Butter, note: zum Backen }
+      syrup: Ahornsirup
+    steps:
+      batter: >-
+        Die trockenen Zutaten mischen. Buttermilch, Eier und zerlassene Butter verquirlen und nur
+        kurz unterrühren, Klümpchen dürfen bleiben.
+      rest: Den Teig 5 Minuten ruhen lassen.
+      cook: >-
+        Je eine kleine Kelle Teig in etwas Butter bei mittlerer Hitze 2-3 Minuten backen, bis
+        Blasen aufplatzen. Wenden und die andere Seite goldbraun backen.
+      serve: Stapeln und mit Ahornsirup servieren.
+    timers:
+      rest: Teig ruhen
+      side: Eine Seite backen
+  en:
+    title: Buttermilk pancakes
+    description: Thick, fluffy pancakes, stacked and drenched in maple syrup.
+    notes: Keep cooked pancakes warm in the oven at 80 °C.
+    ingredients:
+      flour: all-purpose flour
+      sugar: sugar
+      powder: baking powder
+      soda: baking soda
+      salt: salt
+      buttermilk: buttermilk
+      eggs: eggs
+      butter: { name: butter, preparation: melted }
+      fat: { name: butter, note: for the pan }
+      syrup: maple syrup
+    steps:
+      batter: >-
+        Mix the dry ingredients. Whisk the buttermilk, eggs and melted butter and stir in only
+        briefly, lumps are fine.
+      rest: Rest the batter for 5 minutes.
+      cook: >-
+        Cook small ladles of batter in a little butter over medium heat for 2-3 minutes until
+        bubbles burst on top. Turn and cook the other side until golden.
+      serve: Stack and serve with the maple syrup.
+    timers:
+      rest: Rest batter
+      side: Cook one side
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free]
+    remove_ingredients: [eggs]
+    ingredients:
+      - { id: buttermilk, amount: 420, unit: ml }
+      - { id: butter, amount: 3, unit: tbsp }
+    steps:
+      - id: batter
+        uses: [flour, sugar, powder, soda, salt, buttermilk, butter]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          buttermilk: { name: Sojadrink, note: mit 1 EL Zitronensaft verrührt }
+          butter: Pflanzenöl
+          fat: { name: Pflanzenöl, note: zum Backen }
+        steps:
+          batter: >-
+            Die trockenen Zutaten mischen. Sojadrink und Öl verquirlen und nur kurz unterrühren,
+            Klümpchen dürfen bleiben.
+          cook: >-
+            Je eine kleine Kelle Teig in etwas Öl bei mittlerer Hitze 2-3 Minuten backen, bis
+            Blasen aufplatzen. Wenden und die andere Seite goldbraun backen.
+      en:
+        name: Vegan
+        ingredients:
+          buttermilk: { name: soy milk, note: mixed with 1 tbsp lemon juice }
+          butter: vegetable oil
+          fat: { name: vegetable oil, note: for the pan }
+        steps:
+          batter: >-
+            Mix the dry ingredients. Whisk the soy milk and oil and stir in only briefly, lumps
+            are fine.
+          cook: >-
+            Cook small ladles of batter in a little oil over medium heat for 2-3 minutes until
+            bubbles burst on top. Turn and cook the other side until golden.
