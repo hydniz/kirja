@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, snack, savory, german, french, baking, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 20, active_min: 10, passive_min: 45, total_min: 60 }
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 250, unit: g }
+      - { id: water, amount: 125, unit: ml }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: salt, amount: 0.5, unit: tsp }
+  - id: topping
+    items:
+      - { id: schmand, amount: 200, unit: g }
+      - { id: onions, amount: 2 }
+      - { id: bacon, amount: 150, unit: g }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: seasoning }
+
+steps:
+  - id: dough
+    uses: [flour, water, oil, salt]
+    timers:
+      - { id: knead, minutes: 5, kind: active }
+  - id: rest
+    timers:
+      - { id: rest, minutes: 30, kind: passive }
+  - id: preheat
+    depends_on: []
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: top
+    depends_on: [rest]
+    uses: [schmand, onions, bacon, nutmeg, seasoning]
+  - id: bake
+    depends_on: [top, preheat]
+    timers:
+      - { id: bake, minutes: { min: 10, max: 12 }, kind: passive }
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+
+texts:
+  de:
+    title: Flammkuchen
+    description: >-
+      Hauchdünner Teig ohne Hefe mit Schmand, Speck und Zwiebeln, so heiß gebacken, wie der Ofen
+      es zulässt.
+    ingredients:
+      flour: Weizenmehl
+      water: Wasser
+      oil: Öl
+      salt: Salz
+      schmand: Schmand
+      onions: { name: Zwiebeln, preparation: in sehr feinen Ringen }
+      bacon: { name: Speck, preparation: in feinen Streifen }
+      nutmeg: Muskatnuss
+      seasoning: Salz und Pfeffer
+    groups:
+      dough: Teig
+      topping: Belag
+    steps:
+      dough: Mehl, Wasser, Öl und Salz 5 Minuten zu einem glatten Teig verkneten.
+      rest: Den Teig abgedeckt 30 Minuten ruhen lassen.
+      preheat: >-
+        Den Backofen mit zwei Blechen darin auf 250 °C Ober- und Unterhitze vorheizen.
+      top: >-
+        Den Teig halbieren und jede Hälfte auf Backpapier so dünn wie möglich ausrollen. Den
+        Schmand mit Salz, Pfeffer und Muskatnuss würzen, aufstreichen und mit Zwiebeln und Speck
+        belegen.
+      bake: >-
+        Mit dem Backpapier auf die heißen Bleche ziehen und bei 250 °C 10-12 Minuten backen, bis
+        der Rand braun und knusprig ist. Sofort servieren.
+    timers:
+      knead: Teig kneten
+      rest: Teig ruhen
+      bake: Flammkuchen backen
+  en:
+    title: Flammkuchen
+    description: >-
+      A wafer-thin yeast-free base with sour cream, bacon and onions, baked as hot as the oven
+      will go.
+    ingredients:
+      flour: plain flour
+      water: water
+      oil: oil
+      salt: salt
+      schmand: { name: sour cream, note: 'full fat, or crème fraîche' }
+      onions: { name: onions, preparation: very thinly sliced }
+      bacon: { name: bacon, preparation: cut into thin strips }
+      nutmeg: nutmeg
+      seasoning: salt and pepper
+    groups:
+      dough: Dough
+      topping: Topping
+    steps:
+      dough: Knead the flour, water, oil and salt for 5 minutes to a smooth dough.
+      rest: Cover the dough and rest it for 30 minutes.
+      preheat: >-
+        Heat the oven to 250 °C, top and bottom heat, with two baking sheets inside.
+      top: >-
+        Halve the dough and roll each piece out on baking paper as thinly as you can. Season the
+        sour cream with salt, pepper and nutmeg, spread it over and top with the onions and bacon.
+      bake: >-
+        Slide the paper onto the hot sheets and bake at 250 °C for 10-12 minutes until the edges
+        are brown and crisp. Serve at once.
+    timers:
+      knead: Knead dough
+      rest: Rest dough
+      bake: Bake
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian]
+    remove_ingredients: [bacon]
+    ingredients:
+      - { id: leek, amount: 1 }
+      - { id: cheese, amount: 100, unit: g }
+    steps:
+      - id: top
+        depends_on: [rest]
+        uses: [schmand, onions, leek, cheese, nutmeg, seasoning]
+    texts:
+      de:
+        name: Mit Lauch und Käse
+        ingredients:
+          leek: { name: Lauch, preparation: in feinen Ringen }
+          cheese: { name: Bergkäse, preparation: gerieben }
+        steps:
+          top: >-
+            Den Teig halbieren und jede Hälfte auf Backpapier so dünn wie möglich ausrollen. Den
+            Schmand mit Salz, Pfeffer und Muskatnuss würzen, aufstreichen und mit Zwiebeln, Lauch
+            und Käse belegen.
+      en:
+        name: With leek and cheese
+        ingredients:
+          leek: { name: leek, preparation: thinly sliced }
+          cheese: { name: Gruyère, preparation: grated }
+        steps:
+          top: >-
+            Halve the dough and roll each piece out on baking paper as thinly as you can. Season
+            the sour cream with salt, pepper and nutmeg, spread it over and top with the onions,
+            leek and cheese.

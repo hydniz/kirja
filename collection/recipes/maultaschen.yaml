@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german, guests]
+difficulty: hard
+servings: 4
+times: { prep_min: 45, active_min: 60, passive_min: 60, total_min: 160 }
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 300, unit: g }
+      - { id: eggs, amount: 3 }
+      - { id: oil, amount: 1, unit: tbsp }
+      - { id: salt, amount: 0.5, unit: tsp }
+  - id: filling
+    items:
+      - { id: roll, amount: 2 }
+      - { id: milk, amount: 100, unit: ml }
+      - { id: spinach, amount: 300, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: butter, amount: 1, unit: tbsp }
+      - { id: mince, amount: 300, unit: g }
+      - { id: egg, amount: 1 }
+      - { id: parsley, amount: 0.5, unit: bunch }
+      - { id: marjoram, amount: 1, unit: tsp }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: seasoning }
+  - id: serve
+    items:
+      - { id: white, amount: 1 }
+      - { id: stock, amount: 1.5, unit: l }
+      - { id: chives, amount: 0.5, unit: bunch }
+
+steps:
+  - id: dough
+    uses: [flour, eggs, oil, salt]
+    timers:
+      - { id: knead, minutes: 10, kind: active }
+  - id: rest
+    timers:
+      - { id: rest, minutes: { min: 45, max: 60 }, kind: passive }
+  - id: soak
+    depends_on: []
+    uses: [roll, milk]
+    timers:
+      - { id: soak, minutes: 10, kind: passive }
+  - id: spinach
+    depends_on: []
+    uses: [spinach]
+    equipment: [burner]
+  - id: onion
+    depends_on: []
+    uses: [onion, butter]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: filling
+    depends_on: [soak, spinach, onion]
+    uses: [mince, egg, parsley, marjoram, nutmeg, seasoning]
+    can_hold_min: 60
+  - id: roll
+    depends_on: [rest, filling]
+    uses: [white]
+    timers:
+      - { id: shape, minutes: 25, kind: active }
+  - id: cook
+    uses: [stock]
+    timers:
+      - { id: simmer, minutes: { min: 12, max: 15 }, kind: passive }
+    can_hold_min: 15
+    equipment: [burner]
+  - id: serve
+    uses: [chives]
+
+texts:
+  de:
+    title: Maultaschen
+    description: >-
+      Schwäbische Teigtaschen mit Hackfleisch, Spinat und altbackenem Brot. In kräftiger Brühe
+      serviert oder am nächsten Tag in Butter gebraten.
+    notes: >-
+      Maultaschen lassen sich gegart gut einfrieren. In Scheiben geschnitten und mit Ei gebraten
+      werden Reste zum Mittagessen.
+    ingredients:
+      flour: Weizenmehl
+      eggs: Eier
+      oil: Öl
+      salt: Salz
+      roll: { name: Brötchen, note: vom Vortag }
+      milk: { name: Milch, preparation: warm }
+      spinach: Blattspinat
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      butter: Butter
+      mince: gemischtes Hackfleisch
+      egg: Ei
+      parsley: { name: Petersilie, preparation: gehackt }
+      marjoram: getrockneter Majoran
+      nutmeg: Muskatnuss
+      seasoning: Salz und Pfeffer
+      white: { name: Eiweiß, note: zum Bestreichen }
+      stock: Rinderbrühe
+      chives: { name: Schnittlauch, preparation: in Röllchen }
+    groups:
+      dough: Teig
+      filling: Füllung
+      serve: Zum Servieren
+    steps:
+      dough: >-
+        Mehl, Eier, Öl und Salz verkneten und 10 Minuten kräftig durcharbeiten, bis der Teig glatt
+        und fest ist. Bei Bedarf teelöffelweise Wasser zugeben.
+      rest: >-
+        Den Teig in ein feuchtes Tuch wickeln und 45-60 Minuten bei Zimmertemperatur ruhen lassen.
+      soak: >-
+        Die Brötchen klein würfeln, mit der warmen Milch übergießen und 10 Minuten einweichen.
+      spinach: >-
+        Den Spinat kurz in kochendem Salzwasser zusammenfallen lassen, kalt abschrecken, sehr gut
+        ausdrücken und fein hacken.
+      onion: Die Zwiebel in der Butter 5 Minuten glasig dünsten und abkühlen lassen.
+      filling: >-
+        Die Brötchen ausdrücken und mit Spinat, Zwiebel, Hackfleisch, Ei, Petersilie und Majoran
+        gut verkneten. Kräftig mit Salz, Pfeffer und Muskatnuss würzen.
+      roll: >-
+        Den Teig in zwei Bahnen von etwa 15 cm Breite sehr dünn ausrollen. Die Füllung darauf
+        verstreichen, dabei einen Rand frei lassen und mit Eiweiß bestreichen. Von der langen
+        Seite locker aufrollen, flach drücken und mit einem Kochlöffelstiel in 5 cm breite Stücke
+        teilen, dann schneiden. Rechne mit 25 Minuten.
+      cook: >-
+        Die Brühe aufkochen, die Hitze reduzieren und die Maultaschen darin 12-15 Minuten ziehen
+        lassen. Die Brühe soll nicht sprudeln, die Füllung muss durchgegart sein.
+      serve: Mit der Brühe in tiefe Teller geben und mit Schnittlauch bestreuen.
+    timers:
+      knead: Teig kneten
+      rest: Teig ruhen
+      soak: Brötchen einweichen
+      fry: Zwiebel dünsten
+      shape: Maultaschen formen
+      simmer: Maultaschen ziehen
+  en:
+    title: Maultaschen
+    description: >-
+      Swabian pasta parcels filled with minced meat, spinach and stale bread. Served in a good
+      broth, or fried in butter the next day.
+    notes: >-
+      Cooked Maultaschen freeze well. Slice leftovers and fry them with egg for lunch.
+    ingredients:
+      flour: plain flour
+      eggs: eggs
+      oil: oil
+      salt: salt
+      roll: { name: bread rolls, note: a day old }
+      milk: { name: milk, preparation: warm }
+      spinach: spinach
+      onion: { name: onion, preparation: finely diced }
+      butter: butter
+      mince: { name: minced meat, note: 'half beef, half pork' }
+      egg: egg
+      parsley: { name: parsley, preparation: chopped }
+      marjoram: dried marjoram
+      nutmeg: nutmeg
+      seasoning: salt and pepper
+      white: { name: egg white, note: for sealing }
+      stock: beef stock
+      chives: { name: chives, preparation: finely chopped }
+    groups:
+      dough: Dough
+      filling: Filling
+      serve: To serve
+    steps:
+      dough: >-
+        Mix the flour, eggs, oil and salt and knead firmly for 10 minutes until smooth and stiff.
+        Add water by the teaspoon if needed.
+      rest: >-
+        Wrap the dough in a damp cloth and rest it at room temperature for 45-60 minutes.
+      soak: Dice the rolls, pour over the warm milk and soak for 10 minutes.
+      spinach: >-
+        Wilt the spinach briefly in boiling salted water, cool it under cold water, squeeze out
+        very well and chop finely.
+      onion: Soften the onion in the butter for 5 minutes, then let it cool.
+      filling: >-
+        Squeeze out the rolls and knead them with the spinach, onion, meat, egg, parsley and
+        marjoram. Season boldly with salt, pepper and nutmeg.
+      roll: >-
+        Roll the dough out very thinly into two strips about 15 cm wide. Spread with the filling,
+        leaving a border, and brush the border with egg white. Roll up loosely from the long side,
+        flatten, mark 5 cm pieces with the handle of a wooden spoon, then cut. Allow 25 minutes.
+      cook: >-
+        Bring the stock to the boil, lower the heat and poach the Maultaschen for 12-15 minutes.
+        The stock should not bubble, and the filling must be cooked through.
+      serve: Ladle into deep plates with the stock and scatter with chives.
+    timers:
+      knead: Knead dough
+      rest: Rest dough
+      soak: Soak rolls
+      fry: Soften onion
+      shape: Shape parcels
+      simmer: Simmer parcels

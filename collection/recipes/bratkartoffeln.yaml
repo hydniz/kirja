@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, main, savory, german, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 25, passive_min: 20, total_min: 50 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: potatoes, amount: 1, unit: kg }
+      - { id: fat, amount: 3, unit: tbsp }
+      - { id: bacon, amount: 100, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: marjoram, amount: 1, unit: tsp, optional: true }
+      - { id: seasoning }
+      - { id: parsley, amount: 2, unit: tbsp, optional: true }
+
+steps:
+  - id: boil
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: 20, kind: passive }
+    can_hold_min: 600
+    equipment: [burner]
+  - id: fry
+    uses: [fat]
+    timers:
+      - { id: fry, minutes: { min: 12, max: 15 }, kind: active }
+    equipment: [burner]
+  - id: onion
+    uses: [bacon, onion]
+    timers:
+      - { id: onion, minutes: { min: 5, max: 7 }, kind: active }
+    equipment: [burner]
+  - id: season
+    uses: [marjoram, seasoning, parsley]
+
+texts:
+  de:
+    title: Bratkartoffeln
+    description: >-
+      Außen knusprig, innen weich, mit Speck und Zwiebeln. Am besten gelingen sie mit Kartoffeln
+      vom Vortag.
+    notes: >-
+      Nur einmal in Ruhe bräunen lassen, bevor du wendest. Zu viele Kartoffeln in der Pfanne
+      dämpfen, statt zu braten.
+    ingredients:
+      potatoes: festkochende Kartoffeln
+      fat: Pflanzenöl
+      bacon: { name: Speck, preparation: gewürfelt }
+      onion: { name: Zwiebel, preparation: in Streifen }
+      marjoram: Majoran
+      seasoning: Salz und Pfeffer
+      parsley: { name: Petersilie, preparation: gehackt }
+    steps:
+      boil: >-
+        Die Kartoffeln mit Schale in Salzwasser 20 Minuten knapp gar kochen. Pellen, ganz abkühlen
+        lassen und in Scheiben schneiden.
+      fry: >-
+        Das Öl in einer großen Pfanne erhitzen. Die Kartoffeln nebeneinander hineinlegen und bei
+        mittlerer Hitze 12-15 Minuten goldbraun braten, dabei nur selten wenden.
+      onion: Speck und Zwiebel zugeben und weitere 5-7 Minuten braten.
+      season: Mit Majoran, Salz und Pfeffer würzen und mit Petersilie bestreuen.
+    timers:
+      boil: Kartoffeln kochen
+      fry: Kartoffeln braten
+      onion: Speck und Zwiebeln
+  en:
+    title: German fried potatoes
+    description: >-
+      Crisp outside, soft inside, with bacon and onions. Potatoes boiled the day before work best.
+    notes: >-
+      Let them brown undisturbed before you turn them. An overfull pan steams instead of frying.
+    ingredients:
+      potatoes: waxy potatoes
+      fat: vegetable oil
+      bacon: { name: bacon, preparation: diced }
+      onion: { name: onion, preparation: sliced }
+      marjoram: marjoram
+      seasoning: salt and pepper
+      parsley: { name: parsley, preparation: chopped }
+    steps:
+      boil: >-
+        Boil the potatoes in their skins in salted water for 20 minutes until just tender. Peel,
+        cool completely and slice.
+      fry: >-
+        Heat the oil in a large frying pan. Lay in the potatoes in a single layer and fry over
+        medium heat for 12-15 minutes until golden, turning only rarely.
+      onion: Add the bacon and onion and fry for another 5-7 minutes.
+      season: Season with marjoram, salt and pepper and sprinkle with parsley.
+    timers:
+      boil: Boil potatoes
+      fry: Fry potatoes
+      onion: Bacon and onion
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    excluded_ingredients: [Speck]
+    remove_ingredients: [bacon]
+    steps:
+      - id: onion
+        uses: [onion]
+        timers:
+          - { id: onion, minutes: { min: 5, max: 7 }, kind: active }
+        equipment: [burner]
+    texts:
+      de:
+        name: Ohne Speck
+        steps:
+          onion: Die Zwiebel zugeben und weitere 5-7 Minuten braten.
+        timers:
+          onion: Zwiebeln braten
+      en:
+        name: Without bacon
+        steps:
+          onion: Add the onion and fry for another 5-7 minutes.
+        timers:
+          onion: Fry onion

@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german]
+difficulty: medium
+servings: 4
+times: { prep_min: 25, active_min: 35, passive_min: 15, total_min: 70 }
+
+ingredient_groups:
+  - id: meatballs
+    items:
+      - { id: roll, amount: 1 }
+      - { id: milk, amount: 100, unit: ml }
+      - { id: mince, amount: 500, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: egg, amount: 1 }
+      - { id: anchovy, amount: 3 }
+      - { id: seasoning }
+  - id: sauce
+    items:
+      - { id: stock, amount: 1, unit: l }
+      - { id: bay, amount: 1, unit: leaf }
+      - { id: butter, amount: 40, unit: g }
+      - { id: flour, amount: 40, unit: g }
+      - { id: cream, amount: 100, unit: ml }
+      - { id: capers, amount: 3, unit: tbsp }
+      - { id: lemon, amount: { min: 1, max: 2 }, unit: tbsp }
+      - { id: sugar, amount: 1, unit: pinch }
+
+steps:
+  - id: soak
+    uses: [roll, milk]
+    timers:
+      - { id: soak, minutes: 10, kind: passive }
+  - id: shape
+    uses: [mince, onion, egg, anchovy, seasoning]
+    timers:
+      - { id: shape, minutes: 10, kind: active }
+    can_hold_min: 30
+  - id: boil
+    depends_on: []
+    uses: [stock, bay]
+    equipment: [burner]
+  - id: poach
+    depends_on: [shape, boil]
+    timers:
+      - { id: poach, minutes: 15, kind: passive }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: roux
+    uses: [butter, flour]
+    timers:
+      - { id: roux, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: finish
+    uses: [cream, capers, lemon, sugar]
+    can_hold_min: 20
+    equipment: [burner]
+
+texts:
+  de:
+    title: Königsberger Klopse
+    description: >-
+      Zarte Fleischklöße in heller Soße mit Kapern und Zitrone. Dazu gehören Salzkartoffeln und
+      Rote Bete.
+    ingredients:
+      roll: { name: Brötchen, note: vom Vortag }
+      milk: Milch
+      mince: { name: Hackfleisch, note: 'halb Kalb, halb Schwein' }
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      egg: Ei
+      anchovy: { name: Sardellenfilets, preparation: fein gehackt }
+      seasoning: Salz und weißer Pfeffer
+      stock: Kalbsfond
+      bay: Lorbeerblatt
+      butter: Butter
+      flour: Weizenmehl
+      cream: Sahne
+      capers: Kapern
+      lemon: Zitronensaft
+      sugar: Zucker
+    groups:
+      meatballs: Klopse
+      sauce: Soße
+    steps:
+      soak: Das Brötchen in der Milch 10 Minuten einweichen und gut ausdrücken.
+      shape: >-
+        Mit Hackfleisch, Zwiebel, Ei und Sardellen verkneten, salzen und pfeffern. Mit feuchten
+        Händen in 10 Minuten zwölf Klopse formen.
+      boil: Den Fond mit dem Lorbeerblatt aufkochen und die Hitze reduzieren.
+      poach: >-
+        Die Klopse in den siedenden, nicht sprudelnden Fond legen und 15 Minuten ziehen lassen,
+        bis sie durchgegart sind. Herausheben, den Fond durch ein Sieb gießen und 600 ml abmessen.
+      roux: >-
+        Die Butter zerlassen, das Mehl darin hell anschwitzen und den Fond nach und nach
+        einrühren. 10 Minuten unter Rühren leise köcheln.
+      finish: >-
+        Sahne und Kapern zugeben, mit Zitronensaft, Zucker, Salz und Pfeffer abschmecken. Die
+        Klopse in der Soße erwärmen.
+    timers:
+      soak: Brötchen einweichen
+      shape: Klopse formen
+      poach: Klopse garen
+      roux: Soße kochen
+  en:
+    title: Königsberg meatballs
+    description: >-
+      Tender poached meatballs in a white sauce with capers and lemon. Serve with boiled potatoes
+      and beetroot.
+    ingredients:
+      roll: { name: bread roll, note: a day old }
+      milk: milk
+      mince: { name: minced meat, note: 'half veal, half pork' }
+      onion: { name: onion, preparation: finely diced }
+      egg: egg
+      anchovy: { name: anchovy fillets, preparation: finely chopped }
+      seasoning: salt and white pepper
+      stock: { name: veal stock, note: or beef stock }
+      bay: bay leaf
+      butter: butter
+      flour: plain flour
+      cream: cream
+      capers: capers
+      lemon: lemon juice
+      sugar: sugar
+    groups:
+      meatballs: Meatballs
+      sauce: Sauce
+    steps:
+      soak: Soak the roll in the milk for 10 minutes and squeeze it out well.
+      shape: >-
+        Knead with the mince, onion, egg and anchovies and season with salt and pepper. Shape into
+        twelve balls with wet hands, about 10 minutes.
+      boil: Bring the stock to the boil with the bay leaf, then lower the heat.
+      poach: >-
+        Lower the meatballs into the barely simmering stock and poach for 15 minutes until cooked
+        through. Lift them out, strain the stock and measure 600 ml.
+      roux: >-
+        Melt the butter, stir in the flour without letting it colour and gradually whisk in the
+        stock. Simmer gently for 10 minutes, stirring.
+      finish: >-
+        Add the cream and capers and season with lemon juice, sugar, salt and pepper. Warm the
+        meatballs in the sauce.
+    timers:
+      soak: Soak roll
+      shape: Shape meatballs
+      poach: Poach meatballs
+      roux: Cook sauce

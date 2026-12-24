@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 5, active_min: 20, passive_min: 10, total_min: 30 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: eggs, amount: 8 }
+      - { id: butter, amount: 40, unit: g }
+      - { id: flour, amount: 40, unit: g }
+      - { id: stock, amount: 300, unit: ml }
+      - { id: milk, amount: 300, unit: ml }
+      - { id: mustard, amount: 3, unit: tbsp }
+      - { id: grain, amount: 1, unit: tbsp, optional: true }
+      - { id: sugar, amount: 1, unit: pinch }
+      - { id: lemon, amount: 1, unit: tsp }
+      - { id: seasoning }
+      - { id: chives, amount: 2, unit: tbsp, optional: true }
+
+steps:
+  - id: eggs
+    uses: [eggs]
+    timers:
+      - { id: boil, minutes: 8, kind: passive }
+    can_hold_min: 15
+    equipment: [burner]
+  - id: roux
+    depends_on: []
+    uses: [butter, flour]
+    timers:
+      - { id: roux, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: sauce
+    uses: [stock, milk]
+    timers:
+      - { id: sauce, minutes: { min: 5, max: 8 }, kind: active }
+    equipment: [burner]
+  - id: season
+    uses: [mustard, grain, sugar, lemon, seasoning]
+    can_hold_min: 15
+  - id: serve
+    depends_on: [eggs, season]
+    uses: [chives]
+
+texts:
+  de:
+    title: Senfeier
+    description: >-
+      Wachsweiche Eier in cremiger Senfsoße, ein schnelles Essen aus Vorräten. Dazu Kartoffeln
+      oder Kartoffelpüree.
+    ingredients:
+      eggs: Eier
+      butter: Butter
+      flour: Weizenmehl
+      stock: Gemüsebrühe
+      milk: Milch
+      mustard: mittelscharfer Senf
+      grain: körniger Senf
+      sugar: Zucker
+      lemon: Zitronensaft
+      seasoning: Salz und Pfeffer
+      chives: { name: Schnittlauch, preparation: in Röllchen }
+    steps:
+      eggs: >-
+        Die Eier in kochendem Wasser 8 Minuten wachsweich kochen, abschrecken und pellen.
+      roux: >-
+        Die Butter in einem Topf zerlassen und das Mehl darin 2 Minuten hell anschwitzen.
+      sauce: >-
+        Brühe und Milch nach und nach einrühren und unter Rühren 5-8 Minuten köcheln lassen.
+      season: >-
+        Vom Herd nehmen und den Senf einrühren. Mit Zucker, Zitronensaft, Salz und Pfeffer
+        abschmecken.
+      serve: Die Eier halbieren, in die Soße legen und mit Schnittlauch bestreuen.
+    timers:
+      boil: Eier kochen
+      roux: Mehl anschwitzen
+      sauce: Soße köcheln
+  en:
+    title: Eggs in mustard sauce
+    description: >-
+      Soft-centred eggs in a creamy mustard sauce, a quick supper from the store cupboard. Serve
+      with potatoes or mash.
+    ingredients:
+      eggs: eggs
+      butter: butter
+      flour: plain flour
+      stock: vegetable stock
+      milk: milk
+      mustard: medium-hot mustard
+      grain: wholegrain mustard
+      sugar: sugar
+      lemon: lemon juice
+      seasoning: salt and pepper
+      chives: { name: chives, preparation: finely chopped }
+    steps:
+      eggs: >-
+        Boil the eggs for 8 minutes until just set, cool under cold water and peel.
+      roux: >-
+        Melt the butter in a pan and cook the flour in it for 2 minutes without browning.
+      sauce: >-
+        Gradually whisk in the stock and milk and simmer for 5-8 minutes, stirring.
+      season: >-
+        Take off the heat and stir in the mustard. Season with sugar, lemon juice, salt and pepper.
+      serve: Halve the eggs, lay them in the sauce and sprinkle with chives.
+    timers:
+      boil: Boil eggs
+      roux: Cook flour
+      sauce: Simmer sauce

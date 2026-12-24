@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, snack, savory, german, baking, guests]
+difficulty: medium
+servings: 8
+times: { prep_min: 30, active_min: 30, passive_min: 105, total_min: 155 }
+pan: { shape: round, diameter_cm: 28 }
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 250, unit: g }
+      - { id: yeast, amount: 20, unit: g }
+      - { id: milk, amount: 125, unit: ml }
+      - { id: butter, amount: 40, unit: g }
+      - { id: salt, amount: 0.5, unit: tsp }
+      - { id: sugar, amount: 1, unit: pinch }
+  - id: topping
+    items:
+      - { id: onions, amount: 1, unit: kg }
+      - { id: bacon, amount: 125, unit: g }
+      - { id: fat, amount: 1, unit: tbsp }
+      - { id: cream, amount: 200, unit: g }
+      - { id: eggs, amount: 3 }
+      - { id: caraway, amount: 1, unit: tsp }
+      - { id: seasoning }
+
+steps:
+  - id: dough
+    uses: [flour, yeast, milk, butter, salt, sugar]
+    timers:
+      - { id: knead, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: rise
+    timers:
+      - { id: rise, minutes: { min: 45, max: 60 }, kind: passive }
+  - id: onions
+    depends_on: []
+    uses: [onions, bacon, fat]
+    timers:
+      - { id: fry, minutes: 20, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: mix
+    uses: [cream, eggs, caraway, seasoning]
+  - id: preheat
+    depends_on: []
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: fill
+    depends_on: [rise, mix]
+  - id: bake
+    depends_on: [fill, preheat]
+    timers:
+      - { id: bake, minutes: { min: 35, max: 40 }, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    can_hold_min: 60
+    equipment: [oven]
+
+texts:
+  de:
+    title: Zwiebelkuchen
+    description: >-
+      Saftiger Blechkuchen aus Hefeteig mit viel Zwiebel, Speck und Kümmel. Im Herbst gehört ein
+      Glas Federweißer dazu.
+    yield: Stücke
+    ingredients:
+      flour: Weizenmehl
+      yeast: frische Hefe
+      milk: { name: Milch, preparation: lauwarm }
+      butter: { name: Butter, preparation: weich }
+      salt: Salz
+      sugar: Zucker
+      onions: { name: Zwiebeln, preparation: in feinen Ringen }
+      bacon: { name: Speck, preparation: gewürfelt }
+      fat: Butter
+      cream: saure Sahne
+      eggs: Eier
+      caraway: Kümmel
+      seasoning: Salz und Pfeffer
+    groups:
+      dough: Teig
+      topping: Belag
+    steps:
+      dough: >-
+        Die Hefe mit dem Zucker in der Milch auflösen. Mit Mehl, Butter und Salz 8 Minuten zu
+        einem glatten Teig kneten.
+      rise: Zugedeckt an einem warmen Ort 45-60 Minuten gehen lassen.
+      onions: >-
+        Den Speck in der Butter auslassen. Die Zwiebeln zugeben und bei mittlerer Hitze 20 Minuten
+        weich dünsten, ohne sie zu bräunen. Abkühlen lassen.
+      mix: >-
+        Saure Sahne, Eier und Kümmel verquirlen, unter die Zwiebeln mischen, salzen und pfeffern.
+      preheat: Den Backofen auf 200 °C Ober- und Unterhitze vorheizen.
+      fill: >-
+        Den Teig rund ausrollen, in eine gefettete Form von 28 cm legen und einen Rand hochziehen.
+        Die Zwiebelmasse darauf verteilen.
+      bake: >-
+        Bei 200 °C 35-40 Minuten goldbraun backen. Kurz abkühlen lassen und lauwarm servieren.
+    timers:
+      knead: Teig kneten
+      rise: Teig gehen lassen
+      fry: Zwiebeln dünsten
+      bake: Zwiebelkuchen backen
+  en:
+    title: German onion tart
+    description: >-
+      A juicy yeast-dough tart piled with onions, bacon and caraway. In autumn it comes with a
+      glass of new wine.
+    yield: slices
+    ingredients:
+      flour: plain flour
+      yeast: fresh yeast
+      milk: { name: milk, preparation: lukewarm }
+      butter: { name: butter, preparation: softened }
+      salt: salt
+      sugar: sugar
+      onions: { name: onions, preparation: thinly sliced }
+      bacon: { name: bacon, preparation: diced }
+      fat: butter
+      cream: sour cream
+      eggs: eggs
+      caraway: caraway seeds
+      seasoning: salt and pepper
+    groups:
+      dough: Dough
+      topping: Topping
+    steps:
+      dough: >-
+        Dissolve the yeast and sugar in the milk. Knead with the flour, butter and salt for 8
+        minutes to a smooth dough.
+      rise: Cover and leave somewhere warm to rise for 45-60 minutes.
+      onions: >-
+        Fry the bacon in the butter until the fat runs. Add the onions and soften over medium heat
+        for 20 minutes without browning. Leave to cool.
+      mix: >-
+        Whisk the sour cream, eggs and caraway, stir into the onions and season with salt and
+        pepper.
+      preheat: Heat the oven to 200 °C, top and bottom heat.
+      fill: >-
+        Roll the dough out, line a greased 28 cm tin and pull up an edge. Spread with the onion
+        mixture.
+      bake: >-
+        Bake at 200 °C for 35-40 minutes until golden brown. Cool briefly and serve warm.
+    timers:
+      knead: Knead dough
+      rise: Let dough rise
+      fry: Soften onions
+      bake: Bake tart

@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german, holiday, guests]
+difficulty: hard
+servings: 6
+times: { prep_min: 40, active_min: 45, passive_min: 4500, total_min: 4590 }
+
+ingredient_groups:
+  - id: marinade
+    items:
+      - { id: beef, amount: 1.5, unit: kg }
+      - { id: wine, amount: 500, unit: ml }
+      - { id: vinegar, amount: 250, unit: ml }
+      - { id: water, amount: 500, unit: ml }
+      - { id: onions, amount: 2 }
+      - { id: carrots, amount: 2 }
+      - { id: bay, amount: 2, unit: leaf }
+      - { id: juniper, amount: 6 }
+      - { id: cloves, amount: 4 }
+      - { id: pepper, amount: 10 }
+  - id: sauce
+    items:
+      - { id: salt, amount: 2, unit: tsp }
+      - { id: fat, amount: 2, unit: tbsp }
+      - { id: paste, amount: 1, unit: tbsp }
+      - { id: gingerbread, amount: 80, unit: g }
+      - { id: raisins, amount: 50, unit: g }
+      - { id: syrup, amount: 1, unit: tbsp }
+
+steps:
+  - id: boil
+    uses: [wine, vinegar, water, onions, carrots, bay, juniper, cloves, pepper]
+    timers:
+      - { id: boil, minutes: 5, kind: passive }
+    equipment: [burner]
+  - id: marinate
+    uses: [beef]
+    timers:
+      - { id: marinate, minutes: 4320, kind: passive }
+    equipment: [fridge]
+  - id: drain
+  - id: sear
+    uses: [salt, fat]
+    timers:
+      - { id: sear, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: base
+    uses: [paste]
+    timers:
+      - { id: base, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: braise
+    timers:
+      - { id: braise, minutes: { min: 150, max: 180 }, kind: passive }
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 15, kind: passive }
+    can_hold_min: 20
+  - id: sauce
+    depends_on: [braise]
+    uses: [gingerbread, raisins, syrup]
+    timers:
+      - { id: sauce, minutes: 10, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: serve
+    depends_on: [rest, sauce]
+
+texts:
+  de:
+    title: Rheinischer Sauerbraten
+    description: >-
+      Rinderbraten, der mehrere Tage in Essig und Rotwein liegt und danach langsam schmort. Die
+      Soße wird mit Lebkuchen und Rosinen süßsauer.
+    notes: >-
+      Das Fleisch in der Beize täglich wenden. Dazu passen Kartoffelklöße und Rotkohl.
+    ingredients:
+      beef: { name: Rinderbraten, note: aus der Schulter oder Unterschale }
+      wine: trockener Rotwein
+      vinegar: Rotweinessig
+      water: Wasser
+      onions: { name: Zwiebeln, preparation: in Scheiben }
+      carrots: { name: Karotten, preparation: in Scheiben }
+      bay: Lorbeerblätter
+      juniper: Wacholderbeeren
+      cloves: Gewürznelken
+      pepper: Pfefferkörner
+      salt: Salz
+      fat: Butterschmalz
+      paste: Tomatenmark
+      gingerbread: { name: Saucenlebkuchen, preparation: zerbröselt }
+      raisins: Rosinen
+      syrup: Zuckerrübensirup
+    groups:
+      marinade: Beize
+      sauce: Schmoren und Soße
+    steps:
+      boil: >-
+        Alle Zutaten für die Beize außer dem Fleisch 5 Minuten kochen und vollständig abkühlen
+        lassen.
+      marinate: >-
+        Das Fleisch in ein Gefäß aus Glas oder Keramik legen, mit der Beize bedecken und zugedeckt
+        mindestens 3 Tage im Kühlschrank ziehen lassen.
+      drain: >-
+        Das Fleisch herausnehmen und sehr gut trocken tupfen. Die Beize durch ein Sieb gießen,
+        Gemüse und Flüssigkeit aufheben.
+      sear: >-
+        Das Fleisch salzen und im heißen Butterschmalz 10 Minuten rundherum kräftig anbraten.
+        Herausnehmen.
+      base: >-
+        Das abgetropfte Gemüse mit dem Tomatenmark 5 Minuten im Bratfett rösten. Mit etwa 750 ml
+        Beize ablöschen und einmal aufkochen.
+      braise: >-
+        Das Fleisch hineinlegen und zugedeckt bei kleiner Hitze 150-180 Minuten schmoren, bis es
+        weich ist. Dabei zweimal wenden.
+      rest: Das Fleisch herausnehmen und abgedeckt 15 Minuten ruhen lassen.
+      sauce: >-
+        Die Soße durch ein Sieb streichen. Lebkuchen, Rosinen und Sirup einrühren und 10 Minuten
+        offen einkochen, bis sie sämig ist. Süßsauer abschmecken.
+      serve: >-
+        Das Fleisch quer zur Faser in Scheiben schneiden und mit der Soße servieren.
+    timers:
+      boil: Beize aufkochen
+      marinate: Fleisch einlegen
+      sear: Fleisch anbraten
+      base: Gemüse rösten
+      braise: Schmoren
+      rest: Fleisch ruhen
+      sauce: Soße einkochen
+  en:
+    title: Rhineland sauerbraten
+    description: >-
+      Beef that sits in vinegar and red wine for days and then braises slowly. Gingerbread and
+      raisins make the sauce sweet and sour.
+    notes: >-
+      Turn the meat in its marinade every day. Serve with potato dumplings and red cabbage.
+    ingredients:
+      beef: { name: beef brisket, note: or another braising joint }
+      wine: dry red wine
+      vinegar: red wine vinegar
+      water: water
+      onions: { name: onions, preparation: sliced }
+      carrots: { name: carrots, preparation: sliced }
+      bay: bay leaves
+      juniper: juniper berries
+      cloves: whole cloves
+      pepper: peppercorns
+      salt: salt
+      fat: clarified butter
+      paste: tomato paste
+      gingerbread: { name: plain gingerbread, preparation: crumbled }
+      raisins: raisins
+      syrup: { name: sugar beet syrup, note: or molasses }
+    groups:
+      marinade: Marinade
+      sauce: Braising and sauce
+    steps:
+      boil: >-
+        Boil everything for the marinade except the meat for 5 minutes, then cool completely.
+      marinate: >-
+        Put the beef in a glass or ceramic dish, cover with the marinade and chill, covered, for
+        at least 3 days.
+      drain: >-
+        Lift out the beef and pat it very dry. Strain the marinade and keep both the vegetables
+        and the liquid.
+      sear: >-
+        Salt the beef and brown it well on all sides in the hot clarified butter for 10 minutes.
+        Take it out.
+      base: >-
+        Fry the drained vegetables with the tomato paste in the fat for 5 minutes. Pour in about
+        750 ml of the marinade and bring to the boil.
+      braise: >-
+        Return the beef, cover and braise over low heat for 150-180 minutes until tender, turning
+        it twice.
+      rest: Lift out the beef and rest it, covered, for 15 minutes.
+      sauce: >-
+        Press the sauce through a sieve. Stir in the gingerbread, raisins and syrup and reduce for
+        10 minutes until thick. Balance the sweet and sour to taste.
+      serve: Slice the beef across the grain and serve with the sauce.
+    timers:
+      boil: Boil marinade
+      marinate: Marinate beef
+      sear: Brown beef
+      base: Roast vegetables
+      braise: Braise
+      rest: Rest beef
+      sauce: Reduce sauce

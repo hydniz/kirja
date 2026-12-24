@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german, soup, stew, meal_prep]
+difficulty: easy
+servings: 6
+times: { prep_min: 20, active_min: 10, passive_min: 75, total_min: 100 }
+diet_tags: [lactose_free, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: peas, amount: 500, unit: g }
+      - { id: bacon, amount: 150, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: greens, amount: 1, unit: bunch }
+      - { id: stock, amount: 2, unit: l }
+      - { id: potatoes, amount: 400, unit: g }
+      - { id: marjoram, amount: 2, unit: tsp }
+      - { id: sausages, amount: 6 }
+      - { id: vinegar, amount: 1, unit: tbsp, optional: true }
+      - { id: seasoning }
+
+steps:
+  - id: fry
+    uses: [bacon, onion, greens]
+    timers:
+      - { id: fry, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [peas, stock]
+    timers:
+      - { id: simmer, minutes: 45, kind: passive }
+    equipment: [burner]
+  - id: potatoes
+    uses: [potatoes, marjoram]
+    timers:
+      - { id: potatoes, minutes: { min: 25, max: 30 }, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: finish
+    uses: [sausages, vinegar, seasoning]
+    equipment: [burner]
+
+texts:
+  de:
+    title: Erbsensuppe
+    description: >-
+      Dicke Suppe aus Schälerbsen mit Suppengrün, Kartoffeln und Würstchen. Macht viele satt und
+      lässt sich gut einfrieren.
+    ingredients:
+      peas: grüne Schälerbsen
+      bacon: { name: Räucherspeck, preparation: gewürfelt }
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      greens: { name: Suppengrün, preparation: klein gewürfelt }
+      stock: Gemüsebrühe
+      potatoes: { name: Kartoffeln, preparation: gewürfelt }
+      marjoram: Majoran
+      sausages: { name: Wiener, preparation: in Scheiben }
+      vinegar: Essig
+      seasoning: Salz und Pfeffer
+    steps:
+      fry: >-
+        Den Speck in einem großen Topf auslassen. Zwiebel und Suppengrün zugeben und zusammen 8
+        Minuten andünsten.
+      simmer: >-
+        Die Erbsen abspülen, mit der Brühe zugeben und zugedeckt 45 Minuten köcheln lassen. Ab und
+        zu umrühren, damit nichts ansetzt.
+      potatoes: >-
+        Kartoffeln und Majoran zugeben und weitere 25-30 Minuten kochen, bis die Erbsen zerfallen.
+      finish: Die Würstchen darin erwärmen. Mit Essig, Salz und Pfeffer abschmecken.
+    timers:
+      fry: Speck und Gemüse
+      simmer: Erbsen kochen
+      potatoes: Kartoffeln garen
+  en:
+    title: German pea soup
+    description: >-
+      A thick soup of split peas with root vegetables, potatoes and sausage. Feeds a crowd and
+      freezes well.
+    ingredients:
+      peas: green split peas
+      bacon: { name: smoked bacon, preparation: diced }
+      onion: { name: onion, preparation: diced }
+      greens: { name: soup greens, preparation: finely diced, note: 'carrot, leek and celeriac' }
+      stock: vegetable stock
+      potatoes: { name: potatoes, preparation: diced }
+      marjoram: marjoram
+      sausages: { name: frankfurters, preparation: sliced }
+      vinegar: vinegar
+      seasoning: salt and pepper
+    steps:
+      fry: >-
+        Fry the bacon in a large pot until the fat runs. Add the onion and soup greens and soften
+        together for 8 minutes.
+      simmer: >-
+        Rinse the peas, add them with the stock and simmer, covered, for 45 minutes. Stir now and
+        then so nothing catches.
+      potatoes: >-
+        Add the potatoes and marjoram and cook for another 25-30 minutes until the peas fall apart.
+      finish: Warm the sausages in the soup. Season with vinegar, salt and pepper.
+    timers:
+      fry: Bacon and vegetables
+      simmer: Simmer peas
+      potatoes: Cook potatoes
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free, gluten_free]
+    remove_ingredients: [bacon, sausages]
+    ingredients:
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: tofu, amount: 200, unit: g }
+    steps:
+      - id: fry
+        uses: [oil, onion, greens]
+        timers:
+          - { id: fry, minutes: 8, kind: active }
+        equipment: [burner]
+      - id: finish
+        uses: [tofu, vinegar, seasoning]
+        equipment: [burner]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          oil: Pflanzenöl
+          tofu: { name: Räuchertofu, preparation: gewürfelt }
+        steps:
+          fry: Zwiebel und Suppengrün im Öl in einem großen Topf 8 Minuten andünsten.
+          finish: Den Räuchertofu darin erwärmen. Mit Essig, Salz und Pfeffer abschmecken.
+        timers:
+          fry: Gemüse andünsten
+      en:
+        name: Vegan
+        ingredients:
+          oil: vegetable oil
+          tofu: { name: smoked tofu, preparation: diced }
+        steps:
+          fry: Soften the onion and soup greens in the oil in a large pot for 8 minutes.
+          finish: Warm the smoked tofu in the soup. Season with vinegar, salt and pepper.
+        timers:
+          fry: Soften vegetables

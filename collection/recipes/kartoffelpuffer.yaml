@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, snack, savory, german, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 20, active_min: 20, passive_min: 0, total_min: 40 }
+diet_tags: [vegetarian, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: potatoes, amount: 1, unit: kg }
+      - { id: onion, amount: 1 }
+      - { id: eggs, amount: 2 }
+      - { id: flour, amount: 3, unit: tbsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: oil, amount: 100, unit: ml }
+      - { id: sauce, amount: 400, unit: g }
+
+steps:
+  - id: grate
+    uses: [potatoes, onion]
+  - id: mix
+    uses: [eggs, flour, salt, nutmeg]
+  - id: fry
+    uses: [oil]
+    timers:
+      - { id: fry, minutes: { min: 3, max: 4 }, kind: active }
+    can_hold_min: 15
+    equipment: [burner]
+  - id: serve
+    uses: [sauce]
+
+texts:
+  de:
+    title: Kartoffelpuffer mit Apfelmus
+    description: >-
+      Knusprige Reibekuchen aus rohen Kartoffeln, heiß aus der Pfanne mit kaltem Apfelmus.
+    ingredients:
+      potatoes: vorwiegend festkochende Kartoffeln
+      onion: Zwiebel
+      eggs: Eier
+      flour: Weizenmehl
+      salt: Salz
+      nutmeg: Muskatnuss
+      oil: { name: Pflanzenöl, note: zum Braten }
+      sauce: Apfelmus
+    steps:
+      grate: >-
+        Kartoffeln und Zwiebel schälen und reiben. In ein sauberes Tuch geben und kräftig
+        ausdrücken.
+      mix: >-
+        Mit Eiern, Mehl, Salz und Muskatnuss vermengen und gleich weiterverarbeiten, sonst wird
+        die Masse grau.
+      fry: >-
+        Das Öl in einer großen Pfanne erhitzen. Je einen gehäuften Esslöffel Masse flach drücken
+        und pro Seite 3-4 Minuten goldbraun braten. Auf Küchenpapier abtropfen lassen.
+      serve: Heiß mit dem Apfelmus servieren.
+    timers:
+      fry: Eine Seite braten
+  en:
+    title: Potato pancakes with apple sauce
+    description: >-
+      Crisp fritters of raw grated potato, straight from the pan with cold apple sauce.
+    ingredients:
+      potatoes: all-purpose potatoes
+      onion: onion
+      eggs: eggs
+      flour: plain flour
+      salt: salt
+      nutmeg: nutmeg
+      oil: { name: vegetable oil, note: for frying }
+      sauce: apple sauce
+    steps:
+      grate: >-
+        Peel and grate the potatoes and onion. Wrap in a clean cloth and squeeze out hard.
+      mix: >-
+        Mix with the eggs, flour, salt and nutmeg and use straight away before the mixture turns
+        grey.
+      fry: >-
+        Heat the oil in a large frying pan. Flatten heaped tablespoons of the mixture and fry for
+        3-4 minutes on each side until golden. Drain on kitchen paper.
+      serve: Serve hot with the apple sauce.
+    timers:
+      fry: Fry one side
+
+variants:
+  - id: gluten_free
+    diet_tags: [gluten_free, vegetarian, lactose_free]
+    ingredients:
+      - { id: flour, amount: 3, unit: tbsp }
+    texts:
+      de:
+        name: Glutenfrei
+        ingredients:
+          flour: Speisestärke
+        steps:
+          mix: >-
+            Mit Eiern, Stärke, Salz und Muskatnuss vermengen und gleich weiterverarbeiten, sonst
+            wird die Masse grau.
+      en:
+        name: Gluten-free
+        ingredients:
+          flour: cornstarch
+        steps:
+          mix: >-
+            Mix with the eggs, cornstarch, salt and nutmeg and use straight away before the
+            mixture turns grey.

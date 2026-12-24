@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, german, stew, weeknight, meal_prep]
+difficulty: medium
+servings: 4
+times: { prep_min: 15, active_min: 30, passive_min: 40, total_min: 70 }
+
+ingredient_groups:
+  - id: lentils
+    items:
+      - { id: lentils, amount: 300, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: carrot, amount: 2 }
+      - { id: celeriac, amount: 100, unit: g }
+      - { id: bacon, amount: 100, unit: g }
+      - { id: butter, amount: 2, unit: tbsp }
+      - { id: flour, amount: 2, unit: tbsp }
+      - { id: stock, amount: 1, unit: l }
+      - { id: bay, amount: 1, unit: leaf }
+      - { id: vinegar, amount: { min: 2, max: 3 }, unit: tbsp }
+      - { id: mustard, amount: 1, unit: tsp }
+      - { id: seasoning }
+  - id: side
+    items:
+      - { id: spaetzle, amount: 500, unit: g }
+      - { id: sausages, amount: 8 }
+
+steps:
+  - id: bacon
+    uses: [bacon, butter]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: vegetables
+    uses: [onion, carrot, celeriac]
+    timers:
+      - { id: sweat, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: flour
+    uses: [flour, stock]
+    equipment: [burner]
+  - id: simmer
+    uses: [lentils, bay]
+    timers:
+      - { id: simmer, minutes: { min: 35, max: 40 }, kind: passive }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: season
+    uses: [vinegar, mustard, seasoning]
+    can_hold_min: 30
+  - id: sausages
+    depends_on: [simmer]
+    uses: [sausages]
+    timers:
+      - { id: heat, minutes: 8, kind: passive }
+    can_hold_min: 10
+    equipment: [burner]
+  - id: spaetzle
+    depends_on: [simmer]
+    uses: [spaetzle]
+    timers:
+      - { id: cook, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: serve
+    depends_on: [season, sausages, spaetzle]
+
+texts:
+  de:
+    title: Linsen mit Spätzle
+    description: >-
+      Das schwäbische Nationalgericht: sämige Linsen mit einem Schuss Essig, dazu Spätzle und
+      Saitenwürstchen.
+    notes: >-
+      Am nächsten Tag schmecken die Linsen noch besser. Beim Aufwärmen etwas Brühe zugeben.
+    ingredients:
+      lentils: Tellerlinsen
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      carrot: { name: Karotten, preparation: klein gewürfelt }
+      celeriac: { name: Knollensellerie, preparation: klein gewürfelt }
+      bacon: { name: Räucherspeck, preparation: gewürfelt }
+      butter: Butter
+      flour: Weizenmehl
+      stock: Fleischbrühe
+      bay: Lorbeerblatt
+      vinegar: Rotweinessig
+      mustard: Senf
+      seasoning: Salz und Pfeffer
+      spaetzle: { name: Spätzle, note: aus dem Kühlregal oder selbst gemacht }
+      sausages: Wiener
+    groups:
+      lentils: Linsen
+      side: Dazu
+    steps:
+      bacon: Den Speck mit der Butter in einem großen Topf 5 Minuten auslassen.
+      vegetables: Zwiebel, Karotten und Sellerie zugeben und 5 Minuten andünsten.
+      flour: >-
+        Das Mehl darüberstäuben, kurz anrösten und mit der Brühe unter Rühren ablöschen.
+      simmer: >-
+        Die Linsen abspülen und mit dem Lorbeerblatt zugeben. Halb zugedeckt 35-40 Minuten köcheln
+        lassen, bis sie weich sind, ab und zu umrühren.
+      season: >-
+        Mit Essig und Senf abschmecken, salzen und pfeffern. Das Lorbeerblatt entfernen.
+      sausages: Die Würstchen in heißem, nicht kochendem Wasser 8 Minuten erwärmen.
+      spaetzle: Die Spätzle in Salzwasser etwa 3 Minuten erhitzen und abgießen.
+      serve: Spätzle mit Linsen und Würstchen anrichten.
+    timers:
+      fry: Speck auslassen
+      sweat: Gemüse andünsten
+      simmer: Linsen kochen
+      heat: Würstchen erwärmen
+      cook: Spätzle erhitzen
+  en:
+    title: Swabian lentils with spaetzle
+    description: >-
+      A Swabian classic: thick lentils sharpened with vinegar, served with egg noodles and
+      frankfurters.
+    notes: >-
+      The lentils are even better the next day. Loosen them with a little stock when reheating.
+    ingredients:
+      lentils: brown lentils
+      onion: { name: onion, preparation: finely diced }
+      carrot: { name: carrots, preparation: finely diced }
+      celeriac: { name: celeriac, preparation: finely diced }
+      bacon: { name: smoked bacon, preparation: diced }
+      butter: butter
+      flour: plain flour
+      stock: beef stock
+      bay: bay leaf
+      vinegar: red wine vinegar
+      mustard: mustard
+      seasoning: salt and pepper
+      spaetzle: { name: spaetzle, note: fresh or homemade }
+      sausages: frankfurters
+    groups:
+      lentils: Lentils
+      side: To serve
+    steps:
+      bacon: >-
+        Fry the bacon with the butter in a large pot for 5 minutes until the fat runs.
+      vegetables: Add the onion, carrots and celeriac and soften for 5 minutes.
+      flour: Dust with the flour, let it colour for a moment, then stir in the stock.
+      simmer: >-
+        Rinse the lentils and add them with the bay leaf. Simmer half covered for 35-40 minutes
+        until soft, stirring now and then.
+      season: Season with the vinegar, mustard, salt and pepper. Remove the bay leaf.
+      sausages: Warm the sausages in hot but not boiling water for 8 minutes.
+      spaetzle: Heat the spaetzle in salted water for about 3 minutes and drain.
+      serve: Serve the spaetzle with the lentils and sausages.
+    timers:
+      fry: Fry bacon
+      sweat: Soften vegetables
+      simmer: Simmer lentils
+      heat: Warm sausages
+      cook: Heat spaetzle
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian]
+    remove_ingredients: [bacon, sausages]
+    ingredients:
+      - { id: smoked, amount: 200, unit: g }
+    remove_steps: [sausages]
+    steps:
+      - id: bacon
+        uses: [smoked, butter]
+        timers:
+          - { id: fry, minutes: 5, kind: active }
+        equipment: [burner]
+      - id: serve
+        depends_on: [season, spaetzle]
+    texts:
+      de:
+        name: Vegetarisch
+        ingredients:
+          smoked: { name: Räuchertofu, preparation: gewürfelt }
+          stock: Gemüsebrühe
+        steps:
+          bacon: >-
+            Den Räuchertofu in der Butter in einem großen Topf 5 Minuten knusprig braten.
+          serve: Spätzle mit den Linsen anrichten.
+        timers:
+          fry: Tofu anbraten
+      en:
+        name: Vegetarian
+        ingredients:
+          smoked: { name: smoked tofu, preparation: diced }
+          stock: vegetable stock
+        steps:
+          bacon: >-
+            Fry the smoked tofu in the butter in a large pot for 5 minutes until crisp.
+          serve: Serve the spaetzle with the lentils.
+        timers:
+          fry: Fry tofu
