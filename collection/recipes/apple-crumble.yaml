@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, sweet, british, baking, weeknight]
+difficulty: easy
+servings: 6
+times: { prep_min: 20, active_min: 0, passive_min: 45, total_min: 65 }
+pan: { shape: square, side_cm: 22 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: apples, amount: 1, unit: kg }
+      - { id: lemon, amount: 1, unit: tbsp }
+      - { id: asugar, amount: 50, unit: g }
+      - { id: cinnamon, amount: 1, unit: tsp }
+      - { id: flour, amount: 180, unit: g }
+      - { id: butter, amount: 110, unit: g }
+      - { id: sugar, amount: 90, unit: g }
+      - { id: oats, amount: 50, unit: g }
+      - { id: salt, amount: 1, unit: pinch }
+
+steps:
+  - id: preheat
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: apples
+    depends_on: []
+    uses: [apples, lemon, asugar, cinnamon]
+  - id: crumble
+    depends_on: []
+    uses: [flour, butter, sugar, oats, salt]
+    can_hold_min: 240
+  - id: bake
+    depends_on: [preheat, apples, crumble]
+    timers:
+      - { id: bake, minutes: { min: 35, max: 40 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    can_hold_min: 60
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+
+texts:
+  en:
+    title: Apple crumble
+    description: >-
+      Soft, tart apples under a craggy, buttery topping. Best with custard or vanilla ice cream.
+    ingredients:
+      apples: { name: cooking apples, preparation: peeled and cut into chunks }
+      lemon: lemon juice
+      asugar: sugar
+      cinnamon: ground cinnamon
+      flour: plain flour
+      butter: { name: cold butter, preparation: diced }
+      sugar: light brown sugar
+      oats: rolled oats
+      salt: salt
+    steps:
+      preheat: Heat the oven to 180 °C, top and bottom heat.
+      apples: >-
+        Toss the apples with the lemon juice, sugar and cinnamon in a 22 cm square dish.
+      crumble: >-
+        Rub the flour and butter into coarse crumbs. Mix in the brown sugar, oats and salt.
+      bake: >-
+        Scatter the crumble over the apples and bake at 180 °C for 35-40 minutes until golden and
+        bubbling.
+      rest: Leave to stand for 10 minutes, the fruit is very hot.
+    timers:
+      bake: Bake crumble
+      rest: Cool
+  de:
+    title: Apple Crumble
+    description: >-
+      Weiche, säuerliche Äpfel unter grober Butterkruste. Am besten mit Vanillesoße oder
+      Vanilleeis.
+    ingredients:
+      apples: { name: säuerliche Äpfel, preparation: 'geschält, in Stücken' }
+      lemon: Zitronensaft
+      asugar: Zucker
+      cinnamon: Zimt
+      flour: Weizenmehl
+      butter: { name: kalte Butter, preparation: gewürfelt }
+      sugar: brauner Zucker
+      oats: Haferflocken
+      salt: Salz
+    steps:
+      preheat: Den Backofen auf 180 °C Ober- und Unterhitze vorheizen.
+      apples: >-
+        Die Äpfel in einer quadratischen Form von 22 cm mit Zitronensaft, Zucker und Zimt mischen.
+      crumble: >-
+        Mehl und Butter zu groben Krümeln reiben. Braunen Zucker, Haferflocken und Salz
+        untermischen.
+      bake: >-
+        Die Streusel auf den Äpfeln verteilen und bei 180 °C 35-40 Minuten goldbraun backen, bis
+        der Saft blubbert.
+      rest: 10 Minuten stehen lassen, das Obst ist sehr heiß.
+    timers:
+      bake: Crumble backen
+      rest: Abkühlen
+
+variants:
+  - id: vegan
+    diet_tags: [vegan]
+    texts:
+      en:
+        name: Vegan
+        ingredients:
+          butter: { name: cold vegan butter, preparation: diced }
+        steps:
+          crumble: >-
+            Rub the flour and vegan butter into coarse crumbs. Mix in the brown sugar, oats and
+            salt.
+      de:
+        name: Vegan
+        ingredients:
+          butter: { name: kalte vegane Butter, preparation: gewürfelt }
+        steps:
+          crumble: >-
+            Mehl und vegane Butter zu groben Krümeln reiben. Braunen Zucker, Haferflocken und Salz
+            untermischen.

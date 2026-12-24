@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '19:30'
+servings: 6
+courses:
+  - recipe: hummus
+  - recipe: tabbouleh
+  - recipe: mercimek-corbasi
+  - recipe: imam-bayildi
+texts:
+  de:
+    title: Mezze-Abend
+    description: Vier vegane Gerichte zum Teilen, die meisten schmecken auch lauwarm.
+  en:
+    title: Mezze evening
+    description: Four vegan dishes to share, most of them just as good lukewarm.

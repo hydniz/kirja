@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, snack, sweet, british, baking, weeknight]
+difficulty: easy
+servings: 8
+times: { prep_min: 15, active_min: 0, passive_min: 15, total_min: 30 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: flour, amount: 350, unit: g }
+      - { id: powder, amount: 4, unit: tsp }
+      - { id: salt, amount: 0.25, unit: tsp }
+      - { id: butter, amount: 85, unit: g }
+      - { id: sugar, amount: 3, unit: tbsp }
+      - { id: milk, amount: 175, unit: ml }
+      - { id: lemon, amount: 1, unit: tsp }
+      - { id: wash, amount: 1 }
+
+steps:
+  - id: preheat
+    temperature: { value: 200, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: rub
+    depends_on: []
+    uses: [flour, powder, salt, butter, sugar]
+  - id: dough
+    uses: [milk, lemon]
+  - id: cut
+    depends_on: [dough, preheat]
+    uses: [wash]
+  - id: bake
+    timers:
+      - { id: bake, minutes: { min: 10, max: 12 }, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: fan }
+    can_hold_min: 240
+    equipment: [oven]
+
+texts:
+  en:
+    title: Scones
+    description: Light, tall scones for afternoon tea with jam and clotted cream.
+    yield: scones
+    notes: Eat them on the day they are baked.
+    ingredients:
+      flour: plain flour
+      powder: baking powder
+      salt: salt
+      butter: { name: cold butter, preparation: diced }
+      sugar: caster sugar
+      milk: milk
+      lemon: lemon juice
+      wash: { name: egg, note: 'beaten, to glaze' }
+    steps:
+      preheat: Heat the oven to 200 °C fan with a baking sheet inside.
+      rub: >-
+        Rub the flour, baking powder, salt and butter into fine crumbs. Stir in the sugar.
+      dough: >-
+        Warm the milk until lukewarm, add the lemon juice and cut into the crumbs with a knife.
+        Bring together quickly without kneading.
+      cut: >-
+        Pat out 4 cm thick on a floured surface. Cut out rounds of 5 cm without twisting the
+        cutter and brush only the tops with egg.
+      bake: Bake on the hot sheet at 200 °C for 10-12 minutes until risen and golden.
+    timers:
+      bake: Bake scones
+  de:
+    title: Scones
+    description: Lockere, hohe Scones zum Nachmittagstee mit Konfitüre und Clotted Cream.
+    yield: Stück
+    notes: Am Tag des Backens essen.
+    ingredients:
+      flour: Weizenmehl
+      powder: Backpulver
+      salt: Salz
+      butter: { name: kalte Butter, preparation: gewürfelt }
+      sugar: Zucker
+      milk: Milch
+      lemon: Zitronensaft
+      wash: { name: Ei, note: 'verquirlt, zum Bestreichen' }
+    steps:
+      preheat: Den Backofen mit einem Blech darin auf 200 °C Umluft vorheizen.
+      rub: >-
+        Mehl, Backpulver, Salz und Butter zu feinen Krümeln reiben. Den Zucker untermischen.
+      dough: >-
+        Die Milch lauwarm erwärmen, den Zitronensaft zugeben und mit einem Messer unter die Krümel
+        arbeiten. Rasch zusammenfügen, nicht kneten.
+      cut: >-
+        Auf bemehlter Fläche 4 cm dick flach drücken. Kreise von 5 cm ausstechen, ohne den
+        Ausstecher zu drehen, und nur die Oberseite mit Ei bestreichen.
+      bake: Auf dem heißen Blech bei 200 °C 10-12 Minuten goldbraun backen.
+    timers:
+      bake: Scones backen
+
+variants:
+  - id: vegan
+    diet_tags: [vegan]
+    ingredients:
+      - { id: wash, amount: 2, unit: tbsp }
+    texts:
+      en:
+        name: Vegan
+        ingredients:
+          butter: { name: cold vegan butter, preparation: diced }
+          milk: soy milk
+          wash: { name: soy milk, note: to glaze }
+        steps:
+          rub: >-
+            Rub the flour, baking powder, salt and vegan butter into fine crumbs. Stir in the
+            sugar.
+          dough: >-
+            Warm the soy milk until lukewarm, add the lemon juice and cut into the crumbs with a
+            knife. Bring together quickly without kneading.
+          cut: >-
+            Pat out 4 cm thick on a floured surface. Cut out rounds of 5 cm without twisting the
+            cutter and brush only the tops with soy milk.
+      de:
+        name: Vegan
+        ingredients:
+          butter: { name: kalte vegane Butter, preparation: gewürfelt }
+          milk: Sojadrink
+          wash: { name: Sojadrink, note: zum Bestreichen }
+        steps:
+          rub: >-
+            Mehl, Backpulver, Salz und vegane Butter zu feinen Krümeln reiben. Den Zucker
+            untermischen.
+          dough: >-
+            Den Sojadrink lauwarm erwärmen, den Zitronensaft zugeben und mit einem Messer unter
+            die Krümel arbeiten. Rasch zusammenfügen, nicht kneten.
+          cut: >-
+            Auf bemehlter Fläche 4 cm dick flach drücken. Kreise von 5 cm ausstechen, ohne den
+            Ausstecher zu drehen, und nur die Oberseite mit Sojadrink bestreichen.

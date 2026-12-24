@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, savory, eastern_european, soup, stew, meal_prep]
+difficulty: medium
+servings: 6
+times: { prep_min: 30, active_min: 25, passive_min: 120, total_min: 165 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: beef, amount: 700, unit: g }
+      - { id: water, amount: 2.5, unit: l }
+      - { id: bay, amount: 2, unit: leaf }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: beetroot, amount: 500, unit: g }
+      - { id: vinegar, amount: 2, unit: tbsp }
+      - { id: paste, amount: 2, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tsp }
+      - { id: onion, amount: 1 }
+      - { id: carrot, amount: 2 }
+      - { id: potatoes, amount: 400, unit: g }
+      - { id: cabbage, amount: 300, unit: g }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: dill, amount: 1, unit: bunch }
+      - { id: cream, amount: 200, unit: g }
+      - { id: seasoning }
+
+steps:
+  - id: broth
+    uses: [beef, water, bay]
+    timers:
+      - { id: broth, minutes: 90, kind: passive }
+    can_hold_min: 1440
+    equipment: [burner]
+  - id: beetroot
+    depends_on: []
+    uses: [oil, beetroot, vinegar, paste, sugar]
+    timers:
+      - { id: beetroot, minutes: 12, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: base
+    uses: [onion, carrot]
+    timers:
+      - { id: base, minutes: 6, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: potatoes
+    depends_on: [broth, base]
+    uses: [potatoes, cabbage]
+    timers:
+      - { id: potatoes, minutes: 15, kind: passive }
+    equipment: [burner]
+  - id: combine
+    depends_on: [potatoes, beetroot]
+    uses: [seasoning]
+    timers:
+      - { id: combine, minutes: 10, kind: passive }
+    equipment: [burner]
+  - id: serve
+    uses: [garlic, dill, cream]
+    can_hold_min: 60
+
+texts:
+  de:
+    title: Borschtsch
+    description: Ukrainische Rote-Bete-Suppe mit Rindfleisch, Kohl und saurer Sahne.
+    notes: Am zweiten Tag ist er am besten.
+    ingredients:
+      beef: Suppenfleisch
+      water: Wasser
+      bay: Lorbeerblätter
+      oil: Pflanzenöl
+      beetroot: { name: Rote Bete, preparation: grob geraspelt }
+      vinegar: Essig
+      paste: Tomatenmark
+      sugar: Zucker
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      carrot: { name: Karotten, preparation: geraspelt }
+      potatoes: { name: Kartoffeln, preparation: gewürfelt }
+      cabbage: { name: Weißkohl, preparation: in feinen Streifen }
+      garlic: { name: Knoblauch, preparation: fein gehackt }
+      dill: { name: Dill, preparation: gehackt }
+      cream: saure Sahne
+      seasoning: Salz und Pfeffer
+    steps:
+      broth: >-
+        Das Fleisch mit Wasser und Lorbeer aufkochen, abschäumen und 90 Minuten leise sieden.
+        Herausnehmen und würfeln.
+      beetroot: >-
+        Die Rote Bete in der Hälfte des Öls mit Essig, Tomatenmark und Zucker 12 Minuten dünsten.
+        Der Essig hält die Farbe.
+      base: >-
+        Zwiebel und Karotten im übrigen Öl in einer zweiten Pfanne 6 Minuten andünsten.
+      potatoes: Kartoffeln und Kohl in die Brühe geben und 15 Minuten kochen.
+      combine: >-
+        Rote Bete, Zwiebeln, Karotten und Fleisch zugeben, salzen, pfeffern und 10 Minuten leise
+        ziehen lassen. Nicht mehr sprudelnd kochen.
+      serve: Knoblauch und Dill einrühren und mit saurer Sahne servieren.
+    timers:
+      broth: Brühe kochen
+      beetroot: Rote Bete dünsten
+      base: Zwiebeln andünsten
+      potatoes: Gemüse garen
+      combine: Suppe ziehen
+  en:
+    title: Borscht
+    description: Ukrainian beetroot soup with beef, cabbage and sour cream.
+    notes: At its best on the second day.
+    ingredients:
+      beef: beef for boiling
+      water: water
+      bay: bay leaves
+      oil: vegetable oil
+      beetroot: { name: beetroot, preparation: coarsely grated }
+      vinegar: vinegar
+      paste: tomato paste
+      sugar: sugar
+      onion: { name: onion, preparation: diced }
+      carrot: { name: carrots, preparation: grated }
+      potatoes: { name: potatoes, preparation: diced }
+      cabbage: { name: white cabbage, preparation: finely shredded }
+      garlic: { name: garlic, preparation: finely chopped }
+      dill: { name: dill, preparation: chopped }
+      cream: sour cream
+      seasoning: salt and pepper
+    steps:
+      broth: >-
+        Bring the beef, water and bay leaves to the boil, skim and simmer gently for 90 minutes.
+        Take out the beef and dice it.
+      beetroot: >-
+        Cook the beetroot in half the oil with the vinegar, tomato paste and sugar for 12 minutes.
+        The vinegar keeps the colour.
+      base: >-
+        In a second pan, soften the onion and carrots in the rest of the oil for 6 minutes.
+      potatoes: Add the potatoes and cabbage to the broth and cook for 15 minutes.
+      combine: >-
+        Add the beetroot, onion, carrots and beef, season and simmer very gently for 10 minutes.
+        Do not let it boil hard.
+      serve: Stir in the garlic and dill and serve with sour cream.
+    timers:
+      broth: Simmer broth
+      beetroot: Cook beetroot
+      base: Soften onions
+      potatoes: Cook vegetables
+      combine: Simmer soup
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    ingredients:
+      - { id: beef, amount: 1, unit: can }
+      - { id: water, amount: 2, unit: l }
+    steps:
+      - id: broth
+        uses: [water, bay]
+        timers:
+          - { id: broth, minutes: 5, kind: passive }
+        can_hold_min: 1440
+        equipment: [burner]
+      - id: combine
+        depends_on: [potatoes, beetroot]
+        uses: [beef, seasoning]
+        timers:
+          - { id: combine, minutes: 10, kind: passive }
+        equipment: [burner]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          beef: { name: weiße Bohnen, preparation: abgetropft }
+          water: Gemüsebrühe
+          cream: Sojajoghurt
+        steps:
+          broth: Die Brühe mit dem Lorbeer aufkochen und 5 Minuten köcheln.
+          combine: >-
+            Rote Bete, Zwiebeln, Karotten und Bohnen zugeben, salzen, pfeffern und 10 Minuten
+            leise ziehen lassen. Nicht mehr sprudelnd kochen.
+          serve: Knoblauch und Dill einrühren und mit Sojajoghurt servieren.
+        timers:
+          broth: Brühe erhitzen
+          combine: Suppe ziehen
+      en:
+        name: Vegan
+        ingredients:
+          beef: { name: white beans, preparation: drained }
+          water: vegetable stock
+          cream: soy yogurt
+        steps:
+          broth: Bring the stock to the boil with the bay leaves and simmer for 5 minutes.
+          combine: >-
+            Add the beetroot, onion, carrots and beans, season and simmer very gently for 10
+            minutes. Do not let it boil hard.
+          serve: Stir in the garlic and dill and serve with soy yogurt.
+        timers:
+          broth: Heat stock
+          combine: Simmer soup

@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, sweet, alpine, bowl, weeknight, meal_prep]
+difficulty: easy
+servings: 2
+times: { prep_min: 15, active_min: 0, passive_min: 480, total_min: 495 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: oats, amount: 80, unit: g }
+      - { id: milk, amount: 200, unit: ml }
+      - { id: yogurt, amount: 150, unit: g }
+      - { id: lemon, amount: 1, unit: tbsp }
+      - { id: apple, amount: 2 }
+      - { id: hazelnuts, amount: 30, unit: g }
+      - { id: honey, amount: 1, unit: tbsp, optional: true }
+      - { id: berries, amount: 100, unit: g, optional: true }
+
+steps:
+  - id: soak
+    uses: [oats, milk]
+    timers:
+      - { id: soak, minutes: 480, kind: passive }
+    can_hold_min: 480
+    equipment: [fridge]
+  - id: mix
+    uses: [yogurt, lemon, apple, honey]
+  - id: serve
+    uses: [hazelnuts, berries]
+
+texts:
+  de:
+    title: Birchermüesli
+    description: >-
+      Schweizer Müsli aus über Nacht eingeweichten Haferflocken, frisch geriebenem Apfel und
+      Nüssen.
+    ingredients:
+      oats: zarte Haferflocken
+      milk: Milch
+      yogurt: Naturjoghurt
+      lemon: Zitronensaft
+      apple: Äpfel
+      hazelnuts: { name: Haselnüsse, preparation: gehackt }
+      honey: Honig
+      berries: Beeren
+    steps:
+      soak: >-
+        Haferflocken und Milch mischen und 8 Stunden oder über Nacht im Kühlschrank quellen lassen.
+      mix: >-
+        Joghurt, Zitronensaft und Honig unterrühren. Die Äpfel mit Schale direkt dazureiben und
+        sofort untermischen, damit sie nicht braun werden.
+      serve: Mit Haselnüssen und Beeren bestreut servieren.
+    timers:
+      soak: Haferflocken einweichen
+  en:
+    title: Bircher muesli
+    description: Swiss muesli of oats soaked overnight, freshly grated apple and nuts.
+    ingredients:
+      oats: rolled oats
+      milk: milk
+      yogurt: plain yogurt
+      lemon: lemon juice
+      apple: apples
+      hazelnuts: { name: hazelnuts, preparation: chopped }
+      honey: honey
+      berries: berries
+    steps:
+      soak: Mix the oats and milk and chill for 8 hours or overnight.
+      mix: >-
+        Stir in the yoghurt, lemon juice and honey. Grate in the apples, skin and all, and mix at
+        once so they do not brown.
+      serve: Serve scattered with the hazelnuts and berries.
+    timers:
+      soak: Soak oats
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free]
+    ingredients:
+      - { id: honey, amount: 1, unit: tbsp, optional: true }
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          milk: Haferdrink
+          yogurt: Sojajoghurt
+          honey: Ahornsirup
+        steps:
+          soak: >-
+            Haferflocken und Haferdrink mischen und 8 Stunden oder über Nacht im Kühlschrank
+            quellen lassen.
+          mix: >-
+            Joghurt, Zitronensaft und Ahornsirup unterrühren. Die Äpfel mit Schale direkt
+            dazureiben und sofort untermischen, damit sie nicht braun werden.
+      en:
+        name: Vegan
+        ingredients:
+          milk: oat drink
+          yogurt: soy yogurt
+          honey: maple syrup
+        steps:
+          soak: Mix the oats and oat drink and chill for 8 hours or overnight.
+          mix: >-
+            Stir in the yoghurt, lemon juice and maple syrup. Grate in the apples, skin and all,
+            and mix at once so they do not brown.

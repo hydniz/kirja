@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, caribbean, guests]
+difficulty: medium
+servings: 4
+times: { prep_min: 25, active_min: 10, passive_min: 775, total_min: 810 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: chicken, amount: 1.5, unit: kg }
+      - { id: spring_onions, amount: 6 }
+      - { id: chili, amount: { min: 1, max: 2 } }
+      - { id: garlic, amount: 4, unit: clove }
+      - { id: ginger, amount: 20, unit: g }
+      - { id: thyme, amount: 1, unit: tbsp }
+      - { id: allspice, amount: 2, unit: tbsp }
+      - { id: cinnamon, amount: 0.5, unit: tsp }
+      - { id: nutmeg, amount: 0.5, unit: tsp }
+      - { id: sugar, amount: 2, unit: tbsp }
+      - { id: soy, amount: 4, unit: tbsp }
+      - { id: lime, amount: 3, unit: tbsp }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: salt, amount: 2, unit: tsp }
+
+steps:
+  - id: marinade
+    uses:
+      [
+        spring_onions,
+        chili,
+        garlic,
+        ginger,
+        thyme,
+        allspice,
+        cinnamon,
+        nutmeg,
+        sugar,
+        soy,
+        lime,
+        oil,
+        salt,
+      ]
+    equipment: [mixer]
+  - id: marinate
+    uses: [chicken]
+    timers:
+      - { id: marinate, minutes: 720, kind: passive }
+    can_hold_min: 720
+    equipment: [fridge]
+  - id: preheat
+    temperature: { value: 190, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: roast
+    timers:
+      - { id: roast, minutes: { min: 40, max: 45 }, kind: passive }
+    temperature: { value: 190, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: grill
+    timers:
+      - { id: grill, minutes: { min: 4, max: 6 }, kind: active }
+    temperature: { value: 250, unit: C, oven_mode: grill }
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 20
+
+texts:
+  en:
+    title: Jerk chicken
+    description: >-
+      Jamaican chicken in a fierce marinade of allspice, thyme and Scotch bonnet, cooked until the
+      skin is dark and sticky.
+    notes: Wear gloves for the chili and keep your hands away from your eyes.
+    ingredients:
+      chicken: chicken legs
+      spring_onions: spring onions
+      chili: Scotch bonnet chilies
+      garlic: garlic
+      ginger: ginger
+      thyme: fresh thyme
+      allspice: ground allspice
+      cinnamon: ground cinnamon
+      nutmeg: nutmeg
+      sugar: dark brown sugar
+      soy: soy sauce
+      lime: lime juice
+      oil: vegetable oil
+      salt: salt
+    steps:
+      marinade: Blend everything except the chicken to a coarse paste.
+      marinate: Slash the chicken to the bone, rub in the paste and chill for 12 hours.
+      preheat: Heat the oven to 190 °C, top and bottom heat.
+      roast: >-
+        Roast on a rack at 190 °C for 40-45 minutes until at least 75 °C at the bone.
+      grill: >-
+        Finish under the grill at 250 °C for 4-6 minutes, turning once, until charred in spots.
+      rest: Rest for 10 minutes before serving.
+    timers:
+      marinate: Marinate chicken
+      roast: Roast chicken
+      grill: Char skin
+      rest: Rest chicken
+  de:
+    title: Jerk Chicken
+    description: >-
+      Jamaikanisches Hähnchen in feuriger Marinade aus Piment, Thymian und Scotch Bonnet, dunkel
+      und klebrig gebraten.
+    notes: Für die Chili Handschuhe tragen und nicht in die Augen fassen.
+    ingredients:
+      chicken: Hähnchenschenkel
+      spring_onions: Frühlingszwiebeln
+      chili: { name: Chilischoten, note: Scotch Bonnet oder Habanero }
+      garlic: Knoblauch
+      ginger: Ingwer
+      thyme: { name: Thymian, preparation: frisch }
+      allspice: gemahlener Piment
+      cinnamon: Zimt
+      nutmeg: Muskatnuss
+      sugar: brauner Zucker
+      soy: Sojasauce
+      lime: Limettensaft
+      oil: Pflanzenöl
+      salt: Salz
+    steps:
+      marinade: Alles außer dem Hähnchen zu einer groben Paste mixen.
+      marinate: >-
+        Das Hähnchen bis auf den Knochen einschneiden, mit der Paste einreiben und 12 Stunden kalt
+        stellen.
+      preheat: Den Backofen auf 190 °C Ober- und Unterhitze vorheizen.
+      roast: >-
+        Auf einem Gitter bei 190 °C 40-45 Minuten braten, bis es am Knochen mindestens 75 °C hat.
+      grill: >-
+        Unter dem Grill bei 250 °C 4-6 Minuten bräunen, bis die Haut dunkle Stellen hat. Einmal
+        wenden.
+      rest: Vor dem Servieren 10 Minuten ruhen lassen.
+    timers:
+      marinate: Hähnchen marinieren
+      roast: Hähnchen braten
+      grill: Haut bräunen
+      rest: Fleisch ruhen

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, caribbean, weeknight, meal_prep]
+difficulty: easy
+servings: 6
+times: { prep_min: 10, active_min: 5, passive_min: 35, total_min: 50 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: beans, amount: 1, unit: can }
+      - { id: coconut, amount: 400, unit: ml }
+      - { id: water, amount: 350, unit: ml }
+      - { id: spring_onions, amount: 3 }
+      - { id: thyme, amount: 4, unit: sprig }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: allspice, amount: 0.5, unit: tsp }
+      - { id: chili, amount: 1, optional: true }
+      - { id: salt, amount: 1.5, unit: tsp }
+      - { id: rice, amount: 400, unit: g }
+
+steps:
+  - id: infuse
+    uses: [beans, coconut, water, spring_onions, thyme, garlic, allspice, chili, salt]
+    timers:
+      - { id: infuse, minutes: 5, kind: passive }
+    equipment: [burner]
+  - id: cook
+    uses: [rice]
+    timers:
+      - { id: cook, minutes: { min: 18, max: 20 }, kind: passive }
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 30
+
+texts:
+  en:
+    title: Rice and peas
+    description: >-
+      Jamaican rice cooked in coconut milk with thyme and allspice. The peas are in fact kidney
+      beans.
+    ingredients:
+      beans: kidney beans
+      coconut: coconut milk
+      water: water
+      spring_onions: { name: spring onions, preparation: bruised }
+      thyme: thyme
+      garlic: { name: garlic, preparation: chopped }
+      allspice: ground allspice
+      chili: { name: Scotch bonnet chili, preparation: left whole }
+      salt: salt
+      rice: { name: long-grain rice, preparation: washed }
+    steps:
+      infuse: >-
+        Bring everything except the rice to the boil, including the liquid from the beans, and
+        simmer for 5 minutes.
+      cook: >-
+        Stir in the rice, cover tightly and cook over the lowest heat for 18-20 minutes. Do not
+        stir.
+      rest: >-
+        Take off the heat and rest for 10 minutes. Remove the thyme, spring onions and chili and
+        fluff up.
+    timers:
+      infuse: Infuse
+      cook: Cook rice
+      rest: Rest rice
+  de:
+    title: Rice and Peas
+    description: >-
+      Jamaikanischer Reis in Kokosmilch mit Thymian und Piment. Die Erbsen sind in Wahrheit
+      Kidneybohnen.
+    ingredients:
+      beans: Kidneybohnen
+      coconut: Kokosmilch
+      water: Wasser
+      spring_onions: { name: Frühlingszwiebeln, preparation: angedrückt }
+      thyme: Thymian
+      garlic: { name: Knoblauch, preparation: gehackt }
+      allspice: gemahlener Piment
+      chili: { name: Chilischote, preparation: ganz }
+      salt: Salz
+      rice: { name: Langkornreis, preparation: gewaschen }
+    steps:
+      infuse: >-
+        Alles außer dem Reis samt der Bohnenflüssigkeit aufkochen und 5 Minuten köcheln.
+      cook: >-
+        Den Reis einrühren, fest zudecken und bei kleinster Hitze 18-20 Minuten garen. Nicht
+        umrühren.
+      rest: >-
+        Vom Herd nehmen und 10 Minuten ruhen lassen. Thymian, Frühlingszwiebeln und Chili
+        entfernen und auflockern.
+    timers:
+      infuse: Aromen ziehen
+      cook: Reis garen
+      rest: Reis ruhen

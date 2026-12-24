@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '19:00'
+servings: 6
+courses:
+  - recipe: jerk-chicken
+  - recipe: rice-and-peas
+  - recipe: pina-colada
+texts:
+  de:
+    title: Karibischer Abend
+    description: >-
+      Jerk Chicken mit Kokosreis und einem Glas Piña Colada. Das Hähnchen am Vorabend marinieren.
+  en:
+    title: Caribbean evening
+    description: >-
+      Jerk chicken with coconut rice and a glass of piña colada. Marinate the chicken the evening before.

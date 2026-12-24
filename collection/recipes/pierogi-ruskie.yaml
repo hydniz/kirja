@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, eastern_european, guests]
+difficulty: hard
+servings: 4
+times: { prep_min: 60, active_min: 45, passive_min: 50, total_min: 155 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 400, unit: g }
+      - { id: water, amount: 200, unit: ml }
+      - { id: butter, amount: 30, unit: g }
+      - { id: salt, amount: 0.5, unit: tsp }
+  - id: filling
+    items:
+      - { id: potatoes, amount: 500, unit: g }
+      - { id: quark, amount: 250, unit: g }
+      - { id: onions, amount: 3 }
+      - { id: fbutter, amount: 60, unit: g }
+      - { id: seasoning }
+  - id: serve
+    items:
+      - { id: cream, amount: 200, unit: g }
+
+steps:
+  - id: boil
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: 20, kind: passive }
+    equipment: [burner]
+  - id: dough
+    depends_on: []
+    uses: [flour, water, butter, salt]
+    timers:
+      - { id: knead, minutes: 6, kind: active }
+  - id: rest
+    timers:
+      - { id: rest, minutes: 30, kind: passive }
+    can_hold_min: 120
+  - id: onions
+    depends_on: [dough]
+    uses: [onions, fbutter]
+    timers:
+      - { id: fry, minutes: 15, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+  - id: filling
+    depends_on: [boil, onions]
+    uses: [quark, seasoning]
+    can_hold_min: 240
+  - id: shape
+    depends_on: [rest, filling]
+    timers:
+      - { id: shape, minutes: 30, kind: active }
+  - id: cook
+    timers:
+      - { id: cook, minutes: { min: 3, max: 4 }, kind: passive }
+    equipment: [burner]
+  - id: serve
+    uses: [cream]
+
+texts:
+  de:
+    title: Pierogi ruskie
+    description: >-
+      Polnische Teigtaschen mit Kartoffeln, Quark und Röstzwiebeln. Am besten macht man gleich
+      mehr und friert sie ein.
+    notes: >-
+      Rohe Pierogi nebeneinander einfrieren und gefroren ins kochende Wasser geben.
+    ingredients:
+      flour: Weizenmehl
+      water: heißes Wasser
+      butter: Butter
+      salt: Salz
+      potatoes: mehligkochende Kartoffeln
+      quark: { name: Magerquark, preparation: gut abgetropft }
+      onions: { name: Zwiebeln, preparation: fein gewürfelt }
+      fbutter: Butter
+      seasoning: Salz und Pfeffer
+      cream: saure Sahne
+    groups:
+      dough: Teig
+      filling: Füllung
+      serve: Zum Servieren
+    steps:
+      boil: >-
+        Die Kartoffeln schälen, 20 Minuten weich kochen, abgießen, zerstampfen und auskühlen
+        lassen.
+      dough: >-
+        Die Butter im heißen Wasser schmelzen, mit Mehl und Salz mischen und 6 Minuten zu einem
+        weichen, glatten Teig kneten.
+      rest: Den Teig unter einer umgedrehten Schüssel 30 Minuten ruhen lassen.
+      onions: Die Zwiebeln in der Butter 15 Minuten goldbraun braten.
+      filling: >-
+        Kartoffeln, Quark und die Hälfte der Zwiebeln mischen und kräftig salzen und pfeffern.
+      shape: >-
+        Den Teig dünn ausrollen und Kreise von 8 cm ausstechen. Je einen Teelöffel Füllung
+        daraufgeben, zu Halbmonden falten und die Ränder fest zudrücken. Das dauert etwa 30
+        Minuten.
+      cook: >-
+        Portionsweise in siedendem Salzwasser garen, 3-4 Minuten ab dem Moment, in dem sie oben
+        schwimmen.
+      serve: Mit den übrigen Zwiebeln und saurer Sahne servieren.
+    timers:
+      boil: Kartoffeln kochen
+      knead: Teig kneten
+      rest: Teig ruhen
+      fry: Zwiebeln braten
+      shape: Pierogi formen
+      cook: Pierogi kochen
+  en:
+    title: Pierogi ruskie
+    description: >-
+      Polish dumplings filled with potato, curd cheese and fried onion. Make extra and freeze them.
+    notes: Freeze raw pierogi in a single layer and boil them from frozen.
+    ingredients:
+      flour: plain flour
+      water: hot water
+      butter: butter
+      salt: salt
+      potatoes: floury potatoes
+      quark: { name: curd cheese, preparation: well drained }
+      onions: { name: onions, preparation: finely diced }
+      fbutter: butter
+      seasoning: salt and pepper
+      cream: sour cream
+    groups:
+      dough: Dough
+      filling: Filling
+      serve: To serve
+    steps:
+      boil: >-
+        Peel the potatoes, boil for 20 minutes until soft, drain, mash and cool completely.
+      dough: >-
+        Melt the butter in the hot water, mix with the flour and salt and knead for 6 minutes to a
+        soft, smooth dough.
+      rest: Rest the dough under an upturned bowl for 30 minutes.
+      onions: Fry the onions in the butter for 15 minutes until golden brown.
+      filling: >-
+        Mix the potatoes, curd cheese and half the onions and season generously with salt and
+        pepper.
+      shape: >-
+        Roll the dough out thinly and cut out 8 cm rounds. Put a teaspoon of filling on each, fold
+        into half-moons and press the edges firmly together. This takes about 30 minutes.
+      cook: >-
+        Boil in batches in simmering salted water for 3-4 minutes from the moment they float.
+      serve: Serve with the rest of the onions and the sour cream.
+    timers:
+      boil: Boil potatoes
+      knead: Knead dough
+      rest: Rest dough
+      fry: Fry onions
+      shape: Shape pierogi
+      cook: Boil pierogi

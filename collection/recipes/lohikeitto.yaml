@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: fi
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, savory, finnish, nordic, soup, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 15, active_min: 10, passive_min: 15, total_min: 40 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: butter, amount: 2, unit: tbsp }
+      - { id: leek, amount: 1 }
+      - { id: potatoes, amount: 600, unit: g }
+      - { id: carrot, amount: 1 }
+      - { id: stock, amount: 800, unit: ml }
+      - { id: allspice, amount: 6 }
+      - { id: salmon, amount: 500, unit: g }
+      - { id: cream, amount: 200, unit: ml }
+      - { id: dill, amount: 1, unit: bunch }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: base
+    uses: [butter, leek]
+    timers:
+      - { id: fry, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: boil
+    uses: [potatoes, carrot, stock, allspice, salt]
+    timers:
+      - { id: boil, minutes: { min: 12, max: 15 }, kind: passive }
+    equipment: [burner]
+  - id: salmon
+    uses: [salmon, cream]
+    timers:
+      - { id: poach, minutes: { min: 4, max: 5 }, kind: passive }
+    equipment: [burner]
+  - id: finish
+    uses: [dill]
+
+texts:
+  fi:
+    title: Lohikeitto
+    description: >-
+      Kermainen lohikeitto perunoilla ja tillillä. Arjen klassikko, joka valmistuu puolessa
+      tunnissa.
+    ingredients:
+      butter: voi
+      leek: { name: purjo, preparation: renkaina }
+      potatoes: { name: perunat, preparation: kuutioina }
+      carrot: { name: porkkana, preparation: viipaleina }
+      stock: kalaliemi
+      allspice: maustepippurit
+      salmon: { name: lohifilee, preparation: kuutioina }
+      cream: ruokakerma
+      dill: { name: tilli, preparation: hienonnettu }
+      salt: suola
+    steps:
+      base: Kuullota purjoa voissa 4 minuuttia.
+      boil: >-
+        Lisää perunat, porkkana, liemi, maustepippurit ja suola. Keitä 12-15 minuuttia, kunnes
+        perunat ovat kypsiä.
+      salmon: >-
+        Lisää kerma ja lohi ja kypsennä miedolla lämmöllä 4-5 minuuttia. Älä keitä kovaa, jotta
+        lohi pysyy mehukkaana.
+      finish: Lisää tilli, tarkista suola ja tarjoa heti.
+    timers:
+      fry: Purjon kuullotus
+      boil: Perunoiden keitto
+      poach: Lohen kypsennys
+  de:
+    title: Lohikeitto
+    description: >-
+      Finnische Lachssuppe mit Kartoffeln, Sahne und viel Dill. Dazu Roggenbrot mit Butter.
+    ingredients:
+      butter: Butter
+      leek: { name: Lauch, preparation: in Ringen }
+      potatoes: { name: festkochende Kartoffeln, preparation: gewürfelt }
+      carrot: { name: Karotte, preparation: in Scheiben }
+      stock: Fischfond
+      allspice: Pimentkörner
+      salmon: { name: Lachsfilet, preparation: 'ohne Haut, gewürfelt' }
+      cream: Sahne
+      dill: { name: Dill, preparation: gehackt }
+      salt: Salz
+    steps:
+      base: Den Lauch in der Butter 4 Minuten andünsten.
+      boil: >-
+        Kartoffeln, Karotte, Fond, Piment und Salz zugeben und 12-15 Minuten kochen, bis die
+        Kartoffeln gar sind.
+      salmon: >-
+        Sahne und Lachs zugeben und bei kleiner Hitze 4-5 Minuten ziehen lassen. Nicht sprudelnd
+        kochen, so bleibt der Lachs saftig.
+      finish: Den Dill einrühren, abschmecken und sofort servieren.
+    timers:
+      fry: Lauch dünsten
+      boil: Kartoffeln kochen
+      poach: Lachs ziehen
+  en:
+    title: Finnish salmon soup
+    description: >-
+      Creamy salmon soup with potatoes and plenty of dill. Serve with buttered rye bread.
+    ingredients:
+      butter: butter
+      leek: { name: leek, preparation: sliced }
+      potatoes: { name: waxy potatoes, preparation: diced }
+      carrot: { name: carrot, preparation: sliced }
+      stock: fish stock
+      allspice: allspice berries
+      salmon: { name: salmon fillet, preparation: skinned and cubed }
+      cream: cream
+      dill: { name: dill, preparation: chopped }
+      salt: salt
+    steps:
+      base: Soften the leek in the butter for 4 minutes.
+      boil: >-
+        Add the potatoes, carrot, stock, allspice and salt and cook for 12-15 minutes until the
+        potatoes are done.
+      salmon: >-
+        Add the cream and salmon and poach over low heat for 4-5 minutes. Do not boil hard, so the
+        salmon stays juicy.
+      finish: Stir in the dill, adjust the salt and serve at once.
+    timers:
+      fry: Soften leek
+      boil: Boil potatoes
+      poach: Poach salmon

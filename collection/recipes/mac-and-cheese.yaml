@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, side, savory, american, pasta, weeknight]
+difficulty: medium
+servings: 6
+times: { prep_min: 15, active_min: 25, passive_min: 20, total_min: 60 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: macaroni, amount: 400, unit: g }
+      - { id: butter, amount: 60, unit: g }
+      - { id: flour, amount: 40, unit: g }
+      - { id: milk, amount: 900, unit: ml }
+      - { id: mustard, amount: 1, unit: tsp }
+      - { id: cayenne, amount: 1, unit: pinch }
+      - { id: cheddar, amount: 400, unit: g }
+      - { id: salt, amount: 1, unit: tsp }
+  - id: topping
+    items:
+      - { id: crumbs, amount: 60, unit: g }
+      - { id: tbutter, amount: 30, unit: g }
+
+steps:
+  - id: preheat
+    temperature: { value: 375, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: pasta
+    depends_on: []
+    uses: [macaroni]
+    timers:
+      - { id: boil, minutes: 6, kind: passive }
+    equipment: [burner]
+  - id: sauce
+    depends_on: []
+    uses: [butter, flour, milk, mustard, cayenne, salt]
+    timers:
+      - { id: sauce, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: cheese
+    uses: [cheddar]
+  - id: combine
+    depends_on: [pasta, cheese, preheat]
+    uses: [crumbs, tbutter]
+  - id: bake
+    timers:
+      - { id: bake, minutes: 20, kind: passive }
+    temperature: { value: 375, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: broil
+    timers:
+      - { id: broil, minutes: { min: 1, max: 2 }, kind: active }
+    temperature: { value: 450, unit: F, oven_mode: grill }
+    can_hold_min: 15
+    equipment: [oven]
+
+texts:
+  en:
+    title: Baked mac and cheese
+    description: Macaroni in a sharp cheddar sauce under a crisp, buttery crumb.
+    ingredients:
+      macaroni: elbow macaroni
+      butter: butter
+      flour: all-purpose flour
+      milk: { name: whole milk, preparation: warm }
+      mustard: Dijon mustard
+      cayenne: cayenne
+      cheddar: { name: sharp cheddar, preparation: grated }
+      salt: salt
+      crumbs: panko breadcrumbs
+      tbutter: { name: butter, preparation: melted }
+    groups:
+      topping: Topping
+    steps:
+      preheat: Heat the oven to 375 °F.
+      pasta: >-
+        Boil the macaroni in salted water for 6 minutes, 2 minutes less than the packet says.
+        Drain.
+      sauce: >-
+        Melt the butter, cook the flour in it for a moment and gradually whisk in the milk. Simmer
+        for 8 minutes, stirring, then season with the mustard, cayenne and salt.
+      cheese: Take off the heat and stir in the cheddar by the handful until smooth.
+      combine: >-
+        Fold in the macaroni and tip into a baking dish. Mix the crumbs with the melted butter and
+        scatter over.
+      bake: Bake for 20 minutes until bubbling at the edges.
+      broil: >-
+        Broil for 1-2 minutes until the crumbs are deep golden. Stay close, it burns quickly.
+    timers:
+      boil: Boil macaroni
+      sauce: Cook sauce
+      bake: Bake
+      broil: Broil top
+  de:
+    title: Mac and Cheese aus dem Ofen
+    description: Makkaroni in kräftiger Cheddarsoße unter einer knusprigen Butterkruste.
+    ingredients:
+      macaroni: Makkaroni
+      butter: Butter
+      flour: Weizenmehl
+      milk: { name: Vollmilch, preparation: warm }
+      mustard: Dijonsenf
+      cayenne: Cayennepfeffer
+      cheddar: { name: kräftiger Cheddar, preparation: gerieben }
+      salt: Salz
+      crumbs: Panko
+      tbutter: { name: Butter, preparation: zerlassen }
+    groups:
+      topping: Kruste
+    steps:
+      preheat: Den Backofen auf 190 °C Ober- und Unterhitze vorheizen.
+      pasta: >-
+        Die Makkaroni in Salzwasser 6 Minuten kochen, 2 Minuten kürzer als auf der Packung.
+        Abgießen.
+      sauce: >-
+        Die Butter zerlassen, das Mehl kurz anschwitzen und die Milch nach und nach einrühren. 8
+        Minuten unter Rühren köcheln, dann mit Senf, Cayennepfeffer und Salz würzen.
+      cheese: >-
+        Vom Herd nehmen und den Cheddar handvollweise einrühren, bis die Soße glatt ist.
+      combine: >-
+        Die Makkaroni unterheben und in eine Auflaufform geben. Panko mit der zerlassenen Butter
+        mischen und darüberstreuen.
+      bake: 20 Minuten backen, bis es am Rand blubbert.
+      broil: >-
+        1-2 Minuten unter dem Grill bei 230 °C kräftig bräunen. Dabeibleiben, die Kruste verbrennt
+        schnell.
+    timers:
+      boil: Nudeln kochen
+      sauce: Soße kochen
+      bake: Backen
+      broil: Übergrillen
+
+variants:
+  - id: gluten_free
+    diet_tags: [vegetarian, gluten_free]
+    ingredients:
+      - { id: flour, amount: 30, unit: g }
+    texts:
+      en:
+        name: Gluten-free
+        ingredients:
+          macaroni: gluten-free macaroni
+          flour: cornstarch
+          crumbs: gluten-free breadcrumbs
+        steps:
+          sauce: >-
+            Melt the butter in the milk, saving a little cold milk. Mix the cornstarch with it,
+            whisk in and simmer for 8 minutes, stirring, then season with the mustard, cayenne and
+            salt.
+      de:
+        name: Glutenfrei
+        ingredients:
+          macaroni: glutenfreie Makkaroni
+          flour: Speisestärke
+          crumbs: glutenfreie Semmelbrösel
+        steps:
+          sauce: >-
+            Die Butter in der Milch schmelzen, etwas kalte Milch zurückbehalten. Die Stärke damit
+            verrühren, einrühren und 8 Minuten unter Rühren köcheln, dann mit Senf, Cayennepfeffer
+            und Salz würzen.

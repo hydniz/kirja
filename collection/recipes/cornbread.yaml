@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, snack, savory, american, baking, weeknight]
+difficulty: easy
+servings: 9
+times: { prep_min: 10, active_min: 0, passive_min: 40, total_min: 50 }
+pan: { shape: square, side_cm: 20 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: cornmeal, amount: 170, unit: g }
+      - { id: flour, amount: 130, unit: g }
+      - { id: sugar, amount: 50, unit: g }
+      - { id: powder, amount: 1, unit: tbsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: buttermilk, amount: 300, unit: ml }
+      - { id: eggs, amount: 2 }
+      - { id: butter, amount: 90, unit: g }
+
+steps:
+  - id: preheat
+    temperature: { value: 400, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: dry
+    depends_on: []
+    uses: [cornmeal, flour, sugar, powder, salt]
+  - id: wet
+    uses: [buttermilk, eggs, butter]
+  - id: bake
+    depends_on: [preheat, wet]
+    timers:
+      - { id: bake, minutes: { min: 22, max: 25 }, kind: passive }
+    temperature: { value: 400, unit: F, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 15, kind: passive }
+    can_hold_min: 480
+
+texts:
+  en:
+    title: Cornbread
+    description: >-
+      Tender, slightly sweet cornbread with a crisp edge. Made for chili and barbecue.
+    yield: squares
+    ingredients:
+      cornmeal: yellow cornmeal
+      flour: all-purpose flour
+      sugar: sugar
+      powder: baking powder
+      salt: salt
+      buttermilk: buttermilk
+      eggs: eggs
+      butter: { name: butter, preparation: melted }
+    steps:
+      preheat: Heat the oven to 400 °F. Grease a 20 cm square pan.
+      dry: Whisk the cornmeal, flour, sugar, baking powder and salt.
+      wet: >-
+        Whisk the buttermilk, eggs and butter and stir into the dry ingredients until just
+        combined.
+      bake: Bake for 22-25 minutes until golden and a toothpick comes out clean.
+      cool: Cool in the pan for 15 minutes, then cut into squares.
+    timers:
+      bake: Bake cornbread
+      cool: Cool cornbread
+  de:
+    title: Maisbrot
+    description: >-
+      Saftiges, leicht süßes Maisbrot mit knusprigem Rand. Passt zu Chili und Gegrilltem.
+    yield: Stücke
+    ingredients:
+      cornmeal: Maismehl
+      flour: Weizenmehl
+      sugar: Zucker
+      powder: Backpulver
+      salt: Salz
+      buttermilk: Buttermilch
+      eggs: Eier
+      butter: { name: Butter, preparation: zerlassen }
+    steps:
+      preheat: >-
+        Den Backofen auf 200 °C Ober- und Unterhitze vorheizen. Eine quadratische Form von 20 cm
+        fetten.
+      dry: Maismehl, Mehl, Zucker, Backpulver und Salz mischen.
+      wet: >-
+        Buttermilch, Eier und Butter verquirlen und nur kurz unter die trockenen Zutaten rühren.
+      bake: >-
+        22-25 Minuten goldbraun backen, bis an einem Holzstäbchen nichts mehr klebt.
+      cool: 15 Minuten in der Form abkühlen lassen und in Quadrate schneiden.
+    timers:
+      bake: Maisbrot backen
+      cool: Abkühlen

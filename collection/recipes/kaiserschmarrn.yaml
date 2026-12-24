@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, main, sweet, alpine, weeknight]
+difficulty: medium
+servings: 4
+times: { prep_min: 15, active_min: 20, passive_min: 40, total_min: 75 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: raisins, amount: 50, unit: g }
+      - { id: rum, amount: 3, unit: tbsp }
+      - { id: eggs, amount: 5 }
+      - { id: milk, amount: 300, unit: ml }
+      - { id: flour, amount: 180, unit: g }
+      - { id: salt, amount: 1, unit: pinch }
+      - { id: sugar, amount: 50, unit: g }
+      - { id: butter, amount: 60, unit: g }
+      - { id: icing, amount: 3, unit: tbsp }
+
+steps:
+  - id: raisins
+    uses: [raisins, rum]
+    timers:
+      - { id: soak, minutes: 30, kind: passive }
+    can_hold_min: 1440
+  - id: batter
+    depends_on: []
+    uses: [eggs, milk, flour, salt]
+    timers:
+      - { id: rest, minutes: 15, kind: passive }
+  - id: whites
+    depends_on: [raisins, batter]
+    uses: [sugar]
+    timers:
+      - { id: whip, minutes: 4, kind: active }
+    equipment: [mixer]
+  - id: first
+    uses: [butter]
+    timers:
+      - { id: first, minutes: { min: 5, max: 6 }, kind: active }
+    equipment: [burner]
+  - id: second
+    timers:
+      - { id: second, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: tear
+    uses: [icing]
+    timers:
+      - { id: tear, minutes: 2, kind: active }
+    equipment: [burner]
+
+texts:
+  de:
+    title: Kaiserschmarrn
+    description: >-
+      Luftiger, zerrissener Pfannkuchen aus Österreich mit Rumrosinen und Puderzucker. Dazu
+      Zwetschgenröster oder Apfelmus.
+    ingredients:
+      raisins: Rosinen
+      rum: Rum
+      eggs: { name: Eier, preparation: getrennt }
+      milk: Milch
+      flour: Weizenmehl
+      salt: Salz
+      sugar: Zucker
+      butter: Butter
+      icing: Puderzucker
+    steps:
+      raisins: Die Rosinen im Rum 30 Minuten ziehen lassen.
+      batter: Eigelb, Milch, Mehl und Salz glatt rühren und 15 Minuten ruhen lassen.
+      whites: >-
+        Das Eiweiß mit dem Zucker in etwa 4 Minuten steif schlagen und unter den Teig heben.
+      first: >-
+        Die Hälfte der Butter in einer großen Pfanne aufschäumen, den Teig hineingeben, die
+        Rosinen darauf verteilen und zugedeckt bei mittlerer Hitze 5-6 Minuten stocken lassen.
+      second: Vierteln, wenden und weitere 4 Minuten backen.
+      tear: >-
+        Mit zwei Gabeln in Stücke reißen, die übrige Butter und 1 EL Puderzucker zugeben und 2
+        Minuten karamellisieren. Mit dem übrigen Puderzucker bestäuben und sofort servieren.
+    timers:
+      soak: Rosinen einlegen
+      rest: Teig ruhen
+      whip: Eischnee schlagen
+      first: Erste Seite
+      second: Zweite Seite
+      tear: Karamellisieren
+  en:
+    title: Kaiserschmarrn
+    description: >-
+      A fluffy Austrian pancake torn into pieces, with rum raisins and icing sugar. Serve with
+      stewed plums or apple sauce.
+    ingredients:
+      raisins: raisins
+      rum: rum
+      eggs: { name: eggs, preparation: separated }
+      milk: milk
+      flour: plain flour
+      salt: salt
+      sugar: sugar
+      butter: butter
+      icing: icing sugar
+    steps:
+      raisins: Soak the raisins in the rum for 30 minutes.
+      batter: >-
+        Whisk the egg yolks, milk, flour and salt until smooth and rest for 15 minutes.
+      whites: >-
+        Whisk the egg whites with the sugar until stiff, about 4 minutes, and fold into the batter.
+      first: >-
+        Foam half the butter in a large frying pan, pour in the batter, scatter over the raisins,
+        cover and cook over medium heat for 5-6 minutes until set below.
+      second: Cut into quarters, turn and cook for another 4 minutes.
+      tear: >-
+        Tear into pieces with two forks, add the rest of the butter and 1 tbsp of the icing sugar
+        and caramelise for 2 minutes. Dust with the remaining icing sugar and serve at once.
+    timers:
+      soak: Soak raisins
+      rest: Rest batter
+      whip: Whisk whites
+      first: First side
+      second: Second side
+      tear: Caramelise
+
+variants:
+  - id: no_alcohol
+    diet_tags: [vegetarian]
+    excluded_ingredients: [Rum]
+    texts:
+      de:
+        name: Ohne Alkohol
+        ingredients:
+          rum: Apfelsaft
+        steps:
+          raisins: Die Rosinen im Apfelsaft 30 Minuten ziehen lassen.
+      en:
+        name: Without alcohol
+        ingredients:
+          rum: apple juice
+        steps:
+          raisins: Soak the raisins in the apple juice for 30 minutes.

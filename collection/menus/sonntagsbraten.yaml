@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '12:30'
+servings: 4
+courses:
+  - recipe: rinderrouladen
+  - recipe: apfelrotkohl
+  - recipe: kartoffelkloesse
+  - recipe: rote-gruetze
+texts:
+  de:
+    title: Sonntagsessen wie früher
+    description: >-
+      Rouladen, Rotkohl und Klöße, danach Rote Grütze. Der Rotkohl darf am Vortag fertig sein.
+  en:
+    title: Traditional German Sunday lunch
+    description: >-
+      Rouladen, red cabbage and dumplings, then red berry compote. The cabbage can be made a day ahead.

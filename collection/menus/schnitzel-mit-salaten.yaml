@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '18:30'
+servings: 4
+courses:
+  - recipe: wiener-schnitzel
+  - recipe: schwaebischer-kartoffelsalat
+  - recipe: gurkensalat
+  - recipe: kaiserschmarrn
+texts:
+  de:
+    title: Schnitzel mit zwei Salaten
+    description: >-
+      Wie im Wirtshaus: Schnitzel, Kartoffelsalat, Gurkensalat und zum Schluss Kaiserschmarrn.
+  en:
+    title: Schnitzel with two salads
+    description: >-
+      Just like at the inn: schnitzel, potato salad, cucumber salad and Kaiserschmarrn to finish.

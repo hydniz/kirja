@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, eastern_european, alpine, stew, meal_prep, guests]
+difficulty: medium
+servings: 6
+times: { prep_min: 25, active_min: 25, passive_min: 130, total_min: 175 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: lard, amount: 3, unit: tbsp }
+      - { id: onions, amount: 800, unit: g }
+      - { id: paste, amount: 2, unit: tbsp }
+      - { id: paprika, amount: 4, unit: tbsp }
+      - { id: vinegar, amount: 1, unit: tbsp }
+      - { id: beef, amount: 1.2, unit: kg }
+      - { id: stock, amount: 700, unit: ml }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: caraway, amount: 1, unit: tsp }
+      - { id: marjoram, amount: 1, unit: tsp }
+      - { id: bay, amount: 2, unit: leaf }
+      - { id: seasoning }
+
+steps:
+  - id: onions
+    uses: [lard, onions]
+    timers:
+      - { id: fry, minutes: 20, kind: active }
+    equipment: [burner]
+  - id: paprika
+    uses: [paste, paprika, vinegar]
+    equipment: [burner]
+  - id: braise
+    uses: [beef, stock, garlic, caraway, marjoram, bay, seasoning]
+    timers:
+      - { id: braise, minutes: { min: 120, max: 150 }, kind: passive }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 120
+
+texts:
+  de:
+    title: Gulasch
+    description: >-
+      Rindfleisch, fast genauso viele Zwiebeln und viel Paprika, langsam geschmort, bis die Soße
+      von selbst bindet.
+    notes: Wie jedes Schmorgericht schmeckt es aufgewärmt am besten.
+    ingredients:
+      lard: Schweineschmalz
+      onions: { name: Zwiebeln, preparation: fein gewürfelt }
+      paste: Tomatenmark
+      paprika: edelsüßes Paprikapulver
+      vinegar: Essig
+      beef: { name: Rinderwade, preparation: in großen Würfeln }
+      stock: Rinderbrühe
+      garlic: { name: Knoblauch, preparation: gehackt }
+      caraway: gemahlener Kümmel
+      marjoram: Majoran
+      bay: Lorbeerblätter
+      seasoning: Salz und Pfeffer
+    steps:
+      onions: Die Zwiebeln im Schmalz 20 Minuten goldbraun rösten, dabei oft rühren.
+      paprika: >-
+        Tomatenmark einrühren. Den Topf vom Herd ziehen, das Paprikapulver unterrühren und sofort
+        mit dem Essig ablöschen, sonst wird es bitter.
+      braise: >-
+        Fleisch, Brühe und Gewürze zugeben, salzen, pfeffern und halb zugedeckt bei kleiner Hitze
+        120-150 Minuten schmoren, bis das Fleisch zart ist.
+      rest: 10 Minuten stehen lassen und noch einmal abschmecken.
+    timers:
+      fry: Zwiebeln rösten
+      braise: Gulasch schmoren
+      rest: Gulasch ruhen
+  en:
+    title: Goulash
+    description: >-
+      Beef with almost as many onions and plenty of paprika, braised slowly until the sauce
+      thickens by itself.
+    notes: Like every braise, it is best reheated.
+    ingredients:
+      lard: lard
+      onions: { name: onions, preparation: finely diced }
+      paste: tomato paste
+      paprika: sweet paprika
+      vinegar: vinegar
+      beef: { name: beef shin, preparation: cut into large cubes }
+      stock: beef stock
+      garlic: { name: garlic, preparation: chopped }
+      caraway: ground caraway
+      marjoram: marjoram
+      bay: bay leaves
+      seasoning: salt and pepper
+    steps:
+      onions: >-
+        Fry the onions in the lard for 20 minutes until golden brown, stirring often.
+      paprika: >-
+        Stir in the tomato paste. Take the pot off the heat, stir in the paprika and add the
+        vinegar at once so it does not turn bitter.
+      braise: >-
+        Add the beef, stock and seasonings, half cover and braise over low heat for 120-150
+        minutes until the beef is tender.
+      rest: Leave to stand for 10 minutes and adjust the seasoning.
+    timers:
+      fry: Brown onions
+      braise: Braise goulash
+      rest: Rest goulash

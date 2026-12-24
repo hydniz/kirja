@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, alpine, guests]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 20, passive_min: 0, total_min: 40 }
+
+ingredient_groups:
+  - items:
+      - { id: veal, amount: 4 }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: flour, amount: 80, unit: g }
+      - { id: eggs, amount: 2 }
+      - { id: cream, amount: 2, unit: tbsp }
+      - { id: crumbs, amount: 150, unit: g }
+      - { id: fat, amount: 400, unit: g }
+      - { id: lemon, amount: 1 }
+
+steps:
+  - id: pound
+    uses: [veal, salt]
+    timers:
+      - { id: pound, minutes: 5, kind: active }
+  - id: stations
+    depends_on: []
+    uses: [flour, eggs, cream, crumbs]
+  - id: coat
+    depends_on: [pound, stations]
+  - id: fry
+    uses: [fat]
+    timers:
+      - { id: fry, minutes: { min: 3, max: 4 }, kind: active }
+    can_hold_min: 10
+    equipment: [burner]
+  - id: serve
+    uses: [lemon]
+
+texts:
+  de:
+    title: Wiener Schnitzel
+    description: >-
+      Dünn geklopftes Kalbfleisch in lockerer Panade, schwimmend in Butterschmalz gebraten. Dazu
+      Kartoffelsalat.
+    notes: Mit Schweinefleisch heißt es Schnitzel Wiener Art.
+    ingredients:
+      veal: { name: Kalbsschnitzel, note: 'aus der Oberschale, je 150 g' }
+      salt: Salz
+      flour: Weizenmehl
+      eggs: Eier
+      cream: Sahne
+      crumbs: Semmelbrösel
+      fat: Butterschmalz
+      lemon: { name: Zitrone, preparation: in Spalten }
+    steps:
+      pound: Das Fleisch zwischen Folie in etwa 5 Minuten 4 mm dünn klopfen und salzen.
+      stations: >-
+        Drei Teller vorbereiten: Mehl, Eier mit der Sahne verquirlt und Semmelbrösel.
+      coat: >-
+        Die Schnitzel in Mehl wenden und abklopfen, durch das Ei ziehen und in den Bröseln wenden,
+        ohne sie anzudrücken. Sofort braten.
+      fry: >-
+        Das Butterschmalz auf 170 °C erhitzen. Die Schnitzel einzeln 3-4 Minuten goldgelb braten,
+        einmal wenden und die Pfanne dabei schwenken, damit die Panade aufgeht.
+      serve: Auf Küchenpapier abtropfen lassen und sofort mit Zitrone servieren.
+    timers:
+      pound: Fleisch klopfen
+      fry: Schnitzel braten
+  en:
+    title: Wiener schnitzel
+    description: >-
+      Veal pounded thin, coated in loose breadcrumbs and fried in deep clarified butter. Serve
+      with potato salad.
+    notes: Made with pork, it has to be called schnitzel Viennese style.
+    ingredients:
+      veal: { name: veal cutlets, note: 'topside, 150 g each' }
+      salt: salt
+      flour: plain flour
+      eggs: eggs
+      cream: cream
+      crumbs: breadcrumbs
+      fat: clarified butter
+      lemon: { name: lemon, preparation: cut into wedges }
+    steps:
+      pound: >-
+        Pound the veal between sheets of film to 4 mm, about 5 minutes, and season with salt.
+      stations: 'Set up three plates: flour, eggs whisked with the cream, and breadcrumbs.'
+      coat: >-
+        Turn the cutlets in flour and shake off the excess, draw through the egg and coat in
+        crumbs without pressing. Fry straight away.
+      fry: >-
+        Heat the clarified butter to 170 °C. Fry the cutlets one at a time for 3-4 minutes until
+        golden, turning once and swirling the pan so the coating puffs up.
+      serve: Drain on kitchen paper and serve at once with lemon.
+    timers:
+      pound: Pound veal
+      fry: Fry schnitzel

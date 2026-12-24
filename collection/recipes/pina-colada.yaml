@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [drink, sweet, caribbean, guests]
+difficulty: easy
+servings: 2
+times: { prep_min: 5, active_min: 0, passive_min: 0, total_min: 5 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: pineapple, amount: 250, unit: g }
+      - { id: juice, amount: 120, unit: ml }
+      - { id: coconut, amount: 100, unit: ml }
+      - { id: rum, amount: 100, unit: ml }
+      - { id: lime, amount: 1, unit: tbsp }
+      - { id: ice, amount: 6 }
+
+steps:
+  - id: blend
+    uses: [pineapple, juice, coconut, rum, lime, ice]
+    equipment: [mixer]
+  - id: serve
+
+texts:
+  en:
+    title: Piña colada
+    description: Puerto Rico's creamy cocktail of pineapple, coconut and rum.
+    yield: glasses
+    ingredients:
+      pineapple: { name: pineapple, preparation: cubed and frozen }
+      juice: pineapple juice
+      coconut: coconut cream
+      rum: white rum
+      lime: lime juice
+      ice: ice cubes
+    steps:
+      blend: Blend everything until smooth and thick.
+      serve: Pour into chilled glasses and serve at once.
+  de:
+    title: Piña Colada
+    description: Der cremige Cocktail aus Puerto Rico mit Ananas, Kokos und Rum.
+    yield: Gläser
+    ingredients:
+      pineapple: { name: Ananas, preparation: gewürfelt und gefroren }
+      juice: Ananassaft
+      coconut: Kokoscreme
+      rum: weißer Rum
+      lime: Limettensaft
+      ice: Eiswürfel
+    steps:
+      blend: Alles cremig und dick mixen.
+      serve: In gekühlte Gläser füllen und sofort servieren.
+
+variants:
+  - id: no_alcohol
+    diet_tags: [vegan, gluten_free, lactose_free]
+    excluded_ingredients: [rum]
+    remove_ingredients: [rum]
+    ingredients:
+      - { id: juice, amount: 220, unit: ml }
+    steps:
+      - id: blend
+        uses: [pineapple, juice, coconut, lime, ice]
+        equipment: [mixer]
+    texts:
+      en:
+        name: Virgin colada
+        ingredients:
+          juice: pineapple juice
+        steps:
+          blend: Blend everything until smooth and thick.
+      de:
+        name: Ohne Alkohol
+        ingredients:
+          juice: Ananassaft
+        steps:
+          blend: Alles cremig und dick mixen.

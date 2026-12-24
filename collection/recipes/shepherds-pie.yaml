@@ -1,0 +1,231 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: en
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, british, meal_prep]
+difficulty: medium
+servings: 6
+times: { prep_min: 25, active_min: 30, passive_min: 45, total_min: 95 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - id: filling
+    items:
+      - { id: oil, amount: 1, unit: tbsp }
+      - { id: lamb, amount: 700, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: carrots, amount: 2 }
+      - { id: paste, amount: 2, unit: tbsp }
+      - { id: thyme, amount: 3, unit: sprig }
+      - { id: stock, amount: 400, unit: ml }
+      - { id: peas, amount: 150, unit: g }
+  - id: mash
+    items:
+      - { id: potatoes, amount: 1.2, unit: kg }
+      - { id: butter, amount: 80, unit: g }
+      - { id: milk, amount: 100, unit: ml }
+      - { id: cheese, amount: 60, unit: g, optional: true }
+      - { id: seasoning }
+
+steps:
+  - id: brown
+    uses: [oil, lamb]
+    timers:
+      - { id: brown, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: base
+    uses: [onion, carrots, paste]
+    timers:
+      - { id: soften, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [thyme, stock, peas]
+    timers:
+      - { id: simmer, minutes: 20, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: potatoes
+    depends_on: [brown]
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: { min: 18, max: 20 }, kind: passive }
+    equipment: [burner]
+  - id: mash
+    uses: [butter, milk, seasoning]
+    can_hold_min: 30
+  - id: preheat
+    depends_on: [base]
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    depends_on: [simmer, mash, preheat]
+    uses: [cheese]
+    timers:
+      - { id: bake, minutes: 25, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: grill
+    timers:
+      - { id: grill, minutes: { min: 2, max: 3 }, kind: active }
+    temperature: { value: 240, unit: C, oven_mode: grill }
+    can_hold_min: 20
+    equipment: [oven]
+
+texts:
+  en:
+    title: Shepherd's pie
+    description: >-
+      Minced lamb in rich gravy under a ridged crust of buttery mash. With beef instead of lamb it
+      is called cottage pie.
+    ingredients:
+      oil: vegetable oil
+      lamb: minced lamb
+      onion: { name: onion, preparation: diced }
+      carrots: { name: carrots, preparation: diced }
+      paste: tomato paste
+      thyme: thyme
+      stock: beef stock
+      peas: frozen peas
+      potatoes: { name: floury potatoes, preparation: in chunks }
+      butter: butter
+      milk: { name: milk, preparation: warm }
+      cheese: { name: cheddar, preparation: grated }
+      seasoning: salt and pepper
+    groups:
+      filling: Filling
+      mash: Mash
+    steps:
+      brown: >-
+        Brown the lamb well in the oil for 10 minutes, then pour off most of the fat.
+      base: >-
+        Add the onion and carrots and soften for 8 minutes. Stir in the tomato paste.
+      simmer: >-
+        Add the thyme and stock and simmer for 20 minutes until thick. Remove the thyme, stir in
+        the peas and season.
+      potatoes: >-
+        Boil the potatoes in salted water for 18-20 minutes until soft. Drain and let them steam
+        dry.
+      mash: Mash with the butter and milk until smooth and season.
+      preheat: Heat the oven to 200 °C, top and bottom heat.
+      bake: >-
+        Spread the filling in a dish, top with the mash, rough it up with a fork and scatter with
+        the cheese. Bake at 200 °C for 25 minutes until golden.
+      grill: For a crisper top, finish under the grill at 240 °C for 2-3 minutes.
+    timers:
+      brown: Brown lamb
+      soften: Soften vegetables
+      simmer: Simmer filling
+      boil: Boil potatoes
+      bake: Bake pie
+      grill: Crisp top
+  de:
+    title: Shepherd's Pie
+    description: >-
+      Lammhack in kräftiger Soße unter einer Haube aus Kartoffelpüree. Mit Rinderhack heißt es
+      Cottage Pie.
+    ingredients:
+      oil: Pflanzenöl
+      lamb: Lammhackfleisch
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      carrots: { name: Karotten, preparation: gewürfelt }
+      paste: Tomatenmark
+      thyme: Thymian
+      stock: Rinderbrühe
+      peas: { name: Erbsen, note: tiefgekühlt }
+      potatoes: { name: mehligkochende Kartoffeln, preparation: in Stücken }
+      butter: Butter
+      milk: { name: Milch, preparation: warm }
+      cheese: { name: Cheddar, preparation: gerieben }
+      seasoning: Salz und Pfeffer
+    groups:
+      filling: Füllung
+      mash: Püree
+    steps:
+      brown: >-
+        Das Hackfleisch im Öl 10 Minuten kräftig anbraten, dann das meiste Fett abgießen.
+      base: >-
+        Zwiebel und Karotten zugeben und 8 Minuten andünsten. Das Tomatenmark einrühren.
+      simmer: >-
+        Thymian und Brühe zugeben und 20 Minuten köcheln, bis die Füllung dick ist. Den Thymian
+        entfernen, die Erbsen einrühren, salzen und pfeffern.
+      potatoes: >-
+        Die Kartoffeln in Salzwasser 18-20 Minuten weich kochen. Abgießen und ausdampfen lassen.
+      mash: Mit Butter und Milch glatt stampfen und würzen.
+      preheat: Den Backofen auf 200 °C Ober- und Unterhitze vorheizen.
+      bake: >-
+        Die Füllung in eine Form geben, das Püree darauf verteilen, mit einer Gabel aufrauen und
+        mit dem Käse bestreuen. Bei 200 °C 25 Minuten goldbraun backen.
+      grill: >-
+        Für mehr Kruste zum Schluss 2-3 Minuten unter den Grill bei 240 °C stellen.
+    timers:
+      brown: Hackfleisch braten
+      soften: Gemüse andünsten
+      simmer: Füllung köcheln
+      boil: Kartoffeln kochen
+      bake: Überbacken
+      grill: Kruste bräunen
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian, gluten_free]
+    ingredients:
+      - { id: lamb, amount: 300, unit: g }
+      - { id: stock, amount: 900, unit: ml }
+    remove_steps: [brown]
+    steps:
+      - id: base
+        uses: [oil, onion, carrots, paste]
+        timers:
+          - { id: soften, minutes: 8, kind: active }
+        equipment: [burner]
+      - id: simmer
+        uses: [lamb, thyme, stock, peas]
+        timers:
+          - { id: simmer, minutes: { min: 30, max: 35 }, kind: passive }
+        can_hold_min: 60
+        equipment: [burner]
+      - id: potatoes
+        depends_on: [base]
+        uses: [potatoes]
+        timers:
+          - { id: boil, minutes: { min: 18, max: 20 }, kind: passive }
+        equipment: [burner]
+    texts:
+      en:
+        name: With lentils
+        ingredients:
+          lamb: green lentils
+          stock: vegetable stock
+        steps:
+          base: >-
+            Soften the onion and carrots in the oil for 8 minutes. Stir in the tomato paste.
+          simmer: >-
+            Add the lentils, thyme and stock and simmer for 30-35 minutes until the lentils are
+            soft and the filling is thick. Remove the thyme, stir in the peas and season.
+          potatoes: >-
+            Boil the potatoes in salted water for 18-20 minutes until soft. Drain and let them
+            steam dry.
+        timers:
+          soften: Soften vegetables
+          simmer: Simmer lentils
+          boil: Boil potatoes
+      de:
+        name: Mit Linsen
+        ingredients:
+          lamb: grüne Linsen
+          stock: Gemüsebrühe
+        steps:
+          base: Zwiebel und Karotten im Öl 8 Minuten andünsten. Das Tomatenmark einrühren.
+          simmer: >-
+            Linsen, Thymian und Brühe zugeben und 30-35 Minuten köcheln, bis die Linsen weich sind
+            und die Füllung dick ist. Den Thymian entfernen, die Erbsen einrühren, salzen und
+            pfeffern.
+          potatoes: >-
+            Die Kartoffeln in Salzwasser 18-20 Minuten weich kochen. Abgießen und ausdampfen
+            lassen.
+        timers:
+          soften: Gemüse andünsten
+          simmer: Linsen köcheln
+          boil: Kartoffeln kochen

@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, german, alpine, salad, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 0, passive_min: 15, total_min: 25 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: cucumbers, amount: 2 }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: cream, amount: 150, unit: g }
+      - { id: vinegar, amount: 2, unit: tbsp }
+      - { id: sugar, amount: 1, unit: tsp }
+      - { id: dill, amount: 0.5, unit: bunch }
+      - { id: pepper }
+
+steps:
+  - id: drain
+    uses: [cucumbers, salt]
+    timers:
+      - { id: drain, minutes: 15, kind: passive }
+  - id: dressing
+    depends_on: []
+    uses: [cream, vinegar, sugar, dill, pepper]
+    can_hold_min: 480
+  - id: toss
+    depends_on: [drain, dressing]
+    can_hold_min: 30
+
+texts:
+  de:
+    title: Gurkensalat
+    description: >-
+      Hauchdünne Gurkenscheiben in Sauerrahm mit Dill. Passt zu Schnitzel, Fisch und
+      Bratkartoffeln.
+    ingredients:
+      cucumbers: { name: Salatgurken, preparation: in hauchdünnen Scheiben }
+      salt: Salz
+      cream: saure Sahne
+      vinegar: Weißweinessig
+      sugar: Zucker
+      dill: { name: Dill, preparation: gehackt }
+      pepper: Pfeffer
+    steps:
+      drain: >-
+        Die Gurken salzen, 15 Minuten ziehen lassen und mit den Händen gut ausdrücken.
+      dressing: Saure Sahne, Essig, Zucker, Dill und Pfeffer verrühren.
+      toss: Die Gurken unter die Soße heben und bald servieren.
+    timers:
+      drain: Gurken ziehen
+  en:
+    title: German cucumber salad
+    description: >-
+      Paper-thin cucumber slices in sour cream with dill. Good with schnitzel, fish and fried
+      potatoes.
+    ingredients:
+      cucumbers: { name: cucumbers, preparation: very thinly sliced }
+      salt: salt
+      cream: sour cream
+      vinegar: white wine vinegar
+      sugar: sugar
+      dill: { name: dill, preparation: chopped }
+      pepper: pepper
+    steps:
+      drain: >-
+        Salt the cucumbers, leave for 15 minutes and squeeze out well with your hands.
+      dressing: Stir together the sour cream, vinegar, sugar, dill and pepper.
+      toss: Fold the cucumbers into the dressing and serve soon.
+    timers:
+      drain: Drain cucumbers
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    ingredients:
+      - { id: cream, amount: 4, unit: tbsp }
+    texts:
+      de:
+        name: Mit Essig und Öl
+        ingredients:
+          cream: Pflanzenöl
+        steps:
+          dressing: Öl, Essig, Zucker, Dill und Pfeffer verrühren.
+      en:
+        name: With oil and vinegar
+        ingredients:
+          cream: vegetable oil
+        steps:
+          dressing: Stir together the oil, vinegar, sugar, dill and pepper.

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '19:00'
+servings: 4
+courses:
+  - recipe: palak-paneer
+  - recipe: jeera-reis
+  - recipe: raita
+  - recipe: mango-lassi
+texts:
+  de:
+    title: Curry mit Reis und Raita
+    description: >-
+      Palak Paneer, dazu Jeera-Reis, Gurken-Raita und ein Lassi. In gut einer Stunde auf dem Tisch.
+  en:
+    title: Curry with rice and raita
+    description: >-
+      Palak paneer with jeera rice, cucumber raita and a lassi. On the table in about an hour.

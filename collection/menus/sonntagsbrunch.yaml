@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '11:00'
+servings: 6
+courses:
+  - recipe: croissants
+  - recipe: shakshuka
+  - recipe: pancakes
+  - recipe: birchermuesli
+texts:
+  de:
+    title: Sonntagsbrunch
+    description: >-
+      Croissants und Müesli beginnen am Vorabend, Shakshuka und Pancakes kommen heiß dazu.
+  en:
+    title: Sunday brunch
+    description: >-
+      Start the croissants and muesli the evening before, then add hot shakshuka and pancakes.

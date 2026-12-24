@@ -1,0 +1,213 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: fi
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, snack, starter, savory, finnish, nordic, baking]
+difficulty: hard
+servings: 16
+times: { prep_min: 45, active_min: 60, passive_min: 60, total_min: 160 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: filling
+    items:
+      - { id: water, amount: 300, unit: ml }
+      - { id: rice, amount: 200, unit: g }
+      - { id: milk, amount: 1, unit: l }
+      - { id: fsalt, amount: 1, unit: tsp }
+  - id: dough
+    items:
+      - { id: cold, amount: 200, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: rye, amount: 250, unit: g }
+      - { id: wheat, amount: 60, unit: g }
+  - id: finish
+    items:
+      - { id: butter, amount: 50, unit: g }
+      - { id: eggs, amount: 3 }
+      - { id: ebutter, amount: 100, unit: g }
+
+steps:
+  - id: porridge
+    uses: [water, rice, milk, fsalt]
+    timers:
+      - { id: porridge, minutes: { min: 40, max: 45 }, kind: passive }
+    can_hold_min: 1440
+    equipment: [burner]
+  - id: eggs
+    depends_on: []
+    uses: [eggs]
+    timers:
+      - { id: boil, minutes: 10, kind: passive }
+    can_hold_min: 480
+    equipment: [burner]
+  - id: eggbutter
+    uses: [ebutter]
+    can_hold_min: 480
+  - id: dough
+    depends_on: [porridge]
+    uses: [cold, salt, rye, wheat]
+  - id: preheat
+    depends_on: [dough]
+    temperature: { value: 275, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: shape
+    depends_on: [dough]
+    timers:
+      - { id: shape, minutes: 40, kind: active }
+  - id: bake
+    depends_on: [shape, preheat]
+    timers:
+      - { id: bake, minutes: { min: 10, max: 12 }, kind: passive }
+    temperature: { value: 275, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: brush
+    uses: [butter]
+    timers:
+      - { id: soften, minutes: 15, kind: passive }
+    can_hold_min: 120
+  - id: serve
+    depends_on: [brush, eggbutter]
+
+texts:
+  fi:
+    title: Karjalanpiirakat
+    description: >-
+      Ohutkuoriset ruispiirakat riisipuurotäytteellä. Tarjotaan lämpiminä munavoin kanssa.
+    yield: kpl
+    notes: Piirakat voi pakastaa heti jäähdyttyään ja lämmittää uunissa.
+    ingredients:
+      water: vesi
+      rice: puuroriisi
+      milk: täysmaito
+      fsalt: suola
+      cold: kylmä vesi
+      salt: suola
+      rye: ruisjauhot
+      wheat: vehnäjauhot
+      butter: { name: voi, preparation: sulatettu }
+      eggs: kananmunat
+      ebutter: { name: voi, preparation: pehmeä }
+    groups:
+      filling: Riisipuuro
+      dough: Kuori
+      finish: Voiteluun ja munavoi
+    steps:
+      porridge: >-
+        Keitä riisi vedessä, kunnes vesi on imeytynyt. Lisää maito, kuumenna ja hauduta kannen
+        alla miedolla lämmöllä 40-45 minuuttia välillä sekoittaen. Lisää suola ja jäähdytä.
+      eggs: Keitä munat 10 minuuttia koviksi ja jäähdytä.
+      eggbutter: Hienonna munat ja sekoita ne pehmeään voihin. Mausta suolalla.
+      dough: >-
+        Sekoita vesi, suola ja jauhot nopeasti kiinteäksi taikinaksi. Muotoile tangoksi ja jaa 16
+        palaan.
+      preheat: Lämmitä uuni 275 asteeseen.
+      shape: >-
+        Kauli palat ruisjauhoissa ohuiksi, noin 15 cm soikioiksi. Levitä keskelle puuroa, käännä
+        reunat päälle ja rypytä sormin. Varaa aikaa noin 40 minuuttia.
+      bake: Paista 275 asteessa 10-12 minuuttia, kunnes pinnassa on ruskeita läikkiä.
+      brush: >-
+        Voitele kuumat piirakat heti voisulalla, peitä liinalla ja anna pehmetä 15 minuuttia.
+      serve: Tarjoa munavoin kanssa.
+    timers:
+      porridge: Puuron haudutus
+      boil: Munien keitto
+      shape: Rypytys
+      bake: Paisto
+      soften: Pehmitys
+  de:
+    title: Karjalanpiirakat
+    description: >-
+      Finnische Roggenpasteten mit dünnem Teig und Milchreis, warm gegessen mit Eibutter.
+    yield: Stück
+    notes: Nach dem Abkühlen lassen sie sich gut einfrieren und im Ofen aufwärmen.
+    ingredients:
+      water: Wasser
+      rice: Milchreis
+      milk: Vollmilch
+      fsalt: Salz
+      cold: kaltes Wasser
+      salt: Salz
+      rye: Roggenmehl
+      wheat: Weizenmehl
+      butter: { name: Butter, preparation: zerlassen }
+      eggs: Eier
+      ebutter: { name: Butter, preparation: weich }
+    groups:
+      filling: Milchreis
+      dough: Teig
+      finish: Zum Bestreichen und Eibutter
+    steps:
+      porridge: >-
+        Den Reis im Wasser kochen, bis es aufgesogen ist. Die Milch zugeben, erhitzen und
+        zugedeckt bei kleiner Hitze 40-45 Minuten quellen lassen, ab und zu umrühren. Salzen und
+        abkühlen lassen.
+      eggs: Die Eier 10 Minuten hart kochen und abkühlen.
+      eggbutter: Die Eier fein hacken, mit der weichen Butter mischen und salzen.
+      dough: >-
+        Wasser, Salz und beide Mehle rasch zu einem festen Teig verkneten. Zu einer Rolle formen
+        und in 16 Stücke teilen.
+      preheat: Den Backofen auf 275 °C Ober- und Unterhitze vorheizen.
+      shape: >-
+        Die Stücke auf Roggenmehl hauchdünn zu Ovalen von etwa 15 cm ausrollen. Milchreis in die
+        Mitte streichen, die Ränder darüberklappen und mit den Fingern fälteln. Plane etwa 40
+        Minuten ein.
+      bake: Bei 275 °C 10-12 Minuten backen, bis die Füllung braune Flecken hat.
+      brush: >-
+        Die heißen Pasteten sofort mit der Butter bestreichen und unter einem Tuch 15 Minuten
+        weich werden lassen.
+      serve: Mit der Eibutter servieren.
+    timers:
+      porridge: Milchreis quellen
+      boil: Eier kochen
+      shape: Formen
+      bake: Backen
+      soften: Weich werden
+  en:
+    title: Karelian pasties
+    description: >-
+      Finnish rye pasties with a thin crust and rice porridge filling, eaten warm with egg butter.
+    yield: pasties
+    notes: Once cool they freeze well and can be reheated in the oven.
+    ingredients:
+      water: water
+      rice: pudding rice
+      milk: whole milk
+      fsalt: salt
+      cold: cold water
+      salt: salt
+      rye: rye flour
+      wheat: plain flour
+      butter: { name: butter, preparation: melted }
+      eggs: eggs
+      ebutter: { name: butter, preparation: softened }
+    groups:
+      filling: Rice porridge
+      dough: Crust
+      finish: To brush, and egg butter
+    steps:
+      porridge: >-
+        Cook the rice in the water until it is absorbed. Add the milk, heat and simmer, covered,
+        over low heat for 40-45 minutes, stirring now and then. Add the salt and cool.
+      eggs: Boil the eggs for 10 minutes until hard, then cool.
+      eggbutter: Chop the eggs finely, mix with the soft butter and season with salt.
+      dough: >-
+        Quickly mix the water, salt and both flours to a firm dough. Shape into a log and cut into
+        16 pieces.
+      preheat: Heat the oven to 275 °C, top and bottom heat.
+      shape: >-
+        Roll the pieces out wafer-thin on rye flour into ovals of about 15 cm. Spread porridge
+        down the middle, fold the edges over and crimp with your fingers. Allow about 40 minutes.
+      bake: Bake at 275 °C for 10-12 minutes until the filling is spotted with brown.
+      brush: >-
+        Brush the hot pasties with the butter straight away, cover with a cloth and let them
+        soften for 15 minutes.
+      serve: Serve with the egg butter.
+    timers:
+      porridge: Cook porridge
+      boil: Boil eggs
+      shape: Shape pasties
+      bake: Bake pasties
+      soften: Soften

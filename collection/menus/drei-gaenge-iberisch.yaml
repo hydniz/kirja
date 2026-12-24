@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schema/menu.schema.json
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+serve_at: '20:00'
+servings: 6
+courses:
+  - recipe: gazpacho
+  - recipe: paella-valenciana
+  - recipe: pasteis-de-nata
+texts:
+  de:
+    title: Drei Gänge von der Iberischen Halbinsel
+    description: >-
+      Kalte Suppe, Paella und Törtchen aus Lissabon. Suppe und Teig lassen sich früh vorbereiten.
+  en:
+    title: Three courses from Iberia
+    description: >-
+      Chilled soup, paella and custard tarts from Lisbon. The soup and pastry can be made early.
