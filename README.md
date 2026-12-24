@@ -18,7 +18,7 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 - **People and what they eat.** What everyone at the table does not eat or does not like is checked when you plan.
 - **Several languages.** A recipe can exist in more than one language, and everyone reads it in theirs. The app itself speaks German and English.
 - **Works offline.** Everything is on your device and syncs when there is a connection. Two people can use the same shopping list at once.
-- **A collection to start with.** Open recipes come with the server. They were written by AI and say so.
+- **A collection to start with.** About 100 open recipes and some menus come with the server. They were written by AI and say so.
 - **AI only if you want it.** With a key of your own, or a local model, Kirja reads recipes from photos, drafts variants, translates and estimates nutrition. Every draft is checked by a person before it is saved. Without AI these buttons do not appear.
 - **Your data stays yours.** No telemetry, no accounts elsewhere. Everyone can export all their recipes and photos as one file.
 

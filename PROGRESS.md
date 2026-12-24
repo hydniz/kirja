@@ -50,7 +50,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Working and waiting time on the recipe page, from the given times or from the waiting timers of the steps
 - Swipe in the recipe list: move and archive, restore in the archive, undo bar, archive and restore in the selection
 
-**M3 Cook mode (tests follow at the end of M4, as the owner asked)**
+**M3 Cook mode**
 
 - Timers in core: pause, resume, extend (+1, and +1/+2/+5 near the end), restart, ranges with a soft alert, synced as rows so every device sees them
 - Timer dock above the tab bar on phones and in the sidebar on wide screens, manual timers with the last used durations, notifications on the phone, countdown in the browser tab, self-made bell and chime sounds
@@ -70,7 +70,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The cook log warns before leaving without saving. A timer of a recipe leads back to its step in cook mode. A step timer runs once: tapping it again shows the running one, and its button shows the time left
 - The timer card fits the sidebar: the name gets two lines, pause and restart are symbols
 
-**M4 AI (tests written, not run yet)**
+**M4 AI**
 
 - Server: providers for Anthropic (official SDK, answers bound to a JSON schema, fallback model when a request is declined by mistake), OpenAI and openai-compatible servers such as Ollama; every answer checked, one retry with the error
 - Queue of AI tasks in Postgres, daily limit per user, at most three open tasks, reuse of answers that depend only on the input
@@ -82,7 +82,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Nutrition per serving estimated as a draft and kept on request; translation fills only missing texts; the editor finds the flow of steps; cook mode suggests replacements; new catalog entries are described in the background without overwriting
 - Settings show whether the server offers AI and how much of the daily limit is used.
 
-**M5 Plan, shopping, pantry (tests written, not run yet)**
+**M5 Plan, shopping, pantry**
 
 - Core: products and amounts across units, combining recipes into a list, pantry reserved by the plan, difference after a changed plan, leftovers and ranking of recipes
 - Week plan with meals, servings, tasters and warnings about diets and dislikes; drag between days, copy a week, repeat a dish; month view; planning from the recipe page and with a swipe in the library
@@ -93,7 +93,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Total time in the editor follows its parts; recipes follow a change of the app language
 - `pnpm seed:demo` has a week plan, a list and a pantry
 
-**M6 Cook plan for several dishes (tests written, not run yet)**
+**M6 Cook plan for several dishes**
 
 - Core: scheduler that counts back from the time of the meal, with work and waiting per step, order of steps, burners, ovens, number of cooks, keeping warm, chosen starts and the real progress
 - Cook plan: dishes from the week plan, the library, a recipe or a menu of the collection, time of the meal, "Start now"; one line of time with done, running and coming steps, the next thing to do as one button, pause, drag or type another start, warnings when something does not fit
@@ -101,7 +101,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Notifications for timers and for the start of every step, scheduled once per device and correct after a restart
 - Settings for cooks, burners and ovens
 
-**Owner feedback on plan and pantry (tests written, not run yet)**
+**Owner feedback on plan and pantry**
 
 - Diet warnings open on a tap: which rule, whose rule, what the catalog says about the ingredient and where the entry comes from
 - Moving and repeating a dish: one named week at a time with what is planned on each day, several days for repeating, the plan goes along to the new week, undo
@@ -112,7 +112,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Ingredient catalog in the settings: own entries to add, change and remove, AI fills the properties as a draft on request, built-in entries are shown read-only and can be replaced by an own one
 - Names of ingredients are completed while typing in the editor, pantry, shopping list, search and filters; "Basmati Reis", "Basmati-Reis" and "Basmatireis" are the same everywhere
 
-**More owner feedback (tests written, not run yet)**
+**More owner feedback**
 
 - Shopping list: a checked item stays in its place for a moment with the amount bought in its own row, instead of a bar over the list. Another tap takes it back
 - Amounts without a name, such as "100 g", are read again in the shopping list, the pantry and the catalog
@@ -121,7 +121,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Planning a second dish for the same breakfast, lunch or dinner says so and does not stop anyone
 - Ingredient sections in the editor: an example as placeholder, usual names to pick, and the ingredients below are indented
 
-**M7 Platforms (tests written, not run yet)**
+**M7 Platforms**
 
 - Export of everything a person sees as one zip file with JSON and photos, import on any server, twice without duplicates
 - Web: installable, starts offline, keys for search, new recipe, new timer and cook mode, recipes print on paper with the chosen amounts
@@ -130,7 +130,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - iOS: +1, +2 and +5 on the alarm, Live Activity behind `KIRJA_IOS_LIVE_ACTIVITIES=1`, keys on iPad. Generated and bundled, not compiled
 - The sound of timers can be chosen in the settings
 
-**M8 Polish and docs (tests written, not run yet)**
+**M8 Polish and docs**
 
 - `setup.sh` asks for address, port and AI, creates the secrets and starts Docker, in German or English
 - `docker-compose.yml` runs a finished image without building, or builds. It now passes the AI settings and the folder of the collection to the server, both were missing. Checked with Podman: `setup.sh` from start to finish with an own build, a finished image without building, settings, restart with the same data
@@ -140,11 +140,21 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Accessibility: touch areas of 44 points in the browser too, labels that wrap with large system text, errors are read out
 - The recipe list draws only the rows that changed; loading 500 recipes from the local database takes about 25 ms, filtering about 1 ms (measured in Node)
 - New variants and AI drafts use the language the recipe is read in
-- README in English and German with features and all settings. Its screenshots are from M2 and are taken again in the last check
+- README in English and German with features and all settings.
+
+**M9 Collection and final check**
+
+- 99 recipes (44 easy, 32 medium, 23 hard) and 9 menus. `collection:stats` meets all targets and runs in CI. Every menu was planned with one cook, four burners and one oven without a conflict
+- Pantry: photos can also be read from the form for a new entry and go to the place chosen there
+- One complete run of all tests, every screen looked at in all sizes, colors and both languages, new screenshots
+- Found and fixed in that run: the pantry photos ignored the place chosen in the form, labels of the minutes overlapped on phones, the header of the cook plan was cut off on phones, "6 Ei" instead of "6 Eier" for leftovers, kinds of rice, stock and starch that the catalog took for one another
+- The notes for M4 claimed tests that did not exist. They exist now, for reading pages, the task queue with limits, OpenAI-compatible servers, pasted text, proposed changes, timers, changes while cooking and the cook plan. They found that the protection against private addresses refused every IPv4 address, so the import from a link failed for most websites, and that yields such as "4-6 servings" and characters such as `&amp;` in steps were read wrongly
+- The screenshot tour also checks that every control has a name for screen readers
+- A list of 500 recipes in Chrome at phone size, with the processor slowed down four times: opens in 1.8 seconds, searches in half a second, scrolls at about 60 frames per second
 
 ## Next
 
-M9. The owner wants all features first: tests are written along with the code and run once, completely, after M9 together with the visual check. That check also covers a complete look at every screen, a screen reader and the list with 500 recipes on a phone. `collection:stats` joins CI in M9.
+All milestones are done. The optional extras of the specification wait for a decision of the owner.
 
 ## Environment notes
 

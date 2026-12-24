@@ -4,7 +4,14 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/.expo/**', 'apps/app/ios/**', 'apps/app/android/**', 'coverage/**'],
+    ignores: [
+      '**/dist/**',
+      '**/.expo/**',
+      'test-results/**',
+      'apps/app/ios/**',
+      'apps/app/android/**',
+      'coverage/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

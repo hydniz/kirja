@@ -267,6 +267,9 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await signUp(page, 'Cook', 'en');
   await button(page, 'My recipes').click();
   await sheet(page).getByText('Kirja').click();
+  // The list is long, a tap while it still scrolls only stops it.
+  await page.getByLabel('Search').fill('Shakshuka');
+  await expect(page.getByText('1 result')).toBeVisible();
   await page.getByText('Shakshuka').click();
   await expect(page.getByRole('heading', { name: 'Shakshuka' })).toBeVisible();
   await expect(page.getByText('AI', { exact: true }).last()).toBeVisible();
@@ -288,6 +291,8 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await expect(page.getByText('Shakshuka')).toBeVisible();
   await page.getByRole('button', { name: 'My recipes', exact: true }).click();
   await sheet(page).getByText('Kirja').click();
+  await page.getByLabel('Search').fill('Shakshuka');
+  await expect(page.getByText('1 result')).toBeVisible();
   await page.getByText('Shakshuka').click();
   await expect(shown(page, '4 servings')).toBeVisible();
 });
