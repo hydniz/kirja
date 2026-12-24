@@ -17,8 +17,11 @@ export function recipeFromJsonLd(html: string, fallbackLanguage: string): Recipe
   const prep = minutes(recipe.prepTime);
   const cook = minutes(recipe.cookTime);
   const yields = strings(recipe.recipeYield);
-  const servings = yields.map((entry) => /\d+/.exec(entry)?.[0]).find(Boolean);
-  const yieldWord = yields.find((entry) => /\d/.test(entry))?.replace(/^\s*\d+\s*/, '') ?? '';
+  // "12 buns", "Serves 4" or "4-6 servings": the first number and what stands behind it.
+  const [, servings, yieldWord = ''] =
+    yields
+      .map((entry) => /(\d+)(?:\s*(?:-|\u2013|to|bis)\s*\d+)?\s*(.*)/i.exec(entry))
+      .find(Boolean) ?? [];
   const high = 'high' as const;
   return {
     language: text(recipe.inLanguage) || pageLanguage(html) || fallbackLanguage,
@@ -97,7 +100,7 @@ function instructions(value: unknown): { name: string; lines: string[] }[] {
 }
 
 function splitLines(value: string): string[] {
-  return stripTags(value)
+  return stripTags(decodeEntities(value))
     .split(/\n+/)
     .map((line) => line.trim())
     .filter(Boolean);
@@ -150,10 +153,10 @@ const entities: Record<string, string> = {
 
 function decodeEntities(value: string): string {
   return value.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
-    if (code.startsWith('#x') || code.startsWith('#X')) {
-      return String.fromCodePoint(parseInt(code.slice(2), 16));
+    if (code.startsWith('#')) {
+      const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+      return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     }
-    if (code.startsWith('#')) return String.fromCodePoint(Number(code.slice(1)));
     return entities[code.toLowerCase()] ?? whole;
   });
 }

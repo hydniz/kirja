@@ -9,7 +9,9 @@ const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 10_000;
 
 /** Addresses a page on the internet never has: the server itself, its network, cloud metadata. */
-const blocked = new BlockList();
+// Two lists: Node compares an IPv4 address with IPv6 rules too, as ::ffff:a.b.c.d, and the rule
+// for that form would block all of them.
+const blocked = { ipv4: new BlockList(), ipv6: new BlockList() };
 for (const [network, prefix] of [
   ['0.0.0.0', 8],
   ['10.0.0.0', 8],
@@ -23,18 +25,21 @@ for (const [network, prefix] of [
   ['224.0.0.0', 4],
   ['240.0.0.0', 4],
 ] as const) {
-  blocked.addSubnet(network, prefix, 'ipv4');
+  blocked.ipv4.addSubnet(network, prefix, 'ipv4');
 }
 for (const [network, prefix] of [
-  ['::', 128],
-  ['::1', 128],
+  // Includes the unspecified address, the machine itself and old forms of IPv4 addresses.
+  ['::', 96],
   ['::ffff:0:0', 96],
   ['64:ff9b::', 96],
+  ['2001::', 32],
+  ['2002::', 16],
   ['fc00::', 7],
   ['fe80::', 10],
+  ['fec0::', 10],
   ['ff00::', 8],
 ] as const) {
-  blocked.addSubnet(network, prefix, 'ipv6');
+  blocked.ipv6.addSubnet(network, prefix, 'ipv6');
 }
 
 export function isPublicAddress(address: string): boolean {
@@ -44,7 +49,8 @@ export function isPublicAddress(address: string): boolean {
     // An IPv4 address written as IPv6 is checked as what it is.
     return isPublicAddress(address.slice(7));
   }
-  return !blocked.check(address, family === 4 ? 'ipv4' : 'ipv6');
+  const kind = family === 4 ? 'ipv4' : 'ipv6';
+  return !blocked[kind].check(address, kind);
 }
 
 /**

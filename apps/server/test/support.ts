@@ -20,6 +20,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import type { Hono } from 'hono';
 import type { z } from 'zod';
+import type { AiProvider } from '../src/ai/provider';
 import { createApp } from '../src/app';
 import { loadConfig } from '../src/config';
 import type { Db } from '../src/db/database';
@@ -38,7 +39,10 @@ const template = (async () => {
   return client;
 })();
 
-export async function createTestServer(env: Record<string, string> = {}) {
+export async function createTestServer(
+  env: Record<string, string> = {},
+  aiProvider?: AiProvider | null,
+) {
   const client = (await (await template).clone()) as PGlite;
   const db = drizzle(client) as unknown as Db;
   const mediaRoot = await mkdtemp(path.join(tmpdir(), 'kirja-media-'));
@@ -48,7 +52,7 @@ export async function createTestServer(env: Record<string, string> = {}) {
     MEDIA_ROOT: mediaRoot,
     ...env,
   });
-  const app = createApp({ config, db, storage: new DiskStorage(mediaRoot) });
+  const app = createApp({ config, db, storage: new DiskStorage(mediaRoot), aiProvider });
   let people = 0;
   return {
     app,
