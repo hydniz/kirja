@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [starter, main, savory, portuguese, soup, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 15, active_min: 10, passive_min: 25, total_min: 45 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: onion, amount: 1 }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: potatoes, amount: 700, unit: g }
+      - { id: water, amount: 1.2, unit: l }
+      - { id: salt, amount: 1.5, unit: tsp }
+      - { id: chorizo, amount: 150, unit: g }
+      - { id: kale, amount: 200, unit: g }
+
+steps:
+  - id: base
+    uses: [oil, onion, garlic]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: potatoes
+    uses: [potatoes, water, salt]
+    timers:
+      - { id: boil, minutes: 20, kind: passive }
+    equipment: [burner]
+  - id: chorizo
+    depends_on: [base]
+    uses: [chorizo]
+    timers:
+      - { id: chorizo, minutes: 4, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+  - id: blend
+    depends_on: [potatoes]
+    equipment: [mixer]
+  - id: kale
+    uses: [kale]
+    timers:
+      - { id: kale, minutes: { min: 3, max: 5 }, kind: passive }
+    equipment: [burner]
+  - id: serve
+    depends_on: [kale, chorizo]
+
+texts:
+  de:
+    title: Caldo Verde
+    description: >-
+      Portugiesische Kartoffelsuppe mit hauchdünn geschnittenem Grünkohl und Chorizo.
+    ingredients:
+      oil: Olivenöl
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      potatoes: { name: mehligkochende Kartoffeln, preparation: gewürfelt }
+      water: Wasser
+      salt: Salz
+      chorizo: { name: Chorizo, preparation: in Scheiben }
+      kale: { name: Grünkohl, preparation: in hauchdünnen Streifen }
+    steps:
+      base: Zwiebel und Knoblauch in 2 EL Öl 5 Minuten glasig dünsten.
+      potatoes: Kartoffeln, Wasser und Salz zugeben und 20 Minuten weich kochen.
+      chorizo: Die Chorizo in einer Pfanne 4 Minuten knusprig braten.
+      blend: Die Suppe fein pürieren und wieder aufkochen.
+      kale: >-
+        Den Grünkohl zugeben und 3-5 Minuten garen, bis er weich, aber noch leuchtend grün ist.
+      serve: Mit der Chorizo und dem übrigen Öl anrichten.
+    timers:
+      fry: Zwiebel dünsten
+      boil: Kartoffeln kochen
+      chorizo: Chorizo braten
+      kale: Grünkohl garen
+  en:
+    title: Caldo verde
+    description: Portuguese potato soup with finely shredded greens and chorizo.
+    ingredients:
+      oil: olive oil
+      onion: { name: onion, preparation: diced }
+      garlic: { name: garlic, preparation: chopped }
+      potatoes: { name: floury potatoes, preparation: diced }
+      water: water
+      salt: salt
+      chorizo: { name: chorizo, preparation: sliced }
+      kale: { name: kale, preparation: very finely shredded }
+    steps:
+      base: Soften the onion and garlic in 2 tbsp of the oil for 5 minutes.
+      potatoes: Add the potatoes, water and salt and cook for 20 minutes until soft.
+      chorizo: Fry the chorizo in a frying pan for 4 minutes until crisp.
+      blend: Blend the soup until smooth and bring back to the boil.
+      kale: Add the kale and cook for 3-5 minutes until tender but still bright green.
+      serve: Serve topped with the chorizo and the rest of the oil.
+    timers:
+      fry: Soften onion
+      boil: Boil potatoes
+      chorizo: Fry chorizo
+      kale: Cook kale
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    remove_ingredients: [chorizo]
+    ingredients:
+      - { id: paprika, amount: 1, unit: tsp }
+    remove_steps: [chorizo]
+    steps:
+      - id: serve
+        depends_on: [kale]
+        uses: [paprika]
+    texts:
+      de:
+        name: Ohne Chorizo
+        ingredients:
+          paprika: geräuchertes Paprikapulver
+        steps:
+          serve: Das übrige Öl mit dem Paprikapulver verrühren und über die Suppe träufeln.
+      en:
+        name: Without chorizo
+        ingredients:
+          paprika: smoked paprika
+        steps:
+          serve: Mix the rest of the oil with the smoked paprika and drizzle over the soup.

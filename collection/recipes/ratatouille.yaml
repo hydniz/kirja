@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: fr
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, side, savory, french, stew, meal_prep, weeknight]
+difficulty: medium
+servings: 4
+times: { prep_min: 25, active_min: 30, passive_min: 35, total_min: 85 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: aubergine, amount: 1 }
+      - { id: courgette, amount: 2 }
+      - { id: pepper, amount: 2 }
+      - { id: onion, amount: 2 }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: oil, amount: 6, unit: tbsp }
+      - { id: tomatoes, amount: 600, unit: g }
+      - { id: thyme, amount: 3, unit: sprig }
+      - { id: bay, amount: 1, unit: leaf }
+      - { id: seasoning }
+      - { id: basil, amount: 0.5, unit: bunch, optional: true }
+
+steps:
+  - id: aubergine
+    uses: [aubergine, oil]
+    timers:
+      - { id: aubergine, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: courgette
+    uses: [courgette]
+    timers:
+      - { id: courgette, minutes: 6, kind: active }
+    equipment: [burner]
+  - id: base
+    uses: [pepper, onion, garlic]
+    timers:
+      - { id: base, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: stew
+    uses: [tomatoes, thyme, bay, seasoning]
+    timers:
+      - { id: stew, minutes: { min: 30, max: 35 }, kind: passive }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: finish
+    uses: [basil]
+
+texts:
+  fr:
+    title: Ratatouille
+    description: >-
+      Aubergines, courgettes, poivrons et tomates, dorés séparément puis mijotés ensemble. Aussi
+      bonne froide que chaude.
+    notes: Elle est encore meilleure le lendemain.
+    ingredients:
+      aubergine: { name: aubergine, preparation: en dés }
+      courgette: { name: courgettes, preparation: en rondelles épaisses }
+      pepper: { name: poivrons, preparation: en lanières }
+      onion: { name: oignons, preparation: émincés }
+      garlic: { name: ail, preparation: haché }
+      oil: huile d'olive
+      tomatoes: { name: tomates, preparation: pelées et concassées }
+      thyme: thym
+      bay: feuille de laurier
+      seasoning: sel et poivre
+      basil: basilic
+    steps:
+      aubergine: >-
+        Faire dorer l'aubergine 8 minutes dans un tiers de l'huile, puis la réserver.
+      courgette: >-
+        Faire dorer les courgettes 6 minutes dans un deuxième tiers de l'huile et les réserver.
+      base: >-
+        Dans le reste de l'huile, faire revenir les oignons et les poivrons 10 minutes. Ajouter
+        l'ail à la fin.
+      stew: >-
+        Ajouter les tomates, le thym, le laurier, l'aubergine et les courgettes. Saler, poivrer et
+        laisser mijoter à couvert 30-35 minutes.
+      finish: Retirer le thym et le laurier, ajouter le basilic et servir.
+    timers:
+      aubergine: Dorer l'aubergine
+      courgette: Dorer les courgettes
+      base: Faire revenir
+      stew: Mijoter
+  de:
+    title: Ratatouille
+    description: >-
+      Auberginen, Zucchini, Paprika und Tomaten, einzeln angebraten und dann zusammen geschmort.
+      Schmeckt warm und kalt.
+    notes: Am nächsten Tag ist sie noch besser.
+    ingredients:
+      aubergine: { name: Aubergine, preparation: gewürfelt }
+      courgette: { name: Zucchini, preparation: in dicken Scheiben }
+      pepper: { name: Paprika, preparation: in Streifen }
+      onion: { name: Zwiebeln, preparation: in Streifen }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      oil: Olivenöl
+      tomatoes: { name: Tomaten, preparation: gehäutet und gewürfelt }
+      thyme: Thymian
+      bay: Lorbeerblatt
+      seasoning: Salz und Pfeffer
+      basil: Basilikum
+    steps:
+      aubergine: >-
+        Die Aubergine in einem Drittel des Öls 8 Minuten goldbraun braten und herausnehmen.
+      courgette: Die Zucchini im zweiten Drittel des Öls 6 Minuten braten und herausnehmen.
+      base: >-
+        Zwiebeln und Paprika im übrigen Öl 10 Minuten andünsten. Zum Schluss den Knoblauch zugeben.
+      stew: >-
+        Tomaten, Thymian, Lorbeer, Aubergine und Zucchini zugeben, salzen, pfeffern und zugedeckt
+        bei kleiner Hitze 30-35 Minuten schmoren.
+      finish: Thymian und Lorbeer entfernen, Basilikum darüberzupfen und servieren.
+    timers:
+      aubergine: Aubergine braten
+      courgette: Zucchini braten
+      base: Paprika andünsten
+      stew: Schmoren
+  en:
+    title: Ratatouille
+    description: >-
+      Aubergines, courgettes, peppers and tomatoes, browned separately and then stewed together.
+      Good hot or cold.
+    notes: It is even better the next day.
+    ingredients:
+      aubergine: { name: aubergine, preparation: diced }
+      courgette: { name: courgettes, preparation: thickly sliced }
+      pepper: { name: bell peppers, preparation: cut into strips }
+      onion: { name: onions, preparation: sliced }
+      garlic: { name: garlic, preparation: chopped }
+      oil: olive oil
+      tomatoes: { name: tomatoes, preparation: peeled and diced }
+      thyme: thyme
+      bay: bay leaf
+      seasoning: salt and pepper
+      basil: basil
+    steps:
+      aubergine: >-
+        Fry the aubergine in a third of the oil for 8 minutes until golden, then take it out.
+      courgette: >-
+        Fry the courgettes in another third of the oil for 6 minutes and take them out.
+      base: >-
+        Soften the onions and peppers in the rest of the oil for 10 minutes. Add the garlic at the
+        end.
+      stew: >-
+        Add the tomatoes, thyme, bay leaf, aubergine and courgettes, season, cover and stew gently
+        for 30-35 minutes.
+      finish: Remove the thyme and bay leaf, tear over the basil and serve.
+    timers:
+      aubergine: Brown aubergine
+      courgette: Brown courgettes
+      base: Soften peppers
+      stew: Stew

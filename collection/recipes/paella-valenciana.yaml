@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: es
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, spanish, guests, holiday]
+difficulty: hard
+servings: 6
+times: { prep_min: 30, active_min: 50, passive_min: 30, total_min: 110 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: oil, amount: 6, unit: tbsp }
+      - { id: chicken, amount: 600, unit: g }
+      - { id: rabbit, amount: 400, unit: g }
+      - { id: beans, amount: 250, unit: g }
+      - { id: butter_beans, amount: 200, unit: g }
+      - { id: tomato, amount: 2 }
+      - { id: paprika, amount: 1, unit: tsp }
+      - { id: water, amount: 1.8, unit: l }
+      - { id: saffron, amount: 1, unit: pinch }
+      - { id: rosemary, amount: 1, unit: sprig }
+      - { id: salt, amount: 2, unit: tsp }
+      - { id: rice, amount: 500, unit: g }
+      - { id: lemon, amount: 1, optional: true }
+
+steps:
+  - id: brown
+    uses: [oil, chicken, rabbit, salt]
+    timers:
+      - { id: brown, minutes: 20, kind: active }
+    equipment: [burner]
+  - id: vegetables
+    uses: [beans, tomato, paprika]
+    timers:
+      - { id: vegetables, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: broth
+    uses: [water, saffron, butter_beans]
+    timers:
+      - { id: broth, minutes: 30, kind: passive }
+    equipment: [burner]
+  - id: rice
+    uses: [rice, rosemary]
+    timers:
+      - { id: rice, minutes: { min: 18, max: 20 }, kind: active }
+    equipment: [burner]
+  - id: rest
+    uses: [lemon]
+    timers:
+      - { id: rest, minutes: 5, kind: passive }
+
+texts:
+  es:
+    title: Paella valenciana
+    description: >-
+      El arroz de los domingos en Valencia, con pollo, conejo y judías. Una vez añadido el arroz,
+      no se remueve.
+    notes: Sin conejo, usar más pollo.
+    ingredients:
+      oil: aceite de oliva
+      chicken: { name: muslos de pollo, preparation: troceados }
+      rabbit: { name: conejo, preparation: troceado }
+      beans: { name: judías verdes planas, preparation: en trozos }
+      butter_beans: garrofón cocido
+      tomato: { name: tomates, preparation: rallados }
+      paprika: pimentón dulce
+      water: agua
+      saffron: azafrán
+      rosemary: romero
+      salt: sal
+      rice: arroz bomba
+      lemon: { name: limón, preparation: en gajos }
+    steps:
+      brown: >-
+        Salar la carne y dorarla despacio en el aceite durante 20 minutos en una paellera de 40 cm.
+      vegetables: >-
+        Añadir las judías y sofreír 5 minutos. Añadir el tomate y cocinar hasta 8 minutos en
+        total. Incorporar el pimentón al final para que no se queme.
+      broth: >-
+        Verter el agua, añadir el azafrán y el garrofón y cocer 30 minutos. Probar de sal, el
+        caldo debe quedar sabroso.
+      rice: >-
+        Repartir el arroz y poner el romero encima. Cocer 18-20 minutos sin remover, primero a
+        fuego vivo y luego más bajo, hasta que el caldo se absorba.
+      rest: Tapar con un paño y dejar reposar 5 minutos. Servir con limón.
+    timers:
+      brown: Dorar la carne
+      vegetables: Sofreír
+      broth: Cocer el caldo
+      rice: Cocer el arroz
+      rest: Reposar
+  de:
+    title: Paella valenciana
+    description: >-
+      Das Sonntagsgericht aus Valencia mit Hähnchen, Kaninchen und Bohnen. Sobald der Reis drin
+      ist, wird nicht mehr gerührt.
+    notes: Ohne Kaninchen einfach mehr Hähnchen nehmen.
+    ingredients:
+      oil: Olivenöl
+      chicken: { name: Hähnchenschenkel, preparation: in Stücken }
+      rabbit: { name: Kaninchenfleisch, preparation: in Stücken }
+      beans: { name: grüne Bohnen, preparation: in Stücken }
+      butter_beans: { name: weiße Bohnen, preparation: gegart }
+      tomato: { name: Tomaten, preparation: gerieben }
+      paprika: edelsüßes Paprikapulver
+      water: Wasser
+      saffron: Safran
+      rosemary: Rosmarin
+      salt: Salz
+      rice: Paellareis
+      lemon: { name: Zitrone, preparation: in Spalten }
+    steps:
+      brown: >-
+        Das Fleisch salzen und in einer Paellapfanne von 40 cm im Öl 20 Minuten langsam rundherum
+        bräunen.
+      vegetables: >-
+        Die grünen Bohnen 5 Minuten mitbraten, dann die Tomaten zugeben, zusammen 8 Minuten. Zum
+        Schluss kurz das Paprikapulver einrühren, es verbrennt schnell.
+      broth: >-
+        Wasser, Safran und weiße Bohnen zugeben und 30 Minuten köcheln lassen. Abschmecken, die
+        Brühe soll kräftig gesalzen sein.
+      rice: >-
+        Den Reis gleichmäßig verteilen und den Rosmarin auflegen. 18-20 Minuten ohne Rühren garen,
+        erst bei starker, dann bei kleiner Hitze, bis die Brühe aufgesogen ist.
+      rest: Mit einem Tuch abdecken und 5 Minuten ruhen lassen. Mit Zitrone servieren.
+    timers:
+      brown: Fleisch anbraten
+      vegetables: Gemüse braten
+      broth: Brühe kochen
+      rice: Reis garen
+      rest: Ruhen lassen
+  en:
+    title: Paella valenciana
+    description: >-
+      The Sunday dish of Valencia with chicken, rabbit and beans. Once the rice is in, leave it
+      alone.
+    notes: Use more chicken if you cannot get rabbit.
+    ingredients:
+      oil: olive oil
+      chicken: { name: chicken thighs, preparation: cut into pieces }
+      rabbit: { name: rabbit meat, preparation: cut into pieces }
+      beans: { name: flat green beans, preparation: cut into pieces }
+      butter_beans: { name: butter beans, preparation: cooked }
+      tomato: { name: tomatoes, preparation: grated }
+      paprika: sweet paprika
+      water: water
+      saffron: saffron
+      rosemary: rosemary
+      salt: salt
+      rice: paella rice
+      lemon: { name: lemon, preparation: cut into wedges }
+    steps:
+      brown: >-
+        Salt the meat and brown it slowly on all sides in the oil in a 40 cm paella pan for 20
+        minutes.
+      vegetables: >-
+        Fry the green beans for 5 minutes, then add the tomato, 8 minutes in all. Stir in the
+        paprika at the very end as it burns quickly.
+      broth: >-
+        Add the water, saffron and butter beans and simmer for 30 minutes. Taste, the broth should
+        be well seasoned.
+      rice: >-
+        Scatter in the rice evenly and lay the rosemary on top. Cook for 18-20 minutes without
+        stirring, first over high, then low heat, until the broth is absorbed.
+      rest: Cover with a cloth and rest for 5 minutes. Serve with lemon.
+    timers:
+      brown: Brown meat
+      vegetables: Fry vegetables
+      broth: Simmer broth
+      rice: Cook rice
+      rest: Rest

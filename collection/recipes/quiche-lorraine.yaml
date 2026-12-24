@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, savory, french, baking, guests]
+difficulty: medium
+servings: 8
+times: { prep_min: 25, active_min: 15, passive_min: 80, total_min: 110 }
+pan: { shape: round, diameter_cm: 28 }
+
+ingredient_groups:
+  - id: pastry
+    items:
+      - { id: flour, amount: 250, unit: g }
+      - { id: butter, amount: 125, unit: g }
+      - { id: salt, amount: 0.5, unit: tsp }
+      - { id: water, amount: { min: 3, max: 4 }, unit: tbsp }
+  - id: filling
+    items:
+      - { id: bacon, amount: 200, unit: g }
+      - { id: eggs, amount: 4 }
+      - { id: cream, amount: 300, unit: ml }
+      - { id: cheese, amount: 100, unit: g, optional: true }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: pepper }
+
+steps:
+  - id: pastry
+    uses: [flour, butter, salt, water]
+  - id: chill
+    timers:
+      - { id: chill, minutes: 30, kind: passive }
+    equipment: [fridge]
+  - id: preheat
+    depends_on: []
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: blind
+    depends_on: [chill, preheat]
+    timers:
+      - { id: blind, minutes: 15, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: bacon
+    depends_on: [chill]
+    uses: [bacon]
+    timers:
+      - { id: fry, minutes: 6, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: custard
+    depends_on: [chill]
+    uses: [eggs, cream, cheese, nutmeg, pepper]
+    can_hold_min: 60
+  - id: bake
+    depends_on: [blind, bacon, custard]
+    timers:
+      - { id: bake, minutes: { min: 30, max: 35 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    can_hold_min: 60
+    equipment: [oven]
+
+texts:
+  de:
+    title: Quiche Lorraine
+    description: Knuspriger Mürbeteig mit einer zarten Füllung aus Eiern, Sahne und Speck.
+    yield: Stücke
+    ingredients:
+      flour: Weizenmehl
+      butter: { name: Butter, preparation: 'kalt, gewürfelt' }
+      salt: Salz
+      water: eiskaltes Wasser
+      bacon: { name: Speck, preparation: in Streifen }
+      eggs: Eier
+      cream: Sahne
+      cheese: { name: Gruyère, preparation: gerieben }
+      nutmeg: Muskatnuss
+      pepper: Pfeffer
+    groups:
+      pastry: Teig
+      filling: Füllung
+    steps:
+      pastry: >-
+        Mehl, Salz und Butter zwischen den Fingern zu Krümeln reiben. Mit dem Wasser rasch zu
+        einem Teig zusammenfügen.
+      chill: Flach drücken, einwickeln und 30 Minuten kalt stellen.
+      preheat: Den Backofen auf 180 °C Umluft vorheizen.
+      blind: >-
+        Den Teig ausrollen, eine Form von 28 cm auslegen, einstechen und mit Backpapier und
+        Hülsenfrüchten belegen. Bei 180 °C 15 Minuten vorbacken.
+      bacon: Den Speck ohne Fett 6 Minuten braten und abtropfen lassen.
+      custard: Eier, Sahne und Käse verquirlen, mit Pfeffer und Muskatnuss würzen.
+      bake: >-
+        Papier und Hülsenfrüchte entfernen, den Speck auf dem Boden verteilen und den Guss
+        darübergießen. Bei 180 °C 30-35 Minuten backen, bis die Mitte gerade fest ist.
+    timers:
+      chill: Teig kühlen
+      blind: Blindbacken
+      fry: Speck braten
+      bake: Quiche backen
+  en:
+    title: Quiche lorraine
+    description: Crisp shortcrust with a soft filling of eggs, cream and bacon.
+    yield: slices
+    ingredients:
+      flour: plain flour
+      butter: { name: butter, preparation: 'cold, diced' }
+      salt: salt
+      water: ice-cold water
+      bacon: bacon lardons
+      eggs: eggs
+      cream: cream
+      cheese: { name: Gruyère, preparation: grated }
+      nutmeg: nutmeg
+      pepper: pepper
+    groups:
+      pastry: Pastry
+      filling: Filling
+    steps:
+      pastry: >-
+        Rub the flour, salt and butter into crumbs, then quickly bring together with the water.
+      chill: Flatten, wrap and chill for 30 minutes.
+      preheat: Heat the oven to 180 °C fan.
+      blind: >-
+        Roll out the pastry, line a 28 cm tin, prick the base and fill with baking paper and dried
+        beans. Bake at 180 °C for 15 minutes.
+      bacon: Fry the bacon without fat for 6 minutes and drain.
+      custard: Whisk the eggs, cream and cheese and season with pepper and nutmeg.
+      bake: >-
+        Remove the paper and beans, scatter the bacon over the base and pour over the custard.
+        Bake at 180 °C for 30-35 minutes until just set in the middle.
+    timers:
+      chill: Chill pastry
+      blind: Blind bake
+      fry: Fry bacon
+      bake: Bake quiche
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian]
+    ingredients:
+      - { id: bacon, amount: 2 }
+    steps:
+      - id: bacon
+        depends_on: [chill]
+        uses: [bacon]
+        timers:
+          - { id: fry, minutes: 10, kind: active }
+        can_hold_min: 30
+        equipment: [burner]
+    texts:
+      de:
+        name: Mit Lauch
+        ingredients:
+          bacon: { name: Lauch, preparation: in Ringen }
+        steps:
+          bacon: Den Lauch in etwas Butter 10 Minuten weich dünsten und salzen.
+          bake: >-
+            Papier und Hülsenfrüchte entfernen, den Lauch auf dem Boden verteilen und den Guss
+            darübergießen. Bei 180 °C 30-35 Minuten backen, bis die Mitte gerade fest ist.
+        timers:
+          fry: Lauch dünsten
+      en:
+        name: With leek
+        ingredients:
+          bacon: { name: leeks, preparation: sliced }
+        steps:
+          bacon: Soften the leeks in a little butter for 10 minutes and season with salt.
+          bake: >-
+            Remove the paper and beans, scatter the leeks over the base and pour over the custard.
+            Bake at 180 °C for 30-35 minutes until just set in the middle.
+        timers:
+          fry: Soften leeks

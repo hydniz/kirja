@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: es
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [starter, savory, spanish, soup, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 20, active_min: 0, passive_min: 120, total_min: 140 }
+diet_tags: [vegan, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: tomatoes, amount: 1, unit: kg }
+      - { id: cucumber, amount: 0.5 }
+      - { id: pepper, amount: 1 }
+      - { id: garlic, amount: 1, unit: clove }
+      - { id: bread, amount: 50, unit: g }
+      - { id: oil, amount: 80, unit: ml }
+      - { id: vinegar, amount: 2, unit: tbsp }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: soak
+    uses: [bread, tomatoes]
+    timers:
+      - { id: soak, minutes: 10, kind: passive }
+  - id: blend
+    uses: [cucumber, pepper, garlic, vinegar, salt]
+    timers:
+      - { id: blend, minutes: 3, kind: active }
+    equipment: [mixer]
+  - id: oil
+    uses: [oil]
+    equipment: [mixer]
+  - id: chill
+    timers:
+      - { id: chill, minutes: 120, kind: passive }
+    can_hold_min: 1440
+    equipment: [fridge]
+
+texts:
+  es:
+    title: Gazpacho andaluz
+    description: >-
+      Sopa fría de tomate, pepino y pimiento para los días de calor. Cuanto más maduros los
+      tomates, mejor.
+    ingredients:
+      tomatoes: { name: tomates maduros, preparation: troceados }
+      cucumber: { name: pepino, preparation: pelado }
+      pepper: pimiento verde
+      garlic: ajo
+      bread: { name: pan blanco, note: del día anterior }
+      oil: aceite de oliva virgen extra
+      vinegar: vinagre de Jerez
+      salt: sal
+    steps:
+      soak: Mezclar el pan con los tomates y dejar reposar 10 minutos.
+      blend: >-
+        Añadir el pepino, el pimiento, el ajo, el vinagre y la sal y triturar 3 minutos hasta que
+        quede muy fino.
+      oil: >-
+        Verter el aceite en un hilo sin dejar de batir, hasta que el gazpacho emulsione. Colarlo
+        si se quiere más fino.
+      chill: Enfriar al menos 2 horas y rectificar de sal y vinagre antes de servir.
+    timers:
+      soak: Remojar el pan
+      blend: Triturar
+      chill: Enfriar
+  de:
+    title: Gazpacho
+    description: >-
+      Kalte Suppe aus Tomaten, Gurke und Paprika für heiße Tage. Je reifer die Tomaten, desto
+      besser.
+    ingredients:
+      tomatoes: { name: reife Tomaten, preparation: grob gewürfelt }
+      cucumber: { name: Salatgurke, preparation: geschält }
+      pepper: grüne Paprika
+      garlic: Knoblauch
+      bread: { name: Weißbrot, note: vom Vortag }
+      oil: natives Olivenöl
+      vinegar: Sherryessig
+      salt: Salz
+    steps:
+      soak: Das Brot mit den Tomaten mischen und 10 Minuten ziehen lassen.
+      blend: >-
+        Gurke, Paprika, Knoblauch, Essig und Salz zugeben und 3 Minuten sehr fein pürieren.
+      oil: >-
+        Das Öl bei laufendem Mixer in dünnem Strahl zugießen, bis die Suppe cremig bindet. Wer
+        mag, streicht sie durch ein Sieb.
+      chill: >-
+        Mindestens 2 Stunden kalt stellen und vor dem Servieren mit Salz und Essig abschmecken.
+    timers:
+      soak: Brot einweichen
+      blend: Pürieren
+      chill: Kalt stellen
+  en:
+    title: Gazpacho
+    description: >-
+      A chilled soup of tomato, cucumber and pepper for hot days. The riper the tomatoes, the
+      better.
+    ingredients:
+      tomatoes: { name: ripe tomatoes, preparation: roughly chopped }
+      cucumber: { name: cucumber, preparation: peeled }
+      pepper: green pepper
+      garlic: garlic
+      bread: { name: white bread, note: a day old }
+      oil: extra virgin olive oil
+      vinegar: sherry vinegar
+      salt: salt
+    steps:
+      soak: Mix the bread with the tomatoes and leave for 10 minutes.
+      blend: >-
+        Add the cucumber, pepper, garlic, vinegar and salt and blend for 3 minutes until very
+        smooth.
+      oil: >-
+        With the blender running, pour in the oil in a thin stream until the soup turns creamy.
+        Press through a sieve if you like it finer.
+      chill: Chill for at least 2 hours and adjust the salt and vinegar before serving.
+    timers:
+      soak: Soak bread
+      blend: Blend
+      chill: Chill

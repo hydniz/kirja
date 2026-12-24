@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: it
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, sweet, italian, guests]
+difficulty: easy
+servings: 8
+times: { prep_min: 25, active_min: 0, passive_min: 240, total_min: 265 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: eggs, amount: 4 }
+      - { id: sugar, amount: 100, unit: g }
+      - { id: mascarpone, amount: 500, unit: g }
+      - { id: salt, amount: 1, unit: pinch }
+      - { id: coffee, amount: 300, unit: ml }
+      - { id: marsala, amount: 3, unit: tbsp, optional: true }
+      - { id: ladyfingers, amount: 250, unit: g }
+      - { id: cocoa, amount: 2, unit: tbsp }
+
+steps:
+  - id: yolks
+    uses: [eggs, sugar, mascarpone]
+    timers:
+      - { id: whisk, minutes: 5, kind: active }
+    equipment: [mixer]
+  - id: whites
+    uses: [salt]
+    equipment: [mixer]
+  - id: layer
+    uses: [coffee, marsala, ladyfingers]
+    timers:
+      - { id: layer, minutes: 10, kind: active }
+  - id: chill
+    timers:
+      - { id: chill, minutes: 240, kind: passive }
+    can_hold_min: 720
+    equipment: [fridge]
+  - id: dust
+    uses: [cocoa]
+
+texts:
+  it:
+    title: Tiramisù
+    variant: Originale
+    description: >-
+      Savoiardi inzuppati nel caffè e crema al mascarpone, senza cottura. Meglio prepararlo il
+      giorno prima.
+    notes: >-
+      Le uova restano crude: usare solo uova freschissime e consumare entro il giorno dopo.
+    ingredients:
+      eggs: { name: uova, preparation: separate }
+      sugar: zucchero
+      mascarpone: mascarpone
+      salt: sale
+      coffee: { name: caffè espresso, preparation: freddo }
+      marsala: Marsala
+      ladyfingers: savoiardi
+      cocoa: cacao amaro
+    steps:
+      yolks: >-
+        Montare i tuorli con lo zucchero per 5 minuti, finché sono chiari. Incorporare il
+        mascarpone.
+      whites: >-
+        Montare gli albumi a neve ferma con il sale e unirli delicatamente alla crema.
+      layer: >-
+        Mescolare caffè e Marsala. Bagnare metà dei savoiardi per un attimo, disporli in una
+        pirofila e coprire con metà della crema. Ripetere. Ci vogliono circa 10 minuti.
+      chill: Coprire e lasciare in frigorifero per almeno 4 ore.
+      dust: Spolverare con il cacao prima di servire.
+    timers:
+      whisk: Montare i tuorli
+      layer: Fare gli strati
+      chill: Raffreddare
+  de:
+    title: Tiramisu
+    description: >-
+      In Espresso getränkte Löffelbiskuits mit Mascarponecreme, ganz ohne Backen. Am besten am
+      Vortag machen.
+    notes: >-
+      Die Eier bleiben roh. Nur ganz frische Eier nehmen und bis zum nächsten Tag aufessen.
+    ingredients:
+      eggs: { name: Eier, preparation: getrennt }
+      sugar: Zucker
+      mascarpone: Mascarpone
+      salt: Salz
+      coffee: { name: Espresso, preparation: kalt }
+      marsala: { name: Amaretto, note: oder Marsala }
+      ladyfingers: Löffelbiskuits
+      cocoa: Backkakao
+    steps:
+      yolks: Eigelb und Zucker 5 Minuten hell aufschlagen. Den Mascarpone unterrühren.
+      whites: >-
+        Das Eiweiß mit dem Salz steif schlagen und vorsichtig unter die Creme heben.
+      layer: >-
+        Espresso und Amaretto mischen. Die Hälfte der Biskuits nur kurz eintauchen, in eine Form
+        legen und mit der halben Creme bedecken. Wiederholen. Das dauert etwa 10 Minuten.
+      chill: Zugedeckt mindestens 4 Stunden im Kühlschrank durchziehen lassen.
+      dust: Vor dem Servieren mit Kakao bestäuben.
+    timers:
+      whisk: Eigelb schlagen
+      layer: Schichten
+      chill: Durchziehen
+  en:
+    title: Tiramisu
+    description: >-
+      Ladyfingers dipped in espresso and layered with mascarpone cream, no baking needed. Best
+      made a day ahead.
+    notes: The eggs stay raw. Use only very fresh eggs and finish it by the next day.
+    ingredients:
+      eggs: { name: eggs, preparation: separated }
+      sugar: sugar
+      mascarpone: mascarpone
+      salt: salt
+      coffee: { name: espresso, preparation: cold }
+      marsala: { name: amaretto, note: or marsala }
+      ladyfingers: ladyfingers
+      cocoa: cocoa powder
+    steps:
+      yolks: >-
+        Whisk the egg yolks and sugar for 5 minutes until pale. Stir in the mascarpone.
+      whites: >-
+        Whisk the egg whites with the salt until stiff and fold gently into the cream.
+      layer: >-
+        Mix the espresso and amaretto. Dip half the ladyfingers just briefly, lay them in a dish
+        and cover with half the cream. Repeat. This takes about 10 minutes.
+      chill: Cover and chill for at least 4 hours.
+      dust: Dust with the cocoa just before serving.
+    timers:
+      whisk: Whisk yolks
+      layer: Layer
+      chill: Chill
+
+variants:
+  - id: no_alcohol
+    diet_tags: [vegetarian]
+    excluded_ingredients: [Marsala]
+    remove_ingredients: [marsala]
+    steps:
+      - id: layer
+        uses: [coffee, ladyfingers]
+        timers:
+          - { id: layer, minutes: 10, kind: active }
+    texts:
+      it:
+        name: Senza alcol
+        steps:
+          layer: >-
+            Bagnare metà dei savoiardi nel caffè per un attimo, disporli in una pirofila e coprire
+            con metà della crema. Ripetere. Ci vogliono circa 10 minuti.
+        timers:
+          layer: Fare gli strati
+      de:
+        name: Ohne Alkohol
+        steps:
+          layer: >-
+            Die Hälfte der Biskuits nur kurz in den Espresso tauchen, in eine Form legen und mit
+            der halben Creme bedecken. Wiederholen. Das dauert etwa 10 Minuten.
+        timers:
+          layer: Schichten
+      en:
+        name: Without alcohol
+        steps:
+          layer: >-
+            Dip half the ladyfingers just briefly in the espresso, lay them in a dish and cover
+            with half the cream. Repeat. This takes about 10 minutes.
+        timers:
+          layer: Layer

@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, snack, sweet, french, baking, guests]
+difficulty: hard
+servings: 12
+times: { prep_min: 60, active_min: 20, passive_min: 1020, total_min: 1100 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 500, unit: g }
+      - { id: milk, amount: 280, unit: ml }
+      - { id: yeast, amount: 20, unit: g }
+      - { id: sugar, amount: 55, unit: g }
+      - { id: salt, amount: 10, unit: g }
+      - { id: butter, amount: 40, unit: g }
+  - id: lamination
+    items:
+      - { id: lbutter, amount: 280, unit: g }
+  - id: brush
+    items:
+      - { id: yolk, amount: 1 }
+      - { id: cream, amount: 1, unit: tbsp }
+
+steps:
+  - id: dough
+    uses: [flour, milk, yeast, sugar, salt, butter]
+    timers:
+      - { id: knead, minutes: 5, kind: active }
+    equipment: [mixer]
+  - id: night
+    timers:
+      - { id: chill, minutes: { min: 600, max: 720 }, kind: passive }
+    can_hold_min: 240
+    equipment: [fridge]
+  - id: block
+    uses: [lbutter]
+  - id: enclose
+  - id: turn1
+    timers:
+      - { id: turn1, minutes: 30, kind: passive }
+    equipment: [fridge]
+  - id: turn2
+    timers:
+      - { id: turn2, minutes: 30, kind: passive }
+    equipment: [fridge]
+  - id: turn3
+    timers:
+      - { id: turn3, minutes: 60, kind: passive }
+    equipment: [fridge]
+  - id: shape
+    timers:
+      - { id: shape, minutes: 15, kind: active }
+  - id: proof
+    timers:
+      - { id: proof, minutes: { min: 120, max: 150 }, kind: passive }
+  - id: preheat
+    depends_on: [shape]
+    temperature: { value: 190, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: bake
+    depends_on: [proof, preheat]
+    uses: [yolk, cream]
+    timers:
+      - { id: bake, minutes: { min: 16, max: 18 }, kind: passive }
+    temperature: { value: 190, unit: C, oven_mode: fan }
+    equipment: [oven]
+
+texts:
+  de:
+    title: Croissants
+    description: >-
+      Blättriger Plunderteig mit viel Butter. Er braucht zwei Tage und kühle Hände, dafür ist die
+      Arbeit gut verteilt.
+    yield: Stück
+    notes: >-
+      Wird die Butter beim Ausrollen weich, den Teig sofort 20 Minuten kalt stellen.
+    ingredients:
+      flour: Weizenmehl Type 550
+      milk: { name: Milch, preparation: kalt }
+      yeast: frische Hefe
+      sugar: Zucker
+      salt: Salz
+      butter: { name: Butter, preparation: weich }
+      lbutter: { name: Butter, note: 'mit mindestens 82 % Fett, kalt' }
+      yolk: Eigelb
+      cream: Sahne
+    groups:
+      dough: Teig
+      lamination: Zum Tourieren
+      brush: Zum Bestreichen
+    steps:
+      dough: Alle Teigzutaten 5 Minuten zu einem festen, glatten Teig kneten.
+      night: >-
+        Zu einem Rechteck flach drücken, einwickeln und 10-12 Stunden im Kühlschrank ruhen lassen.
+      block: >-
+        Die kalte Butter zwischen Backpapier zu einem Quadrat von 20 cm klopfen. Sie soll biegsam
+        sein, aber kalt.
+      enclose: >-
+        Den Teig auf 20 x 40 cm ausrollen, die Butter in die Mitte legen und den Teig darüber
+        zusammenklappen. Die Ränder festdrücken.
+      turn1: >-
+        Auf 20 x 60 cm ausrollen und wie einen Brief dreifach falten. 30 Minuten kalt stellen.
+      turn2: >-
+        Um 90 Grad drehen, erneut ausrollen, dreifach falten und 30 Minuten kalt stellen.
+      turn3: Eine dritte Tour genauso machen und 60 Minuten kalt stellen.
+      shape: >-
+        Auf 25 x 65 cm und 4 mm Dicke ausrollen. In zwölf lange Dreiecke schneiden und von der
+        breiten Seite her aufrollen, etwa 15 Minuten.
+      proof: >-
+        Bei höchstens 26 °C 120-150 Minuten gehen lassen, bis sie beim Rütteln am Blech wackeln.
+        Wärmer schmilzt die Butter.
+      preheat: Rechtzeitig vor dem Backen den Ofen auf 190 °C Umluft vorheizen.
+      bake: >-
+        Eigelb und Sahne verrühren und die Croissants damit bestreichen. Bei 190 °C 16-18 Minuten
+        kräftig goldbraun backen.
+    timers:
+      knead: Teig kneten
+      chill: Über Nacht kühlen
+      turn1: Nach Tour 1 kühlen
+      turn2: Nach Tour 2 kühlen
+      turn3: Nach Tour 3 kühlen
+      shape: Croissants formen
+      proof: Croissants gehen lassen
+      bake: Croissants backen
+  en:
+    title: Croissants
+    description: >-
+      Flaky, buttery laminated dough. It takes two days and cool hands, but the work is well
+      spread out.
+    yield: croissants
+    notes: >-
+      If the butter softens while you roll, chill the dough for 20 minutes straight away.
+    ingredients:
+      flour: strong white flour
+      milk: { name: milk, preparation: cold }
+      yeast: fresh yeast
+      sugar: sugar
+      salt: salt
+      butter: { name: butter, preparation: softened }
+      lbutter: { name: butter, note: 'at least 82 % fat, cold' }
+      yolk: egg yolk
+      cream: cream
+    groups:
+      dough: Dough
+      lamination: For laminating
+      brush: To glaze
+    steps:
+      dough: Knead all the dough ingredients for 5 minutes to a firm, smooth dough.
+      night: Flatten into a rectangle, wrap and chill for 10-12 hours.
+      block: >-
+        Beat the cold butter between sheets of baking paper into a 20 cm square. It should bend
+        but still be cold.
+      enclose: >-
+        Roll the dough out to 20 x 40 cm, put the butter in the middle and fold the dough over it.
+        Seal the edges.
+      turn1: >-
+        Roll out to 20 x 60 cm and fold in three like a letter. Chill for 30 minutes.
+      turn2: >-
+        Give the dough a quarter turn, roll out and fold in three again, then chill for 30 minutes.
+      turn3: Repeat for a third turn and chill for 60 minutes.
+      shape: >-
+        Roll out to 25 x 65 cm, 4 mm thick. Cut into twelve long triangles and roll up from the
+        wide end, about 15 minutes.
+      proof: >-
+        Prove at no more than 26 °C for 120-150 minutes until they wobble when you shake the
+        sheet. Any warmer and the butter melts.
+      preheat: In good time before baking, heat the oven to 190 °C fan.
+      bake: >-
+        Mix the egg yolk and cream and brush the croissants. Bake at 190 °C for 16-18 minutes
+        until deep golden.
+    timers:
+      knead: Knead dough
+      chill: Chill overnight
+      turn1: Chill after turn 1
+      turn2: Chill after turn 2
+      turn3: Chill after turn 3
+      shape: Shape croissants
+      proof: Prove croissants
+      bake: Bake croissants

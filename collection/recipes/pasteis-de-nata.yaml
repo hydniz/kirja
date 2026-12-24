@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: pt
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, snack, sweet, portuguese, baking]
+difficulty: hard
+servings: 12
+times: { prep_min: 40, active_min: 20, passive_min: 60, total_min: 110 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: pastry
+    items:
+      - { id: pastry, amount: 1, unit: pack }
+      - { id: butter, amount: 20, unit: g }
+  - id: syrup
+    items:
+      - { id: sugar, amount: 200, unit: g }
+      - { id: water, amount: 100, unit: ml }
+      - { id: cinnamon, amount: 1 }
+      - { id: lemon, amount: 1 }
+  - id: custard
+    items:
+      - { id: milk, amount: 300, unit: ml }
+      - { id: flour, amount: 30, unit: g }
+      - { id: yolks, amount: 6 }
+
+steps:
+  - id: pastry
+    uses: [pastry, butter]
+    timers:
+      - { id: chill, minutes: 30, kind: passive }
+    equipment: [fridge]
+  - id: syrup
+    depends_on: []
+    uses: [sugar, water, cinnamon, lemon]
+    timers:
+      - { id: syrup, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: base
+    depends_on: []
+    uses: [milk, flour]
+    timers:
+      - { id: base, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: custard
+    depends_on: [syrup, base]
+    uses: [yolks]
+    timers:
+      - { id: cool, minutes: 20, kind: passive }
+    can_hold_min: 60
+  - id: preheat
+    depends_on: []
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    depends_on: [pastry, custard, preheat]
+    timers:
+      - { id: bake, minutes: { min: 12, max: 15 }, kind: passive }
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+
+texts:
+  pt:
+    title: Pastéis de nata
+    description: >-
+      Massa folhada estaladiça e creme de ovos, cozidos em forno muito quente até a superfície
+      ganhar manchas escuras.
+    yield: unidades
+    notes: Comer no próprio dia, de preferência ainda mornos.
+    ingredients:
+      pastry: { name: massa folhada, note: 275 g }
+      butter: { name: manteiga, note: para as formas }
+      sugar: açúcar
+      water: água
+      cinnamon: pau de canela
+      lemon: casca de limão
+      milk: leite
+      flour: farinha de trigo
+      yolks: gemas de ovo
+    groups:
+      pastry: Massa
+      syrup: Calda
+      custard: Creme
+    steps:
+      pastry: >-
+        Enrolar a massa bem apertada e cortar em 12 rodelas. Untar as formas, colocar uma rodela
+        em cada uma e estendê-la com os polegares húmidos até à borda. Refrigerar 30 minutos.
+      syrup: >-
+        Ferver o açúcar com a água, a canela e o limão durante 3 minutos, sem mexer.
+      base: >-
+        Misturar a farinha com um pouco de leite frio. Ferver o resto do leite, juntar a mistura e
+        mexer cerca de 5 minutos até engrossar.
+      custard: >-
+        Coar a calda e juntá-la em fio ao leite, mexendo sempre. Deixar arrefecer 20 minutos,
+        juntar as gemas e coar.
+      preheat: Aquecer o forno a 250 °C, calor superior e inferior.
+      bake: >-
+        Encher as formas até três quartos e cozer a 250 °C durante 12-15 minutos, até o creme
+        ganhar manchas escuras.
+      cool: Deixar repousar 10 minutos e desenformar.
+    timers:
+      chill: Refrigerar a massa
+      syrup: Ferver a calda
+      base: Engrossar o leite
+      cool: Arrefecer o creme
+      bake: Cozer
+      rest: Repousar
+  de:
+    title: Pastéis de Nata
+    description: >-
+      Knuspriger Blätterteig mit Eiercreme, sehr heiß gebacken, bis die Oberfläche dunkle Flecken
+      hat.
+    yield: Stück
+    notes: Am selben Tag essen, am besten noch lauwarm.
+    ingredients:
+      pastry: { name: Blätterteig, note: 275 g }
+      butter: { name: Butter, note: für die Förmchen }
+      sugar: Zucker
+      water: Wasser
+      cinnamon: Zimtstange
+      lemon: { name: Zitronenschale, note: ein breites Stück }
+      milk: Milch
+      flour: Weizenmehl
+      yolks: Eigelb
+    groups:
+      pastry: Teig
+      syrup: Sirup
+      custard: Creme
+    steps:
+      pastry: >-
+        Den Teig fest aufrollen und in 12 Scheiben schneiden. Die Förmchen fetten, je eine Scheibe
+        hineinlegen und mit feuchten Daumen bis über den Rand drücken. 30 Minuten kalt stellen.
+      syrup: Zucker, Wasser, Zimt und Zitronenschale 3 Minuten kochen, ohne zu rühren.
+      base: >-
+        Das Mehl mit etwas kalter Milch glatt rühren. Die übrige Milch aufkochen, das Mehl
+        einrühren und etwa 5 Minuten rühren, bis die Masse andickt.
+      custard: >-
+        Den Sirup durch ein Sieb in dünnem Strahl in die Milch rühren. 20 Minuten abkühlen lassen,
+        das Eigelb einrühren und alles durch ein Sieb gießen.
+      preheat: Den Backofen auf 250 °C Ober- und Unterhitze vorheizen.
+      bake: >-
+        Die Förmchen zu drei Vierteln füllen und bei 250 °C 12-15 Minuten backen, bis die Creme
+        dunkle Flecken bekommt.
+      cool: 10 Minuten abkühlen lassen und aus den Förmchen lösen.
+    timers:
+      chill: Teig kühlen
+      syrup: Sirup kochen
+      base: Milch andicken
+      cool: Creme abkühlen
+      bake: Backen
+      rest: Abkühlen
+  en:
+    title: Pastéis de nata
+    description: >-
+      Crisp puff pastry with egg custard, baked very hot until the tops are spotted with brown.
+    yield: tarts
+    notes: Eat them the same day, ideally still warm.
+    ingredients:
+      pastry: { name: puff pastry, note: 275 g }
+      butter: { name: butter, note: for the tins }
+      sugar: sugar
+      water: water
+      cinnamon: cinnamon stick
+      lemon: { name: lemon peel, note: one wide strip }
+      milk: milk
+      flour: plain flour
+      yolks: egg yolks
+    groups:
+      pastry: Pastry
+      syrup: Syrup
+      custard: Custard
+    steps:
+      pastry: >-
+        Roll the pastry up tightly and cut into 12 slices. Grease a muffin tin, put a slice in
+        each hole and press it up the sides with wet thumbs. Chill for 30 minutes.
+      syrup: >-
+        Boil the sugar, water, cinnamon and lemon peel for 3 minutes without stirring.
+      base: >-
+        Mix the flour with a little of the cold milk. Bring the rest of the milk to the boil, stir
+        in the flour and cook for about 5 minutes, stirring, until thick.
+      custard: >-
+        Strain the syrup into the milk in a thin stream, stirring. Cool for 20 minutes, stir in
+        the egg yolks and strain.
+      preheat: Heat the oven to 250 °C, top and bottom heat.
+      bake: >-
+        Fill the cases three quarters full and bake at 250 °C for 12-15 minutes until the custard
+        is spotted with brown.
+      cool: Cool for 10 minutes, then lift out of the tin.
+    timers:
+      chill: Chill pastry
+      syrup: Boil syrup
+      base: Thicken milk
+      cool: Cool custard
+      bake: Bake
+      rest: Cool

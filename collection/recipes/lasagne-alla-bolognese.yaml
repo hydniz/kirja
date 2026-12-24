@@ -1,0 +1,252 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, italian, pasta, guests, meal_prep]
+difficulty: hard
+servings: 6
+times: { prep_min: 30, active_min: 60, passive_min: 150, total_min: 225 }
+pan: { shape: rect, width_cm: 20, length_cm: 30 }
+
+ingredient_groups:
+  - id: ragu
+    items:
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: pancetta, amount: 80, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: carrot, amount: 1 }
+      - { id: celery, amount: 1, unit: stalk }
+      - { id: mince, amount: 600, unit: g }
+      - { id: paste, amount: 2, unit: tbsp }
+      - { id: wine, amount: 150, unit: ml }
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: stock, amount: 250, unit: ml }
+      - { id: milk, amount: 100, unit: ml }
+      - { id: seasoning }
+  - id: bechamel
+    items:
+      - { id: butter, amount: 60, unit: g }
+      - { id: flour, amount: 60, unit: g }
+      - { id: bmilk, amount: 800, unit: ml }
+      - { id: nutmeg, amount: 1, unit: pinch }
+  - id: layers
+    items:
+      - { id: sheets, amount: 300, unit: g }
+      - { id: parmesan, amount: 120, unit: g }
+
+steps:
+  - id: base
+    uses: [oil, pancetta, onion, carrot, celery]
+    timers:
+      - { id: sweat, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: brown
+    uses: [mince, paste]
+    timers:
+      - { id: brown, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [wine, tomatoes, stock, milk, seasoning]
+    timers:
+      - { id: simmer, minutes: { min: 90, max: 120 }, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: bechamel
+    depends_on: [brown]
+    uses: [butter, flour, bmilk, nutmeg]
+    timers:
+      - { id: sauce, minutes: 10, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: preheat
+    depends_on: [brown]
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: layer
+    depends_on: [simmer, bechamel]
+    uses: [sheets, parmesan]
+    timers:
+      - { id: layer, minutes: 10, kind: active }
+  - id: bake
+    depends_on: [layer, preheat]
+    timers:
+      - { id: bake, minutes: { min: 35, max: 40 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 15, kind: passive }
+
+texts:
+  de:
+    title: Lasagne alla bolognese
+    description: >-
+      Langsam geschmortes Ragù, Béchamel und Parmesan zwischen Nudelplatten, bis alles zusammen
+      eins wird.
+    notes: Das Ragù am Vortag kochen, das spart Zeit und schmeckt besser.
+    ingredients:
+      oil: Olivenöl
+      pancetta: { name: Pancetta, preparation: fein gewürfelt }
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      carrot: { name: Karotte, preparation: fein gewürfelt }
+      celery: { name: Staudensellerie, preparation: fein gewürfelt }
+      mince: gemischtes Hackfleisch
+      paste: Tomatenmark
+      wine: trockener Rotwein
+      tomatoes: passierte Tomaten
+      stock: Rinderbrühe
+      milk: Milch
+      seasoning: Salz und Pfeffer
+      butter: Butter
+      flour: Weizenmehl
+      bmilk: Milch
+      nutmeg: Muskatnuss
+      sheets: Lasagneplatten
+      parmesan: { name: Parmesan, preparation: frisch gerieben }
+    groups:
+      ragu: Ragù
+      bechamel: Béchamel
+      layers: Zum Schichten
+    steps:
+      base: >-
+        Pancetta im Öl auslassen, Zwiebel, Karotte und Sellerie zugeben und 10 Minuten weich
+        dünsten.
+      brown: >-
+        Das Hackfleisch zugeben und 10 Minuten krümelig und braun braten. Das Tomatenmark kurz
+        mitrösten.
+      simmer: >-
+        Mit dem Wein ablöschen und einkochen lassen. Tomaten und Brühe zugeben und halb zugedeckt
+        bei kleinster Hitze 90-120 Minuten schmoren. Gegen Ende die Milch einrühren, salzen und
+        pfeffern.
+      bechamel: >-
+        Die Butter zerlassen, das Mehl darin hell anschwitzen und die Milch nach und nach
+        einrühren. 10 Minuten unter Rühren köcheln, mit Salz und Muskatnuss würzen.
+      preheat: Den Backofen auf 180 °C Umluft vorheizen.
+      layer: >-
+        In etwa 10 Minuten eine Form von 20 x 30 cm schichten: etwas Béchamel, Nudelplatten, Ragù,
+        Béchamel, Parmesan. Viermal wiederholen und mit Béchamel und Parmesan abschließen.
+      bake: >-
+        Bei 180 °C 35-40 Minuten backen, bis die Oberfläche goldbraun ist und die Ränder blubbern.
+      rest: Vor dem Anschneiden 15 Minuten ruhen lassen.
+    timers:
+      sweat: Gemüse andünsten
+      brown: Hackfleisch anbraten
+      simmer: Ragù schmoren
+      sauce: Béchamel kochen
+      layer: Schichten
+      bake: Lasagne backen
+      rest: Lasagne ruhen
+  en:
+    title: Lasagne alla bolognese
+    description: Slow-cooked ragù, béchamel and parmesan layered between sheets of pasta.
+    notes: Make the ragù a day ahead. It saves time and tastes better.
+    ingredients:
+      oil: olive oil
+      pancetta: { name: pancetta, preparation: finely diced }
+      onion: { name: onion, preparation: finely diced }
+      carrot: { name: carrot, preparation: finely diced }
+      celery: { name: celery, preparation: finely diced }
+      mince: { name: minced meat, note: 'half beef, half pork' }
+      paste: tomato paste
+      wine: dry red wine
+      tomatoes: passata
+      stock: beef stock
+      milk: milk
+      seasoning: salt and pepper
+      butter: butter
+      flour: plain flour
+      bmilk: milk
+      nutmeg: nutmeg
+      sheets: lasagne sheets
+      parmesan: { name: parmesan, preparation: freshly grated }
+    groups:
+      ragu: Ragù
+      bechamel: Béchamel
+      layers: To layer
+    steps:
+      base: >-
+        Fry the pancetta in the oil until the fat runs, add the onion, carrot and celery and
+        soften for 10 minutes.
+      brown: >-
+        Add the mince and fry for 10 minutes until brown and crumbly. Stir in the tomato paste for
+        a moment.
+      simmer: >-
+        Pour in the wine and let it reduce. Add the tomatoes and stock and simmer half covered
+        over the lowest heat for 90-120 minutes. Stir in the milk towards the end and season.
+      bechamel: >-
+        Melt the butter, stir in the flour without browning and gradually whisk in the milk.
+        Simmer for 10 minutes, stirring, and season with salt and nutmeg.
+      preheat: Heat the oven to 180 °C fan.
+      layer: >-
+        Layer a 20 x 30 cm dish, about 10 minutes: a little béchamel, pasta, ragù, béchamel,
+        parmesan. Repeat four times and finish with béchamel and parmesan.
+      bake: >-
+        Bake at 180 °C for 35-40 minutes until golden on top and bubbling at the edges.
+      rest: Rest for 15 minutes before cutting.
+    timers:
+      sweat: Soften vegetables
+      brown: Brown mince
+      simmer: Simmer ragù
+      sauce: Cook béchamel
+      layer: Layer
+      bake: Bake lasagne
+      rest: Rest lasagne
+
+variants:
+  - id: vegetarian
+    diet_tags: [vegetarian]
+    remove_ingredients: [pancetta]
+    ingredients:
+      - { id: mince, amount: 300, unit: g }
+      - { id: stock, amount: 750, unit: ml }
+    steps:
+      - id: base
+        uses: [oil, onion, carrot, celery]
+        timers:
+          - { id: sweat, minutes: 10, kind: active }
+        equipment: [burner]
+      - id: brown
+        uses: [paste]
+        timers:
+          - { id: brown, minutes: 2, kind: active }
+        equipment: [burner]
+      - id: simmer
+        uses: [mince, wine, tomatoes, stock, milk, seasoning]
+        timers:
+          - { id: simmer, minutes: { min: 40, max: 45 }, kind: passive }
+        can_hold_min: 60
+        equipment: [burner]
+    texts:
+      de:
+        name: Mit Linsen
+        ingredients:
+          mince: braune Linsen
+          stock: Gemüsebrühe
+        steps:
+          base: Zwiebel, Karotte und Sellerie im Öl 10 Minuten weich dünsten.
+          brown: Das Tomatenmark zugeben und 2 Minuten rösten.
+          simmer: >-
+            Mit dem Wein ablöschen und einkochen lassen. Linsen, Tomaten und Brühe zugeben und
+            40-45 Minuten köcheln, bis die Linsen weich sind. Gegen Ende die Milch einrühren,
+            salzen und pfeffern.
+        timers:
+          sweat: Gemüse andünsten
+          brown: Tomatenmark rösten
+          simmer: Linsenragù kochen
+      en:
+        name: With lentils
+        ingredients:
+          mince: brown lentils
+          stock: vegetable stock
+        steps:
+          base: Soften the onion, carrot and celery in the oil for 10 minutes.
+          brown: Add the tomato paste and fry for 2 minutes.
+          simmer: >-
+            Pour in the wine and let it reduce. Add the lentils, tomatoes and stock and simmer for
+            40-45 minutes until the lentils are soft. Stir in the milk towards the end and season.
+        timers:
+          sweat: Soften vegetables
+          brown: Fry tomato paste
+          simmer: Simmer ragù

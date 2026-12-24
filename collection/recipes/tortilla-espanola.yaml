@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, snack, savory, spanish, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 15, active_min: 30, passive_min: 5, total_min: 50 }
+diet_tags: [vegetarian, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: potatoes, amount: 700, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: oil, amount: 250, unit: ml }
+      - { id: eggs, amount: 6 }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: fry
+    uses: [potatoes, onion, oil, salt]
+    timers:
+      - { id: fry, minutes: 20, kind: active }
+    equipment: [burner]
+  - id: mix
+    uses: [eggs]
+    timers:
+      - { id: rest, minutes: 5, kind: passive }
+  - id: set
+    timers:
+      - { id: set, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: flip
+    timers:
+      - { id: flip, minutes: { min: 3, max: 4 }, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+
+texts:
+  de:
+    title: Tortilla de patatas
+    description: >-
+      Spanisches Kartoffelomelett, außen goldgelb, innen saftig. Schmeckt lauwarm oder kalt am
+      nächsten Tag.
+    notes: Für kleine Kinder, Schwangere und Ältere die Tortilla ganz durchgaren.
+    ingredients:
+      potatoes: { name: festkochende Kartoffeln, preparation: in dünnen Scheiben }
+      onion: { name: Zwiebel, preparation: in feinen Streifen }
+      oil: Olivenöl
+      eggs: Eier
+      salt: Salz
+    steps:
+      fry: >-
+        Kartoffeln und Zwiebel salzen und im Öl bei kleiner Hitze 20 Minuten weich garen, ohne sie
+        zu bräunen.
+      mix: >-
+        Das Öl abgießen und aufheben. Die Eier verquirlen, die Kartoffeln unterheben und 5 Minuten
+        ziehen lassen.
+      set: >-
+        2 EL vom Öl in einer Pfanne von 24 cm erhitzen, die Masse hineingeben und bei mittlerer
+        Hitze 5 Minuten stocken lassen.
+      flip: >-
+        Mit einem großen Teller wenden, zurück in die Pfanne gleiten lassen und weitere 3-4
+        Minuten braten.
+    timers:
+      fry: Kartoffeln garen
+      rest: Ziehen lassen
+      set: Erste Seite
+      flip: Zweite Seite
+  en:
+    title: Spanish potato tortilla
+    description: >-
+      Spanish potato omelette, golden outside and juicy inside. Good warm, or cold the next day.
+    notes: >-
+      For small children, pregnant women and older people, cook the tortilla all the way through.
+    ingredients:
+      potatoes: { name: waxy potatoes, preparation: thinly sliced }
+      onion: { name: onion, preparation: thinly sliced }
+      oil: olive oil
+      eggs: eggs
+      salt: salt
+    steps:
+      fry: >-
+        Salt the potatoes and onion and cook gently in the oil for 20 minutes until soft but not
+        brown.
+      mix: >-
+        Drain and keep the oil. Beat the eggs, fold in the potatoes and leave for 5 minutes.
+      set: >-
+        Heat 2 tbsp of the oil in a 24 cm frying pan, add the mixture and cook over medium heat
+        for 5 minutes until the base sets.
+      flip: >-
+        Turn out onto a large plate, slide back into the pan and cook for another 3-4 minutes.
+    timers:
+      fry: Cook potatoes
+      rest: Rest mixture
+      set: First side
+      flip: Second side
