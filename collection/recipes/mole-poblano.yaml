@@ -7,7 +7,7 @@ license: CC-BY-4.0
 categories: [main, savory, mexican, latin_american, guests, holiday]
 difficulty: hard
 servings: 8
-times: { prep_min: 45, active_min: 75, passive_min: 60, total_min: 180 }
+times: { prep_min: 40, active_min: 75, passive_min: 60, total_min: 150 }
 diet_tags: [lactose_free]
 
 ingredient_groups:

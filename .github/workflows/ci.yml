@@ -23,6 +23,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm collection:validate
+      - run: pnpm collection:stats
       - run: pnpm test
       - run: pnpm build:web
       - run: pnpm build:server

@@ -7,7 +7,7 @@ license: CC-BY-4.0
 categories: [main, savory, eastern_european, guests]
 difficulty: hard
 servings: 4
-times: { prep_min: 60, active_min: 45, passive_min: 50, total_min: 155 }
+times: { prep_min: 30, active_min: 55, passive_min: 50, total_min: 120 }
 diet_tags: [vegetarian]
 
 ingredient_groups:

@@ -7,7 +7,7 @@ license: CC-BY-4.0
 categories: [dessert, snack, sweet, portuguese, baking]
 difficulty: hard
 servings: 12
-times: { prep_min: 40, active_min: 20, passive_min: 60, total_min: 110 }
+times: { prep_min: 25, active_min: 20, passive_min: 60, total_min: 90 }
 diet_tags: [vegetarian]
 
 ingredient_groups:

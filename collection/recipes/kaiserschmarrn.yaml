@@ -7,7 +7,7 @@ license: CC-BY-4.0
 categories: [dessert, main, sweet, alpine, weeknight]
 difficulty: medium
 servings: 4
-times: { prep_min: 15, active_min: 20, passive_min: 40, total_min: 75 }
+times: { prep_min: 15, active_min: 20, passive_min: 40, total_min: 60 }
 diet_tags: [vegetarian]
 
 ingredient_groups:
