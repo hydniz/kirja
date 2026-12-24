@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, german, alpine, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 20, active_min: 10, passive_min: 30, total_min: 60 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: rolls, amount: 6 }
+      - { id: milk, amount: 250, unit: ml }
+      - { id: onion, amount: 1 }
+      - { id: butter, amount: 1, unit: tbsp }
+      - { id: eggs, amount: 2 }
+      - { id: parsley, amount: 3, unit: tbsp }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: seasoning }
+      - { id: crumbs, amount: 2, unit: tbsp, optional: true }
+
+steps:
+  - id: soak
+    uses: [rolls, milk]
+    timers:
+      - { id: soak, minutes: 15, kind: passive }
+  - id: onion
+    depends_on: []
+    uses: [onion, butter]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: mix
+    depends_on: [soak, onion]
+    uses: [eggs, parsley, nutmeg, seasoning, crumbs]
+  - id: shape
+    timers:
+      - { id: shape, minutes: 5, kind: active }
+    can_hold_min: 30
+  - id: cook
+    timers:
+      - { id: poach, minutes: { min: 15, max: 20 }, kind: passive }
+    can_hold_min: 15
+    equipment: [burner]
+
+texts:
+  de:
+    title: Semmelknödel
+    description: >-
+      Bayerische Knödel aus altbackenen Brötchen, Milch und Ei. Passen zu Pilzrahmsoße und Braten.
+    notes: Übrige Knödel in Scheiben schneiden und in Butter braten.
+    ingredients:
+      rolls: { name: altbackene Brötchen, preparation: in dünnen Scheiben }
+      milk: { name: Milch, preparation: warm }
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      butter: Butter
+      eggs: Eier
+      parsley: { name: Petersilie, preparation: gehackt }
+      nutmeg: Muskatnuss
+      seasoning: Salz und Pfeffer
+      crumbs: { name: Semmelbrösel, note: falls die Masse zu weich ist }
+    steps:
+      soak: >-
+        Die Brötchen in einer Schüssel mit der warmen Milch übergießen und zugedeckt 15 Minuten
+        ziehen lassen.
+      onion: Die Zwiebel in der Butter 5 Minuten glasig dünsten.
+      mix: >-
+        Zwiebel, Eier und Petersilie mit den Brötchen verkneten, mit Salz, Pfeffer und Muskatnuss
+        würzen. Ist die Masse zu weich, Semmelbrösel zugeben.
+      shape: Mit feuchten Händen in etwa 5 Minuten acht feste Knödel formen.
+      cook: >-
+        In siedendem Salzwasser 15-20 Minuten ziehen lassen, das Wasser soll nicht sprudeln.
+    timers:
+      soak: Brötchen einweichen
+      fry: Zwiebel dünsten
+      shape: Knödel formen
+      poach: Knödel ziehen
+  en:
+    title: Bavarian bread dumplings
+    description: >-
+      Dumplings of stale bread rolls, milk and egg. Good with creamy mushrooms or a roast.
+    notes: Slice leftover dumplings and fry them in butter.
+    ingredients:
+      rolls: { name: stale rolls, preparation: thinly sliced }
+      milk: { name: milk, preparation: warm }
+      onion: { name: onion, preparation: finely diced }
+      butter: butter
+      eggs: eggs
+      parsley: { name: parsley, preparation: chopped }
+      nutmeg: nutmeg
+      seasoning: salt and pepper
+      crumbs: { name: breadcrumbs, note: if the mixture is too soft }
+    steps:
+      soak: >-
+        Pour the warm milk over the rolls in a bowl, cover and leave for 15 minutes.
+      onion: Soften the onion in the butter for 5 minutes.
+      mix: >-
+        Knead the onion, eggs and parsley into the rolls and season with salt, pepper and nutmeg.
+        Add breadcrumbs if the mixture is too soft.
+      shape: With wet hands, shape eight firm dumplings, about 5 minutes.
+      cook: Poach in simmering salted water for 15-20 minutes without letting it boil.
+    timers:
+      soak: Soak rolls
+      fry: Soften onion
+      shape: Shape dumplings
+      poach: Poach dumplings

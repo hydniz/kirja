@@ -1,0 +1,206 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, sweet, german, baking, guests]
+difficulty: hard
+servings: 20
+times: { prep_min: 40, active_min: 45, passive_min: 150, total_min: 235 }
+pan: { shape: rect, width_cm: 30, length_cm: 40 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 500, unit: g }
+      - { id: yeast, amount: 30, unit: g }
+      - { id: milk, amount: 220, unit: ml }
+      - { id: sugar, amount: 60, unit: g }
+      - { id: butter, amount: 80, unit: g }
+      - { id: egg, amount: 1 }
+      - { id: salt, amount: 1, unit: pinch }
+  - id: almonds
+    items:
+      - { id: abutter, amount: 125, unit: g }
+      - { id: asugar, amount: 100, unit: g }
+      - { id: honey, amount: 2, unit: tbsp }
+      - { id: acream, amount: 3, unit: tbsp }
+      - { id: flakes, amount: 200, unit: g }
+  - id: cream
+    items:
+      - { id: cmilk, amount: 500, unit: ml }
+      - { id: powder, amount: 1, unit: pack }
+      - { id: csugar, amount: 50, unit: g }
+      - { id: cbutter, amount: 150, unit: g }
+
+steps:
+  - id: dough
+    uses: [flour, yeast, milk, sugar, butter, egg, salt]
+    timers:
+      - { id: knead, minutes: 10, kind: active }
+    equipment: [mixer]
+  - id: rise
+    timers:
+      - { id: rise, minutes: 60, kind: passive }
+  - id: custard
+    depends_on: []
+    uses: [cmilk, powder, csugar]
+    timers:
+      - { id: custard, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: topping
+    depends_on: []
+    uses: [abutter, asugar, honey, acream, flakes]
+    timers:
+      - { id: boil, minutes: 3, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: spread
+    depends_on: [rise, topping]
+    timers:
+      - { id: proof, minutes: 20, kind: passive }
+  - id: preheat
+    depends_on: [rise]
+    temperature: { value: 190, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    depends_on: [spread, preheat]
+    timers:
+      - { id: bake, minutes: { min: 20, max: 25 }, kind: passive }
+    temperature: { value: 190, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 60, kind: passive }
+  - id: cream
+    depends_on: [custard, bake]
+    uses: [cbutter]
+    timers:
+      - { id: cream, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: fill
+    depends_on: [cool, cream]
+    timers:
+      - { id: fill, minutes: 10, kind: active }
+
+texts:
+  de:
+    title: Bienenstich
+    description: Hefekuchen vom Blech mit knuspriger Mandeldecke und Vanillecreme.
+    yield: Stücke
+    notes: Am Tag des Backens essen, danach weicht die Mandelkruste durch.
+    ingredients:
+      flour: Weizenmehl
+      yeast: frische Hefe
+      milk: { name: Milch, preparation: lauwarm }
+      sugar: Zucker
+      butter: { name: Butter, preparation: weich }
+      egg: Ei
+      salt: Salz
+      abutter: Butter
+      asugar: Zucker
+      honey: Honig
+      acream: Sahne
+      flakes: gehobelte Mandeln
+      cmilk: Milch
+      powder: { name: Vanillepuddingpulver, note: 37 g }
+      csugar: Zucker
+      cbutter: { name: Butter, preparation: zimmerwarm }
+    groups:
+      dough: Teig
+      almonds: Mandeldecke
+      cream: Creme
+    steps:
+      dough: >-
+        Die Hefe in der Milch auflösen und mit den übrigen Teigzutaten 10 Minuten glatt kneten.
+      rise: Zugedeckt an einem warmen Ort 60 Minuten gehen lassen.
+      custard: >-
+        Aus Milch, Puddingpulver und Zucker in etwa 5 Minuten einen Pudding kochen. Folie direkt
+        auf die Oberfläche legen und auf Zimmertemperatur abkühlen lassen.
+      topping: >-
+        Butter, Zucker, Honig und Sahne 3 Minuten kochen. Die Mandeln unterrühren und lauwarm
+        abkühlen lassen.
+      spread: >-
+        Den Teig auf einem gefetteten Blech von 30 x 40 cm ausrollen, die Mandelmasse darauf
+        verteilen und 20 Minuten gehen lassen.
+      preheat: Den Backofen auf 190 °C Ober- und Unterhitze vorheizen.
+      bake: Bei 190 °C 20-25 Minuten goldbraun backen.
+      cool: Den Kuchen mindestens 60 Minuten vollständig auskühlen lassen.
+      cream: >-
+        Die Butter 8 Minuten hell aufschlagen und den Pudding löffelweise unterrühren. Beides muss
+        die gleiche Temperatur haben, sonst gerinnt die Creme.
+      fill: >-
+        Den Kuchen in vier Teile schneiden, jedes waagerecht halbieren und mit Creme füllen. Den
+        Deckel vor dem Auflegen in Stücke schneiden. Plane 10 Minuten ein.
+    timers:
+      knead: Teig kneten
+      rise: Teig gehen lassen
+      custard: Pudding kochen
+      boil: Mandelmasse kochen
+      proof: Zweite Gare
+      bake: Kuchen backen
+      cool: Kuchen abkühlen
+      cream: Creme schlagen
+      fill: Kuchen füllen
+  en:
+    title: Bienenstich
+    description: >-
+      A yeast cake with a crunchy honey and almond top, split and filled with vanilla cream.
+    yield: pieces
+    notes: Best on the day it is made, the almond crust softens later.
+    ingredients:
+      flour: plain flour
+      yeast: fresh yeast
+      milk: { name: milk, preparation: lukewarm }
+      sugar: sugar
+      butter: { name: butter, preparation: softened }
+      egg: egg
+      salt: salt
+      abutter: butter
+      asugar: sugar
+      honey: honey
+      acream: cream
+      flakes: flaked almonds
+      cmilk: milk
+      powder: { name: vanilla custard powder, note: 37 g }
+      csugar: sugar
+      cbutter: { name: butter, preparation: at room temperature }
+    groups:
+      dough: Dough
+      almonds: Almond topping
+      cream: Filling
+    steps:
+      dough: >-
+        Dissolve the yeast in the milk and knead with the other dough ingredients for 10 minutes
+        until smooth.
+      rise: Cover and leave somewhere warm to rise for 60 minutes.
+      custard: >-
+        Cook the milk, custard powder and sugar to a thick custard, about 5 minutes. Press film
+        onto the surface and cool to room temperature.
+      topping: >-
+        Boil the butter, sugar, honey and cream for 3 minutes. Stir in the almonds and leave until
+        lukewarm.
+      spread: >-
+        Roll the dough out on a greased 30 x 40 cm baking tray, spread with the almond mixture and
+        leave to rise for 20 minutes.
+      preheat: Heat the oven to 190 °C, top and bottom heat.
+      bake: Bake at 190 °C for 20-25 minutes until golden brown.
+      cool: Let the cake cool completely, at least 60 minutes.
+      cream: >-
+        Beat the butter for 8 minutes until pale, then beat in the custard by the spoonful. Both
+        must be the same temperature or the cream will split.
+      fill: >-
+        Cut the cake into four, split each piece horizontally and fill with the cream. Cut the
+        lids into pieces before putting them on. Allow 10 minutes.
+    timers:
+      knead: Knead dough
+      rise: First rise
+      custard: Cook custard
+      boil: Cook topping
+      proof: Second rise
+      bake: Bake cake
+      cool: Cool cake
+      cream: Whip cream
+      fill: Fill cake

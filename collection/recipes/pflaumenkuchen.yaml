@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, snack, sweet, german, baking]
+difficulty: medium
+servings: 20
+times: { prep_min: 45, active_min: 15, passive_min: 110, total_min: 170 }
+pan: { shape: rect, width_cm: 30, length_cm: 40 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: dough
+    items:
+      - { id: flour, amount: 400, unit: g }
+      - { id: yeast, amount: 25, unit: g }
+      - { id: milk, amount: 180, unit: ml }
+      - { id: sugar, amount: 50, unit: g }
+      - { id: butter, amount: 60, unit: g }
+      - { id: egg, amount: 1 }
+      - { id: salt, amount: 1, unit: pinch }
+  - id: topping
+    items:
+      - { id: plums, amount: 1.5, unit: kg }
+  - id: streusel
+    items:
+      - { id: sflour, amount: 200, unit: g }
+      - { id: sbutter, amount: 125, unit: g }
+      - { id: ssugar, amount: 100, unit: g }
+      - { id: cinnamon, amount: 1, unit: tsp }
+
+steps:
+  - id: dough
+    uses: [flour, yeast, milk, sugar, butter, egg, salt]
+    timers:
+      - { id: knead, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: rise
+    timers:
+      - { id: rise, minutes: { min: 45, max: 60 }, kind: passive }
+  - id: streusel
+    depends_on: []
+    uses: [sflour, sbutter, ssugar, cinnamon]
+    can_hold_min: 120
+  - id: top
+    depends_on: [rise, streusel]
+    uses: [plums]
+    timers:
+      - { id: proof, minutes: 15, kind: passive }
+  - id: preheat
+    depends_on: [rise]
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    depends_on: [top, preheat]
+    timers:
+      - { id: bake, minutes: { min: 35, max: 40 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    can_hold_min: 480
+    equipment: [oven]
+
+texts:
+  de:
+    title: Pflaumenkuchen mit Streuseln
+    description: >-
+      Saftiger Blechkuchen aus Hefeteig, dicht mit Zwetschgen belegt und mit Zimtstreuseln
+      gebacken.
+    yield: Stücke
+    ingredients:
+      flour: Weizenmehl
+      yeast: frische Hefe
+      milk: { name: Milch, preparation: lauwarm }
+      sugar: Zucker
+      butter: { name: Butter, preparation: weich }
+      egg: Ei
+      salt: Salz
+      plums: { name: Zwetschgen, preparation: entsteint und halbiert }
+      sflour: Weizenmehl
+      sbutter: { name: Butter, preparation: kalt }
+      ssugar: Zucker
+      cinnamon: Zimt
+    groups:
+      dough: Teig
+      topping: Belag
+      streusel: Streusel
+    steps:
+      dough: >-
+        Die Hefe in der Milch auflösen und mit den übrigen Teigzutaten 8 Minuten glatt kneten.
+      rise: Zugedeckt an einem warmen Ort 45-60 Minuten gehen lassen.
+      streusel: >-
+        Mehl, Butter, Zucker und Zimt mit den Fingern zu Streuseln reiben und kalt stellen.
+      top: >-
+        Den Teig auf einem gefetteten Blech von 30 x 40 cm ausrollen, dicht mit den Zwetschgen
+        belegen und die Streusel darüber verteilen. 15 Minuten ruhen lassen.
+      preheat: Den Backofen auf 180 °C Ober- und Unterhitze vorheizen.
+      bake: Bei 180 °C 35-40 Minuten backen, bis die Streusel goldbraun sind.
+    timers:
+      knead: Teig kneten
+      rise: Teig gehen lassen
+      proof: Teig ruhen
+      bake: Kuchen backen
+  en:
+    title: German plum cake with streusel
+    description: A juicy yeast cake packed with plums and baked under cinnamon crumbs.
+    yield: pieces
+    ingredients:
+      flour: plain flour
+      yeast: fresh yeast
+      milk: { name: milk, preparation: lukewarm }
+      sugar: sugar
+      butter: { name: butter, preparation: softened }
+      egg: egg
+      salt: salt
+      plums: { name: plums, preparation: stoned and halved }
+      sflour: plain flour
+      sbutter: { name: butter, preparation: cold }
+      ssugar: sugar
+      cinnamon: cinnamon
+    groups:
+      dough: Dough
+      topping: Topping
+      streusel: Streusel
+    steps:
+      dough: >-
+        Dissolve the yeast in the milk and knead with the other dough ingredients for 8 minutes
+        until smooth.
+      rise: Cover and leave somewhere warm to rise for 45-60 minutes.
+      streusel: >-
+        Rub the flour, butter, sugar and cinnamon into crumbs with your fingers and chill.
+      top: >-
+        Roll the dough out on a greased 30 x 40 cm baking tray, cover closely with the plums and
+        scatter over the streusel. Rest for 15 minutes.
+      preheat: Heat the oven to 180 °C, top and bottom heat.
+      bake: Bake at 180 °C for 35-40 minutes until the streusel is golden brown.
+    timers:
+      knead: Knead dough
+      rise: First rise
+      proof: Rest dough
+      bake: Bake cake

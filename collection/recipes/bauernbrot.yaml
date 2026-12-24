@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, snack, savory, german, baking]
+difficulty: hard
+servings: 16
+times: { prep_min: 30, active_min: 30, passive_min: 1000, total_min: 1060 }
+diet_tags: [vegan, lactose_free]
+
+ingredient_groups:
+  - id: sour
+    items:
+      - { id: starter, amount: 30, unit: g }
+      - { id: rye1, amount: 200, unit: g }
+      - { id: water1, amount: 200, unit: ml }
+  - id: dough
+    items:
+      - { id: rye2, amount: 250, unit: g }
+      - { id: wheat, amount: 300, unit: g }
+      - { id: water2, amount: 300, unit: ml }
+      - { id: salt, amount: 15, unit: g }
+      - { id: yeast, amount: 5, unit: g, optional: true }
+      - { id: caraway, amount: 2, unit: tsp, optional: true }
+
+steps:
+  - id: sour
+    uses: [starter, rye1, water1]
+    timers:
+      - { id: ferment, minutes: { min: 720, max: 960 }, kind: passive }
+  - id: knead
+    uses: [rye2, wheat, water2, salt, yeast, caraway]
+    timers:
+      - { id: knead, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: bulk
+    timers:
+      - { id: bulk, minutes: 45, kind: passive }
+  - id: shape
+  - id: proof
+    timers:
+      - { id: proof, minutes: { min: 60, max: 75 }, kind: passive }
+  - id: preheat
+    depends_on: [shape]
+    timers:
+      - { id: heat, minutes: 45, kind: passive }
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: hot
+    depends_on: [proof, preheat]
+    timers:
+      - { id: hot, minutes: 10, kind: passive }
+    temperature: { value: 250, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    timers:
+      - { id: bake, minutes: { min: 45, max: 50 }, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 60, kind: passive }
+
+texts:
+  de:
+    title: Bauernbrot mit Sauerteig
+    description: >-
+      Kräftiges Mischbrot aus Roggen und Weizen mit langer Teigführung und dicker Kruste.
+    yield: Scheiben
+    notes: Angeschnitten bleibt das Brot in einem Tuch vier bis fünf Tage frisch.
+    ingredients:
+      starter: Roggensauerteig-Anstellgut
+      rye1: Roggenmehl Type 1150
+      water1: lauwarmes Wasser
+      rye2: Roggenmehl Type 1150
+      wheat: Weizenmehl Type 550
+      water2: lauwarmes Wasser
+      salt: Salz
+      yeast: frische Hefe
+      caraway: Kümmel
+    groups:
+      sour: Sauerteig
+      dough: Hauptteig
+    steps:
+      sour: >-
+        Anstellgut, Mehl und Wasser verrühren und zugedeckt bei Zimmertemperatur 12-16 Stunden
+        reifen lassen, bis der Teig säuerlich riecht und Blasen hat.
+      knead: >-
+        30 g Sauerteig fürs nächste Brot abnehmen. Den Rest mit den übrigen Zutaten 8 Minuten auf
+        kleiner Stufe kneten. Der Teig bleibt klebrig.
+      bulk: Zugedeckt 45 Minuten ruhen lassen.
+      shape: >-
+        Auf einer bemehlten Fläche rund wirken und mit dem Schluss nach oben in ein gut bemehltes
+        Gärkörbchen legen.
+      proof: Abgedeckt 60-75 Minuten gehen lassen, bis der Laib deutlich größer ist.
+      preheat: >-
+        Den Backofen mit einem Blech darin 45 Minuten lang auf 250 °C Ober- und Unterhitze
+        aufheizen. Ein leeres Blech für den Dampf mit hineinstellen.
+      hot: >-
+        Das Brot auf das heiße Blech stürzen, eine Tasse heißes Wasser in das leere Blech gießen
+        und 10 Minuten bei 250 °C anbacken.
+      bake: >-
+        Den Dampf ablassen, auf 200 °C herunterschalten und 45-50 Minuten fertig backen. Das Brot
+        klingt hohl, wenn man auf den Boden klopft.
+      cool: >-
+        Auf einem Gitter mindestens 60 Minuten auskühlen lassen, erst dann anschneiden.
+    timers:
+      ferment: Sauerteig reifen
+      knead: Teig kneten
+      bulk: Teigruhe
+      proof: Stückgare
+      heat: Ofen aufheizen
+      hot: Anbacken
+      bake: Ausbacken
+      cool: Brot auskühlen
+  en:
+    title: German sourdough farmhouse bread
+    description: A hearty rye and wheat loaf with a long fermentation and a thick crust.
+    yield: slices
+    notes: Once cut, the bread keeps for four to five days wrapped in a cloth.
+    ingredients:
+      starter: active rye sourdough starter
+      rye1: medium rye flour
+      water1: lukewarm water
+      rye2: medium rye flour
+      wheat: strong white flour
+      water2: lukewarm water
+      salt: salt
+      yeast: fresh yeast
+      caraway: caraway seeds
+    groups:
+      sour: Sourdough
+      dough: Dough
+    steps:
+      sour: >-
+        Mix the starter, flour and water, cover and ferment at room temperature for 12-16 hours
+        until bubbly and pleasantly sour.
+      knead: >-
+        Take off 30 g of the sourdough for next time. Knead the rest with the remaining
+        ingredients on low speed for 8 minutes. The dough stays sticky.
+      bulk: Cover and rest for 45 minutes.
+      shape: >-
+        Shape into a round on a floured surface and place seam side up in a well-floured proving
+        basket.
+      proof: Cover and prove for 60-75 minutes until clearly bigger.
+      preheat: >-
+        Heat the oven to 250 °C, top and bottom heat, for 45 minutes with a baking sheet inside.
+        Add an empty tray for steam.
+      hot: >-
+        Turn the loaf out onto the hot sheet, pour a cup of hot water into the empty tray and bake
+        at 250 °C for 10 minutes.
+      bake: >-
+        Let the steam out, lower to 200 °C and bake for another 45-50 minutes. The loaf sounds
+        hollow when you tap the base.
+      cool: Cool on a rack for at least 60 minutes before cutting.
+    timers:
+      ferment: Ferment starter
+      knead: Knead dough
+      bulk: Rest dough
+      proof: Final proof
+      heat: Heat oven
+      hot: Bake hot
+      bake: Finish baking
+      cool: Cool bread

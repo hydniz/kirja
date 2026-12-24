@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [drink, sweet, german, holiday, guests]
+difficulty: easy
+servings: 6
+times: { prep_min: 5, active_min: 5, passive_min: 30, total_min: 40 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: wine, amount: 1, unit: l }
+      - { id: orange, amount: 1 }
+      - { id: cinnamon, amount: 2 }
+      - { id: cloves, amount: 5 }
+      - { id: anise, amount: 2, optional: true }
+      - { id: sugar, amount: { min: 60, max: 80 }, unit: g }
+      - { id: juice, amount: 200, unit: ml }
+
+steps:
+  - id: heat
+    uses: [wine, orange, cinnamon, cloves, anise, sugar, juice]
+    timers:
+      - { id: heat, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: steep
+    timers:
+      - { id: steep, minutes: 30, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: serve
+
+texts:
+  de:
+    title: Glühwein
+    description: >-
+      Heißer Rotwein mit Orange, Zimt und Nelken. Er darf nie kochen, sonst wird er bitter.
+    ingredients:
+      wine: trockener Rotwein
+      orange: { name: Bio-Orange, preparation: in Scheiben }
+      cinnamon: Zimtstangen
+      cloves: Gewürznelken
+      anise: Sternanis
+      sugar: Zucker
+      juice: Orangensaft
+    steps:
+      heat: >-
+        Alles in einen Topf geben und unter Rühren in etwa 5 Minuten erhitzen, bis es dampft und
+        der Zucker gelöst ist. Nicht kochen lassen.
+      steep: Auf kleinster Stufe zugedeckt 30 Minuten ziehen lassen.
+      serve: Durch ein Sieb in Becher gießen und heiß servieren.
+    timers:
+      heat: Wein erhitzen
+      steep: Ziehen lassen
+  en:
+    title: German mulled wine
+    description: >-
+      Hot red wine with orange, cinnamon and cloves. Never let it boil or it turns bitter.
+    ingredients:
+      wine: dry red wine
+      orange: { name: unwaxed orange, preparation: sliced }
+      cinnamon: cinnamon sticks
+      cloves: whole cloves
+      anise: star anise
+      sugar: sugar
+      juice: orange juice
+    steps:
+      heat: >-
+        Put everything in a pan and heat for about 5 minutes, stirring, until it steams and the
+        sugar has dissolved. Do not let it boil.
+      steep: Cover and steep over the lowest heat for 30 minutes.
+      serve: Strain into mugs and serve hot.
+    timers:
+      heat: Heat wine
+      steep: Steep
+
+variants:
+  - id: no_alcohol
+    diet_tags: [vegan, gluten_free, lactose_free]
+    excluded_ingredients: [Rotwein]
+    ingredients:
+      - { id: sugar, amount: 20, unit: g }
+    texts:
+      de:
+        name: Kinderpunsch
+        ingredients:
+          wine: Kirschsaft
+          sugar: Zucker
+        steps:
+          heat: >-
+            Alles in einen Topf geben und unter Rühren in etwa 5 Minuten erhitzen, bis es dampft
+            und der Zucker gelöst ist.
+      en:
+        name: Without alcohol
+        ingredients:
+          wine: cherry juice
+          sugar: sugar
+        steps:
+          heat: >-
+            Put everything in a pan and heat for about 5 minutes, stirring, until it steams and
+            the sugar has dissolved.

@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, german, holiday]
+difficulty: medium
+servings: 4
+times: { prep_min: 30, active_min: 25, passive_min: 45, total_min: 90 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: potatoes, amount: 1, unit: kg }
+      - { id: starch, amount: 100, unit: g }
+      - { id: yolks, amount: 2 }
+      - { id: salt, amount: 1.5, unit: tsp }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: bread, amount: 1, unit: slice }
+      - { id: butter, amount: 1, unit: tbsp }
+
+steps:
+  - id: boil
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: 25, kind: passive }
+    equipment: [burner]
+  - id: press
+    timers:
+      - { id: steam, minutes: 10, kind: passive }
+  - id: croutons
+    depends_on: []
+    uses: [bread, butter]
+    timers:
+      - { id: fry, minutes: 4, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: dough
+    depends_on: [press]
+    uses: [starch, yolks, salt, nutmeg]
+  - id: shape
+    depends_on: [dough, croutons]
+    timers:
+      - { id: shape, minutes: 10, kind: active }
+    can_hold_min: 20
+  - id: cook
+    timers:
+      - { id: poach, minutes: { min: 15, max: 20 }, kind: passive }
+    can_hold_min: 15
+    equipment: [burner]
+
+texts:
+  de:
+    title: Kartoffelklöße
+    description: >-
+      Lockere Klöße aus gekochten Kartoffeln mit gerösteten Brotwürfeln in der Mitte. Ideal für
+      viel Soße.
+    notes: Erst einen Probekloß kochen. Zerfällt er, noch etwas Stärke unterkneten.
+    ingredients:
+      potatoes: mehligkochende Kartoffeln
+      starch: Kartoffelstärke
+      yolks: Eigelb
+      salt: Salz
+      nutmeg: Muskatnuss
+      bread: { name: Weißbrot, preparation: gewürfelt }
+      butter: Butter
+    steps:
+      boil: Die Kartoffeln mit Schale in Salzwasser etwa 25 Minuten weich kochen.
+      press: >-
+        Heiß pellen, sofort durch die Presse drücken und 10 Minuten ausdampfen lassen.
+      croutons: Die Brotwürfel in der Butter 4 Minuten goldbraun rösten.
+      dough: >-
+        Stärke, Eigelb, Salz und Muskatnuss rasch unter die Kartoffeln kneten, bis der Teig nicht
+        mehr klebt.
+      shape: >-
+        Mit feuchten Händen in 10 Minuten acht Klöße formen und in jeden einige Brotwürfel drücken.
+      cook: >-
+        In siedendes Salzwasser legen und 15-20 Minuten ziehen lassen, ohne dass es sprudelt. Sie
+        sind fertig, wenn sie oben schwimmen und sich drehen.
+    timers:
+      boil: Kartoffeln kochen
+      steam: Ausdampfen
+      fry: Brotwürfel rösten
+      shape: Klöße formen
+      poach: Klöße ziehen
+  en:
+    title: Potato dumplings
+    description: >-
+      Light dumplings of boiled potato with fried croutons in the middle. Made for plenty of gravy.
+    notes: >-
+      Cook a test dumpling first. If it falls apart, knead in a little more starch.
+    ingredients:
+      potatoes: floury potatoes
+      starch: potato starch
+      yolks: egg yolks
+      salt: salt
+      nutmeg: nutmeg
+      bread: { name: white bread, preparation: diced }
+      butter: butter
+    steps:
+      boil: >-
+        Boil the potatoes in their skins in salted water for about 25 minutes until soft.
+      press: >-
+        Peel while hot, press through a ricer straight away and let the steam escape for 10
+        minutes.
+      croutons: Fry the bread cubes in the butter for 4 minutes until golden.
+      dough: >-
+        Quickly knead the starch, egg yolks, salt and nutmeg into the potatoes until the dough no
+        longer sticks.
+      shape: >-
+        With wet hands, shape eight dumplings in 10 minutes, pressing a few croutons into each.
+      cook: >-
+        Lower into simmering salted water and poach for 15-20 minutes without letting it boil.
+        They are ready when they float and turn over.
+    timers:
+      boil: Boil potatoes
+      steam: Steam dry
+      fry: Fry croutons
+      shape: Shape dumplings
+      poach: Poach dumplings

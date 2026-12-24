@@ -1,0 +1,225 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, sweet, german, baking, guests, holiday]
+difficulty: hard
+servings: 12
+times: { prep_min: 45, active_min: 60, passive_min: 240, total_min: 345 }
+pan: { shape: round, diameter_cm: 26 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: sponge
+    items:
+      - { id: eggs, amount: 6 }
+      - { id: sugar, amount: 180, unit: g }
+      - { id: flour, amount: 120, unit: g }
+      - { id: starch, amount: 50, unit: g }
+      - { id: cocoa, amount: 40, unit: g }
+      - { id: powder, amount: 1, unit: tsp }
+  - id: cherries
+    items:
+      - { id: cherries, amount: 700, unit: g }
+      - { id: cstarch, amount: 30, unit: g }
+      - { id: csugar, amount: 2, unit: tbsp }
+      - { id: kirsch, amount: 80, unit: ml }
+  - id: cream
+    items:
+      - { id: cream, amount: 800, unit: ml }
+      - { id: vanilla, amount: 2, unit: pack }
+      - { id: isugar, amount: 40, unit: g }
+      - { id: chocolate, amount: 100, unit: g }
+
+steps:
+  - id: preheat
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: whisk
+    depends_on: []
+    uses: [eggs, sugar]
+    timers:
+      - { id: whisk, minutes: 10, kind: active }
+    equipment: [mixer]
+  - id: fold
+    uses: [flour, starch, cocoa, powder]
+  - id: bake
+    depends_on: [preheat, fold]
+    timers:
+      - { id: bake, minutes: { min: 30, max: 35 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 90, kind: passive }
+    can_hold_min: 1440
+  - id: cherries
+    depends_on: []
+    uses: [cherries, cstarch, csugar]
+    timers:
+      - { id: boil, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: cream
+    depends_on: [cool, cherries]
+    uses: [cream, vanilla, isugar]
+    timers:
+      - { id: whip, minutes: 5, kind: active }
+    equipment: [mixer]
+  - id: layer
+    uses: [kirsch]
+    timers:
+      - { id: layer, minutes: 15, kind: active }
+  - id: coat
+    uses: [chocolate]
+    timers:
+      - { id: coat, minutes: 10, kind: active }
+  - id: chill
+    timers:
+      - { id: chill, minutes: 120, kind: passive }
+    can_hold_min: 1440
+    equipment: [fridge]
+
+texts:
+  de:
+    title: Schwarzwälder Kirschtorte
+    description: >-
+      Schokoladenbiskuit, Sauerkirschen, viel Sahne und ein kräftiger Schuss Kirschwasser.
+    yield: Stücke
+    notes: >-
+      Die Torte einen Tag vorher füllen und erst vor dem Servieren mit Schokolade bestreuen.
+    ingredients:
+      eggs: Eier
+      sugar: Zucker
+      flour: Weizenmehl
+      starch: Speisestärke
+      cocoa: Backkakao
+      powder: Backpulver
+      cherries: { name: Sauerkirschen aus dem Glas, note: mit Saft }
+      cstarch: Speisestärke
+      csugar: Zucker
+      kirsch: Kirschwasser
+      cream: { name: Schlagsahne, preparation: gut gekühlt }
+      vanilla: Vanillezucker
+      isugar: Puderzucker
+      chocolate: { name: Zartbitterschokolade, preparation: gehobelt }
+    groups:
+      sponge: Biskuit
+      cherries: Kirschen
+      cream: Sahne
+    steps:
+      preheat: >-
+        Den Backofen auf 180 °C Ober- und Unterhitze vorheizen. Den Boden einer Springform von 26
+        cm mit Backpapier auslegen.
+      whisk: >-
+        Eier und Zucker 10 Minuten sehr schaumig schlagen, bis die Masse hell ist und dick vom
+        Rührbesen fällt.
+      fold: >-
+        Mehl, Stärke, Kakao und Backpulver darübersieben und vorsichtig unterheben.
+      bake: >-
+        In die Form füllen und bei 180 °C 30-35 Minuten backen, bis an einem Holzstäbchen nichts
+        mehr klebt.
+      cool: >-
+        In der Form 90 Minuten auskühlen lassen, dann waagerecht zweimal durchschneiden.
+      cherries: >-
+        Die Kirschen abtropfen lassen, 250 ml Saft auffangen und 12 Kirschen beiseitelegen. Den
+        Saft mit Zucker und Stärke verrühren, 2 Minuten kochen, die Kirschen unterheben und
+        abkühlen lassen.
+      cream: Die Sahne mit Vanille- und Puderzucker in etwa 5 Minuten steif schlagen.
+      layer: >-
+        Die Böden mit Kirschwasser tränken. Auf den ersten die Kirschen und eine Schicht Sahne
+        geben, den zweiten mit Sahne bestreichen, den dritten auflegen. Dauert etwa 15 Minuten.
+      coat: >-
+        Rundherum mit Sahne einstreichen, in 10 Minuten mit Sahnetupfen, den übrigen Kirschen und
+        Schokolade verzieren.
+      chill: Vor dem Anschneiden mindestens 2 Stunden kalt stellen.
+    timers:
+      whisk: Eier aufschlagen
+      bake: Biskuit backen
+      cool: Biskuit auskühlen
+      boil: Kirschen andicken
+      whip: Sahne schlagen
+      layer: Torte schichten
+      coat: Torte verzieren
+      chill: Torte kühlen
+  en:
+    title: Black Forest gateau
+    description: >-
+      Chocolate sponge, sour cherries, plenty of cream and a generous splash of kirsch.
+    yield: slices
+    notes: Fill the cake a day ahead and scatter with chocolate just before serving.
+    ingredients:
+      eggs: eggs
+      sugar: sugar
+      flour: plain flour
+      starch: cornstarch
+      cocoa: cocoa powder
+      powder: baking powder
+      cherries: { name: sour cherries from a jar, note: with their juice }
+      cstarch: cornstarch
+      csugar: sugar
+      kirsch: kirsch
+      cream: { name: whipping cream, preparation: well chilled }
+      vanilla: vanilla sugar
+      isugar: icing sugar
+      chocolate: { name: dark chocolate, preparation: shaved }
+    groups:
+      sponge: Sponge
+      cherries: Cherries
+      cream: Cream
+    steps:
+      preheat: >-
+        Heat the oven to 180 °C, top and bottom heat. Line the base of a 26 cm springform tin with
+        baking paper.
+      whisk: >-
+        Whisk the eggs and sugar for 10 minutes until pale and thick enough to fall in ribbons.
+      fold: >-
+        Sift over the flour, cornstarch, cocoa and baking powder and fold in gently.
+      bake: >-
+        Pour into the tin and bake at 180 °C for 30-35 minutes until a skewer comes out clean.
+      cool: Cool in the tin for 90 minutes, then slice horizontally into three layers.
+      cherries: >-
+        Drain the cherries, keep 250 ml of the juice and set 12 cherries aside. Stir the juice
+        with the sugar and cornstarch, boil for 2 minutes, fold in the cherries and cool.
+      cream: >-
+        Whip the cream with the vanilla sugar and icing sugar until stiff, about 5 minutes.
+      layer: >-
+        Soak the layers with the kirsch. Top the first with the cherries and a layer of cream,
+        spread the second with cream and finish with the third. Takes about 15 minutes.
+      coat: >-
+        Cover the whole cake with cream, then decorate with piped cream, the reserved cherries and
+        the chocolate, about 10 minutes.
+      chill: Chill for at least 2 hours before cutting.
+    timers:
+      whisk: Whisk eggs
+      bake: Bake sponge
+      cool: Cool sponge
+      boil: Thicken cherries
+      whip: Whip cream
+      layer: Layer cake
+      coat: Decorate cake
+      chill: Chill cake
+
+variants:
+  - id: no_alcohol
+    diet_tags: [vegetarian]
+    excluded_ingredients: [Kirschwasser]
+    texts:
+      de:
+        name: Ohne Alkohol
+        ingredients:
+          kirsch: { name: Kirschsaft, note: vom Glas }
+        steps:
+          layer: >-
+            Die Böden mit Kirschsaft tränken. Auf den ersten die Kirschen und eine Schicht Sahne
+            geben, den zweiten mit Sahne bestreichen, den dritten auflegen. Dauert etwa 15
+            Minuten.
+      en:
+        name: Without alcohol
+        ingredients:
+          kirsch: { name: cherry juice, note: from the jar }
+        steps:
+          layer: >-
+            Soak the layers with the cherry juice. Top the first with the cherries and a layer of
+            cream, spread the second with cream and finish with the third. Takes about 15 minutes.

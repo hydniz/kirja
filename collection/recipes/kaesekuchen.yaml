@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [dessert, sweet, german, baking, guests]
+difficulty: medium
+servings: 12
+times: { prep_min: 30, active_min: 10, passive_min: 210, total_min: 250 }
+pan: { shape: round, diameter_cm: 26 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - id: base
+    items:
+      - { id: flour, amount: 200, unit: g }
+      - { id: butter, amount: 100, unit: g }
+      - { id: sugar, amount: 60, unit: g }
+      - { id: egg, amount: 1 }
+  - id: filling
+    items:
+      - { id: quark, amount: 1, unit: kg }
+      - { id: eggs, amount: 4 }
+      - { id: fsugar, amount: 180, unit: g }
+      - { id: fbutter, amount: 125, unit: g }
+      - { id: cream, amount: 200, unit: ml }
+      - { id: custard, amount: 1, unit: pack }
+      - { id: zest, amount: 1, unit: tsp }
+
+steps:
+  - id: base
+    uses: [flour, butter, sugar, egg]
+  - id: chill
+    timers:
+      - { id: chill, minutes: 30, kind: passive }
+    equipment: [fridge]
+  - id: preheat
+    depends_on: []
+    temperature: { value: 170, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: filling
+    depends_on: []
+    uses: [quark, eggs, fsugar, fbutter, cream, custard, zest]
+    timers:
+      - { id: mix, minutes: 5, kind: active }
+    equipment: [mixer]
+  - id: line
+    depends_on: [chill]
+  - id: bake
+    depends_on: [line, filling, preheat]
+    timers:
+      - { id: bake, minutes: { min: 60, max: 70 }, kind: passive }
+    temperature: { value: 170, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: cool
+    timers:
+      - { id: cool, minutes: 120, kind: passive }
+    can_hold_min: 1440
+
+texts:
+  de:
+    title: Käsekuchen
+    description: >-
+      Der deutsche Klassiker mit Quark auf Mürbeteig, hoch, cremig und nicht zu süß.
+    yield: Stücke
+    notes: >-
+      Risse vermeidest du, indem der Kuchen im ausgeschalteten Ofen langsam abkühlt.
+    ingredients:
+      flour: Weizenmehl
+      butter: { name: Butter, preparation: kalt }
+      sugar: Zucker
+      egg: Ei
+      quark: Magerquark
+      eggs: Eier
+      fsugar: Zucker
+      fbutter: { name: Butter, preparation: zerlassen }
+      cream: Sahne
+      custard: { name: Vanillepuddingpulver, note: 37 g }
+      zest: Zitronenabrieb
+    groups:
+      base: Mürbeteig
+      filling: Quarkmasse
+    steps:
+      base: Mehl, Butter, Zucker und Ei rasch zu einem Teig verkneten.
+      chill: In Folie wickeln und 30 Minuten kalt stellen.
+      preheat: Den Backofen auf 170 °C Ober- und Unterhitze vorheizen.
+      filling: Alle Zutaten für die Füllung 5 Minuten glatt rühren.
+      line: >-
+        Den Teig ausrollen, eine gefettete Springform von 26 cm damit auslegen und einen Rand von
+        4 cm hochziehen.
+      bake: >-
+        Die Quarkmasse einfüllen und bei 170 °C 60-70 Minuten backen. Die Mitte darf noch leicht
+        wackeln.
+      cool: >-
+        Den Ofen ausschalten, die Tür einen Spalt öffnen und den Kuchen 2 Stunden darin abkühlen
+        lassen.
+    timers:
+      chill: Teig kühlen
+      mix: Quarkmasse rühren
+      bake: Käsekuchen backen
+      cool: Käsekuchen abkühlen
+  en:
+    title: German cheesecake
+    description: >-
+      The German classic made with quark on a shortcrust base: tall, creamy and not too sweet.
+    yield: slices
+    notes: Cooling the cake slowly in the switched-off oven keeps it from cracking.
+    ingredients:
+      flour: plain flour
+      butter: { name: butter, preparation: cold }
+      sugar: sugar
+      egg: egg
+      quark: low-fat quark
+      eggs: eggs
+      fsugar: sugar
+      fbutter: { name: butter, preparation: melted }
+      cream: cream
+      custard: { name: vanilla custard powder, note: 37 g }
+      zest: lemon zest
+    groups:
+      base: Shortcrust
+      filling: Filling
+    steps:
+      base: Quickly work the flour, butter, sugar and egg into a dough.
+      chill: Wrap and chill for 30 minutes.
+      preheat: Heat the oven to 170 °C, top and bottom heat.
+      filling: Beat all the filling ingredients for 5 minutes until smooth.
+      line: >-
+        Roll out the dough, line a greased 26 cm springform tin and bring it 4 cm up the sides.
+      bake: >-
+        Pour in the filling and bake at 170 °C for 60-70 minutes. The centre may still wobble
+        slightly.
+      cool: >-
+        Turn the oven off, open the door a little and let the cake cool inside for 2 hours.
+    timers:
+      chill: Chill dough
+      mix: Mix filling
+      bake: Bake cheesecake
+      cool: Cool cheesecake
+
+variants:
+  - id: gluten_free
+    diet_tags: [vegetarian, gluten_free]
+    remove_ingredients: [flour, butter, sugar, egg]
+    remove_steps: [base, chill, line]
+    steps:
+      - id: bake
+        depends_on: [filling, preheat]
+        timers:
+          - { id: bake, minutes: { min: 60, max: 70 }, kind: passive }
+        temperature: { value: 170, unit: C, oven_mode: top_bottom }
+        equipment: [oven]
+    texts:
+      de:
+        name: Ohne Boden
+        steps:
+          bake: >-
+            Eine Springform von 26 cm fetten, die Quarkmasse einfüllen und bei 170 °C 60-70
+            Minuten backen. Die Mitte darf noch leicht wackeln.
+        timers:
+          bake: Käsekuchen backen
+      en:
+        name: Without a base
+        steps:
+          bake: >-
+            Grease a 26 cm springform tin, pour in the filling and bake at 170 °C for 60-70
+            minutes. The centre may still wobble slightly.
+        timers:
+          bake: Bake cheesecake

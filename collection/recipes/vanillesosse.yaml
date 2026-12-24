@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [sauce, dessert, sweet, german, weeknight]
+difficulty: easy
+servings: 6
+times: { prep_min: 5, active_min: 12, passive_min: 0, total_min: 20 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: milk, amount: 400, unit: ml }
+      - { id: cream, amount: 100, unit: ml }
+      - { id: vanilla, amount: 1 }
+      - { id: yolks, amount: 4 }
+      - { id: sugar, amount: 50, unit: g }
+
+steps:
+  - id: heat
+    uses: [milk, cream, vanilla]
+    timers:
+      - { id: heat, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: yolks
+    depends_on: []
+    uses: [yolks, sugar]
+    timers:
+      - { id: whisk, minutes: 2, kind: active }
+  - id: thicken
+    depends_on: [heat, yolks]
+    timers:
+      - { id: thicken, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: strain
+    can_hold_min: 60
+
+texts:
+  de:
+    title: Vanillesoße
+    description: >-
+      Echte Vanillesoße mit Eigelb, ohne Pulver. Passt zu Roter Grütze, Apfelkuchen und
+      Dampfnudeln.
+    notes: Gerinnt die Soße, hilft kurzes Pürieren mit einem Schuss kalter Milch.
+    ingredients:
+      milk: Milch
+      cream: Sahne
+      vanilla: Vanilleschote
+      yolks: Eigelb
+      sugar: Zucker
+    steps:
+      heat: >-
+        Die Vanilleschote längs aufschneiden und das Mark herauskratzen. Mark und Schote mit Milch
+        und Sahne in etwa 5 Minuten aufkochen, dann vom Herd nehmen.
+      yolks: Eigelb und Zucker 2 Minuten cremig rühren.
+      thicken: >-
+        Die heiße Milch langsam unter Rühren zum Eigelb gießen. Zurück in den Topf geben und bei
+        kleiner Hitze etwa 5 Minuten rühren, bis die Soße einen Löffelrücken überzieht. Sie darf
+        nicht kochen.
+      strain: Durch ein Sieb gießen und warm oder kalt servieren.
+    timers:
+      heat: Milch erhitzen
+      whisk: Eigelb verrühren
+      thicken: Soße eindicken
+  en:
+    title: Vanilla custard sauce
+    description: >-
+      Proper vanilla sauce made with egg yolks. Good with red berry compote, apple cake and
+      steamed dumplings.
+    notes: If it splits, blend it briefly with a splash of cold milk.
+    ingredients:
+      milk: milk
+      cream: cream
+      vanilla: vanilla pod
+      yolks: egg yolks
+      sugar: sugar
+    steps:
+      heat: >-
+        Split the vanilla pod and scrape out the seeds. Bring the seeds and pod to the boil with
+        the milk and cream, about 5 minutes, then take off the heat.
+      yolks: Whisk the egg yolks and sugar for 2 minutes until creamy.
+      thicken: >-
+        Slowly pour the hot milk onto the yolks, whisking. Return to the pan and stir over low
+        heat for about 5 minutes until the sauce coats the back of a spoon. It must not boil.
+      strain: Strain and serve warm or cold.
+    timers:
+      heat: Heat milk
+      whisk: Whisk yolks
+      thicken: Thicken sauce
