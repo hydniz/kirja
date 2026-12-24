@@ -8,7 +8,7 @@ import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { space } from '@/theme/tokens';
-import { Button, Notice, Text } from '@/ui';
+import { Button, Notice } from '@/ui';
 import { describeDeviation } from './describe';
 
 /** Start cooking, log a dish cooked without the app, and changes made again and again. */
@@ -53,12 +53,15 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
         />
       </View>
       {repeated.length > 0 ? (
-        <Notice text={t('cook.repeated')}>
-          {repeated.map(({ deviation, count }) => (
-            <Text key={deviation.id} variant="small" color="warningSoftInk">
-              {`${describeDeviation(deviation, t, view.content.language)} (${count}x)`}
-            </Text>
-          ))}
+        <Notice
+          text={[
+            t('cook.repeated'),
+            ...repeated.map(
+              ({ deviation, count }) =>
+                `${describeDeviation(deviation, t, view.content.language)} (${count}x)`,
+            ),
+          ].join('\n')}
+        >
           <Button
             label={t('cook.repeatedDraft')}
             onPress={async () => {

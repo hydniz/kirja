@@ -2,7 +2,7 @@ import type { IngredientLine, ShoppingItem, Unit } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { leftoversOf, rankCookable, rankForLeftovers, type Candidate } from './leftovers';
 import { containsWords, suggestNames } from '../text';
-import { convertMeasure, ProductCatalog, toMeasure } from './products';
+import { convertMeasure, nameWithAmount, ProductCatalog, toMeasure } from './products';
 import {
   combine,
   needsOf,
@@ -122,6 +122,28 @@ describe('spelling', () => {
     expect(suggestNames(names, 'reis', 5)).toEqual([]);
     expect(suggestNames(names, 'rei', 5)).toEqual(['Reis', 'Milchreis', 'Basmatireis']);
     expect(suggestNames(names, 'basmati-reis', 5)).toEqual([]);
+  });
+});
+
+describe('names next to amounts', () => {
+  const written = (name: string, quantity: number | null, unit: Unit | null, language = 'de') =>
+    nameWithAmount(new ProductCatalog([], language as 'de' | 'en').find(name), quantity, unit);
+
+  test('use the plural where the catalog knows it', () => {
+    expect(written('Ei', 6, null)).toBe('Eier');
+    expect(written('Eier', 1, null)).toBe('Ei');
+    expect(written('Apfel', 700, 'g')).toBe('Äpfel');
+    expect(written('Tomate', 1, 'can')).toBe('Tomaten');
+    expect(written('Zitrone', null, null)).toBe('Zitrone');
+    expect(written('cherry', 3, null, 'en')).toBe('Cherries');
+    expect(written('Feta', 200, 'g')).toBe('Feta');
+  });
+
+  test('different kinds of rice stay apart', () => {
+    const catalog = new ProductCatalog([], 'de');
+    expect(catalog.find('paella rice').name).toBe('Paellareis');
+    expect(catalog.find('Milchreis').name).toBe('Milchreis');
+    expect(catalog.find('Sushireis').key).not.toBe(catalog.find('Milchreis').key);
   });
 });
 

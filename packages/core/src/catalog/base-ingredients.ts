@@ -66,6 +66,7 @@ const table: Record<Aisle, string> = {
 !spring_onion|Frühlingszwiebel|Spring onion|||15||Frühlingszwiebeln, Lauchzwiebel, Lauchzwiebeln, scallion, scallions, green onion, green onions, spring onions
 +garlic|Knoblauch|Garlic||0.6|5|clove|Knoblauchzehe, Knoblauchzehen, garlic clove, garlic cloves
 +ginger|Ingwer|Ginger||0.5||g|frischer Ingwer, fresh ginger, ginger root
+galangal|Galgant|Galangal|||30|g|Galgantwurzel
 +potato|Kartoffel|Potato|c|0.65|120|g|Kartoffeln, festkochende Kartoffeln, mehligkochende Kartoffeln, vorwiegend festkochende Kartoffeln, potatoes, waxy potatoes, floury potatoes
 +sweet_potato|Süßkartoffel|Sweet potato|c|0.6|250||Süßkartoffeln, sweet potatoes
 +carrot|Karotte|Carrot||0.6|80||Karotten, Möhre, Möhren, carrots
@@ -79,8 +80,8 @@ leek|Lauch|Leek|||200||Porree, Lauchstange, leeks
 tomato|Tomate|Tomato||0.6|100||Tomaten, Strauchtomaten, Fleischtomaten, tomatoes
 cherry_tomato|Kirschtomate|Cherry tomato||0.6|15|g|Kirschtomaten, Cocktailtomaten, Datteltomaten, cherry tomatoes
 cucumber|Salatgurke|Cucumber|||400||Gurke, Gurken, Schlangengurke, cucumbers
-bell_pepper|Paprika|Bell pepper|||160||Paprikaschote, Paprikaschoten, rote Paprika, gelbe Paprika, grüne Paprika, Spitzpaprika, red pepper, bell peppers, red bell pepper, green pepper
-chili|Chilischote|Chili|||10||Chili, Chilis, Chilischoten, Peperoni, chilli, chillies, chili pepper, red chili, green chili, jalapeño, jalapeños, jalapeno
+bell_pepper|Paprika|Bell pepper|||160||Paprikaschote, Paprikaschoten, rote Paprika, gelbe Paprika, grüne Paprika, Spitzpaprika, red pepper, bell peppers, red bell pepper, green pepper, red peppers, green peppers, yellow peppers
+chili|Chilischote|Chili|||10||Chili, Chilis, Chilischoten, Peperoni, chilli, chillies, chili pepper, red chili, green chili, jalapeño, jalapeños, jalapeno, chilies, chilis, red chilies, green chilies, grüne Chili, grüne Chilis, rote Chilis, Scotch bonnet chili, Scotch bonnet chilies
 zucchini|Zucchini|Courgette|||220||courgettes, zucchinis
 aubergine|Aubergine|Aubergine|||280||Auberginen, eggplant, eggplants, aubergines
 +pumpkin|Kürbis|Pumpkin|||1000|g|Hokkaido, Hokkaidokürbis, Butternut, Butternusskürbis, butternut squash, squash
@@ -148,6 +149,7 @@ kaffir_lime_leaf|Limettenblatt|Lime leaf||||leaf|Limettenblätter, Kaffirlimette
 !soup_greens|Suppengrün|Soup greens|||400|bunch|Suppengemüse`,
   bakery: `
 bread|Brot|Bread|gc||50|slice|Weißbrot, Bauernbrot, Toastbrot, Toast, white bread, sourdough bread
+gingerbread|Lebkuchen|Gingerbread|gc||50|g|Saucenlebkuchen, Soßenlebkuchen, plain gingerbread
 roll|Brötchen|Bread roll|gc||60||Semmel, Semmeln, altbackene Brötchen, stale rolls, rolls
 baguette|Baguette|Baguette|gc||250||
 +breadcrumbs|Semmelbrösel|Breadcrumbs|gc|0.45||g|Paniermehl, Brösel, Panko, panko breadcrumbs
@@ -165,6 +167,10 @@ minced_beef|Rinderhackfleisch|Minced beef|ma|||g|Rinderhack, Hackfleisch vom Rin
 minced_mixed|Hackfleisch|Minced meat|ma|||g|gemischtes Hackfleisch, Hack, Schweinehackfleisch, ground pork, minced pork, mince, ground meat
 minced_lamb|Lammhackfleisch|Minced lamb|ma|||g|ground lamb
 beef|Rindfleisch|Beef|ma|||g|Rindergulasch, Rinderbraten, Rinderrouladen, Rouladen, Tafelspitz, Suppenfleisch, stewing beef, beef chuck, braising steak, beef brisket, Rinderbrust
+beef_fillet|Rinderfilet|Beef fillet|ma|||g|beef tenderloin
+beef_shin|Rinderwade|Beef shin|ma|||g|Wadschinken, shin of beef
+beef_bones|Rinderknochen|Beef bones|ma|||g|Suppenknochen, Markknochen, marrow bones
+rabbit|Kaninchen|Rabbit|ma||1400|g|Kaninchenfleisch, rabbit meat
 steak|Steak|Steak|ma||220||Rumpsteak, Rindersteak, sirloin, sirloin steak, flank steak
 pork|Schweinefleisch|Pork|ma|||g|Schweinebraten, Schweinenacken, Schweineschulter, pork shoulder, pork neck
 pork_belly|Schweinebauch|Pork belly|ma|||g|
@@ -180,7 +186,8 @@ turkey|Pute|Turkey|ma|||g|Putenbrust, Putenfleisch, turkey breast
 duck|Ente|Duck|ma||2200||Entenbrust, duck breast
 bacon|Speck|Bacon|ma||15|g|Bacon, Bauchspeck, Räucherspeck, Frühstücksspeck, Speckwürfel, Pancetta, Guanciale, streaky bacon, lardons
 ham|Schinken|Ham|ma||20|g|Kochschinken, Schwarzwälder Schinken, Parmaschinken, Serrano, prosciutto, cooked ham
-sausage|Bratwurst|Sausage|ma||100||Bratwürste, Würstchen, Wurst, Wiener, Mettenden, Kochwurst, Pinkel, sausages, frankfurters
+sausage|Bratwurst|Sausage|ma||100||Bratwürste, Würstchen, Wurst, Mettenden, Kochwurst, Pinkel, sausages
+frankfurter|Wiener|Frankfurter|ma||50||Wiener Würstchen, Wienerle, Frankfurter Würstchen, frankfurters, hot dog sausages
 chorizo|Chorizo|Chorizo|ma|||g|
 corned_beef|Corned Beef|Corned beef|ma|||g|
 gelatin|Gelatine|Gelatine|ma||2|leaf|Blattgelatine, gelatin, gelatine leaves
@@ -188,7 +195,8 @@ lard|Schmalz|Lard|ma|0.92||g|Schweineschmalz, Butterschmalz mit Speck`,
   fish: `
 salmon|Lachs|Salmon|fa||150|g|Lachsfilet, Räucherlachs, smoked salmon, salmon fillet
 cod|Kabeljau|Cod|fa||150|g|Kabeljaufilet, Dorsch, Seelachs, Seelachsfilet, cod fillet, pollock, haddock
-white_fish|Fischfilet|White fish|fa||150|g|Fisch, weißes Fischfilet, white fish fillet, sea bass, Wolfsbarsch, Zander
+white_fish|Fischfilet|White fish|fa||150|g|Fisch, weißes Fischfilet, white fish fillet, Zander
+sea_bass|Wolfsbarsch|Sea bass|fa||300|g|Wolfsbarschfilet, sea bass fillet, Branzino
 herring|Hering|Herring|fa||80|g|Matjes, Rollmops, Rollmöpse, Heringsfilets, herring fillets
 +tuna|Thunfisch|Tuna|fa|||can|Thunfisch im eigenen Saft, canned tuna, tuna in brine
 shrimp|Garnele|Prawn|fa||12|g|Garnelen, Shrimps, Krabben, shrimp, prawns
@@ -242,7 +250,8 @@ chickpea_flour|Kichererbsenmehl|Chickpea flour|c|0.4||g|gram flour, besan
 buckwheat_flour|Buchweizenmehl|Buckwheat flour|c|0.5||g|
 teff_flour|Teffmehl|Teff flour|c|0.6||g|Teff, teff
 masa_harina|Masa Harina|Masa harina|c|0.48||g|
-pasta|Nudeln|Pasta|gc|||g|Pasta, Penne, Rigatoni, Fusilli, Makkaroni, Farfalle, macaroni, Orecchiette, Tagliatelle, Linguine, Bucatini
+pasta|Nudeln|Pasta|gc|||g|Pasta, Penne, Rigatoni, Fusilli, Farfalle, Orecchiette, Tagliatelle, Linguine, Bucatini
+macaroni|Makkaroni|Macaroni|gc|||g|elbow macaroni
 spaghetti|Spaghetti|Spaghetti|gc|||g|
 lasagna_sheets|Lasagneplatten|Lasagne sheets|gc||20|g|lasagna sheets, lasagna noodles
 egg_noodles|Eiernudeln|Egg noodles|gcae|||g|Mie-Nudeln, Ramen-Nudeln, ramen noodles, Bandnudeln
@@ -252,7 +261,12 @@ spaetzle|Spätzle|Spaetzle|gcae|||g|
 gnocchi|Gnocchi|Gnocchi|gc|||g|
 rice|Reis|Rice|c|0.85||g|Basmatireis, Jasminreis, Langkornreis, basmati rice, jasmine rice, long-grain rice, Naturreis, brown rice
 risotto_rice|Risottoreis|Risotto rice|c|0.85||g|Arborio, Carnaroli, arborio rice
-sushi_rice|Sushireis|Sushi rice|c|0.85||g|Rundkornreis, short-grain rice, Milchreis, pudding rice, Klebreis, glutinous rice, Paellareis, paella rice, bomba rice
+sushi_rice|Sushireis|Sushi rice|c|0.85||g|
+short_grain_rice|Rundkornreis|Short-grain rice|c|0.85||g|Mittelkornreis
+paella_rice|Paellareis|Paella rice|c|0.85||g|Bomba-Reis, bomba rice
+pudding_rice|Milchreis|Pudding rice|c|0.85||g|
+sticky_rice|Klebreis|Sticky rice|c|0.85||g|glutinous rice
+rice_paper|Reispapier|Rice paper|c||10||Reispapierblätter, rice paper sheets
 couscous|Couscous|Couscous|gc|0.75||g|
 bulgur|Bulgur|Bulgur|gc|0.75||g|bulgur wheat
 quinoa|Quinoa|Quinoa|c|0.75||g|
@@ -285,10 +299,13 @@ applesauce|Apfelmus|Apple sauce||1.05||g|applesauce
 jam|Konfitüre|Jam|c|1.3||g|Marmelade, Aprikosenkonfitüre, Preiselbeeren, apricot jam, Johannisbeergelee, lingonberry jam, redcurrant jelly
 kimchi|Kimchi|Kimchi|f|||g|
 nori|Nori|Nori|||3|sheet|Noriblätter, Algenblätter
+kombu|Kombu|Kombu||||g|Kombu-Alge, kelp
 vegetable_stock|Gemüsebrühe|Vegetable stock||1.0||ml|Gemüsefond, vegetable broth, Brühe, stock
 chicken_stock|Hühnerbrühe|Chicken stock|ma|1.0||ml|Geflügelbrühe, Geflügelfond, chicken broth
-beef_stock|Rinderbrühe|Beef stock|ma|1.0||ml|Fleischbrühe, Rinderfond, beef broth, Kalbsfond
-fish_stock|Fischfond|Fish stock|fa|1.0||ml|Fischbrühe, Dashi, dashi`,
+beef_stock|Rinderbrühe|Beef stock|ma|1.0||ml|Fleischbrühe, Rinderfond, beef broth
+veal_stock|Kalbsfond|Veal stock|ma|1.0||ml|
+fish_stock|Fischfond|Fish stock|fa|1.0||ml|Fischbrühe
+dashi|Dashi|Dashi|fa|1.0||ml|Dashibrühe, dashi stock`,
   baking: `
 sugar|Zucker|Sugar|c|0.85||g|weißer Zucker, Feinzucker, caster sugar, granulated sugar, white sugar
 brown_sugar|Brauner Zucker|Brown sugar|c|0.85||g|Rohrzucker, Rohrohrzucker, light brown sugar, dark brown sugar, palm sugar, Palmzucker
@@ -296,16 +313,21 @@ icing_sugar|Puderzucker|Icing sugar|c|0.5||g|Staubzucker, powdered sugar, confec
 vanilla_sugar|Vanillezucker|Vanilla sugar|c|0.85|8|pack|
 pearl_sugar|Hagelzucker|Pearl sugar|c|0.8||g|nibbed sugar
 jam_sugar|Gelierzucker|Jam sugar|c|0.85||g|
-vanilla|Vanilleschote|Vanilla pod|||3||Vanille, Vanilleextrakt, vanilla extract, vanilla, vanilla bean, vanilla essence, Vanillemark
+vanilla|Vanilleschote|Vanilla pod|||3||Vanille, vanilla, vanilla bean, Vanillemark
+vanilla_extract|Vanilleextrakt|Vanilla extract||0.9||tsp|Vanillearoma, vanilla essence
 baking_powder|Backpulver|Baking powder||0.9|16|pack|Weinsteinbackpulver
 locust_bean_gum|Johannisbrotkernmehl|Locust bean gum||0.6|||Carubin, carob gum
 baking_soda|Natron|Baking soda||0.9||tsp|bicarbonate of soda, Natronpulver, Haushaltsnatron, bicarbonate
 dry_yeast|Trockenhefe|Dried yeast||0.65|7|pack|dry yeast, instant yeast, active dry yeast, fast-action yeast
-cornstarch|Speisestärke|Cornflour|c|0.55||g|Maisstärke, Stärke, Kartoffelstärke, cornstarch, potato starch, corn starch
+cornstarch|Speisestärke|Cornflour|c|0.55||g|Maisstärke, Stärke, cornstarch, corn starch
+potato_starch|Kartoffelstärke|Potato starch|c|0.7||g|Kartoffelmehl
 psyllium|Flohsamenschalen|Psyllium husk||0.35||g|gemahlene Flohsamenschalen, ground psyllium husk
 cocoa|Kakaopulver|Cocoa powder||0.45||g|Backkakao, Kakao, cocoa
-dark_chocolate|Zartbitterschokolade|Dark chocolate||||g|Schokolade, Zartbitterkuvertüre, Kuvertüre, chocolate, bittersweet chocolate, dunkle Schokolade, Mexican chocolate
-milk_chocolate|Vollmilchschokolade|Milk chocolate|adlc|||g|white chocolate, weiße Schokolade
+dark_chocolate|Zartbitterschokolade|Dark chocolate||||g|Schokolade, Zartbitterkuvertüre, Kuvertüre, chocolate, bittersweet chocolate, dunkle Schokolade, Mexican chocolate, Zartbitter
+milk_chocolate|Vollmilchschokolade|Milk chocolate|adlc|||g|
+white_chocolate|Weiße Schokolade|White chocolate|adlc|||g|weiße Kuvertüre
+chocolate_chips|Schokotropfen|Chocolate chips|c|0.65||g|Schokoladentropfen, dark chocolate chips, semisweet chocolate chips
+diastatic_malt|Backmalz|Diastatic malt|gc|0.6||tsp|Gerstenmalz, diastatic malt powder
 custard_powder|Puddingpulver|Custard powder|c|0.6|37|pack|Vanillepuddingpulver
 almond|Mandeln|Almonds|n|0.6|1|g|gemahlene Mandeln, Mandelblättchen, gehobelte Mandeln, Mandelstifte, ground almonds, flaked almonds, almond flour, sliced almonds
 hazelnut|Haselnüsse|Hazelnuts|n|0.6|1|g|gemahlene Haselnüsse, ground hazelnuts
@@ -321,6 +343,7 @@ pumpkin_seed|Kürbiskerne|Pumpkin seeds||0.6||g|
 flaxseed|Leinsamen|Flaxseed||0.65||g|geschrotete Leinsamen, linseed, ground flaxseed
 desiccated_coconut|Kokosraspel|Desiccated coconut||0.35||g|Kokosflocken, shredded coconut
 raisin|Rosinen|Raisins|c|0.6||g|Sultaninen, Korinthen, sultanas, currants
+barberry|Berberitzen|Barberries|c|0.5||g|getrocknete Berberitzen, dried barberries
 date|Datteln|Dates|c||8|g|Medjool-Datteln, medjool dates
 dried_apricot|Getrocknete Aprikosen|Dried apricots|c||7|g|
 candied_peel|Zitronat|Candied peel|c|||g|Orangeat
@@ -334,7 +357,8 @@ peppercorn|Pfefferkörner|Peppercorns||0.6||tsp|schwarze Pfefferkörner, black p
 salt_and_pepper|Salz und Pfeffer|Salt and pepper|||||Pfeffer und Salz, Salz Pfeffer
 paprika_powder|Paprikapulver|Paprika powder||0.45||tsp|edelsüßes Paprikapulver, Paprika edelsüß, Rosenpaprika, geräuchertes Paprikapulver, sweet paprika, smoked paprika, ground paprika
 cayenne|Cayennepfeffer|Cayenne pepper||0.4||tsp|cayenne
-chili_flakes|Chiliflocken|Chili flakes||0.4||tsp|red pepper flakes, chilli flakes, Chilipulver, chili powder, Gochugaru, gochugaru
+chili_flakes|Chiliflocken|Chili flakes||0.4||tsp|red pepper flakes, chilli flakes, Chilipulver, chili powder
+gochugaru|Gochugaru|Gochugaru||0.4||tbsp|koreanische Chiliflocken, Korean chili flakes
 cumin|Kreuzkümmel|Cumin||0.45||tsp|gemahlener Kreuzkümmel, Cumin, ground cumin, cumin seeds, Kreuzkümmelsamen
 coriander_seed|Koriandersamen|Coriander seeds||0.4||tsp|gemahlener Koriander, ground coriander
 turmeric|Kurkuma|Turmeric||0.6||tsp|gemahlene Kurkuma, ground turmeric
@@ -357,7 +381,9 @@ dried_thyme|Getrockneter Thymian|Dried thyme||0.25||tsp|
 marjoram|Majoran|Marjoram||0.2||tsp|getrockneter Majoran
 italian_herbs|Italienische Kräuter|Italian herbs||0.2||tsp|Kräuter der Provence, herbes de Provence, mixed herbs
 saffron|Safran|Saffron||||pinch|Safranfäden, saffron threads
-fenugreek|Bockshornklee|Fenugreek||0.6||tsp|fenugreek seeds
+fenugreek|Bockshornklee|Fenugreek||0.6||tsp|fenugreek seeds, Bockshornkleesamen
+fenugreek_leaves|Bockshornkleeblätter|Fenugreek leaves||0.2||tsp|getrocknete Bockshornkleeblätter, dried fenugreek leaves, Kasuri Methi, kasuri methi
+five_spice|Fünf-Gewürze-Pulver|Five-spice powder||0.5||tsp|Fünf-Gewürz-Pulver, five spice
 mustard_seed|Senfkörner|Mustard seeds||0.7||tsp|Senfsaat, brown mustard seeds, black mustard seeds
 sumac|Sumach|Sumac||0.5||tsp|
 zaatar|Zaatar|Za'atar||0.4||tsp|
@@ -365,7 +391,7 @@ ras_el_hanout|Ras el Hanout|Ras el hanout||0.45||tsp|
 berbere|Berbere|Berbere||0.45||tsp|
 sichuan_pepper|Szechuanpfeffer|Sichuan pepper||0.35||tsp|Sichuanpfeffer, Sichuan peppercorns
 curry_leaf|Curryblätter|Curry leaves||||leaf|
-dried_chili|Getrocknete Chili|Dried chili|||3||getrocknete Chilischoten, dried chilies, dried chillies, ancho chili, ancho chilies, Ancho-Chili
+dried_chili|Getrocknete Chili|Dried chili|||3||getrocknete Chilischoten, dried chilies, dried chillies, ancho chili, ancho chilies, Ancho-Chili, Mulato-Chili, Mulato-Chilis, mulato chilies, Pasilla-Chili, Pasilla-Chilis, pasilla chilies, dried mulato chilies, dried pasilla chilies, getrocknete Mulato-Chilis, getrocknete Pasilla-Chilis
 gingerbread_spice|Lebkuchengewürz|Gingerbread spice||0.5||tsp|
 pretzel_lye|Natronlauge|Lye||||g|Brezellauge
 tamarind|Tamarindenpaste|Tamarind paste||1.2||tbsp|Tamarinde, tamarind`,
@@ -404,6 +430,7 @@ biscuit|Butterkekse|Biscuits|gcad||5|g|Kekse, Spekulatius, graham crackers, dige
   frozen: `
 frozen_peas|Erbsen|Peas|c|0.6||g|TK-Erbsen, tiefgekühlte Erbsen, frozen peas, garden peas
 frozen_berries|Beerenmischung|Mixed berries|||||Beeren, rote Beeren, gemischte Beeren, TK-Beeren, berries, red berries, mixed berries, frozen berries
+fries|Pommes frites|Oven chips|c|||g|Pommes, French fries, fries, chips
 ice_cream|Vanilleeis|Vanilla ice cream|adlc|0.55||g|Eis, ice cream
 ice_cubes|Eiswürfel|Ice cubes|||20||Crushed Ice, crushed ice, ice`,
   drinks: `
@@ -423,6 +450,7 @@ coffee|Kaffee|Coffee||1.0||ml|Espresso, espresso, strong coffee
 black_tea|Schwarzer Tee|Black tea||||tsp|Tee, tea, Assamtee, tea leaves
 orange_juice|Orangensaft|Orange juice||1.04||ml|
 apple_juice|Apfelsaft|Apple juice||1.04||ml|
+pineapple_juice|Ananassaft|Pineapple juice||1.05||ml|
 cherry_juice|Kirschsaft|Cherry juice||1.04||ml|
 cola|Cola|Cola|c|1.04||ml|`,
   other: `

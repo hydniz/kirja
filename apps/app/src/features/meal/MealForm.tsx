@@ -300,13 +300,15 @@ function DishRow({ color, title, servings, onServings, onRemove }: DishRowProps)
       <Text variant="listTitle" style={styles.title}>
         {title}
       </Text>
-      <ServingsStepper value={servings} onChange={onServings} />
-      <IconButton
-        kind="quiet"
-        icon="trash"
-        label={`${t('common.remove')} ${title}`}
-        onPress={onRemove}
-      />
+      <View style={styles.controls}>
+        <ServingsStepper value={servings} onChange={onServings} />
+        <IconButton
+          kind="quiet"
+          icon="trash"
+          label={`${t('common.remove')} ${title}`}
+          onPress={onRemove}
+        />
+      </View>
     </View>
   );
 }
@@ -324,5 +326,6 @@ const styles = StyleSheet.create({
   },
   dot: { width: 10, height: 10, borderRadius: 5 },
   title: { flex: 1, minWidth: 140 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 'auto' },
   end: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
 });

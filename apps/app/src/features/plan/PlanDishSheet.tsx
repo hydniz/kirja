@@ -147,16 +147,18 @@ export function SlotField({ value, onChange, dates, except }: SlotFieldProps) {
     <Field label={t('plan.meal')}>
       <SlotChips value={value} onChange={onChange} />
       {taken.length > 0 ? (
-        <Notice
-          text={t('plan.taken', {
-            meal: t(`plan.slots.${value}`),
-            titles: taken
-              .map(({ date, recipeTitle }) =>
-                days.length > 1 ? `${formatDay(date)} ${recipeTitle}` : recipeTitle,
-              )
-              .join(', '),
-          })}
-        />
+        <View style={styles.taken}>
+          <Notice
+            text={t('plan.taken', {
+              meal: t(`plan.slots.${value}`),
+              titles: taken
+                .map(({ date, recipeTitle }) =>
+                  days.length > 1 ? `${formatDay(date)} ${recipeTitle}` : recipeTitle,
+                )
+                .join(', '),
+            })}
+          />
+        </View>
       ) : null}
     </Field>
   );
@@ -215,6 +217,7 @@ export function TasterChips({
 const styles = StyleSheet.create({
   form: { gap: space.lg, paddingTop: space.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  taken: { paddingTop: space.xs },
   end: {
     flexDirection: 'row',
     flexWrap: 'wrap',

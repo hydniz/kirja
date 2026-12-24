@@ -20,6 +20,8 @@ export interface Product {
   /** The catalog knows it by this name, not only something similar. */
   isKnown: boolean;
   name: string;
+  /** "Eier" for "Ei", where the catalog knows it. */
+  plural: string | null;
   aisle: string;
   flags: IngredientFlag[];
   densityGPerMl: number | null;
@@ -49,6 +51,37 @@ const qualities =
   /\b(frisch|gross|klein|mittelgross|reif|weich|kalt|warm|gut|bio|fresh|large|small|medium|ripe|soft|cold|warm|good|organic)(e[rnsm]?)?\b/g;
 const withoutQualities = (normalized: string) =>
   normalized.replace(qualities, ' ').replace(/\s+/g, ' ').trim() || normalized;
+
+const plain = (name: string) => name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+/** Finds "Eier" among the other names of "Ei", "Äpfel" for "Apfel" and "cherries" for "cherry". */
+export function pluralOf(name: string, aliases: readonly string[]): string | null {
+  const singular = plain(name);
+  const stem = singular.replace(/(y|e)$/, '');
+  const found = aliases.find((alias) => {
+    const other = plain(alias);
+    return other === singular
+      ? /[äöü]/i.test(alias) && !/[äöü]/i.test(name)
+      : other.startsWith(stem) && /^(e|n|en|er|s|es|ies)$/.test(other.slice(stem.length));
+  });
+  return found ? matchCase(found, name) : null;
+}
+
+/** Aliases are written the way they stand in a sentence: "red onions" for "Red onion". */
+const matchCase = (text: string, model: string) =>
+  model.charAt(0) === model.charAt(0).toUpperCase()
+    ? text.charAt(0).toUpperCase() + text.slice(1)
+    : text;
+
+/** The name next to an amount: "1 Ei", "6 Eier", "1 Dose Tomaten". */
+export const nameWithAmount = (
+  { name, plural }: Pick<Product, 'name' | 'plural'>,
+  quantity: number | null,
+  unit: Unit | null,
+): string =>
+  plural && quantity !== null && (quantity > 1 || (unit !== null && unit !== 'piece'))
+    ? plural
+    : name;
 
 /** Finds the product behind a name, first in the catalog of the household, then the built-in one. */
 export class ProductCatalog {
@@ -121,6 +154,7 @@ export class ProductCatalog {
         baseKey: null,
         isKnown: false,
         name,
+        plural: null,
         aisle: 'other' satisfies Aisle,
         flags: [],
         densityGPerMl: null,
@@ -134,13 +168,15 @@ export class ProductCatalog {
     // "Buchweizenmehl" is found as flour, but nobody wants the two added up.
     const isExact = sameName(name, names) || sameName(plain, names);
     const baseKey = own ? own.baseKey : base!.key;
+    const shown = isExact ? (names[this.language] ?? names.de ?? names.en ?? name) : name;
     const identity = baseKey ? `base:${baseKey}` : `own:${own!.id}`;
     return {
       key: isExact ? identity : `${identity}:${stem}`,
       ingredientId: own?.id ?? null,
       baseKey,
       isKnown: isExact,
-      name: isExact ? (names[this.language] ?? names.de ?? names.en ?? name) : name,
+      name: shown,
+      plural: isExact ? pluralOf(shown, names.aliases) : null,
       aisle: entry.aisle,
       flags: flagsOf(name, entry.flags),
       densityGPerMl: entry.densityGPerMl,

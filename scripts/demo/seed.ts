@@ -253,7 +253,7 @@ export async function seedDemo(device: Device, language: Language): Promise<void
     kind: 'quantity_change',
     targetId: butter.id,
     timerId: null,
-    from: { quantity: 75, unit: 'g' },
+    from: { displayName: butter.displayName, quantity: 75, unit: 'g' },
     to: { quantity: 100, unit: 'g' },
     note: null,
   };

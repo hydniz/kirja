@@ -6,7 +6,7 @@ import { useServerFeatures } from '@/features/ai/features';
 import { useTasters } from '@/features/household/use-household';
 import { useStartImport } from '@/features/imports/ImportWatcher';
 import { useShopper } from '@/features/plan/use-plan';
-import { useAmountText } from '@/lib/amount';
+import { useProductText } from '@/lib/amount';
 import { Button } from '@/ui';
 
 const MAX_LEFTOVERS = 40;
@@ -24,7 +24,7 @@ export function NewRecipeButton({
 }) {
   const { t } = useTranslation();
   const features = useServerFeatures();
-  const amountText = useAmountText();
+  const productText = useProductText();
   const start = useStartImport();
   const eating = (useTasters(useShopper()?.householdId ?? '') ?? []).filter((taster) =>
     tasterIds.includes(taster.id),
@@ -37,11 +37,7 @@ export function NewRecipeButton({
         kind={strong ? 'primary' : 'outline'}
         label={t('pantry.newRecipe')}
         onPress={() => {
-          const lines = leftovers
-            .slice(0, MAX_LEFTOVERS)
-            .map((item) =>
-              [amountText(item, item.product), item.product.name].filter(Boolean).join(' '),
-            );
+          const lines = leftovers.slice(0, MAX_LEFTOVERS).map(productText);
           start('leftovers', {
             text: lines.join('\n'),
             wishes: {

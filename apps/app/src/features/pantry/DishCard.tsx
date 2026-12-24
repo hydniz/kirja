@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Photo } from '@/features/photos/Photo';
-import { useAmountText } from '@/lib/amount';
+import { useProductText } from '@/lib/amount';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button, Tag, Text } from '@/ui';
@@ -21,10 +21,7 @@ export function DishCard({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const amountText = useAmountText();
-  const names = missing.map(({ product, quantity, unit }) =>
-    [amountText({ quantity, unit }, product), product.name].filter(Boolean).join(' '),
-  );
+  const productText = useProductText();
   return (
     <View style={[styles.card, { borderBottomColor: colors.line }]}>
       <Pressable
@@ -51,10 +48,7 @@ export function DishCard({
       {uses.length > 0 ? (
         <View style={styles.chips}>
           {uses.slice(0, CHIPS).map((item, index) => (
-            <Tag
-              key={index}
-              label={[amountText(item, item.product), item.product.name].filter(Boolean).join(' ')}
-            />
+            <Tag key={index} label={productText(item)} />
           ))}
         </View>
       ) : null}
@@ -66,7 +60,7 @@ export function DishCard({
         >
           {missing.length === 0
             ? t('pantry.allThere')
-            : t('pantry.missing', { names: names.join(', ') })}
+            : t('pantry.missing', { names: missing.map(productText).join(', ') })}
         </Text>
         <Button label={t('plan.add')} onPress={onPlan} />
       </View>

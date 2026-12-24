@@ -8,7 +8,7 @@ import { SlotField, TasterChips } from '@/features/plan/PlanDishSheet';
 import { planDish } from '@/features/plan/store';
 import { useShopper, useUsualTasters } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
-import { useAmountText } from '@/lib/amount';
+import { useProductText } from '@/lib/amount';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { BackButton, Chip, Screen, Section, Text } from '@/ui';
@@ -26,7 +26,7 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
   const { db } = useApp();
   const shopper = useShopper();
   const today = useToday();
-  const amountText = useAmountText();
+  const productText = useProductText();
   const [date, setDate] = useState(() => (initial && initial >= today ? initial : today));
   const [slot, setSlot] = useState<MealSlot>('dinner');
   const usual = useUsualTasters();
@@ -82,11 +82,11 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
         <Section title={t('pantry.what')}>
           <View style={styles.chips}>
             {shown.map((item, index) => {
-              const { key, name } = item.product;
+              const { key } = item.product;
               return (
                 <Chip
                   key={index}
-                  label={[amountText(item, item.product), name].filter(Boolean).join(' ')}
+                  label={productText(item)}
                   selected={!without.has(key)}
                   onPress={() => {
                     const next = new Set(without);

@@ -20,12 +20,15 @@ export function Notice({ text, children }: { text: string; children?: ReactNode 
 const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    alignContent: 'center',
     gap: space.md,
     paddingVertical: space.sm,
     paddingHorizontal: space.md,
     minHeight: 44,
     borderRadius: radius.control,
   },
-  text: { flex: 1 },
+  // Leaves the line to a button only when both have room.
+  text: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
 });

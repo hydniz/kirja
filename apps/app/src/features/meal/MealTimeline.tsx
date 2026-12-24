@@ -19,6 +19,7 @@ import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { dishColor } from '@/features/timers/colors';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { useTimers } from '@/features/timers/TimerProvider';
+import { formatDayLong } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -56,6 +57,8 @@ export function MealTimeline({ meal }: { meal: Meal }) {
   const finished = isAllDone(meal);
   const next = nextAction(view);
   const isPaused = meal.pausedAt !== null;
+  // A meal for tomorrow starts below the line of now, which only shows a time.
+  const firstDay = view.planned[0] && dayOf(view.planned[0].slot.start);
 
   function move(from: number, to: number) {
     const slots = view.planned.map(({ slot }) => slot);
@@ -76,32 +79,31 @@ export function MealTimeline({ meal }: { meal: Meal }) {
                 onPress={() => router.push('/meal?edit=1')}
               />
               <IconButton icon="trash" label={t('meal.end')} onPress={() => setSheet('end')} />
-              <Pressable
-                role="button"
-                aria-label={`${t('meal.readyAt')} ${clockOf(view.readyAt)}`}
-                onPress={() => setSheet('time')}
-                style={[
-                  styles.ready,
-                  { backgroundColor: colors.surface, borderColor: colors.line },
-                ]}
-              >
-                <Text variant="small" color="inkMuted">
-                  {t('meal.ready')}
-                </Text>
-                <Text variant="bodyBold">{clockOf(view.readyAt)}</Text>
-              </Pressable>
             </>
           }
         >
-          <View style={styles.legend}>
-            {meal.dishes.map((dish, index) => (
-              <View key={dish.id} style={styles.legendItem}>
-                <Dot color={dishColor(index)} />
-                <Text variant="small" color="inkMuted">
-                  {dish.title}
-                </Text>
-              </View>
-            ))}
+          <View style={styles.head}>
+            <View style={styles.legend}>
+              {meal.dishes.map((dish, index) => (
+                <View key={dish.id} style={styles.legendItem}>
+                  <Dot color={dishColor(index)} />
+                  <Text variant="small" color="inkMuted">
+                    {dish.title}
+                  </Text>
+                </View>
+              ))}
+            </View>
+            <Pressable
+              role="button"
+              aria-label={`${t('meal.readyAt')} ${clockOf(view.readyAt)}`}
+              onPress={() => setSheet('time')}
+              style={[styles.ready, { backgroundColor: colors.surface, borderColor: colors.line }]}
+            >
+              <Text variant="small" color="inkMuted">
+                {t('meal.ready')}
+              </Text>
+              <Text variant="bodyBold">{clockOf(view.readyAt)}</Text>
+            </Pressable>
           </View>
           {finished ? null : <MissingTimes meal={meal} view={view} />}
           <View>
@@ -128,6 +130,11 @@ export function MealTimeline({ meal }: { meal: Meal }) {
                 <View style={[styles.nowLine, { backgroundColor: colors.accent }]} />
               </View>
             )}
+            {firstDay && firstDay !== dayOf(now) ? (
+              <Text variant="label" color="inkMuted" style={styles.day}>
+                {formatDayLong(firstDay)}
+              </Text>
+            ) : null}
             <SortableList
               items={view.planned}
               keyOf={({ key }) => key}
@@ -460,7 +467,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.control,
   },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  legend: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: space.lg,
+    rowGap: space.xs,
+  },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   end: { width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
@@ -476,6 +490,7 @@ const styles = StyleSheet.create({
   durations: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg },
   duration: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   now: { flexDirection: 'row', alignItems: 'center', marginBottom: space.md },
+  day: { paddingBottom: space.sm },
   nowLine: { flex: 1, height: 2 },
   bottom: {
     width: '100%',

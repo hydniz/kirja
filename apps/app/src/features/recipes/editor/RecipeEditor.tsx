@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
   inGroup: { width: space.md },
   groupNames: { gap: space.sm, paddingBottom: space.md },
   groupChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  panRow: { flexDirection: 'row', alignItems: 'center' },
+  panRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
   split: { flexDirection: 'row', gap: space.lg, paddingLeft: space.xl },
   source: { flex: 1, maxWidth: 640 },
   grow: { flex: 1 },

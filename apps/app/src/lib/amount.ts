@@ -1,5 +1,13 @@
 import type { Unit } from '@kirja/contracts';
-import { convert, formatAmount, parseAmount, upperEnd, type ConversionHints } from '@kirja/core';
+import {
+  convert,
+  formatAmount,
+  nameWithAmount,
+  parseAmount,
+  upperEnd,
+  type ConversionHints,
+  type Product,
+} from '@kirja/core';
 import { useCallback } from 'react';
 import { useSettings } from '@/features/settings/use-settings';
 import i18next from '@/i18n';
@@ -19,6 +27,18 @@ export function useAmountText(): (amount: CountedAmount, hints?: ConversionHints
         ? ''
         : formatAmount(convert({ quantity, unit }, system, hints), i18next.language),
     [system],
+  );
+}
+
+/** Writes a product with its amount: "6 Eier", "200 g Feta", "Olivenöl". */
+export function useProductText(): (item: CountedAmount & { product: Product }) => string {
+  const amountText = useAmountText();
+  return useCallback(
+    (item) =>
+      [amountText(item, item.product), nameWithAmount(item.product, item.quantity, item.unit)]
+        .filter(Boolean)
+        .join(' '),
+    [amountText],
   );
 }
 

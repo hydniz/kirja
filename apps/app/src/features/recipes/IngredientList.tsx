@@ -133,12 +133,14 @@ function Row({
         ) : null}
       </View>
       {onAdjust ? (
-        <IconButton
-          icon="edit"
-          kind="quiet"
-          label={t('cook.adjust', { name: line.displayName })}
-          onPress={onAdjust}
-        />
+        <View style={styles.adjust}>
+          <IconButton
+            icon="edit"
+            kind="quiet"
+            label={t('cook.adjust', { name: line.displayName })}
+            onPress={onAdjust}
+          />
+        </View>
       ) : null}
     </Pressable>
   );
@@ -156,6 +158,8 @@ const styles = StyleSheet.create({
   },
   amount: { width: 92 },
   name: { flex: 1 },
+  // The button is as high as a row, the padding would push it below the first line.
+  adjust: { marginVertical: -10 },
   checked: { textDecorationLine: 'line-through' },
   rounded: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
 });
