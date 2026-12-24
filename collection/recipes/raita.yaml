@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [sauce, side, savory, indian, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 2, passive_min: 15, total_min: 25 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: cumin, amount: 1, unit: tsp }
+      - { id: yogurt, amount: 400, unit: g }
+      - { id: cucumber, amount: 0.5 }
+      - { id: mint, amount: 2, unit: tbsp }
+      - { id: salt, amount: 0.5, unit: tsp }
+
+steps:
+  - id: toast
+    uses: [cumin]
+    timers:
+      - { id: toast, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: mix
+    uses: [yogurt, cucumber, mint, salt]
+  - id: chill
+    timers:
+      - { id: chill, minutes: 15, kind: passive }
+    can_hold_min: 480
+    equipment: [fridge]
+
+texts:
+  de:
+    title: Gurken-Raita
+    description: >-
+      Kühlender Joghurt mit Gurke, Minze und geröstetem Kreuzkümmel. Der Ausgleich zu scharfen
+      Currys.
+    ingredients:
+      cumin: Kreuzkümmelsamen
+      yogurt: Naturjoghurt
+      cucumber: { name: Salatgurke, preparation: fein geraspelt }
+      mint: { name: Minze, preparation: gehackt }
+      salt: Salz
+    steps:
+      toast: >-
+        Den Kreuzkümmel ohne Fett 2 Minuten rösten, bis er duftet, und im Mörser zerstoßen.
+      mix: >-
+        Die Gurke ausdrücken und mit Joghurt, Minze, Salz und Kreuzkümmel verrühren.
+      chill: Vor dem Servieren 15 Minuten kalt stellen.
+    timers:
+      toast: Kreuzkümmel rösten
+      chill: Kalt stellen
+  en:
+    title: Cucumber raita
+    description: >-
+      Cooling yoghurt with cucumber, mint and toasted cumin. Just right beside a hot curry.
+    ingredients:
+      cumin: cumin seeds
+      yogurt: plain yogurt
+      cucumber: { name: cucumber, preparation: finely grated }
+      mint: { name: mint, preparation: chopped }
+      salt: salt
+    steps:
+      toast: >-
+        Toast the cumin in a dry pan for 2 minutes until fragrant, then crush in a mortar.
+      mix: >-
+        Squeeze out the cucumber and stir into the yoghurt with the mint, salt and cumin.
+      chill: Chill for 15 minutes before serving.
+    timers:
+      toast: Toast cumin
+      chill: Chill
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    texts:
+      de:
+        name: Vegan
+        ingredients:
+          yogurt: Sojajoghurt
+      en:
+        name: Vegan
+        ingredients:
+          yogurt: soy yogurt

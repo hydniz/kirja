@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, side, savory, african, guests, meal_prep]
+difficulty: medium
+servings: 6
+times: { prep_min: 20, active_min: 25, passive_min: 40, total_min: 80 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: pepper, amount: 2 }
+      - { id: chili, amount: 1 }
+      - { id: onions, amount: 2 }
+      - { id: oil, amount: 100, unit: ml }
+      - { id: paste, amount: 4, unit: tbsp }
+      - { id: curry, amount: 1, unit: tsp }
+      - { id: thyme, amount: 1, unit: tsp }
+      - { id: bay, amount: 2, unit: leaf }
+      - { id: stock, amount: 600, unit: ml }
+      - { id: rice, amount: 500, unit: g }
+      - { id: salt, amount: 1.5, unit: tsp }
+
+steps:
+  - id: blend
+    uses: [tomatoes, pepper, chili, onions]
+    can_hold_min: 240
+    equipment: [mixer]
+  - id: fry
+    uses: [oil, paste]
+    timers:
+      - { id: fry, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: reduce
+    uses: [curry, thyme, bay, salt]
+    timers:
+      - { id: reduce, minutes: 15, kind: active }
+    equipment: [burner]
+  - id: cook
+    uses: [stock, rice]
+    timers:
+      - { id: cook, minutes: 30, kind: passive }
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+    can_hold_min: 30
+
+texts:
+  de:
+    title: Jollof-Reis
+    description: >-
+      Westafrikanischer Reis, der in einer scharfen Tomaten-Paprika-Soße gart. Gehört auf jedes
+      Fest.
+    notes: >-
+      Dass der Reis unten leicht ansetzt, ist gewollt und gibt den rauchigen Geschmack.
+    ingredients:
+      tomatoes: { name: Tomaten, preparation: grob gewürfelt }
+      pepper: { name: rote Paprika, preparation: grob gewürfelt }
+      chili: { name: Chilischote, note: 'Scotch Bonnet, wer es scharf mag' }
+      onions: Zwiebeln
+      oil: Pflanzenöl
+      paste: Tomatenmark
+      curry: Currypulver
+      thyme: getrockneter Thymian
+      bay: Lorbeerblätter
+      stock: Gemüsebrühe
+      rice: { name: Langkornreis, preparation: gewaschen }
+      salt: Salz
+    steps:
+      blend: >-
+        Tomaten, Paprika, Chili und eine Zwiebel fein pürieren. Die andere Zwiebel in Streifen
+        schneiden.
+      fry: >-
+        Die Zwiebelstreifen im Öl glasig dünsten, das Tomatenmark zugeben und zusammen 8 Minuten
+        rösten, bis es dunkler wird.
+      reduce: >-
+        Püree, Gewürze und Salz zugeben und 15 Minuten einkochen, bis sich das Öl absetzt.
+      cook: >-
+        Die Brühe aufkochen, den Reis unterrühren und fest zugedeckt bei kleinster Hitze 30
+        Minuten garen. Nach der Hälfte der Zeit einmal umrühren.
+      rest: >-
+        Vom Herd nehmen und 10 Minuten zugedeckt ruhen lassen. Vor dem Servieren auflockern.
+    timers:
+      fry: Tomatenmark rösten
+      reduce: Soße einkochen
+      cook: Reis garen
+      rest: Reis ruhen
+  en:
+    title: Jollof rice
+    description: >-
+      West African rice cooked in a spicy tomato and pepper sauce. No party without it.
+    notes: >-
+      A slightly caught bottom is intentional and gives the dish its smoky taste.
+    ingredients:
+      tomatoes: { name: tomatoes, preparation: roughly chopped }
+      pepper: { name: red bell peppers, preparation: roughly chopped }
+      chili: { name: chili, note: Scotch bonnet if you like it hot }
+      onions: onions
+      oil: vegetable oil
+      paste: tomato paste
+      curry: curry powder
+      thyme: dried thyme
+      bay: bay leaves
+      stock: vegetable stock
+      rice: { name: long-grain rice, preparation: washed }
+      salt: salt
+    steps:
+      blend: >-
+        Blend the tomatoes, peppers, chili and one onion until smooth. Slice the other onion.
+      fry: >-
+        Soften the sliced onion in the oil, add the tomato paste and fry, 8 minutes in all, until
+        it darkens.
+      reduce: >-
+        Add the purée, spices and salt and reduce for 15 minutes until the oil separates.
+      cook: >-
+        Add the stock and bring to the boil. Stir in the rice, cover tightly and cook over the
+        lowest heat for 30 minutes, stirring once halfway through.
+      rest: >-
+        Take off the heat and rest, covered, for 10 minutes. Fluff up before serving.
+    timers:
+      fry: Fry tomato paste
+      reduce: Reduce sauce
+      cook: Cook rice
+      rest: Rest rice

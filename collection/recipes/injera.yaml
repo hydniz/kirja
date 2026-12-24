@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, savory, african]
+difficulty: hard
+servings: 8
+times: { prep_min: 10, active_min: 40, passive_min: 2920, total_min: 2970 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: teff, amount: 400, unit: g }
+      - { id: water, amount: 750, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: hot, amount: 200, unit: ml }
+
+steps:
+  - id: ferment
+    uses: [teff, water]
+    timers:
+      - { id: ferment, minutes: 2880, kind: passive }
+    can_hold_min: 720
+  - id: pour
+  - id: thicken
+    uses: [hot, salt]
+    timers:
+      - { id: cook, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 30, kind: passive }
+  - id: cook
+    timers:
+      - { id: bake, minutes: { min: 2, max: 3 }, kind: active }
+    equipment: [burner]
+  - id: cool
+    can_hold_min: 240
+
+texts:
+  de:
+    title: Injera
+    description: >-
+      Weiches, säuerliches Fladenbrot aus Teffmehl, das zwei Tage gärt. Teller, Beilage und
+      Besteck in einem.
+    yield: Fladen
+    notes: >-
+      Teff enthält kein Gluten. Wer Zöliakie hat, nimmt Mehl mit Glutenfrei-Kennzeichnung.
+    ingredients:
+      teff: Teffmehl
+      water: lauwarmes Wasser
+      salt: Salz
+      hot: kochendes Wasser
+    steps:
+      ferment: >-
+        Mehl und Wasser glatt rühren, abdecken und bei Zimmertemperatur 48 Stunden gären lassen,
+        bis der Teig Blasen wirft und säuerlich riecht. Schimmelt er, wegwerfen.
+      pour: Die dunkle Flüssigkeit an der Oberfläche abgießen.
+      thicken: >-
+        150 ml vom Teig mit dem kochenden Wasser in einem Topf 3 Minuten rühren, bis er dick wird.
+        Mit dem Salz unter den übrigen Teig rühren.
+      rest: >-
+        30 Minuten ruhen lassen, bis er wieder Blasen zeigt. Er soll fließen wie Pfannkuchenteig.
+      cook: >-
+        Eine beschichtete Pfanne erhitzen, eine Kelle Teig spiralförmig hineingießen. Sobald sich
+        überall Löcher zeigen, zudecken und 2-3 Minuten garen. Nicht wenden.
+      cool: >-
+        Auf einem Tuch auskühlen lassen und erst dann stapeln, sonst kleben die Fladen. Mit dem
+        übrigen Teig genauso verfahren.
+    timers:
+      ferment: Teig gären
+      cook: Teig andicken
+      rest: Teig ruhen
+      bake: Injera backen
+  en:
+    title: Injera
+    description: >-
+      Soft, tangy flatbread made of teff flour, fermented for two days. Plate, side dish and
+      cutlery in one.
+    yield: flatbreads
+    notes: >-
+      Teff contains no gluten. If you have coeliac disease, use flour labelled gluten-free.
+    ingredients:
+      teff: teff flour
+      water: lukewarm water
+      salt: salt
+      hot: boiling water
+    steps:
+      ferment: >-
+        Mix the flour and water until smooth, cover and ferment at room temperature for 48 hours
+        until bubbly and sour. Throw it away if you see any mould.
+      pour: Pour off the dark liquid on top.
+      thicken: >-
+        Stir 150 ml of the batter with the boiling water in a pan for 3 minutes until thick. Stir
+        back into the rest of the batter with the salt.
+      rest: >-
+        Rest for 30 minutes until bubbles appear again. It should pour like pancake batter.
+      cook: >-
+        Heat a non-stick pan and pour in a ladle of batter in a spiral. Once holes cover the
+        surface, put the lid on and cook for 2-3 minutes. Do not turn it.
+      cool: >-
+        Cool on a cloth before stacking or they will stick. Repeat with the rest of the batter.
+    timers:
+      ferment: Ferment batter
+      cook: Thicken batter
+      rest: Rest batter
+      bake: Cook injera

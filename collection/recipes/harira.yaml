@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, savory, african, soup, stew, meal_prep]
+difficulty: medium
+servings: 6
+times: { prep_min: 20, active_min: 20, passive_min: 60, total_min: 95 }
+diet_tags: [lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: lamb, amount: 300, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: celery, amount: 2, unit: stalk }
+      - { id: ginger, amount: 1, unit: tsp }
+      - { id: turmeric, amount: 1, unit: tsp }
+      - { id: cinnamon, amount: 0.5, unit: tsp }
+      - { id: tomatoes, amount: 1, unit: can }
+      - { id: paste, amount: 2, unit: tbsp }
+      - { id: lentils, amount: 150, unit: g }
+      - { id: chickpeas, amount: 1, unit: can }
+      - { id: water, amount: 1.8, unit: l }
+      - { id: vermicelli, amount: 50, unit: g, optional: true }
+      - { id: flour, amount: 3, unit: tbsp }
+      - { id: coriander, amount: 1, unit: bunch }
+      - { id: lemon, amount: 1 }
+      - { id: seasoning }
+
+steps:
+  - id: brown
+    uses: [oil, lamb, onion, celery]
+    timers:
+      - { id: brown, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: spices
+    uses: [ginger, turmeric, cinnamon, paste]
+    equipment: [burner]
+  - id: simmer
+    uses: [tomatoes, lentils, water]
+    timers:
+      - { id: simmer, minutes: 45, kind: passive }
+    equipment: [burner]
+  - id: thicken
+    uses: [chickpeas, vermicelli, flour]
+    timers:
+      - { id: thicken, minutes: 10, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: serve
+    uses: [coriander, lemon, seasoning]
+
+texts:
+  de:
+    title: Harira
+    description: >-
+      Marokkanische Suppe mit Kichererbsen, Linsen, Tomaten und Lamm. Im Ramadan wird damit das
+      Fasten gebrochen.
+    ingredients:
+      oil: Olivenöl
+      lamb: { name: Lammfleisch, preparation: klein gewürfelt }
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      celery: { name: Staudensellerie, preparation: klein gewürfelt }
+      ginger: gemahlener Ingwer
+      turmeric: Kurkuma
+      cinnamon: Zimt
+      tomatoes: gehackte Tomaten
+      paste: Tomatenmark
+      lentils: braune Linsen
+      chickpeas: { name: Kichererbsen, preparation: abgetropft }
+      water: Wasser
+      vermicelli: Fadennudeln
+      flour: Weizenmehl
+      coriander: { name: Koriandergrün, preparation: gehackt }
+      lemon: { name: Zitrone, preparation: in Spalten }
+      seasoning: Salz und Pfeffer
+    steps:
+      brown: Lamm, Zwiebel und Sellerie im Öl 10 Minuten anbraten.
+      spices: Gewürze und Tomatenmark einrühren und kurz mitrösten.
+      simmer: >-
+        Tomaten, Linsen und Wasser zugeben und zugedeckt 45 Minuten köcheln lassen.
+      thicken: >-
+        Kichererbsen und Nudeln zugeben. Das Mehl mit etwas kaltem Wasser glatt rühren, unter
+        Rühren zugießen und 10 Minuten köcheln, bis die Suppe sämig ist.
+      serve: Das Koriandergrün einrühren, salzen, pfeffern und mit Zitrone servieren.
+    timers:
+      brown: Lamm anbraten
+      simmer: Suppe köcheln
+      thicken: Suppe binden
+  en:
+    title: Harira
+    description: >-
+      Moroccan soup of chickpeas, lentils, tomatoes and lamb, traditionally eaten to break the
+      fast during Ramadan.
+    ingredients:
+      oil: olive oil
+      lamb: { name: lamb, preparation: finely diced }
+      onion: { name: onion, preparation: diced }
+      celery: { name: celery, preparation: finely diced }
+      ginger: ground ginger
+      turmeric: turmeric
+      cinnamon: cinnamon
+      tomatoes: chopped tomatoes
+      paste: tomato paste
+      lentils: brown lentils
+      chickpeas: { name: chickpeas, preparation: drained }
+      water: water
+      vermicelli: vermicelli
+      flour: plain flour
+      coriander: { name: fresh coriander, preparation: chopped }
+      lemon: { name: lemon, preparation: cut into wedges }
+      seasoning: salt and pepper
+    steps:
+      brown: Brown the lamb, onion and celery in the oil for 10 minutes.
+      spices: Stir in the spices and tomato paste and fry for a moment.
+      simmer: Add the tomatoes, lentils and water, cover and simmer for 45 minutes.
+      thicken: >-
+        Add the chickpeas and vermicelli. Mix the flour with a little cold water, stir it in and
+        simmer for 10 minutes until the soup thickens.
+      serve: Stir in the coriander, season and serve with lemon.
+    timers:
+      brown: Brown lamb
+      simmer: Simmer soup
+      thicken: Thicken soup
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, lactose_free]
+    remove_ingredients: [lamb]
+    steps:
+      - id: brown
+        uses: [oil, onion, celery]
+        timers:
+          - { id: brown, minutes: 6, kind: active }
+        equipment: [burner]
+    texts:
+      de:
+        name: Ohne Fleisch
+        steps:
+          brown: Zwiebel und Sellerie im Öl 6 Minuten andünsten.
+        timers:
+          brown: Gemüse andünsten
+      en:
+        name: Without meat
+        steps:
+          brown: Soften the onion and celery in the oil for 6 minutes.
+        timers:
+          brown: Soften vegetables

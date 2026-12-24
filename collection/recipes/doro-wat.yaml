@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, african, stew, guests, holiday]
+difficulty: hard
+servings: 6
+times: { prep_min: 30, active_min: 70, passive_min: 60, total_min: 150 }
+diet_tags: [gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: chicken, amount: 1.2, unit: kg }
+      - { id: lemon, amount: 2, unit: tbsp }
+      - { id: salt, amount: 2, unit: tsp }
+      - { id: onions, amount: 1, unit: kg }
+      - { id: butter, amount: 100, unit: g }
+      - { id: berbere, amount: 4, unit: tbsp }
+      - { id: garlic, amount: 4, unit: clove }
+      - { id: ginger, amount: 20, unit: g }
+      - { id: water, amount: 500, unit: ml }
+      - { id: cardamom, amount: 0.5, unit: tsp }
+      - { id: eggs, amount: 6 }
+
+steps:
+  - id: marinate
+    uses: [chicken, lemon, salt]
+    timers:
+      - { id: marinate, minutes: 30, kind: passive }
+    can_hold_min: 60
+    equipment: [fridge]
+  - id: onions
+    depends_on: []
+    uses: [onions]
+    timers:
+      - { id: dry, minutes: 30, kind: active }
+    equipment: [burner]
+  - id: berbere
+    uses: [butter, berbere, garlic, ginger]
+    timers:
+      - { id: fry, minutes: 15, kind: active }
+    equipment: [burner]
+  - id: stew
+    depends_on: [marinate, berbere]
+    uses: [water]
+    timers:
+      - { id: stew, minutes: 45, kind: passive }
+    equipment: [burner]
+  - id: eggs
+    depends_on: []
+    uses: [eggs]
+    timers:
+      - { id: boil, minutes: 10, kind: passive }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: finish
+    depends_on: [stew, eggs]
+    uses: [cardamom]
+    timers:
+      - { id: finish, minutes: 15, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+
+texts:
+  de:
+    title: Doro Wat
+    description: >-
+      Äthiopischer Hähncheneintopf, dunkelrot von Berbere und langsam geschmorten Zwiebeln. Man
+      isst ihn mit Injera.
+    notes: Die Zwiebeln machen die Soße. Nimm dir für sie wirklich Zeit.
+    ingredients:
+      chicken: { name: Hähnchenschenkel, preparation: ohne Haut }
+      lemon: Zitronensaft
+      salt: Salz
+      onions: { name: Zwiebeln, preparation: sehr fein gehackt }
+      butter: { name: Butterschmalz, note: am besten gewürzt als Niter Kibbeh }
+      berbere: Berbere
+      garlic: { name: Knoblauch, preparation: fein gehackt }
+      ginger: { name: Ingwer, preparation: fein gehackt }
+      water: Wasser
+      cardamom: gemahlener Kardamom
+      eggs: Eier
+    steps:
+      marinate: >-
+        Das Hähnchen einschneiden, mit Zitronensaft und Salz einreiben und 30 Minuten kalt stellen.
+      onions: >-
+        Die Zwiebeln ohne Fett in einem schweren Topf bei mittlerer Hitze 30 Minuten rühren, bis
+        sie weich und goldbraun sind. Setzen sie an, einen Schluck Wasser zugeben.
+      berbere: >-
+        Butterschmalz und Berbere zugeben und bei kleiner Hitze 15 Minuten rösten. Knoblauch und
+        Ingwer nach der Hälfte der Zeit unterrühren.
+      stew: >-
+        Wasser und Hähnchen zugeben und zugedeckt 45 Minuten schmoren, bis das Fleisch am Knochen
+        mindestens 75 °C hat.
+      eggs: Die Eier 10 Minuten hart kochen, abschrecken und pellen.
+      finish: >-
+        Die Eier rundherum einstechen und mit dem Kardamom zugeben. Offen 15 Minuten ziehen
+        lassen, bis die Soße dick ist.
+    timers:
+      marinate: Hähnchen marinieren
+      dry: Zwiebeln rösten
+      fry: Berbere rösten
+      stew: Hähnchen schmoren
+      boil: Eier kochen
+      finish: Fertig garen
+  en:
+    title: Doro wat
+    description: >-
+      Ethiopian chicken stew, deep red from berbere and slowly cooked onions. Eaten with injera.
+    notes: The onions make the sauce, so do give them the time.
+    ingredients:
+      chicken: { name: chicken legs, preparation: skinned }
+      lemon: lemon juice
+      salt: salt
+      onions: { name: onions, preparation: very finely chopped }
+      butter: { name: clarified butter, note: ideally spiced niter kibbeh }
+      berbere: berbere
+      garlic: { name: garlic, preparation: finely chopped }
+      ginger: { name: ginger, preparation: finely chopped }
+      water: water
+      cardamom: ground cardamom
+      eggs: eggs
+    steps:
+      marinate: >-
+        Score the chicken, rub with the lemon juice and salt and chill for 30 minutes.
+      onions: >-
+        Cook the onions without fat in a heavy pot over medium heat for 30 minutes, stirring,
+        until soft and golden. Add a splash of water if they stick.
+      berbere: >-
+        Add the clarified butter and berbere and fry gently for 15 minutes. Stir in the garlic and
+        ginger halfway through.
+      stew: >-
+        Add the water and chicken, cover and stew for 45 minutes until the meat is at least 75 °C
+        at the bone.
+      eggs: Boil the eggs for 10 minutes, cool under cold water and peel.
+      finish: >-
+        Prick the eggs all over and add them with the cardamom. Simmer uncovered for 15 minutes
+        until the sauce is thick.
+    timers:
+      marinate: Marinate chicken
+      dry: Cook onions
+      fry: Fry berbere
+      stew: Stew chicken
+      boil: Boil eggs
+      finish: Finish stew

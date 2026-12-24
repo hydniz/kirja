@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, indian, weeknight]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 25, passive_min: 0, total_min: 45 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: spinach, amount: 600, unit: g }
+      - { id: paneer, amount: 250, unit: g }
+      - { id: ghee, amount: 3, unit: tbsp }
+      - { id: cumin, amount: 1, unit: tsp }
+      - { id: onion, amount: 1 }
+      - { id: garlic, amount: 4, unit: clove }
+      - { id: ginger, amount: 20, unit: g }
+      - { id: chili, amount: 1 }
+      - { id: tomato, amount: 1 }
+      - { id: coriander, amount: 1, unit: tsp }
+      - { id: garam, amount: 1, unit: tsp }
+      - { id: cream, amount: 50, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+
+steps:
+  - id: spinach
+    uses: [spinach, chili]
+    timers:
+      - { id: blanch, minutes: 2, kind: active }
+    equipment: [burner, mixer]
+  - id: paneer
+    depends_on: []
+    uses: [paneer, ghee]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: base
+    depends_on: [paneer]
+    uses: [cumin, onion, garlic, ginger]
+    timers:
+      - { id: base, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: tomato
+    uses: [tomato, coriander, salt]
+    timers:
+      - { id: tomato, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: finish
+    depends_on: [spinach, tomato]
+    uses: [garam, cream]
+    timers:
+      - { id: finish, minutes: 4, kind: active }
+    can_hold_min: 20
+    equipment: [burner]
+
+texts:
+  de:
+    title: Palak Paneer
+    description: 'Nordindischer Klassiker: gebratener Paneer in würziger Spinatsoße.'
+    ingredients:
+      spinach: Blattspinat
+      paneer: { name: Paneer, preparation: gewürfelt }
+      ghee: Ghee
+      cumin: Kreuzkümmelsamen
+      onion: { name: Zwiebel, preparation: fein gewürfelt }
+      garlic: { name: Knoblauch, preparation: fein gehackt }
+      ginger: { name: Ingwer, preparation: fein gerieben }
+      chili: { name: grüne Chilischote, preparation: gehackt }
+      tomato: { name: Tomate, preparation: gewürfelt }
+      coriander: gemahlener Koriander
+      garam: Garam Masala
+      cream: Sahne
+      salt: Salz
+    steps:
+      spinach: >-
+        Den Spinat 2 Minuten in kochendem Wasser blanchieren, in Eiswasser abkühlen, gut
+        ausdrücken und mit der Chili pürieren.
+      paneer: >-
+        Den Paneer in 1 EL Ghee 5 Minuten goldbraun braten. In warmes Wasser legen, so bleibt er
+        weich.
+      base: >-
+        Den Kreuzkümmel im übrigen Ghee knistern lassen. Zwiebel zugeben und 10 Minuten goldbraun
+        braten, Knoblauch und Ingwer kurz mitbraten.
+      tomato: Tomate, Koriander und Salz zugeben und 5 Minuten einkochen.
+      finish: >-
+        Spinatpüree und Garam Masala einrühren und 4 Minuten köcheln. Sahne und abgetropften
+        Paneer unterheben.
+    timers:
+      blanch: Spinat blanchieren
+      fry: Paneer braten
+      base: Zwiebeln braten
+      tomato: Tomate einkochen
+      finish: Fertigstellen
+  en:
+    title: Palak paneer
+    description: 'A north Indian classic: fried paneer in a spiced spinach sauce.'
+    ingredients:
+      spinach: spinach
+      paneer: { name: paneer, preparation: cubed }
+      ghee: ghee
+      cumin: cumin seeds
+      onion: { name: onion, preparation: finely diced }
+      garlic: { name: garlic, preparation: finely chopped }
+      ginger: { name: ginger, preparation: finely grated }
+      chili: { name: green chili, preparation: chopped }
+      tomato: { name: tomato, preparation: diced }
+      coriander: ground coriander
+      garam: garam masala
+      cream: cream
+      salt: salt
+    steps:
+      spinach: >-
+        Blanch the spinach in boiling water for 2 minutes, cool in iced water, squeeze out and
+        blend with the chili.
+      paneer: >-
+        Fry the paneer in 1 tbsp of the ghee for 5 minutes until golden. Keep it in warm water so
+        it stays soft.
+      base: >-
+        Let the cumin crackle in the rest of the ghee. Add the onion and fry for 10 minutes until
+        golden, then stir in the garlic and ginger.
+      tomato: Add the tomato, coriander and salt and cook for 5 minutes.
+      finish: >-
+        Stir in the spinach purée and garam masala and simmer for 4 minutes. Fold in the cream and
+        the drained paneer.
+    timers:
+      blanch: Blanch spinach
+      fry: Fry paneer
+      base: Fry onions
+      tomato: Cook tomato
+      finish: Finish
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    texts:
+      de:
+        name: Mit Tofu
+        ingredients:
+          paneer: { name: fester Tofu, preparation: gewürfelt }
+          ghee: Pflanzenöl
+          cream: Kokosmilch
+        steps:
+          paneer: Den Tofu in 1 EL Öl 5 Minuten goldbraun braten.
+          base: >-
+            Den Kreuzkümmel im übrigen Öl knistern lassen. Zwiebel zugeben und 10 Minuten
+            goldbraun braten, Knoblauch und Ingwer kurz mitbraten.
+          finish: >-
+            Spinatpüree und Garam Masala einrühren und 4 Minuten köcheln. Kokosmilch und Tofu
+            unterheben.
+      en:
+        name: With tofu
+        ingredients:
+          paneer: { name: firm tofu, preparation: cubed }
+          ghee: vegetable oil
+          cream: coconut milk
+        steps:
+          paneer: Fry the tofu in 1 tbsp of the oil for 5 minutes until golden.
+          base: >-
+            Let the cumin crackle in the rest of the oil. Add the onion and fry for 10 minutes
+            until golden, then stir in the garlic and ginger.
+          finish: >-
+            Stir in the spinach purée and garam masala and simmer for 4 minutes. Fold in the
+            coconut milk and tofu.

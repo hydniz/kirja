@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, african, stew, meal_prep]
+difficulty: medium
+servings: 6
+times: { prep_min: 20, active_min: 20, passive_min: 90, total_min: 130 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: beef, amount: 800, unit: g }
+      - { id: onions, amount: 2 }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: paste, amount: 3, unit: tbsp }
+      - { id: stock, amount: 1.2, unit: l }
+      - { id: peanut, amount: 200, unit: g }
+      - { id: carrots, amount: 3 }
+      - { id: sweet_potato, amount: 400, unit: g }
+      - { id: cabbage, amount: 300, unit: g }
+      - { id: chili, amount: 1, optional: true }
+      - { id: seasoning }
+
+steps:
+  - id: brown
+    uses: [oil, beef]
+    timers:
+      - { id: brown, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: base
+    uses: [onions, garlic, paste]
+    timers:
+      - { id: base, minutes: 6, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [stock]
+    timers:
+      - { id: simmer, minutes: 60, kind: passive }
+    equipment: [burner]
+  - id: peanut
+    uses: [peanut, carrots, sweet_potato, cabbage, chili, seasoning]
+    timers:
+      - { id: finish, minutes: 30, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+
+texts:
+  de:
+    title: Mafé
+    description: >-
+      Erdnusseintopf aus Mali und dem Senegal mit Rindfleisch und Wurzelgemüse. Dazu Reis.
+    ingredients:
+      oil: Pflanzenöl
+      beef: Rindergulasch
+      onions: { name: Zwiebeln, preparation: gewürfelt }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      paste: Tomatenmark
+      stock: Rinderbrühe
+      peanut: { name: Erdnussmus, note: ohne Zucker }
+      carrots: { name: Karotten, preparation: in Stücken }
+      sweet_potato: { name: Süßkartoffeln, preparation: in Stücken }
+      cabbage: { name: Weißkohl, preparation: in Spalten }
+      chili: { name: Chilischote, preparation: ganz }
+      seasoning: Salz und Pfeffer
+    steps:
+      brown: Das Fleisch im Öl portionsweise in insgesamt 10 Minuten kräftig anbraten.
+      base: Zwiebeln und Knoblauch zugeben und mit dem Tomatenmark 6 Minuten braten.
+      simmer: Mit der Brühe ablöschen und zugedeckt 60 Minuten köcheln lassen.
+      peanut: >-
+        Das Erdnussmus mit etwas heißer Brühe glatt rühren und einrühren. Gemüse und Chili
+        zugeben, salzen, pfeffern und 30 Minuten bei kleiner Hitze garen. Öfter umrühren, die Soße
+        setzt leicht an.
+    timers:
+      brown: Fleisch anbraten
+      base: Zwiebeln anbraten
+      simmer: Fleisch schmoren
+      finish: Gemüse garen
+  en:
+    title: Mafé
+    description: >-
+      Groundnut stew from Mali and Senegal with beef and root vegetables. Serve with rice.
+    ingredients:
+      oil: vegetable oil
+      beef: stewing beef
+      onions: { name: onions, preparation: diced }
+      garlic: { name: garlic, preparation: chopped }
+      paste: tomato paste
+      stock: beef stock
+      peanut: { name: peanut butter, note: unsweetened }
+      carrots: { name: carrots, preparation: cut into chunks }
+      sweet_potato: { name: sweet potatoes, preparation: cut into chunks }
+      cabbage: { name: white cabbage, preparation: cut into wedges }
+      chili: { name: chili, preparation: left whole }
+      seasoning: salt and pepper
+    steps:
+      brown: Brown the beef well in the oil in batches, about 10 minutes in all.
+      base: Add the onions and garlic and fry with the tomato paste for 6 minutes.
+      simmer: Pour in the stock, cover and simmer for 60 minutes.
+      peanut: >-
+        Loosen the peanut butter with a little hot stock and stir it in. Add the vegetables and
+        chili, season and cook gently for 30 minutes. Stir often as the sauce catches easily.
+    timers:
+      brown: Brown beef
+      base: Fry onions
+      simmer: Simmer beef
+      finish: Cook vegetables
+
+variants:
+  - id: vegan
+    diet_tags: [vegan, gluten_free, lactose_free]
+    ingredients:
+      - { id: beef, amount: 2, unit: can }
+      - { id: stock, amount: 1, unit: l }
+    remove_steps: [brown]
+    steps:
+      - id: base
+        uses: [oil, onions, garlic, paste]
+        timers:
+          - { id: base, minutes: 6, kind: active }
+        equipment: [burner]
+      - id: simmer
+        uses: [stock, beef]
+        timers:
+          - { id: simmer, minutes: 10, kind: passive }
+        equipment: [burner]
+    texts:
+      de:
+        name: Mit Kichererbsen
+        ingredients:
+          beef: { name: Kichererbsen, preparation: abgetropft }
+          stock: Gemüsebrühe
+        steps:
+          base: Zwiebeln und Knoblauch im Öl mit dem Tomatenmark 6 Minuten braten.
+          simmer: Kichererbsen und Brühe zugeben und 10 Minuten köcheln lassen.
+        timers:
+          base: Zwiebeln anbraten
+          simmer: Brühe köcheln
+      en:
+        name: With chickpeas
+        ingredients:
+          beef: { name: chickpeas, preparation: drained }
+          stock: vegetable stock
+        steps:
+          base: Fry the onions and garlic in the oil with the tomato paste for 6 minutes.
+          simmer: Add the chickpeas and stock and simmer for 10 minutes.
+        timers:
+          base: Fry onions
+          simmer: Simmer stock

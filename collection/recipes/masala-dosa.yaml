@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, main, savory, indian]
+difficulty: hard
+servings: 4
+times: { prep_min: 30, active_min: 50, passive_min: 960, total_min: 1030 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - id: batter
+    items:
+      - { id: rice, amount: 300, unit: g }
+      - { id: urad, amount: 100, unit: g }
+      - { id: fenugreek, amount: 0.5, unit: tsp }
+      - { id: water, amount: 300, unit: ml }
+      - { id: salt, amount: 1, unit: tsp }
+  - id: filling
+    items:
+      - { id: potatoes, amount: 600, unit: g }
+      - { id: oil, amount: 4, unit: tbsp }
+      - { id: mustard, amount: 1, unit: tsp }
+      - { id: curry, amount: 10, unit: leaf }
+      - { id: onions, amount: 2 }
+      - { id: chili, amount: 1 }
+      - { id: turmeric, amount: 0.5, unit: tsp }
+      - { id: fsalt, amount: 1, unit: tsp }
+
+steps:
+  - id: soak
+    uses: [rice, urad, fenugreek]
+    timers:
+      - { id: soak, minutes: 360, kind: passive }
+    can_hold_min: 240
+  - id: grind
+    uses: [water, salt]
+    timers:
+      - { id: grind, minutes: 8, kind: active }
+    equipment: [mixer]
+  - id: ferment
+    timers:
+      - { id: ferment, minutes: { min: 600, max: 720 }, kind: passive }
+    can_hold_min: 240
+  - id: potatoes
+    depends_on: [grind]
+    uses: [potatoes]
+    timers:
+      - { id: boil, minutes: 20, kind: passive }
+    can_hold_min: 720
+    equipment: [burner]
+  - id: masala
+    depends_on: [ferment, potatoes]
+    uses: [oil, mustard, curry, onions, chili, turmeric, fsalt]
+    timers:
+      - { id: fry, minutes: 12, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+  - id: cook
+    timers:
+      - { id: cook, minutes: 3, kind: active }
+    equipment: [burner]
+  - id: fill
+
+texts:
+  de:
+    title: Masala Dosa
+    description: >-
+      Südindische Crêpes aus vergorenem Reis- und Linsenteig, gefüllt mit Kartoffelmasala.
+    notes: Übriger Teig hält sich drei Tage im Kühlschrank.
+    ingredients:
+      rice: Langkornreis
+      urad: geschälte Urdlinsen
+      fenugreek: Bockshornkleesamen
+      water: Wasser
+      salt: Salz
+      potatoes: Kartoffeln
+      oil: Pflanzenöl
+      mustard: braune Senfkörner
+      curry: Curryblätter
+      onions: { name: Zwiebeln, preparation: in Streifen }
+      chili: { name: grüne Chilischote, preparation: gehackt }
+      turmeric: Kurkuma
+      fsalt: Salz
+    groups:
+      batter: Teig
+      filling: Kartoffelmasala
+    steps:
+      soak: >-
+        Reis und Linsen getrennt in reichlich Wasser 6 Stunden einweichen, den Bockshornklee zu
+        den Linsen geben.
+      grind: >-
+        Abgießen und mit dem frischen Wasser in etwa 8 Minuten sehr fein mixen, erst die Linsen,
+        dann den Reis. Mischen und salzen.
+      ferment: >-
+        Zugedeckt an einem warmen Ort 10-12 Stunden gären lassen, bis der Teig aufgegangen ist und
+        Blasen hat.
+      potatoes: >-
+        Die Kartoffeln in der Schale 20 Minuten weich kochen, pellen und grob zerdrücken.
+      masala: >-
+        Die Senfkörner in 2 EL Öl springen lassen. Curryblätter, Zwiebeln und Chili zugeben und
+        insgesamt 12 Minuten weich braten. Kurkuma, Salz und Kartoffeln unterrühren.
+      cook: >-
+        Eine Kelle Teig in einer heißen Pfanne kreisförmig dünn ausstreichen. Etwas Öl an den Rand
+        geben und 3 Minuten knusprig backen, ohne zu wenden.
+      fill: >-
+        Etwas Masala in die Mitte geben, zusammenklappen und sofort servieren. Mit dem übrigen
+        Teig genauso verfahren.
+    timers:
+      soak: Einweichen
+      grind: Teig mahlen
+      ferment: Teig gären
+      boil: Kartoffeln kochen
+      fry: Masala braten
+      cook: Dosa backen
+  en:
+    title: Masala dosa
+    description: >-
+      South Indian crêpes of fermented rice and lentil batter, filled with spiced potatoes.
+    notes: Leftover batter keeps for three days in the fridge.
+    ingredients:
+      rice: long-grain rice
+      urad: split white urad lentils
+      fenugreek: fenugreek seeds
+      water: water
+      salt: salt
+      potatoes: potatoes
+      oil: vegetable oil
+      mustard: brown mustard seeds
+      curry: curry leaves
+      onions: { name: onions, preparation: sliced }
+      chili: { name: green chili, preparation: chopped }
+      turmeric: turmeric
+      fsalt: salt
+    groups:
+      batter: Batter
+      filling: Potato masala
+    steps:
+      soak: >-
+        Soak the rice and lentils separately in plenty of water for 6 hours, with the fenugreek in
+        the lentils.
+      grind: >-
+        Drain and grind very finely with the fresh water, first the lentils, then the rice, about
+        8 minutes. Mix and add the salt.
+      ferment: Cover and ferment somewhere warm for 10-12 hours until risen and bubbly.
+      potatoes: >-
+        Boil the potatoes in their skins for 20 minutes until soft, peel and crush roughly.
+      masala: >-
+        Let the mustard seeds pop in 2 tbsp of the oil. Add the curry leaves, onions and chili and
+        fry until soft, 12 minutes in all. Stir in the turmeric, salt and potatoes.
+      cook: >-
+        Spread a ladle of batter thinly in circles in a hot pan. Drizzle a little oil around the
+        edge and cook for 3 minutes until crisp, without turning.
+      fill: >-
+        Spoon some masala into the middle, fold over and serve at once. Repeat with the rest of
+        the batter.
+    timers:
+      soak: Soak
+      grind: Grind batter
+      ferment: Ferment batter
+      boil: Boil potatoes
+      fry: Fry masala
+      cook: Cook dosa

@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, african, guests]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 20, passive_min: 60, total_min: 95 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: chicken, amount: 1.2, unit: kg }
+      - { id: oil, amount: 3, unit: tbsp }
+      - { id: onions, amount: 2 }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: ginger, amount: 1, unit: tsp }
+      - { id: turmeric, amount: 1, unit: tsp }
+      - { id: saffron, amount: 1, unit: pinch }
+      - { id: water, amount: 300, unit: ml }
+      - { id: lemon, amount: 1 }
+      - { id: olives, amount: 100, unit: g }
+      - { id: coriander, amount: 0.5, unit: bunch }
+      - { id: seasoning }
+
+steps:
+  - id: brown
+    uses: [chicken, oil, seasoning]
+    timers:
+      - { id: brown, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: onions
+    uses: [onions, garlic, ginger, turmeric, saffron]
+    timers:
+      - { id: fry, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: braise
+    uses: [water]
+    timers:
+      - { id: braise, minutes: { min: 45, max: 50 }, kind: passive }
+    equipment: [burner]
+  - id: finish
+    uses: [lemon, olives, coriander]
+    timers:
+      - { id: finish, minutes: 10, kind: active }
+    can_hold_min: 30
+    equipment: [burner]
+
+texts:
+  de:
+    title: Hähnchen-Tajine mit Zitrone und Oliven
+    description: >-
+      Marokkanisches Schmorgericht mit Salzzitrone, grünen Oliven und Safran. Ein schwerer Topf
+      mit Deckel tut es auch.
+    ingredients:
+      chicken: Hähnchenschenkel
+      oil: Olivenöl
+      onions: { name: Zwiebeln, preparation: in Streifen }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      ginger: gemahlener Ingwer
+      turmeric: Kurkuma
+      saffron: Safran
+      water: Wasser
+      lemon: { name: Salzzitrone, preparation: Schale in Streifen }
+      olives: grüne Oliven
+      coriander: { name: Koriandergrün, preparation: gehackt }
+      seasoning: Salz und Pfeffer
+    steps:
+      brown: >-
+        Das Hähnchen salzen, pfeffern und im Öl 10 Minuten goldbraun anbraten. Herausnehmen.
+      onions: >-
+        Die Zwiebeln im Bratfett 8 Minuten dünsten, Knoblauch und Gewürze zum Schluss kurz
+        mitrösten.
+      braise: >-
+        Hähnchen und Wasser zugeben und zugedeckt bei kleiner Hitze 45-50 Minuten schmoren, bis
+        das Fleisch am Knochen mindestens 75 °C hat und sich leicht löst.
+      finish: >-
+        Salzzitrone und Oliven zugeben und offen 10 Minuten einkochen. Mit Koriandergrün bestreuen.
+    timers:
+      brown: Hähnchen anbraten
+      fry: Zwiebeln dünsten
+      braise: Schmoren
+      finish: Soße einkochen
+  en:
+    title: Chicken tagine with lemon and olives
+    description: >-
+      A Moroccan braise with preserved lemon, green olives and saffron. A heavy pot with a lid
+      works just as well.
+    ingredients:
+      chicken: chicken thighs
+      oil: olive oil
+      onions: { name: onions, preparation: sliced }
+      garlic: { name: garlic, preparation: chopped }
+      ginger: ground ginger
+      turmeric: turmeric
+      saffron: saffron
+      water: water
+      lemon: { name: preserved lemon, preparation: 'rind only, cut into strips' }
+      olives: green olives
+      coriander: { name: fresh coriander, preparation: chopped }
+      seasoning: salt and pepper
+    steps:
+      brown: Season the chicken and brown it in the oil for 10 minutes. Take it out.
+      onions: >-
+        Soften the onions in the fat for 8 minutes, stirring in the garlic and spices at the end.
+      braise: >-
+        Return the chicken, add the water, cover and braise gently for 45-50 minutes until the
+        meat is at least 75 °C at the bone and comes away easily.
+      finish: >-
+        Add the preserved lemon and olives and reduce uncovered for 10 minutes. Scatter with the
+        coriander.
+    timers:
+      brown: Brown chicken
+      fry: Soften onions
+      braise: Braise
+      finish: Reduce sauce

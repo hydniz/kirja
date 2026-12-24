@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, snack, savory, middle_eastern]
+difficulty: medium
+servings: 6
+times: { prep_min: 25, active_min: 20, passive_min: 10, total_min: 55 }
+diet_tags: [vegetarian, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: parsley, amount: 2, unit: bunch }
+      - { id: coriander, amount: 1, unit: bunch }
+      - { id: dill, amount: 1, unit: bunch }
+      - { id: chives, amount: 2, unit: bunch }
+      - { id: walnuts, amount: 50, unit: g }
+      - { id: barberries, amount: 3, unit: tbsp, optional: true }
+      - { id: eggs, amount: 6 }
+      - { id: powder, amount: 1, unit: tsp }
+      - { id: turmeric, amount: 0.5, unit: tsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: pepper }
+      - { id: oil, amount: 4, unit: tbsp }
+
+steps:
+  - id: eggs
+    uses: [eggs, powder, turmeric, salt, pepper]
+  - id: mix
+    uses: [parsley, coriander, dill, chives, walnuts, barberries]
+    timers:
+      - { id: rest, minutes: 10, kind: passive }
+  - id: cook
+    uses: [oil]
+    timers:
+      - { id: cook, minutes: { min: 12, max: 15 }, kind: active }
+    equipment: [burner]
+  - id: flip
+    timers:
+      - { id: flip, minutes: { min: 6, max: 8 }, kind: active }
+    can_hold_min: 240
+    equipment: [burner]
+
+texts:
+  de:
+    title: Kuku Sabzi
+    description: >-
+      Persischer Kräuterkuchen aus der Pfanne, mit Walnüssen und Berberitzen. Schmeckt warm und
+      kalt.
+    ingredients:
+      parsley: { name: Petersilie, preparation: fein gehackt }
+      coriander: { name: Koriandergrün, preparation: fein gehackt }
+      dill: { name: Dill, preparation: fein gehackt }
+      chives: { name: Schnittlauch, preparation: fein geschnitten }
+      walnuts: { name: Walnüsse, preparation: gehackt }
+      barberries: { name: Berberitzen, note: oder gehackte Cranberrys }
+      eggs: Eier
+      powder: Backpulver
+      turmeric: Kurkuma
+      salt: Salz
+      pepper: Pfeffer
+      oil: Pflanzenöl
+    steps:
+      eggs: Eier, Backpulver, Kurkuma, Salz und Pfeffer verquirlen.
+      mix: >-
+        Kräuter, Walnüsse und Berberitzen unterheben und 10 Minuten ruhen lassen. Die Masse soll
+        fast nur aus Kräutern bestehen.
+      cook: >-
+        Das Öl in einer Pfanne von 26 cm erhitzen, die Masse glatt streichen und zugedeckt bei
+        kleiner Hitze 12-15 Minuten stocken lassen.
+      flip: Vierteln, die Stücke wenden und offen weitere 6-8 Minuten braten.
+    timers:
+      rest: Masse ruhen
+      cook: Erste Seite
+      flip: Zweite Seite
+  en:
+    title: Kuku sabzi
+    description: Persian herb omelette with walnuts and barberries. Good warm or cold.
+    ingredients:
+      parsley: { name: parsley, preparation: finely chopped }
+      coriander: { name: fresh coriander, preparation: finely chopped }
+      dill: { name: dill, preparation: finely chopped }
+      chives: { name: chives, preparation: finely chopped }
+      walnuts: { name: walnuts, preparation: chopped }
+      barberries: { name: barberries, note: or chopped cranberries }
+      eggs: eggs
+      powder: baking powder
+      turmeric: turmeric
+      salt: salt
+      pepper: pepper
+      oil: vegetable oil
+    steps:
+      eggs: Whisk the eggs, baking powder, turmeric, salt and pepper.
+      mix: >-
+        Fold in the herbs, walnuts and barberries and rest for 10 minutes. The mixture should be
+        mostly herbs.
+      cook: >-
+        Heat the oil in a 26 cm frying pan, smooth in the mixture, cover and cook over low heat
+        for 12-15 minutes until set.
+      flip: >-
+        Cut into quarters, turn the pieces and cook uncovered for another 6-8 minutes.
+    timers:
+      rest: Rest mixture
+      cook: First side
+      flip: Second side
