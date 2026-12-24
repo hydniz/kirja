@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, starter, snack, savory, greek, baking, guests]
+difficulty: medium
+servings: 8
+times: { prep_min: 30, active_min: 15, passive_min: 45, total_min: 90 }
+pan: { shape: rect, width_cm: 20, length_cm: 30 }
+diet_tags: [vegetarian]
+
+ingredient_groups:
+  - items:
+      - { id: spinach, amount: 800, unit: g }
+      - { id: spring_onions, amount: 5 }
+      - { id: oil, amount: 100, unit: ml }
+      - { id: feta, amount: 300, unit: g }
+      - { id: eggs, amount: 3 }
+      - { id: dill, amount: 1, unit: bunch }
+      - { id: nutmeg, amount: 1, unit: pinch }
+      - { id: pepper }
+      - { id: filo, amount: 1, unit: pack }
+
+steps:
+  - id: onions
+    uses: [spring_onions]
+    timers:
+      - { id: fry, minutes: 4, kind: active }
+    equipment: [burner]
+  - id: spinach
+    uses: [spinach]
+    timers:
+      - { id: wilt, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: filling
+    uses: [feta, eggs, dill, nutmeg, pepper]
+    can_hold_min: 60
+  - id: preheat
+    depends_on: [spinach]
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: layer
+    depends_on: [filling]
+    uses: [filo, oil]
+    timers:
+      - { id: layer, minutes: 10, kind: active }
+  - id: score
+  - id: bake
+    depends_on: [score, preheat]
+    timers:
+      - { id: bake, minutes: { min: 40, max: 45 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    can_hold_min: 120
+    equipment: [oven]
+
+texts:
+  de:
+    title: Spanakopita
+    description: Griechischer Spinatkuchen mit Feta zwischen knusprigen Lagen Filoteig.
+    yield: Stücke
+    ingredients:
+      spinach: Blattspinat
+      spring_onions: { name: Frühlingszwiebeln, preparation: in Ringen }
+      oil: Olivenöl
+      feta: { name: Feta, preparation: zerbröselt }
+      eggs: Eier
+      dill: { name: Dill, preparation: gehackt }
+      nutmeg: Muskatnuss
+      pepper: Pfeffer
+      filo: { name: Filoteig, note: etwa 10 Blätter }
+    steps:
+      onions: Die Frühlingszwiebeln in 2 EL Öl 4 Minuten weich dünsten.
+      spinach: >-
+        Den Spinat portionsweise zugeben und in 5 Minuten zusammenfallen lassen. In einem Sieb
+        abkühlen lassen und kräftig ausdrücken.
+      filling: >-
+        Mit Feta, Eiern und Dill mischen, mit Pfeffer und Muskatnuss würzen. Salz bringt der Feta
+        genug mit.
+      preheat: Den Backofen auf 180 °C Ober- und Unterhitze vorheizen.
+      layer: >-
+        Eine Form von 20 x 30 cm mit fünf Blättern Teig auslegen, jedes mit Öl bestreichen. Die
+        Füllung darauf verteilen und mit den übrigen geölten Blättern bedecken, insgesamt etwa 10
+        Minuten.
+      score: Die obere Lage mit einem scharfen Messer in Stücke einschneiden.
+      bake: Bei 180 °C 40-45 Minuten goldbraun und knusprig backen.
+    timers:
+      fry: Zwiebeln dünsten
+      wilt: Spinat dünsten
+      layer: Schichten
+      bake: Spanakopita backen
+  en:
+    title: Spanakopita
+    description: Greek spinach pie with feta between crisp layers of filo.
+    yield: pieces
+    ingredients:
+      spinach: spinach
+      spring_onions: { name: spring onions, preparation: sliced }
+      oil: olive oil
+      feta: { name: feta, preparation: crumbled }
+      eggs: eggs
+      dill: { name: dill, preparation: chopped }
+      nutmeg: nutmeg
+      pepper: pepper
+      filo: { name: filo pastry, note: about 10 sheets }
+    steps:
+      onions: Soften the spring onions in 2 tbsp of the oil for 4 minutes.
+      spinach: >-
+        Add the spinach in batches and let it wilt, about 5 minutes. Cool in a sieve and squeeze
+        out hard.
+      filling: >-
+        Mix with the feta, eggs and dill and season with pepper and nutmeg. The feta is salty
+        enough.
+      preheat: Heat the oven to 180 °C, top and bottom heat.
+      layer: >-
+        Line a 20 x 30 cm dish with five sheets of filo, brushing each with oil. Spread with the
+        filling and cover with the remaining oiled sheets, about 10 minutes in all.
+      score: Score the top layers into pieces with a sharp knife.
+      bake: Bake at 180 °C for 40-45 minutes until golden and crisp.
+    timers:
+      fry: Soften onions
+      wilt: Wilt spinach
+      layer: Layer
+      bake: Bake spanakopita

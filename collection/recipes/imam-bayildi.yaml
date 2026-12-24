@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, side, savory, turkish, middle_eastern]
+difficulty: medium
+servings: 4
+times: { prep_min: 25, active_min: 25, passive_min: 50, total_min: 100 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: aubergines, amount: 4 }
+      - { id: salt, amount: 2, unit: tsp }
+      - { id: oil, amount: 100, unit: ml }
+      - { id: onions, amount: 3 }
+      - { id: garlic, amount: 5, unit: clove }
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: sugar, amount: 1, unit: tsp }
+      - { id: parsley, amount: 0.5, unit: bunch }
+      - { id: lemon, amount: 1, unit: tbsp }
+      - { id: water, amount: 150, unit: ml }
+
+steps:
+  - id: prepare
+    uses: [aubergines, salt]
+    timers:
+      - { id: drain, minutes: 15, kind: passive }
+  - id: onions
+    depends_on: []
+    uses: [oil, onions, garlic]
+    timers:
+      - { id: soften, minutes: 15, kind: active }
+    equipment: [burner]
+  - id: filling
+    uses: [tomatoes, sugar, parsley]
+    timers:
+      - { id: simmer, minutes: 5, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: fry
+    depends_on: [prepare]
+    uses: [oil]
+    timers:
+      - { id: fry, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: preheat
+    depends_on: [prepare]
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    equipment: [oven]
+  - id: bake
+    depends_on: [filling, fry, preheat]
+    uses: [lemon, water]
+    timers:
+      - { id: bake, minutes: { min: 35, max: 40 }, kind: passive }
+    temperature: { value: 180, unit: C, oven_mode: top_bottom }
+    can_hold_min: 240
+    equipment: [oven]
+
+texts:
+  de:
+    title: İmam Bayıldı
+    description: >-
+      Geschmorte Auberginen, gefüllt mit Zwiebeln, Tomaten und Knoblauch. Man isst sie bei
+      Zimmertemperatur.
+    ingredients:
+      aubergines: kleine Auberginen
+      salt: Salz
+      oil: Olivenöl
+      onions: { name: Zwiebeln, preparation: in feinen Streifen }
+      garlic: { name: Knoblauch, preparation: in Scheiben }
+      tomatoes: { name: Tomaten, preparation: gewürfelt }
+      sugar: Zucker
+      parsley: { name: Petersilie, preparation: gehackt }
+      lemon: Zitronensaft
+      water: Wasser
+    steps:
+      prepare: >-
+        Die Auberginen streifenweise schälen, längs tief einschneiden, aber nicht durchschneiden.
+        Salzen und 15 Minuten ziehen lassen, dann trocken tupfen.
+      onions: Zwiebeln und Knoblauch in 3 EL Öl 15 Minuten sehr weich schmoren.
+      filling: >-
+        Tomaten und Zucker zugeben und 5 Minuten einkochen. Die Petersilie unterrühren und salzen.
+      fry: >-
+        Die Auberginen im übrigen Öl 8 Minuten rundherum anbraten, bis sie weich werden.
+      preheat: Den Backofen auf 180 °C Ober- und Unterhitze vorheizen.
+      bake: >-
+        Die Auberginen in eine Form legen, füllen und Wasser und Zitronensaft angießen. Abgedeckt
+        bei 180 °C 35-40 Minuten schmoren. Abkühlen lassen.
+    timers:
+      drain: Auberginen ziehen
+      soften: Zwiebeln schmoren
+      simmer: Füllung einkochen
+      fry: Auberginen anbraten
+      bake: Auberginen schmoren
+  en:
+    title: İmam bayıldı
+    description: >-
+      Braised aubergines stuffed with onions, tomatoes and garlic. Eaten at room temperature.
+    ingredients:
+      aubergines: small aubergines
+      salt: salt
+      oil: olive oil
+      onions: { name: onions, preparation: thinly sliced }
+      garlic: { name: garlic, preparation: sliced }
+      tomatoes: { name: tomatoes, preparation: diced }
+      sugar: sugar
+      parsley: { name: parsley, preparation: chopped }
+      lemon: lemon juice
+      water: water
+    steps:
+      prepare: >-
+        Peel the aubergines in stripes and cut a deep slit along each without cutting through.
+        Salt, leave for 15 minutes, then pat dry.
+      onions: >-
+        Soften the onions and garlic in 3 tbsp of the oil for 15 minutes until very soft.
+      filling: >-
+        Add the tomatoes and sugar and cook for 5 minutes. Stir in the parsley and season with
+        salt.
+      fry: >-
+        Brown the aubergines on all sides in the rest of the oil for 8 minutes until they start to
+        soften.
+      preheat: Heat the oven to 180 °C, top and bottom heat.
+      bake: >-
+        Lay the aubergines in a dish, fill them and pour in the water and lemon juice. Cover and
+        bake at 180 °C for 35-40 minutes. Leave to cool.
+    timers:
+      drain: Drain aubergines
+      soften: Soften onions
+      simmer: Reduce filling
+      fry: Brown aubergines
+      bake: Bake aubergines

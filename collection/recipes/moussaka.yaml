@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, greek, guests]
+difficulty: hard
+servings: 6
+times: { prep_min: 45, active_min: 60, passive_min: 90, total_min: 170 }
+pan: { shape: rect, width_cm: 20, length_cm: 30 }
+
+ingredient_groups:
+  - id: vegetables
+    items:
+      - { id: aubergines, amount: 3 }
+      - { id: potatoes, amount: 500, unit: g }
+      - { id: oil, amount: 6, unit: tbsp }
+      - { id: salt, amount: 2, unit: tsp }
+  - id: meat
+    items:
+      - { id: lamb, amount: 600, unit: g }
+      - { id: onion, amount: 1 }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: tomatoes, amount: 1, unit: can }
+      - { id: wine, amount: 100, unit: ml }
+      - { id: cinnamon, amount: 0.5, unit: tsp }
+      - { id: oregano, amount: 1, unit: tsp }
+  - id: bechamel
+    items:
+      - { id: butter, amount: 70, unit: g }
+      - { id: flour, amount: 70, unit: g }
+      - { id: milk, amount: 700, unit: ml }
+      - { id: yolks, amount: 2 }
+      - { id: cheese, amount: 80, unit: g }
+      - { id: nutmeg, amount: 1, unit: pinch }
+
+steps:
+  - id: salt
+    uses: [aubergines, salt]
+    timers:
+      - { id: drain, minutes: 20, kind: passive }
+  - id: preheat
+    depends_on: []
+    temperature: { value: 200, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: roast
+    depends_on: [salt, preheat]
+    uses: [potatoes, oil]
+    timers:
+      - { id: roast, minutes: 25, kind: passive }
+    temperature: { value: 200, unit: C, oven_mode: fan }
+    can_hold_min: 60
+    equipment: [oven]
+  - id: meat
+    depends_on: [salt]
+    uses: [lamb, onion, garlic]
+    timers:
+      - { id: brown, minutes: 8, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [tomatoes, wine, cinnamon, oregano]
+    timers:
+      - { id: simmer, minutes: 20, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: bechamel
+    depends_on: [meat]
+    uses: [butter, flour, milk, yolks, cheese, nutmeg]
+    timers:
+      - { id: sauce, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: layer
+    depends_on: [roast, simmer, bechamel]
+    timers:
+      - { id: layer, minutes: 5, kind: active }
+  - id: bake
+    timers:
+      - { id: bake, minutes: { min: 40, max: 45 }, kind: passive }
+    temperature: { value: 170, unit: C, oven_mode: fan }
+    equipment: [oven]
+  - id: rest
+    timers:
+      - { id: rest, minutes: 30, kind: passive }
+    can_hold_min: 60
+
+texts:
+  de:
+    title: Moussaka
+    description: >-
+      Auberginen, Kartoffeln und Lammhack unter einer dicken Béchamelhaube. Lauwarm lässt sie sich
+      am besten schneiden.
+    ingredients:
+      aubergines: { name: Auberginen, preparation: in 1 cm dicken Scheiben }
+      potatoes: { name: festkochende Kartoffeln, preparation: in dünnen Scheiben }
+      oil: Olivenöl
+      salt: Salz
+      lamb: Lammhackfleisch
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      tomatoes: gehackte Tomaten
+      wine: trockener Rotwein
+      cinnamon: Zimt
+      oregano: Oregano
+      butter: Butter
+      flour: Weizenmehl
+      milk: Milch
+      yolks: Eigelb
+      cheese: { name: Parmesan, preparation: gerieben }
+      nutmeg: Muskatnuss
+    groups:
+      vegetables: Gemüse
+      meat: Hackfleisch
+      bechamel: Béchamel
+    steps:
+      salt: Die Auberginen salzen, 20 Minuten ziehen lassen und trocken tupfen.
+      preheat: Den Backofen auf 200 °C Umluft vorheizen.
+      roast: >-
+        Auberginen und Kartoffeln auf zwei Blechen mit dem Öl bestreichen und bei 200 °C 25
+        Minuten rösten.
+      meat: >-
+        Das Hackfleisch 8 Minuten krümelig braun braten, Zwiebel und Knoblauch mitbraten.
+      simmer: >-
+        Mit dem Wein ablöschen, Tomaten, Zimt und Oregano zugeben und 20 Minuten offen einkochen,
+        bis kaum noch Flüssigkeit da ist. Salzen.
+      bechamel: >-
+        Die Butter zerlassen, das Mehl anschwitzen, die Milch nach und nach einrühren und 10
+        Minuten köcheln. Vom Herd nehmen, Eigelb, die Hälfte vom Käse und Muskatnuss einrühren.
+      layer: >-
+        In etwa 5 Minuten in eine Form von 20 x 30 cm schichten: Kartoffeln, Auberginen,
+        Hackfleisch, Auberginen. Mit Béchamel und dem übrigen Käse abschließen.
+      bake: Bei 170 °C 40-45 Minuten goldbraun backen.
+      rest: 30 Minuten ruhen lassen, dann hält sie beim Schneiden zusammen.
+    timers:
+      drain: Auberginen ziehen
+      roast: Gemüse rösten
+      brown: Hackfleisch braten
+      simmer: Soße einkochen
+      sauce: Béchamel kochen
+      layer: Schichten
+      bake: Moussaka backen
+      rest: Moussaka ruhen
+  en:
+    title: Moussaka
+    description: >-
+      Aubergines, potatoes and minced lamb under a thick layer of béchamel. It cuts best when
+      lukewarm.
+    ingredients:
+      aubergines: { name: aubergines, preparation: cut into 1 cm slices }
+      potatoes: { name: waxy potatoes, preparation: thinly sliced }
+      oil: olive oil
+      salt: salt
+      lamb: minced lamb
+      onion: { name: onion, preparation: diced }
+      garlic: { name: garlic, preparation: chopped }
+      tomatoes: chopped tomatoes
+      wine: dry red wine
+      cinnamon: cinnamon
+      oregano: oregano
+      butter: butter
+      flour: plain flour
+      milk: milk
+      yolks: egg yolks
+      cheese: { name: parmesan, preparation: grated }
+      nutmeg: nutmeg
+    groups:
+      vegetables: Vegetables
+      meat: Meat sauce
+      bechamel: Béchamel
+    steps:
+      salt: Salt the aubergines, leave for 20 minutes and pat dry.
+      preheat: Heat the oven to 200 °C fan.
+      roast: >-
+        Brush the aubergines and potatoes with the oil on two baking sheets and roast at 200 °C
+        for 25 minutes.
+      meat: >-
+        Fry the lamb for 8 minutes until brown and crumbly, adding the onion and garlic.
+      simmer: >-
+        Pour in the wine, add the tomatoes, cinnamon and oregano and simmer uncovered for 20
+        minutes until almost dry. Season with salt.
+      bechamel: >-
+        Melt the butter, stir in the flour, gradually whisk in the milk and simmer for 10 minutes.
+        Off the heat, stir in the egg yolks, half the cheese and the nutmeg.
+      layer: >-
+        Layer in a 20 x 30 cm dish, about 5 minutes: potatoes, aubergines, meat, aubergines.
+        Finish with the béchamel and the rest of the cheese.
+      bake: Bake at 170 °C for 40-45 minutes until golden brown.
+      rest: Rest for 30 minutes so it holds together when cut.
+    timers:
+      drain: Drain aubergines
+      roast: Roast vegetables
+      brown: Brown lamb
+      simmer: Reduce sauce
+      sauce: Cook béchamel
+      layer: Layer
+      bake: Bake moussaka
+      rest: Rest moussaka

@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, middle_eastern, stew, guests]
+difficulty: hard
+servings: 6
+times: { prep_min: 40, active_min: 45, passive_min: 690, total_min: 760 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: beans, amount: 200, unit: g }
+      - { id: oil, amount: 8, unit: tbsp }
+      - { id: onions, amount: 2 }
+      - { id: turmeric, amount: 1, unit: tsp }
+      - { id: lamb, amount: 800, unit: g }
+      - { id: parsley, amount: 4, unit: bunch }
+      - { id: coriander, amount: 2, unit: bunch }
+      - { id: chives, amount: 3, unit: bunch }
+      - { id: fenugreek, amount: 2, unit: tbsp }
+      - { id: limes, amount: 4 }
+      - { id: water, amount: 1.2, unit: l }
+      - { id: seasoning }
+
+steps:
+  - id: soak
+    uses: [beans]
+    timers:
+      - { id: soak, minutes: { min: 480, max: 720 }, kind: passive }
+    can_hold_min: 240
+  - id: boil
+    timers:
+      - { id: boil, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: herbs
+    depends_on: [soak]
+    uses: [parsley, coriander, chives, fenugreek, oil]
+    timers:
+      - { id: fry, minutes: 20, kind: active }
+    can_hold_min: 120
+    equipment: [burner]
+  - id: meat
+    depends_on: [boil]
+    uses: [onions, turmeric, lamb, seasoning]
+    timers:
+      - { id: brown, minutes: 12, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [water]
+    timers:
+      - { id: simmer, minutes: 60, kind: passive }
+    equipment: [burner]
+  - id: finish
+    depends_on: [simmer, herbs]
+    uses: [limes]
+    timers:
+      - { id: finish, minutes: { min: 60, max: 90 }, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+
+texts:
+  de:
+    title: Ghormeh Sabzi
+    description: >-
+      Persischer Kräutereintopf mit Lamm, Bohnen und getrockneten Limetten. Dazu gehört lockerer
+      Reis.
+    notes: Am nächsten Tag ist der Eintopf noch runder.
+    ingredients:
+      beans: getrocknete Kidneybohnen
+      oil: Pflanzenöl
+      onions: { name: Zwiebeln, preparation: gewürfelt }
+      turmeric: Kurkuma
+      lamb: { name: Lammschulter, preparation: in Würfeln }
+      parsley: { name: Petersilie, preparation: fein gehackt }
+      coriander: { name: Koriandergrün, preparation: fein gehackt }
+      chives: { name: Schnittlauch, preparation: fein geschnitten }
+      fenugreek: getrocknete Bockshornkleeblätter
+      limes: { name: getrocknete Limetten, preparation: eingestochen }
+      water: Wasser
+      seasoning: Salz und Pfeffer
+    steps:
+      soak: >-
+        Die Bohnen in reichlich kaltem Wasser 8-12 Stunden einweichen, abgießen und abspülen.
+      boil: >-
+        Die Bohnen in frischem Wasser 10 Minuten sprudelnd kochen und abgießen. Das macht sie
+        bekömmlich und ist bei Kidneybohnen nötig.
+      herbs: >-
+        Die frischen Kräuter in 5 EL Öl bei mittlerer Hitze etwa 20 Minuten unter Rühren braten,
+        bis sie dunkelgrün sind und duften. Zum Schluss den Bockshornklee einrühren.
+      meat: >-
+        Die Zwiebeln im übrigen Öl goldgelb braten. Kurkuma und Lamm zugeben und zusammen 12
+        Minuten anbraten, salzen und pfeffern.
+      simmer: >-
+        Bohnen und Wasser zugeben und zugedeckt 60 Minuten bei kleiner Hitze schmoren.
+      finish: >-
+        Kräuter und Limetten zugeben und weitere 60-90 Minuten schmoren, bis Fleisch und Bohnen
+        weich sind und Öl an die Oberfläche steigt.
+    timers:
+      soak: Bohnen einweichen
+      boil: Bohnen sprudelnd kochen
+      fry: Kräuter braten
+      brown: Lamm anbraten
+      simmer: Fleisch schmoren
+      finish: Fertig schmoren
+  en:
+    title: Ghormeh sabzi
+    description: >-
+      Persian herb stew with lamb, beans and dried limes. Serve with fluffy rice.
+    notes: The stew is even better the next day.
+    ingredients:
+      beans: dried kidney beans
+      oil: vegetable oil
+      onions: { name: onions, preparation: diced }
+      turmeric: turmeric
+      lamb: { name: lamb shoulder, preparation: cut into cubes }
+      parsley: { name: parsley, preparation: finely chopped }
+      coriander: { name: fresh coriander, preparation: finely chopped }
+      chives: { name: chives, preparation: finely chopped }
+      fenugreek: dried fenugreek leaves
+      limes: { name: dried limes, preparation: pierced }
+      water: water
+      seasoning: salt and pepper
+    steps:
+      soak: >-
+        Soak the beans in plenty of cold water for 8-12 hours, then drain and rinse.
+      boil: >-
+        Boil the beans hard in fresh water for 10 minutes and drain. Kidney beans must be boiled
+        like this to be safe to eat.
+      herbs: >-
+        Fry the fresh herbs in 5 tbsp of the oil over medium heat for about 20 minutes, stirring,
+        until dark green and fragrant. Stir in the fenugreek at the end.
+      meat: >-
+        Fry the onions in the rest of the oil until golden. Add the turmeric and lamb, brown for
+        12 minutes in all and season.
+      simmer: Add the beans and water, cover and simmer gently for 60 minutes.
+      finish: >-
+        Add the herbs and limes and simmer for another 60-90 minutes until the meat and beans are
+        tender and oil rises to the surface.
+    timers:
+      soak: Soak beans
+      boil: Boil beans hard
+      fry: Fry herbs
+      brown: Brown lamb
+      simmer: Simmer lamb
+      finish: Finish stew

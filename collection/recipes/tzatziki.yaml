@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [sauce, starter, savory, greek, weeknight]
+difficulty: easy
+servings: 6
+times: { prep_min: 15, active_min: 0, passive_min: 60, total_min: 75 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: cucumber, amount: 1 }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: yogurt, amount: 500, unit: g }
+      - { id: garlic, amount: 2, unit: clove }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: vinegar, amount: 1, unit: tbsp }
+      - { id: dill, amount: 2, unit: tbsp, optional: true }
+
+steps:
+  - id: drain
+    uses: [cucumber, salt]
+    timers:
+      - { id: drain, minutes: 15, kind: passive }
+  - id: mix
+    uses: [yogurt, garlic, oil, vinegar, dill]
+  - id: chill
+    timers:
+      - { id: chill, minutes: 45, kind: passive }
+    can_hold_min: 1440
+    equipment: [fridge]
+
+texts:
+  de:
+    title: Tzatziki
+    description: >-
+      Dicker Joghurt mit Gurke und Knoblauch. Passt zu Gegrilltem, Ofengemüse oder einfach zu Brot.
+    ingredients:
+      cucumber: { name: Salatgurke, preparation: geraspelt }
+      salt: Salz
+      yogurt: { name: griechischer Joghurt, note: 10 % Fett }
+      garlic: { name: Knoblauch, preparation: fein gerieben }
+      oil: Olivenöl
+      vinegar: Weißweinessig
+      dill: { name: Dill, preparation: gehackt }
+    steps:
+      drain: >-
+        Die Gurke mit dem Salz mischen, 15 Minuten ziehen lassen und in einem Tuch sehr gut
+        ausdrücken.
+      mix: Joghurt, Knoblauch, Öl, Essig und Dill verrühren und die Gurke unterheben.
+      chill: Mindestens 45 Minuten im Kühlschrank durchziehen lassen.
+    timers:
+      drain: Gurke ziehen
+      chill: Durchziehen
+  en:
+    title: Tzatziki
+    description: >-
+      Thick yoghurt with cucumber and garlic. Good with grilled food, roast vegetables or simply
+      bread.
+    ingredients:
+      cucumber: { name: cucumber, preparation: coarsely grated }
+      salt: salt
+      yogurt: { name: Greek yogurt, note: 10 % fat }
+      garlic: { name: garlic, preparation: finely grated }
+      oil: olive oil
+      vinegar: white wine vinegar
+      dill: { name: dill, preparation: chopped }
+    steps:
+      drain: >-
+        Mix the cucumber with the salt, leave for 15 minutes and squeeze out very well in a cloth.
+      mix: >-
+        Stir together the yoghurt, garlic, oil, vinegar and dill, then fold in the cucumber.
+      chill: Chill for at least 45 minutes.
+    timers:
+      drain: Drain cucumber
+      chill: Chill

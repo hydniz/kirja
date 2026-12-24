@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [starter, main, savory, turkish, middle_eastern, soup, weeknight, meal_prep]
+difficulty: easy
+servings: 4
+times: { prep_min: 10, active_min: 10, passive_min: 25, total_min: 45 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: onion, amount: 1 }
+      - { id: carrot, amount: 1 }
+      - { id: paste, amount: 1, unit: tbsp }
+      - { id: lentils, amount: 250, unit: g }
+      - { id: cumin, amount: 1, unit: tsp }
+      - { id: stock, amount: 1.2, unit: l }
+      - { id: seasoning }
+  - id: topping
+    items:
+      - { id: toil, amount: 3, unit: tbsp }
+      - { id: paprika, amount: 1, unit: tsp }
+      - { id: mint, amount: 1, unit: tsp, optional: true }
+      - { id: lemon, amount: 1 }
+
+steps:
+  - id: base
+    uses: [oil, onion, carrot, paste, cumin]
+    timers:
+      - { id: fry, minutes: 6, kind: active }
+    equipment: [burner]
+  - id: simmer
+    uses: [lentils, stock]
+    timers:
+      - { id: simmer, minutes: { min: 20, max: 25 }, kind: passive }
+    equipment: [burner]
+  - id: blend
+    uses: [seasoning]
+    can_hold_min: 60
+    equipment: [mixer]
+  - id: paprika
+    depends_on: [simmer]
+    uses: [toil, paprika, mint]
+    equipment: [burner]
+  - id: serve
+    depends_on: [blend, paprika]
+    uses: [lemon]
+
+texts:
+  de:
+    title: Mercimek Çorbası
+    description: Türkische Linsensuppe, samtig püriert, mit Paprikaöl und Zitrone.
+    ingredients:
+      oil: Olivenöl
+      onion: { name: Zwiebel, preparation: gewürfelt }
+      carrot: { name: Karotte, preparation: gewürfelt }
+      paste: Tomatenmark
+      lentils: rote Linsen
+      cumin: gemahlener Kreuzkümmel
+      stock: Gemüsebrühe
+      seasoning: Salz und Pfeffer
+      toil: Olivenöl
+      paprika: edelsüßes Paprikapulver
+      mint: getrocknete Minze
+      lemon: { name: Zitrone, preparation: in Spalten }
+    groups:
+      topping: Paprikaöl
+    steps:
+      base: >-
+        Zwiebel und Karotte im Öl 6 Minuten andünsten. Tomatenmark und Kreuzkümmel kurz mitrösten.
+      simmer: >-
+        Die Linsen abspülen, mit der Brühe zugeben und 20-25 Minuten köcheln lassen, bis sie
+        zerfallen.
+      blend: >-
+        Fein pürieren, mit Salz und Pfeffer abschmecken. Ist die Suppe zu dick, etwas Wasser
+        zugeben.
+      paprika: >-
+        Das Öl erwärmen, Paprikapulver und Minze einrühren und sofort vom Herd nehmen.
+      serve: Mit dem Paprikaöl beträufeln und mit Zitrone servieren.
+    timers:
+      fry: Gemüse andünsten
+      simmer: Suppe kochen
+  en:
+    title: Turkish red lentil soup
+    description: A silky Turkish lentil soup finished with paprika oil and lemon.
+    ingredients:
+      oil: olive oil
+      onion: { name: onion, preparation: diced }
+      carrot: { name: carrot, preparation: diced }
+      paste: tomato paste
+      lentils: red lentils
+      cumin: ground cumin
+      stock: vegetable stock
+      seasoning: salt and pepper
+      toil: olive oil
+      paprika: sweet paprika
+      mint: dried mint
+      lemon: { name: lemon, preparation: cut into wedges }
+    groups:
+      topping: Paprika oil
+    steps:
+      base: >-
+        Soften the onion and carrot in the oil for 6 minutes. Stir in the tomato paste and cumin
+        for a moment.
+      simmer: >-
+        Rinse the lentils, add them with the stock and simmer for 20-25 minutes until they
+        collapse.
+      blend: >-
+        Blend until smooth and season with salt and pepper. Thin with a little water if needed.
+      paprika: Warm the oil, stir in the paprika and mint and take off the heat at once.
+      serve: Drizzle with the paprika oil and serve with lemon.
+    timers:
+      fry: Soften vegetables
+      simmer: Simmer soup

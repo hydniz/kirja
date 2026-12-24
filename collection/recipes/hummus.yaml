@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [sauce, starter, snack, savory, middle_eastern, meal_prep]
+difficulty: easy
+servings: 6
+times: { prep_min: 10, active_min: 5, passive_min: 20, total_min: 35 }
+diet_tags: [vegan, gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: chickpeas, amount: 2, unit: can }
+      - { id: soda, amount: 0.5, unit: tsp }
+      - { id: tahini, amount: 150, unit: g }
+      - { id: lemon, amount: 4, unit: tbsp }
+      - { id: garlic, amount: { min: 1, max: 2 }, unit: clove }
+      - { id: cumin, amount: 0.5, unit: tsp }
+      - { id: salt, amount: 1, unit: tsp }
+      - { id: ice, amount: 80, unit: ml }
+      - { id: oil, amount: 2, unit: tbsp }
+      - { id: paprika, amount: 1, unit: pinch, optional: true }
+
+steps:
+  - id: boil
+    uses: [chickpeas, soda]
+    timers:
+      - { id: boil, minutes: 20, kind: passive }
+    equipment: [burner]
+  - id: blend
+    uses: [tahini, lemon, garlic, cumin, salt, ice]
+    timers:
+      - { id: blend, minutes: 4, kind: active }
+    can_hold_min: 240
+    equipment: [mixer]
+  - id: serve
+    uses: [oil, paprika]
+
+texts:
+  de:
+    title: Hummus
+    description: Cremig gerührte Kichererbsen mit viel Tahini, Zitrone und Knoblauch.
+    notes: Hält sich abgedeckt vier Tage im Kühlschrank.
+    ingredients:
+      chickpeas: Kichererbsen
+      soda: Natron
+      tahini: Tahini
+      lemon: Zitronensaft
+      garlic: Knoblauch
+      cumin: gemahlener Kreuzkümmel
+      salt: Salz
+      ice: Eiswasser
+      oil: Olivenöl
+      paprika: Paprikapulver
+    steps:
+      boil: >-
+        Die Kichererbsen abspülen, mit dem Natron und reichlich Wasser 20 Minuten sehr weich
+        kochen. Abgießen und abspülen.
+      blend: >-
+        Tahini, Zitronensaft, Knoblauch, Kreuzkümmel und Salz glatt mixen. Die Kichererbsen
+        zugeben und 4 Minuten pürieren, dabei das Eiswasser zugießen, bis der Hummus luftig ist.
+      serve: Auf einen Teller streichen und mit Öl und Paprikapulver servieren.
+    timers:
+      boil: Kichererbsen kochen
+      blend: Pürieren
+  en:
+    title: Hummus
+    description: Smooth chickpeas whipped with plenty of tahini, lemon and garlic.
+    notes: Keeps for four days in the fridge, covered.
+    ingredients:
+      chickpeas: chickpeas
+      soda: baking soda
+      tahini: tahini
+      lemon: lemon juice
+      garlic: garlic
+      cumin: ground cumin
+      salt: salt
+      ice: ice water
+      oil: olive oil
+      paprika: paprika
+    steps:
+      boil: >-
+        Rinse the chickpeas and boil with the baking soda in plenty of water for 20 minutes until
+        very soft. Drain and rinse.
+      blend: >-
+        Blend the tahini, lemon juice, garlic, cumin and salt until smooth. Add the chickpeas and
+        blend for 4 minutes, pouring in the ice water, until light and fluffy.
+      serve: Spread on a plate and serve with the oil and paprika.
+    timers:
+      boil: Boil chickpeas
+      blend: Blend

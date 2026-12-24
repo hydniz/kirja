@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [breakfast, savory, turkish, weeknight]
+difficulty: easy
+servings: 2
+times: { prep_min: 10, active_min: 15, passive_min: 0, total_min: 25 }
+diet_tags: [vegetarian, gluten_free]
+
+ingredient_groups:
+  - items:
+      - { id: butter, amount: 2, unit: tbsp }
+      - { id: pepper, amount: 2 }
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: flakes, amount: 0.5, unit: tsp }
+      - { id: eggs, amount: 4 }
+      - { id: seasoning }
+      - { id: feta, amount: 50, unit: g, optional: true }
+      - { id: parsley, amount: 2, unit: tbsp, optional: true }
+
+steps:
+  - id: pepper
+    uses: [butter, pepper]
+    timers:
+      - { id: fry, minutes: 5, kind: active }
+    equipment: [burner]
+  - id: tomatoes
+    uses: [tomatoes, flakes, seasoning]
+    timers:
+      - { id: reduce, minutes: { min: 6, max: 8 }, kind: active }
+    equipment: [burner]
+  - id: eggs
+    uses: [eggs]
+    timers:
+      - { id: set, minutes: { min: 2, max: 3 }, kind: active }
+    equipment: [burner]
+  - id: serve
+    uses: [feta, parsley]
+
+texts:
+  de:
+    title: Menemen
+    description: >-
+      Türkisches Rührei mit Tomaten und grüner Paprika, direkt aus der Pfanne mit viel Brot.
+    ingredients:
+      butter: Butter
+      pepper: { name: grüne Paprika, preparation: fein gewürfelt }
+      tomatoes: { name: reife Tomaten, preparation: gerieben oder fein gewürfelt }
+      flakes: Chiliflocken
+      eggs: Eier
+      seasoning: Salz und Pfeffer
+      feta: { name: Feta, preparation: zerbröselt }
+      parsley: { name: Petersilie, preparation: gehackt }
+    steps:
+      pepper: Die Paprika in der Butter 5 Minuten weich braten.
+      tomatoes: >-
+        Tomaten und Chiliflocken zugeben, salzen, pfeffern und 6-8 Minuten einkochen, bis kaum
+        noch Saft da ist.
+      eggs: >-
+        Die Eier in die Pfanne schlagen, grob verrühren und bei kleiner Hitze 2-3 Minuten stocken
+        lassen. Sie sollen saftig bleiben.
+      serve: Mit Feta und Petersilie bestreuen und sofort essen.
+    timers:
+      fry: Paprika braten
+      reduce: Tomaten einkochen
+      set: Eier stocken
+  en:
+    title: Menemen
+    description: >-
+      Turkish scrambled eggs with tomatoes and green peppers, eaten straight from the pan with
+      plenty of bread.
+    ingredients:
+      butter: butter
+      pepper: { name: green peppers, preparation: finely diced }
+      tomatoes: { name: ripe tomatoes, preparation: grated or finely diced }
+      flakes: chili flakes
+      eggs: eggs
+      seasoning: salt and pepper
+      feta: { name: feta, preparation: crumbled }
+      parsley: { name: parsley, preparation: chopped }
+    steps:
+      pepper: Fry the peppers in the butter for 5 minutes until soft.
+      tomatoes: >-
+        Add the tomatoes and chili flakes, season and cook for 6-8 minutes until most of the juice
+        is gone.
+      eggs: >-
+        Crack in the eggs, stir roughly and cook over low heat for 2-3 minutes until just set.
+        They should stay juicy.
+      serve: Scatter with feta and parsley and eat at once.
+    timers:
+      fry: Fry peppers
+      reduce: Reduce tomatoes
+      set: Set eggs

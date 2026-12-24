@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [side, starter, savory, middle_eastern, salad, weeknight]
+difficulty: easy
+servings: 4
+times: { prep_min: 25, active_min: 0, passive_min: 20, total_min: 35 }
+diet_tags: [vegan, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: bulgur, amount: 60, unit: g }
+      - { id: lemon, amount: 5, unit: tbsp }
+      - { id: tomatoes, amount: 400, unit: g }
+      - { id: parsley, amount: 3, unit: bunch }
+      - { id: mint, amount: 0.5, unit: bunch }
+      - { id: spring_onions, amount: 4 }
+      - { id: oil, amount: 5, unit: tbsp }
+      - { id: seasoning }
+
+steps:
+  - id: soak
+    uses: [bulgur, lemon, tomatoes]
+    timers:
+      - { id: soak, minutes: 20, kind: passive }
+  - id: herbs
+    depends_on: []
+    uses: [parsley, mint, spring_onions]
+    can_hold_min: 60
+  - id: toss
+    depends_on: [soak, herbs]
+    uses: [oil, seasoning]
+
+texts:
+  de:
+    title: Tabbouleh
+    description: >-
+      Ein Petersiliensalat mit etwas Bulgur, nicht umgekehrt. Frisch, zitronig und in Minuten
+      fertig, sobald alles geschnitten ist.
+    ingredients:
+      bulgur: feiner Bulgur
+      lemon: Zitronensaft
+      tomatoes: { name: feste Tomaten, preparation: sehr fein gewürfelt }
+      parsley: { name: glatte Petersilie, preparation: fein geschnitten }
+      mint: { name: Minze, preparation: fein geschnitten }
+      spring_onions: { name: Frühlingszwiebeln, preparation: in feinen Ringen }
+      oil: Olivenöl
+      seasoning: Salz und Pfeffer
+    steps:
+      soak: >-
+        Bulgur, Zitronensaft und Tomaten mischen und 20 Minuten quellen lassen, bis der Bulgur
+        weich ist.
+      herbs: >-
+        Petersilie, Minze und Frühlingszwiebeln vorbereiten. Die Kräuter müssen trocken sein und
+        mit einem scharfen Messer geschnitten werden.
+      toss: Alles mit dem Öl mischen, salzen, pfeffern und bald servieren.
+    timers:
+      soak: Bulgur quellen
+  en:
+    title: Tabbouleh
+    description: >-
+      A parsley salad with a little bulgur, not the other way round. Fresh, lemony and quick once
+      the chopping is done.
+    ingredients:
+      bulgur: fine bulgur
+      lemon: lemon juice
+      tomatoes: { name: firm tomatoes, preparation: very finely diced }
+      parsley: { name: flat-leaf parsley, preparation: finely sliced }
+      mint: { name: mint, preparation: finely sliced }
+      spring_onions: { name: spring onions, preparation: thinly sliced }
+      oil: olive oil
+      seasoning: salt and pepper
+    steps:
+      soak: >-
+        Mix the bulgur, lemon juice and tomatoes and leave for 20 minutes until the bulgur is soft.
+      herbs: >-
+        Prepare the parsley, mint and spring onions. The herbs must be dry, and use a sharp knife.
+      toss: Toss everything with the oil, season and serve soon.
+    timers:
+      soak: Soak bulgur

@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=../schema/recipe.schema.json
+original_language: de
+origin: ai
+authors:
+  - name: AI (claude-opus-5-6)
+license: CC-BY-4.0
+categories: [main, savory, portuguese]
+difficulty: medium
+servings: 4
+times: { prep_min: 20, active_min: 25, passive_min: 1440, total_min: 1485 }
+diet_tags: [gluten_free, lactose_free]
+
+ingredient_groups:
+  - items:
+      - { id: cod, amount: 400, unit: g }
+      - { id: potatoes, amount: 500, unit: g }
+      - { id: frying_oil, amount: 500, unit: ml }
+      - { id: oil, amount: 4, unit: tbsp }
+      - { id: onions, amount: 2 }
+      - { id: garlic, amount: 3, unit: clove }
+      - { id: eggs, amount: 6 }
+      - { id: parsley, amount: 0.5, unit: bunch }
+      - { id: olives, amount: 50, unit: g }
+      - { id: pepper }
+
+steps:
+  - id: soak
+    uses: [cod]
+    timers:
+      - { id: soak, minutes: 1440, kind: passive }
+    can_hold_min: 720
+    equipment: [fridge]
+  - id: flake
+    timers:
+      - { id: poach, minutes: 5, kind: passive }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: fry
+    depends_on: [soak]
+    uses: [potatoes, frying_oil]
+    timers:
+      - { id: fry, minutes: 10, kind: active }
+    can_hold_min: 60
+    equipment: [burner]
+  - id: onions
+    depends_on: [flake, fry]
+    uses: [oil, onions, garlic]
+    timers:
+      - { id: soften, minutes: 10, kind: active }
+    equipment: [burner]
+  - id: eggs
+    uses: [eggs, pepper]
+    timers:
+      - { id: set, minutes: 2, kind: active }
+    equipment: [burner]
+  - id: serve
+    uses: [parsley, olives]
+
+texts:
+  de:
+    title: Bacalhau à Brás
+    description: >-
+      Stockfisch, feine Kartoffelstifte und Ei, cremig verrührt. Eines der bekanntesten Gerichte
+      Lissabons.
+    notes: Mit fertigen Kartoffelsticks aus der Tüte geht es schneller.
+    ingredients:
+      cod: { name: Stockfisch, note: 'gesalzener, getrockneter Kabeljau' }
+      potatoes: { name: festkochende Kartoffeln, preparation: in feinen Stiften }
+      frying_oil: { name: Pflanzenöl, note: zum Frittieren }
+      oil: Olivenöl
+      onions: { name: Zwiebeln, preparation: in feinen Streifen }
+      garlic: { name: Knoblauch, preparation: gehackt }
+      eggs: Eier
+      parsley: { name: Petersilie, preparation: gehackt }
+      olives: schwarze Oliven
+      pepper: Pfeffer
+    steps:
+      soak: >-
+        Den Stockfisch 24 Stunden im Kühlschrank wässern und das Wasser dreimal wechseln.
+      flake: >-
+        Den Fisch in siedendem Wasser 5 Minuten ziehen lassen. Haut und Gräten entfernen und das
+        Fleisch zerzupfen.
+      fry: >-
+        Die Kartoffelstifte abspülen, gut trocknen und portionsweise bei 170 °C in etwa 10 Minuten
+        goldgelb frittieren. Auf Küchenpapier abtropfen lassen.
+      onions: >-
+        Zwiebeln und Knoblauch im Olivenöl 10 Minuten weich dünsten. Den Fisch zugeben und kurz
+        mitbraten.
+      eggs: >-
+        Die Kartoffeln unterheben. Die Eier verquirlen, pfeffern, darübergießen und bei kleiner
+        Hitze etwa 2 Minuten rühren, bis sie cremig stocken.
+      serve: >-
+        Mit Petersilie und Oliven bestreuen und sofort servieren. Salz ist meist nicht nötig.
+    timers:
+      soak: Stockfisch wässern
+      poach: Fisch ziehen
+      fry: Kartoffeln frittieren
+      soften: Zwiebeln dünsten
+      set: Eier stocken
+  en:
+    title: Bacalhau à Brás
+    description: >-
+      Salt cod, fine matchstick potatoes and egg, stirred together until creamy. One of the
+      best-known dishes of Lisbon.
+    notes: Shop-bought potato sticks save time.
+    ingredients:
+      cod: salt cod
+      potatoes: { name: waxy potatoes, preparation: cut into fine matchsticks }
+      frying_oil: { name: vegetable oil, note: for frying }
+      oil: olive oil
+      onions: { name: onions, preparation: thinly sliced }
+      garlic: { name: garlic, preparation: chopped }
+      eggs: eggs
+      parsley: { name: parsley, preparation: chopped }
+      olives: black olives
+      pepper: pepper
+    steps:
+      soak: >-
+        Soak the salt cod in the fridge for 24 hours, changing the water three times.
+      flake: >-
+        Poach the cod in simmering water for 5 minutes. Remove the skin and bones and flake the
+        flesh.
+      fry: >-
+        Rinse and dry the potato matchsticks well, then fry in batches at 170 °C until golden,
+        about 10 minutes in all. Drain on kitchen paper.
+      onions: >-
+        Soften the onions and garlic in the olive oil for 10 minutes. Add the cod and fry briefly.
+      eggs: >-
+        Fold in the potatoes. Beat the eggs with pepper, pour over and stir over low heat for
+        about 2 minutes until creamy and just set.
+      serve: Scatter with parsley and olives and serve at once. It rarely needs salt.
+    timers:
+      soak: Soak cod
+      poach: Poach cod
+      fry: Fry potatoes
+      soften: Soften onions
+      set: Set eggs
