@@ -9,7 +9,7 @@ test('register, set up the kitchen, find everything again after a reload', async
   await expect(page.getByRole('heading', { name: 'Deine Küche' })).toBeVisible();
   await page.getByLabel('Name des Haushalts').fill('Altbau');
   await page.getByRole('radio', { name: 'Umluft' }).click();
-  await page.getByRole('button', { name: 'Person' }).click();
+  await page.getByRole('button', { name: 'Person', exact: true }).click();
   await page.getByRole('dialog').getByLabel('Name').fill('Oma');
   await page.getByRole('checkbox', { name: 'Vegetarisch' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();

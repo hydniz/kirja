@@ -50,7 +50,7 @@ for (const [device, viewport] of Object.entries(viewports)) {
           await register(page, language === 'de' ? 'Mia' : 'Emma', language);
           await page.getByRole('button', { name: language === 'de' ? 'Fertig' : 'Done' }).waitFor();
           await capture('setup');
-          await page.getByRole('button', { name: 'Person' }).click();
+          await page.getByRole('button', { name: 'Person', exact: true }).click();
           await page.getByRole('dialog').getByRole('checkbox').first().click();
           await page.getByRole('dialog').getByRole('textbox').first().fill('Paula');
           // The sheet slides in.

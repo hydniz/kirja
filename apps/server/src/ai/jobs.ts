@@ -161,7 +161,7 @@ export class AiJobs {
     }
   }
 
-  private claim(): Promise<Row | null> {
+  private async claim(): Promise<Row | null> {
     return this.deps.db.transaction(async (tx) => {
       const [row] = await tx
         .select()

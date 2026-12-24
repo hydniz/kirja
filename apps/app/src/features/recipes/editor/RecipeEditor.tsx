@@ -495,9 +495,9 @@ export function RecipeEditor(props: RecipeEditorProps) {
             />
           </Field>
           <Section title={t('edit.times')} check={unsure('times')}>
-            <View style={styles.row}>
+            <View style={[styles.row, styles.times]}>
               {timeFields.map(([key, label]) => (
-                <View key={key} style={styles.grow}>
+                <View key={key} style={styles.time}>
                   <Input
                     label={t(label)}
                     need="optional"
@@ -641,7 +641,9 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   row: { flexDirection: 'row', gap: space.md },
-  small: { width: 92 },
+  small: { width: 108 },
+  times: { flexWrap: 'wrap' },
+  time: { flexGrow: 1, flexBasis: 140 },
   tall: { minHeight: 44, justifyContent: 'center' },
   number: { width: 24, lineHeight: 24, paddingVertical: 10 },
   rowButton: { paddingTop: 2 },

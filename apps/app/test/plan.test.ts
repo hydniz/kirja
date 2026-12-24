@@ -53,9 +53,12 @@ const items = async (device = anna) =>
     .select()
     .from(tables.shoppingItems)
     .where(isNull(tables.shoppingItems.deletedAt))) as ShoppingItem[];
-const item = async (text: string) => (await items()).find((row) => row.text === text);
+/** The list writes names the way the catalog does: "flour" becomes "Flour". */
+const isNamed = (text: string) => (row: { text: string }) =>
+  row.text.toLowerCase() === text.toLowerCase();
+const item = async (text: string) => (await items()).find(isNamed(text));
 const stored = async (text: string): Promise<PantryItem | undefined> =>
-  (await pantry.loadPantry(anna.db.orm, shopper.householdId)).find((row) => row.text === text);
+  (await pantry.loadPantry(anna.db.orm, shopper.householdId)).find(isNamed(text));
 /** Puts things in the pantry, given like "1 kg flour". */
 const keep = async (texts: string[], location: pantry.Location = 'pantry') => {
   const ids: string[] = [];

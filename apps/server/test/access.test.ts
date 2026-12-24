@@ -88,11 +88,24 @@ describe('writing', () => {
 
   test('tables managed by the server are read-only, also for owners', async () => {
     const members = await anna.rows('householdMembers');
-    for (const key of entityKeys.filter((k) => entityByKey(k).serverManaged)) {
-      expect(key).toBe('householdMembers');
-      const [result] = await anna.push([key, anna.edit(members[0]!, { role: 'member' })]);
-      expect(result).toMatchObject({ status: 'rejected', code: 'forbidden' });
-    }
+    const menu = anna.row('menus', {
+      householdId: null,
+      collectionKey: 'kirja',
+      slug: 'forged',
+      texts: { en: { title: 'Forged', description: '' } },
+      serveAt: '19:00',
+      servings: 4,
+      courses: [],
+    });
+    expect(entityKeys.filter((key) => entityByKey(key).serverManaged).sort()).toEqual([
+      'householdMembers',
+      'menus',
+    ]);
+    const results = await anna.push(
+      ['householdMembers', anna.edit(members[0]!, { role: 'member' })],
+      ['menus', menu],
+    );
+    expect(results.map((result) => result.code)).toEqual(['forbidden', 'forbidden']);
   });
 
   test('nobody can create a library of the collection kind or write as somebody else', async () => {

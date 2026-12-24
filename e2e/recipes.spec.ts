@@ -5,6 +5,9 @@ import { expect, PASSWORD, signUp, test, watchForProblems } from './support';
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+/** Text on the screen. The page for printing repeats much of it out of sight. */
+const shown = (page: Page, text: string) =>
+  page.getByText(text, { exact: true }).filter({ visible: true });
 const sheet = (page: Page) => page.getByRole('dialog');
 const back = (page: Page) => button(page, 'Back').last().click();
 
@@ -22,6 +25,7 @@ async function paste(page: Page, label: string, text: string) {
 
 async function writePancakes(page: Page) {
   await button(page, 'New').click();
+  await sheet(page).getByText('Write it yourself').click();
   await page.getByLabel('Title').fill('Pancakes');
   await page.getByLabel('Amount').fill('4');
   await paste(page, 'Ingredient 1', '200 g wheat flour\n300 ml milk\n2 eggs\nTopping:\n50 g sugar');
@@ -38,22 +42,22 @@ test('writes a recipe from pasted text and scales it', async ({ page }) => {
   const problems = watchForProblems(page);
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
-  await expect(page.getByText('200 g')).toBeVisible();
-  await expect(page.getByText('Topping')).toBeVisible();
+  await expect(shown(page, '200 g')).toBeVisible();
+  await expect(shown(page, 'Topping')).toBeVisible();
   await button(page, 'Increase amount').click();
-  await expect(page.getByText('250 g')).toBeVisible();
-  await expect(page.getByText('5 servings')).toBeVisible();
+  await expect(shown(page, '250 g')).toBeVisible();
+  await expect(shown(page, '5 servings')).toBeVisible();
   // Units are a setting, the recipe page follows it.
   await back(page);
   await button(page, 'Settings').click();
   await page.getByRole('radio', { name: 'Imperial' }).click();
   await page.goBack();
   await page.getByText('Pancakes').first().click();
-  await expect(page.getByText('250 g')).toBeHidden();
+  await expect(shown(page, '250 g')).toBeHidden();
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
-  await expect(page.getByText('Let rest for', { exact: false })).toBeVisible();
+  await expect(page.getByText('Let rest for').filter({ visible: true })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -78,7 +82,7 @@ test('keeps every change as a version and compares them', async ({ page }) => {
   // The first version can be the best one again.
   await page.getByText('Version 1', { exact: true }).click();
   await button(page, 'Mark as best').click();
-  await expect(page.getByText('300 ml')).toBeVisible();
+  await expect(shown(page, '300 ml')).toBeVisible();
   await expect(button(page, 'Mark as best')).toBeHidden();
 });
 
@@ -106,7 +110,7 @@ test('edits rows with the keyboard alone', async ({ page }) => {
   await expect(line(3)).toBeFocused();
   await page.keyboard.type('1 pinch salt');
   await expect(line(3)).toHaveValue('1 pinch salt');
-  await button(page, 'Move').nth(2).press('ArrowUp');
+  await page.getByRole('button', { name: 'Move', exact: true }).nth(2).press('ArrowUp');
   await expect(line(2)).toHaveValue('1 pinch salt');
   await line(2).fill('');
   await line(2).press('Backspace');
@@ -117,7 +121,10 @@ test('drags a row to another place', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
   await button(page, 'Edit').click();
-  const handle = (await button(page, 'Move').first().boundingBox())!;
+  const handle = (await page
+    .getByRole('button', { name: 'Move', exact: true })
+    .first()
+    .boundingBox())!;
   const [x, y] = [handle.x + handle.width / 2, handle.y + handle.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -140,10 +147,10 @@ test('branches off a variant and warns when it breaks its promise', async ({ pag
   await button(page, 'Save').click();
   await sheet(page).getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('radio', { name: 'Vegan' })).toBeChecked();
-  await expect(page.getByText('oat drink')).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('eggs');
+  await expect(shown(page, 'oat drink')).toBeVisible();
+  await expect(button(page, 'Vegan eggs')).toBeVisible();
   await page.getByRole('radio', { name: 'Original' }).click();
-  await expect(page.getByText('oat drink')).toBeHidden();
+  await expect(shown(page, 'oat drink')).toBeHidden();
 });
 
 test('translates a recipe and shows it in the language of the reader', async ({ page }) => {
@@ -154,10 +161,10 @@ test('translates a recipe and shows it in the language of the reader', async ({ 
   await sheet(page).getByText('German', { exact: true }).click();
   await page.getByLabel('Title').fill('Pfannkuchen');
   await button(page, 'Save').click();
-  await page.getByRole('radio', { name: 'German' }).click();
+  // The page speaks the language of the recipe, which is German now.
   await expect(page.getByRole('heading', { name: 'Pfannkuchen' })).toBeVisible();
-  await expect(page.getByText('Translation incomplete')).toBeVisible();
-  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByText('Übersetzung unvollständig')).toBeVisible();
+  await page.getByRole('radio', { name: 'Englisch' }).click();
   await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
 });
 
@@ -209,9 +216,9 @@ test('tells working from waiting time and finds recipes by where they come from'
   await button(page, 'Save').click();
   await sheet(page).getByRole('button', { name: 'Save' }).click();
   // The rest of the batter is waiting time, frying is work.
-  await expect(page.getByText('Hands-on 15 min')).toBeVisible();
-  await expect(page.getByText('Waiting 10 min')).toBeVisible();
-  await expect(page.getByText('25 min')).toBeVisible();
+  await expect(shown(page, 'Hands-on 15 min')).toBeVisible();
+  await expect(shown(page, 'Waiting 10 min')).toBeVisible();
+  await expect(shown(page, '25 min')).toBeVisible();
 
   await page.getByText('From Grandma').click();
   await expect(button(page, 'Filter, 1 active')).toBeVisible();
@@ -263,13 +270,13 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await page.getByText('Shakshuka').click();
   await expect(page.getByRole('heading', { name: 'Shakshuka' })).toBeVisible();
   await expect(page.getByText('AI', { exact: true }).last()).toBeVisible();
-  await expect(page.getByText('4 servings')).toBeVisible();
+  await expect(shown(page, '4 servings')).toBeVisible();
 
   await button(page, 'Edit').click();
   await page.getByLabel('Amount', { exact: true }).first().fill('2');
   await button(page, 'Save').click();
   await sheet(page).getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('2 servings')).toBeVisible();
+  await expect(shown(page, '2 servings')).toBeVisible();
   await button(page, /Version 2/).click();
   await expect(page.getByText('Version 1', { exact: true })).toBeVisible();
   await back(page);
@@ -282,7 +289,7 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await page.getByRole('button', { name: 'My recipes', exact: true }).click();
   await sheet(page).getByText('Kirja').click();
   await page.getByText('Shakshuka').click();
-  await expect(page.getByText('4 servings')).toBeVisible();
+  await expect(shown(page, '4 servings')).toBeVisible();
 });
 
 test('a new variant is written in the language the recipe was read in', async ({ page }) => {
@@ -290,12 +297,13 @@ test('a new variant is written in the language the recipe was read in', async ({
   await button(page, 'My recipes').click();
   await sheet(page).getByText('Kirja').click();
   // Written in Finnish, with translations into German and English.
+  await page.getByLabel('Search').fill('Korvapuusti');
   await page.getByText('Korvapuusti').click();
   await button(page, 'More').click();
   await sheet(page).getByText('New variant').click();
   await sheet(page).getByLabel('Name', { exact: true }).fill('With almonds');
   await sheet(page).getByRole('button', { name: 'Add' }).click();
-  await expect(page.getByRole('textbox', { name: 'Step 1' })).toHaveValue(/yeast/i);
+  await expect(page.getByLabel('Step 1', { exact: true })).toHaveValue(/yeast/i);
 });
 
 test('photos appear on the second device of a person', async ({ page, browser }) => {

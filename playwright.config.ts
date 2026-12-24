@@ -6,9 +6,12 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results/playwright',
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 8,
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list']],
+  // The first sync brings the whole collection, which takes its time with several browsers.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${port}`,
     // PLAYWRIGHT_CHANNEL=chrome uses the installed browser instead of a downloaded one.

@@ -45,8 +45,7 @@ export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
   const features = useServerFeatures();
   const isNew = target?.kind === 'new';
 
-  function openScan() {
-    const place = target?.kind === 'new' ? target.location : null;
+  function openScan(place: Location | null) {
     onClose();
     router.push({ pathname: '/pantry/scan', params: place ? { place } : {} });
   }
@@ -56,15 +55,13 @@ export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
       onClose={onClose}
       title={target?.kind === 'item' ? target.item.text : t('pantry.new')}
     >
-      {isNew && features?.aiPhotoImport ? (
-        <Button icon="camera" label={t('pantry.fromPhotos')} onPress={openScan} />
-      ) : null}
       {target ? (
         <Form
           key={target.kind === 'item' ? target.item.id : round}
           target={target}
           onSaved={onClose}
           onNext={isNew ? () => setRound(round + 1) : undefined}
+          onPhotos={isNew && features?.aiPhotoImport ? openScan : undefined}
           onRemove={onRemove}
         />
       ) : null}
@@ -108,10 +105,12 @@ interface FormProps {
   onSaved: () => void;
   /** Saves and starts the next one. */
   onNext?: () => void;
+  /** Reads photos of the chosen place instead. */
+  onPhotos?: (place: Location | null) => void;
   onRemove: () => void;
 }
 
-function Form({ target, onSaved, onNext, onRemove }: FormProps) {
+function Form({ target, onSaved, onNext, onPhotos, onRemove }: FormProps) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const { db } = useApp();
@@ -164,6 +163,13 @@ function Form({ target, onSaved, onNext, onRemove }: FormProps) {
   const disabled = busy || !shopper || !name || !amount;
   return (
     <View style={styles.form}>
+      {onPhotos ? (
+        <Button
+          icon="camera"
+          label={t('pantry.fromPhotos')}
+          onPress={() => onPhotos(draft.location)}
+        />
+      ) : null}
       <View style={styles.name}>
         <Input
           label={t('pantry.name')}

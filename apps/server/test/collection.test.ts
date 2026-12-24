@@ -78,7 +78,9 @@ describe('menus', () => {
     expect(await reader.rows('menus')).toMatchObject([{ id: row!.id, serveAt: '20:00' }]);
     await rm(file);
     await run();
-    expect(await reader.rows('menus')).toEqual([]);
+    expect(await reader.rows('menus')).toMatchObject([
+      { id: row!.id, deletedAt: expect.any(Number) },
+    ]);
   });
 });
 

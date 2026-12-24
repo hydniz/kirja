@@ -50,7 +50,8 @@ test('an admin finds the settings of the server', async ({ page }) => {
   await page.getByLabel('E-Mail').fill('admin@example.com');
   await page.getByLabel('Passwort').fill(PASSWORD);
   await page.getByRole('button', { name: 'Anmelden' }).click();
-  await page.getByRole('heading', { name: 'Meine Rezepte' }).waitFor();
+  // The library got its name when the account was made, in English.
+  await page.getByRole('heading', { name: 'My recipes' }).waitFor();
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Serververwaltung' }).click();
   await expect(page.getByLabel('Name des Servers')).toHaveValue('Kirja');
