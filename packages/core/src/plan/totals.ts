@@ -155,3 +155,27 @@ function usualCurrency(needs: readonly Need[]): string | null {
   }
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
+
+/** What several dishes cost together, null as long as no price is known. */
+export function sumCosts(
+  prices: readonly (DishTotals['price'] | null)[],
+): { value: number; currency: string; isComplete: boolean } | null {
+  const known = prices.filter((price) => price !== null).filter(({ counted }) => counted > 0);
+  const counts = new Map<string, number>();
+  for (const { currency } of known) {
+    if (currency) counts.set(currency, (counts.get(currency) ?? 0) + 1);
+  }
+  const currency = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!currency) return null;
+  const counted = known.filter((price) => price.currency === currency);
+  return {
+    value: cleanSum(counted.reduce((sum, { value }) => sum + value, 0)),
+    currency,
+    isComplete: prices.every(
+      (price) =>
+        price !== null &&
+        price.missing.length === 0 &&
+        (price.counted === 0 || price.currency === currency),
+    ),
+  };
+}

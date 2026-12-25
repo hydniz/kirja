@@ -1,4 +1,5 @@
 import type { DietTag, Origin } from '@kirja/contracts';
+import { isInSeason } from '../catalog/season';
 import { containsWords, joined, normalize } from '../text';
 
 /** What lists, search and filters need to know about a recipe. */
@@ -55,6 +56,8 @@ export interface RecipeFilter {
   notDislikedBy: string | null;
   /** Tasters whose diets, avoided ingredients and dislikes the recipe has to respect. */
   fitsFor: readonly string[];
+  /** Only recipes whose fruit and vegetables have their season now. */
+  inSeason: boolean;
 }
 
 /** What a taster eats, for the filter "fits for". */
@@ -82,6 +85,7 @@ export const noFilter: RecipeFilter = {
   likedBy: null,
   notDislikedBy: null,
   fitsFor: [],
+  inSeason: false,
 };
 
 export const recipeSorts = ['added', 'cooked', 'rating', 'name'] as const;
@@ -144,6 +148,8 @@ export function matchesFilter(
     if (!needs.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
     if (needs.avoidIngredients.some(has)) return false;
   }
+  if (filter.inSeason && !isInSeason(recipe.ingredients, new Date(now).getMonth() + 1))
+    return false;
   return !(filter.notDislikedBy && recipe.dislikedBy.includes(filter.notDislikedBy));
 }
 

@@ -2,7 +2,7 @@ import type { Ingredient, IngredientLine, Step, Unit } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { baseIngredients } from '../catalog/base-ingredients';
 import { ProductCatalog } from './products';
-import { totalsOf } from './totals';
+import { sumCosts, totalsOf } from './totals';
 
 const line = (displayName: string, quantity: number | null, unit: Unit | null = null) =>
   ({
@@ -233,4 +233,21 @@ describe('fat for frying', () => {
     const steps = [step(text, [fat.id], [...equipment])];
     expect(kcalOf(fat, steps)).toBeCloseTo(grams(fat.quantity as number, fat.displayName));
   });
+});
+
+test('the costs of several dishes', () => {
+  const cost = (value: number, currency = 'EUR', missing: string[] = []) => ({
+    value,
+    currency,
+    counted: 1,
+    missing,
+  });
+  expect(sumCosts([])).toBeNull();
+  expect(sumCosts([null, { value: 0, currency: null, counted: 0, missing: ['Ei'] }])).toBeNull();
+  expect(sumCosts([cost(2), cost(3.5)])).toEqual({ value: 5.5, currency: 'EUR', isComplete: true });
+  // Something is missing, a recipe cannot be read, or it was paid in another currency.
+  for (const other of [cost(1, 'EUR', ['Ei']), null, cost(9, 'CHF')]) {
+    expect(sumCosts([cost(2), cost(3), other])?.isComplete).toBe(false);
+  }
+  expect(sumCosts([cost(2), cost(3), cost(9, 'CHF')])?.value).toBe(5);
 });

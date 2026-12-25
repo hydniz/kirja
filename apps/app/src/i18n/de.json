@@ -125,7 +125,8 @@
     "alsoOn": "Auch am {{days}}",
     "planLeftovers": "Reste verwerten",
     "taken": "{{meal}} schon geplant: {{titles}}",
-    "alsoOnDay": "{{day}} auch geplant: {{titles}}"
+    "alsoOnDay": "{{day}} auch geplant: {{titles}}",
+    "weekCost": "Zutaten dieser Woche: {{price}}"
   },
   "shopping": {
     "title": "Einkauf",
@@ -480,7 +481,8 @@
     "orLonger": "{{time}} und mehr",
     "upTo": "bis {{time}}",
     "from": "ab {{time}}",
-    "between": "{{from}} bis {{to}}"
+    "between": "{{from}} bis {{to}}",
+    "inSeason": "Gerade Saison"
   },
   "sort": {
     "added": "Neu",

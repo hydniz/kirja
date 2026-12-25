@@ -115,6 +115,11 @@ function Filters({ onClose }: { onClose: () => void }) {
           />
         ))}
       </Chips>
+      <Switch
+        label={t('filter.inSeason')}
+        value={filter.inSeason}
+        onChange={(inSeason) => changeFilter({ inSeason })}
+      />
       <Input
         label={t('filter.with')}
         value={withText}

@@ -7,6 +7,7 @@ import {
   formatNumber,
   ingredientLines,
   startOfWeek,
+  sumCosts,
   takenBy,
   totalsOf,
   type MealSlot,
@@ -97,15 +98,25 @@ export function PlanScreen() {
       factsOf,
     );
 
-  /** Of all servings, null as long as nothing of it has a price. */
-  function priceFor({ entry, version }: PlannedMeal) {
+  function costOf({ entry, version }: PlannedMeal) {
     if (!version || !catalog || entry.isLeftoverMeal) return null;
-    const factor = entry.servings / version.servings;
-    const { price } = totalsOf(ingredientLines(version), factor, catalog);
-    if (price.counted === 0 || price.currency === null) return null;
-    const text = formatMoney(price.value, price.currency);
-    return price.missing.length > 0 ? t('totals.atLeast', { price: text }) : text;
+    return totalsOf(ingredientLines(version), entry.servings / version.servings, catalog).price;
   }
+  function priceText(value: number, currency: string, isComplete: boolean) {
+    const text = formatMoney(value, currency);
+    return isComplete ? text : t('totals.atLeast', { price: text });
+  }
+
+  /** Of all servings, null as long as nothing of it has a price. */
+  function priceFor(meal: PlannedMeal) {
+    const price = costOf(meal);
+    if (!price || price.counted === 0 || price.currency === null) return null;
+    return priceText(price.value, price.currency, price.missing.length === 0);
+  }
+
+  /** Of everything that is cooked this week. Leftovers were paid for with their dish. */
+  const cooked = (meals ?? []).filter(({ entry }) => !entry.isLeftoverMeal);
+  const cost = sumCosts(cooked.map(costOf));
 
   async function add(
     recipe: { id: string; title: string },
@@ -257,6 +268,13 @@ export function PlanScreen() {
               />
               <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
             </View>
+            {cost ? (
+              <Text variant="small" color="inkMuted">
+                {t('plan.weekCost', {
+                  price: priceText(cost.value, cost.currency, cost.isComplete),
+                })}
+              </Text>
+            ) : null}
             {cooking ? (
               <Notice text={t('meal.running', { time: clockOf(cooking.readyAt) })}>
                 <Button label={t('meal.open')} onPress={() => router.push('/meal')} />
