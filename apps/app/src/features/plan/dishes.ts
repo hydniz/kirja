@@ -1,9 +1,14 @@
 import type { MealPlanEntry, RecipeVersion } from '@kirja/contracts';
-import { applyTranslation, ProductCatalog, textLanguage, type Dish } from '@kirja/core';
+import {
+  applyTranslation,
+  ProductCatalog,
+  shownVersion,
+  textLanguage,
+  type Dish,
+} from '@kirja/core';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Orm } from '@/data/database';
 import { tables } from '@/data/tables';
-import { shownVersion } from '@/features/recipes/store';
 
 const { recipes, recipeVariants, recipeVersions, recipeTranslations, ingredients } = tables;
 

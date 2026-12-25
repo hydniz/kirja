@@ -300,3 +300,29 @@ The server asks the public GitHub API for the latest release, only when an admin
 ## Touch areas in the browser
 
 React Native for the web ignores `hitSlop`. `Reach` puts an invisible area of the same size into small controls there.
+
+## A price belongs to the ingredient, not to the pantry
+
+What was paid is kept once per ingredient in the catalog of the household: amount, currency, how much that bought, and the day. A pantry item is gone when it is used up, the price should stay. A receipt with an older date does not replace a newer price. There is no history of prices, nobody asked for one.
+
+## Sums that may be incomplete say so
+
+Price and energy of a dish are added up from the ingredients that are known. When something is missing the number starts with "from" and the ingredients are named, because a sum that silently leaves out the meat would be wrong. Lines without an amount, pinches and water are left out without a word. Ingredients that are only similar to a known one count as missing. Amounts in different currencies are not added, the currency most ingredients have wins and the others are missing.
+
+## Measured values beat guesses
+
+The energy of a photographed product comes from its label when it can be read. Otherwise the model gives a typical value, marked as an estimate in the review and in the recipe. An estimate never replaces a value from a label or one a person typed in.
+
+## Receipts and the shopping list do not count twice
+
+Checking something off the list already puts it into the pantry. A line of a receipt that belongs to an item checked off in the last three days starts as "already there" and only its price is kept. The person can change that for every line.
+
+## Public links
+
+A link shows one variant in its best version, as it is at that moment. Its address holds 256 random bits, stored as they are, because the app shows the link again and it gives access to nothing but this page. It stops working when it is ended, when the recipe or variant is deleted, and when the person who made it is blocked, leaves the household or may no longer edit the recipe. Every member who may edit the recipe can end it. Recipes of the collection have no link, a copy can have one.
+
+The page is plain HTML from the server without scripts, so there is no way from it into the app or its data. It is not indexed, not cached, and only serves the pictures of the gallery that belong to this recipe. The source is shown, since it credits the author. The recipe is also included as schema.org data, so another Kirja can import it from the link.
+
+## Rows from older apps
+
+Fields that can be empty may be missing in a row. The server keeps the value it has. Without this, an app that was not updated yet could not save ingredients any more, and older exports could not be imported.

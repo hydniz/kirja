@@ -19,6 +19,18 @@ export type RecipeContent = Pick<
   | 'notes'
 >;
 
+/** The pinned version, or the latest one. */
+export function shownVersion<V extends Pick<RecipeVersion, 'id' | 'variantId' | 'number'>>(
+  variant: Pick<Row<Entities['recipeVariants']>, 'id' | 'bestVersionId'>,
+  versions: readonly V[],
+): V | undefined {
+  const own = versions.filter((version) => version.variantId === variant.id);
+  return (
+    own.find((version) => version.id === variant.bestVersionId) ??
+    own.reduce<V | undefined>((a, b) => (a && a.number > b.number ? a : b), undefined)
+  );
+}
+
 export const ingredientLines = (content: Pick<RecipeContent, 'ingredientGroups'>) =>
   content.ingredientGroups.flatMap((group): IngredientLine[] => group.items);
 

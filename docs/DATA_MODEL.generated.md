@@ -337,6 +337,8 @@ Catalog entry of a household: where an ingredient is in the store, how it conver
 | `flags`            | jsonb            |      | What it contains, for diet checks.                                                                                                                                                                                                                                                                                            |
 | `perishability`    | text             |      | How fast it spoils. One of `low`, `medium`, `high`.                                                                                                                                                                                                                                                                           |
 | `default_unit`     | text             | yes  | Unit it is usually bought in. One of `g`, `kg`, `mg`, `ml`, `cl`, `dl`, `l`, `oz`, `lb`, `fl_oz`, `cup`, `pint`, `quart`, `tbsp`, `tsp`, `knife_tip`, `pinch`, `dash`, `drop`, `handful`, `piece`, `bunch`, `clove`, `can`, `pack`, `cube`, `tub`, `slice`, `sprig`, `stalk`, `leaf`, `head`, `sheet`, `bottle`, `jar`, `cm`. |
+| `price`            | jsonb            | yes  | What it cost the last time.                                                                                                                                                                                                                                                                                                   |
+| `energy`           | jsonb            | yes  | Energy per 100 grams or milliliters.                                                                                                                                                                                                                                                                                          |
 | `origin`           | text             | yes  | Who described it, null when nobody did or it is built in. One of `user`, `ai`, `ai_edited`.                                                                                                                                                                                                                                   |
 
 ## cook_sessions
@@ -585,6 +587,19 @@ Invites to the server or to a household.
 | `created_at`         | bigint  |      | Milliseconds since 1970.                                                                        |
 | `expires_at`         | bigint  |      | After this it no longer works.                                                                  |
 | `revoked_at`         | bigint  | yes  | Set when it was withdrawn.                                                                      |
+
+## share_links
+
+Public pages of recipes. Whoever has the address can read one, until the row is gone.
+
+| Column               | Type   | Null | Description                                                                                             |
+| -------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------- |
+| `id`                 | text   |      | UUIDv7.                                                                                                 |
+| `token`              | text   |      | Random part of the address, readable because the app shows the link again.                              |
+| `recipe_id`          | text   |      | The recipe.                                                                                             |
+| `variant_id`         | text   |      | The variant that is shown, in its best version.                                                         |
+| `created_by_user_id` | text   |      | Who created it, the link ends when this person may no longer edit the recipe. Links to [users](#users). |
+| `created_at`         | bigint |      | Milliseconds since 1970.                                                                                |
 
 ## media_files
 

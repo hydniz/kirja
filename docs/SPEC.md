@@ -631,11 +631,14 @@ After cook mode (or manually via "I cooked this"):
 - After a cook session: "Deduct used ingredients from pantry?" (shows list, one tap).
 - **"What can I cook?"**: ranks own recipes by how much of the needed ingredients are available and how many perishable items they use; then (if AI enabled) offers to draft a new recipe from what is there.
 - Expiring soon hints (high perishability, near expiry) feed into the leftover ranking.
+- **Photos of the pantry**: with AI, photos of the fridge, freezer or cupboard become a list to check. Every product also gets its energy per 100 g or 100 ml, read from the label where it is visible and marked as an estimate otherwise. *(Added by the owner on 2026-12-25.)*
+- **Receipts**: with AI, photos of a receipt become a list of products with amount, price and place. What was just checked off the shopping list is recognized and not added twice. The photos are deleted after the check. *(Added by the owner on 2026-12-25.)*
 
 ### 5.15 Nutrition
 
 - Per-serving estimate (kcal, protein, carbs, fat, fiber) per recipe version, computed by AI from the ingredient list and cached on the version; recomputed when a new version is created. Always labeled as an estimate; user can override values.
 - Shown compactly in recipe detail; scales with servings. No goals, streaks or diet coaching.
+- **Price and energy from the ingredients**: the catalog entry of an ingredient holds what was last paid for which amount and its energy, from receipts, photos or typed in by hand (works without AI). A recipe shows the price per serving and in total and the energy per serving, a planned meal its price. Only the used amounts count, not whole packages. Often not everything is known: then the sum says "from", names the missing ingredients and offers to fill them in. *(Added by the owner on 2026-12-25.)*
 
 ### 5.16 Settings
 
@@ -645,7 +648,7 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 
 - Full export: JSON (all data) + media as a zip. Import of that format.
 - Per recipe: Markdown export, print-friendly layout on web, share as text.
-- Optional (Could): read-only public share link for a single recipe, off by default, revocable.
+- Read-only public link for one variant of a recipe, off by default, can be ended at any time. *(Was optional, chosen by the owner on 2026-12-25.)* The page is made by the server, needs no account and no JavaScript, always shows the best version, and leaves out cook logs, ratings, tasters, names of people and photographed book pages.
 
 ---
 

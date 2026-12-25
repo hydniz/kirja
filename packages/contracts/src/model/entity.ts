@@ -74,7 +74,10 @@ export type NewRow<E> = Omit<Row<E>, SyncFieldName> & { id?: string };
 
 const cache = new WeakMap<Entity, z.ZodObject>();
 
-/** Wire format of a row. Unknown fields are dropped, so older servers accept newer clients. */
+/**
+ * Wire format of a row. Unknown fields are dropped, so older servers accept newer clients. Fields
+ * that can be empty may be missing, so newer servers accept older clients and exports.
+ */
 export function rowSchema(entity: Entity): z.ZodObject {
   let schema = cache.get(entity);
   if (!schema) {
@@ -82,7 +85,7 @@ export function rowSchema(entity: Entity): z.ZodObject {
       Object.fromEntries(
         Object.entries(entity.fields).map(([name, { schema, nullable, description }]) => [
           name,
-          (nullable ? schema.nullable() : schema).describe(description),
+          (nullable ? schema.nullable().default(null) : schema).describe(description),
         ]),
       ),
     );

@@ -51,6 +51,25 @@ export const rangeSchema = z
 export const quantitySchema = z.union([z.number().nonnegative(), rangeSchema]);
 export type Quantity = z.infer<typeof quantitySchema>;
 
+export const priceSchema = z.object({
+  amount: z.number().nonnegative().max(1e6).describe('Paid for the quantity, in the currency'),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .describe('ISO 4217 code'),
+  quantity: z.number().positive().describe('How much that bought'),
+  unit: unitSchema.nullable(),
+  paidOn: z.iso.date().describe('Day of the receipt, or when it was typed in'),
+});
+export type Price = z.infer<typeof priceSchema>;
+
+export const energySchema = z.object({
+  kcal: z.number().nonnegative().max(1000).describe('Per 100 of the unit'),
+  per: z.enum(['g', 'ml']),
+  isEstimate: z.boolean().describe('Guessed by AI, not read from a label or typed in'),
+});
+export type Energy = z.infer<typeof energySchema>;
+
 const id = z.string().min(1).max(64);
 
 export const ingredientLineSchema = z.object({

@@ -1,4 +1,4 @@
-import type { PantryItem, ShoppingItem } from '@kirja/contracts';
+import type { Energy, PantryItem, Price, ShoppingItem } from '@kirja/contracts';
 import {
   cleanSum,
   convertMeasure,
@@ -10,6 +10,7 @@ import {
 import { and, eq, isNull } from 'drizzle-orm';
 import type { LocalDatabase, Orm, Writer } from '@/data/database';
 import { tables } from '@/data/tables';
+import { keepFinds } from '@/features/catalog/store';
 import { loadCatalog } from '@/features/plan/dishes';
 
 /** Everything that changes the pantry. */
@@ -60,6 +61,7 @@ export async function putAway(
   { householdId, language }: Keeper,
   item: Pick<ShoppingItem, 'text' | 'ingredientId'>,
   bought: Amount,
+  place?: Location,
 ): Promise<string | null> {
   if (bought.quantity !== null && bought.quantity <= 0) return null;
   const catalog = await loadCatalog(tx.orm, householdId, language);
@@ -81,7 +83,7 @@ export async function putAway(
     ingredientId: product.ingredientId,
     text: item.text,
     ...bought,
-    location: usualLocation(product),
+    location: place ?? usualLocation(product),
     expiresOn: null,
     openedOn: null,
   });
@@ -174,6 +176,7 @@ export interface ScannedLine {
   existing: PantryItem | null;
   /** For existing items: replace the amount, or add to it. */
   mode: 'replace' | 'add';
+  energy: Energy | null;
 }
 
 /**
@@ -195,11 +198,12 @@ export function applyScan(
         if (row.location === location && !seen.has(row.id)) await tx.remove('pantryItems', row.id);
       }
     }
-    for (const { text, existing, mode } of lines) {
+    for (const { text, existing, mode, energy } of lines) {
       const { quantity, unit, name } = parseIngredient(text, language);
       const shown = (name || text).trim().slice(0, 200);
       if (!shown) continue;
       const amount: Amount = { quantity: quantity === null ? null : upperEnd(quantity), unit };
+      if (energy) await keepFinds(tx, { householdId, language }, shown, { energy });
       const product = catalog.find(shown);
       if (!existing) {
         await tx.insert('pantryItems', {
@@ -234,6 +238,41 @@ export function applyScan(
           expiresOn: null,
           openedOn: null,
         });
+      }
+    }
+  });
+}
+
+/** One line of a receipt after a person checked it. */
+export interface ReceiptLine {
+  text: string;
+  place: Location;
+  /** False when it is in the pantry already, for example checked off the shopping list. */
+  isNew: boolean;
+  /** Paid for the amount in the text. */
+  price: number | null;
+}
+
+/** Puts a checked receipt into the pantry and remembers what everything cost. */
+export function applyReceipt(
+  db: LocalDatabase,
+  keeper: Keeper,
+  lines: readonly ReceiptLine[],
+  { currency, paidOn }: Pick<Price, 'currency' | 'paidOn'>,
+): Promise<void> {
+  return db.write(async (tx) => {
+    for (const { text, place, isNew, price } of lines) {
+      const { quantity: read, unit, name } = parseIngredient(text, keeper.language);
+      const shown = (name || text).trim().slice(0, 200);
+      if (!shown) continue;
+      const quantity = read === null ? null : upperEnd(read);
+      if (price !== null && quantity !== 0) {
+        await keepFinds(tx, keeper, shown, {
+          price: { amount: price, currency, quantity: quantity ?? 1, unit, paidOn },
+        });
+      }
+      if (isNew) {
+        await putAway(tx, keeper, { text: shown, ingredientId: null }, { quantity, unit }, place);
       }
     }
   });

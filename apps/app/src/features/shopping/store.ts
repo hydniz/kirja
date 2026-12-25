@@ -355,6 +355,8 @@ async function learn(tx: Writer, shopper: Shopper, name: string): Promise<string
     flags: product.flags,
     perishability: product.perishability,
     defaultUnit: product.defaultUnit,
+    price: product.price,
+    energy: product.energy,
     origin: null,
   };
   return (await tx.insert('ingredients', values)).id;

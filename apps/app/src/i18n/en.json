@@ -220,7 +220,10 @@
     "weeks_other": "{{count}} weeks",
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",
-    "fromPhotos": "From photos"
+    "fromPhotos": "From photos",
+    "subject": "Photo of",
+    "receipt": "Receipt",
+    "isThere": "Already there"
   },
   "settings": {
     "title": "Settings",
@@ -990,5 +993,36 @@
     "aiModel": "On, with {{model}}",
     "aiOff": "Off. Turn it on at the server:",
     "release": "View on GitHub"
+  },
+  "totals": {
+    "title": "Price and kcal",
+    "price": "Price",
+    "currency": "Currency",
+    "badCurrency": "Code such as EUR",
+    "forAmount": "For amount",
+    "kcal": "kcal",
+    "per": "Per",
+    "kcalPer": "kcal per 100 {{unit}}",
+    "kcalTypical": "kcal per 100 {{unit}}, estimated",
+    "sum": "Sum",
+    "perServing": "per serving",
+    "perPiece": "per piece",
+    "whole": "in total",
+    "kcalServing": "kcal per serving",
+    "kcalPiece": "kcal per piece",
+    "noPrice": "No price: {{names}}",
+    "noKcal": "No kcal: {{names}}",
+    "estimated": "kcal partly estimated",
+    "fill": "Fill in",
+    "missing": "Missing details",
+    "atLeast": "from {{price}}"
+  },
+  "shareLink": {
+    "title": "Public link",
+    "off": "Anyone with the link can read the recipe without an account.",
+    "on": "Anyone with the link can read the recipe.",
+    "onlyLocal": "The link only works on this device.",
+    "create": "Create link",
+    "end": "End link"
   }
 }

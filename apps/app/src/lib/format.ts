@@ -29,6 +29,10 @@ export function formatAgo(millis: number, now = Date.now()): string {
   return i18next.t('time.years', { count: Math.floor(days / 365) });
 }
 
+/** For example "1,85 €". */
+export const formatMoney = (value: number, currency: string): string =>
+  new Intl.NumberFormat(i18next.language, { style: 'currency', currency }).format(value);
+
 /** For example "4,5". */
 export const formatRating = (rating: number): string =>
   new Intl.NumberFormat(i18next.language, {

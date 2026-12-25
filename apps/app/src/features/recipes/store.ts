@@ -19,6 +19,7 @@ import {
   diffContent,
   IngredientIndex,
   type RecipeContent,
+  shownVersion,
   splitTranslatedEdit,
   textLanguage,
   textsOf,
@@ -71,18 +72,6 @@ export const contentOf = (version: RecipeContent): RecipeContent => ({
   steps: version.steps,
   notes: version.notes,
 });
-
-/** The pinned version, or the latest one. */
-export function shownVersion<V extends Pick<RecipeVersion, 'id' | 'variantId' | 'number'>>(
-  variant: Pick<RecipeVariant, 'id' | 'bestVersionId'>,
-  versions: readonly V[],
-): V | undefined {
-  const own = versions.filter((version) => version.variantId === variant.id);
-  return (
-    own.find((version) => version.id === variant.bestVersionId) ??
-    own.reduce<V | undefined>((a, b) => (a && a.number > b.number ? a : b), undefined)
-  );
-}
 
 export function createRecipe(db: LocalDatabase, author: Author, input: NewRecipe) {
   return db.write(async (tx) => {
@@ -867,7 +856,7 @@ async function withCatalog(
   return { ...content, ingredientGroups: groups };
 }
 
-function newIngredient(
+export function newIngredient(
   householdId: string,
   name: string,
   language: string,
@@ -875,7 +864,15 @@ function newIngredient(
 ): NewRow<Entities['ingredients']> {
   if (base) {
     const { key, de, en, aliases, ...values } = base;
-    return { householdId, baseKey: key, names: { de, en, aliases }, ...values, origin: null };
+    return {
+      householdId,
+      baseKey: key,
+      names: { de, en, aliases },
+      ...values,
+      price: null,
+      energy: null,
+      origin: null,
+    };
   }
   const isGerman = textLanguage(language) === 'de';
   return {
@@ -888,6 +885,8 @@ function newIngredient(
     flags: [],
     perishability: 'medium',
     defaultUnit: null,
+    price: null,
+    energy: null,
     origin: null,
   };
 }

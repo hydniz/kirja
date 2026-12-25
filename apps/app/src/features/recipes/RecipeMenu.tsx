@@ -15,6 +15,7 @@ import { Confirm, ListRow, Sheet } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
 import { copyRecipe, deleteRecipes, moveRecipes } from './store';
 import { useAuthor, useOwnCopy } from './use-recipe';
+import { ShareLinkSheet } from './ShareLinkSheet';
 import { VariantSheet } from './VariantSheet';
 
 interface RecipeMenuProps {
@@ -25,7 +26,7 @@ interface RecipeMenuProps {
   onSelect: (selection: { variant?: string; version?: string }) => void;
 }
 
-type Follow = 'move' | 'copy' | 'delete' | 'newVariant' | 'variant';
+type Follow = 'move' | 'copy' | 'delete' | 'newVariant' | 'variant' | 'link';
 
 const fileName = (title: string) =>
   `${
@@ -106,6 +107,9 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           value={copied ? t('common.copied') : undefined}
           onPress={() => void shareText(recipeToText(content)).then(setCopied)}
         />
+        {writable ? (
+          <ListRow label={t('shareLink.title')} icon="link" onPress={() => next('link')} />
+        ) : null}
         <ListRow
           label={t('recipe.markdown')}
           icon="document"
@@ -175,6 +179,12 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
           });
         }}
         onDeleted={() => onSelect({})}
+      />
+      <ShareLinkSheet
+        open={follow === 'link'}
+        onClose={end}
+        recipeId={recipe.id}
+        variantId={variant.id}
       />
       <Confirm
         open={problem !== null}

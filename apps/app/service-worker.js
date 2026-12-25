@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/share/')) return;
   if (request.mode === 'navigate') event.respondWith(openPage(request));
   else if (FILES.includes(url.pathname)) event.respondWith(openFile(request, url.pathname));
 });

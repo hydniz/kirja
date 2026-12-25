@@ -1,11 +1,12 @@
 import type { RecipeVersion } from '@kirja/contracts';
+import { shownVersion } from '@kirja/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { isWritable } from '@/features/library/use-libraries';
 import { ChangeList } from '@/features/recipes/ChangeList';
-import { setBestVersion, shownVersion } from '@/features/recipes/store';
+import { setBestVersion } from '@/features/recipes/store';
 import { useRecipe, useVariantName } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { formatDate } from '@/lib/format';

@@ -12,6 +12,7 @@ import { readAmount } from '@/lib/amount';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { Button, Chip, DateField, Field, Input, Sheet, Switch, Tabs } from '@/ui';
+import type { ScanSubject } from './scans';
 import { UnitChips } from './UnitChips';
 import {
   addToPantry,
@@ -45,7 +46,7 @@ export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
   const features = useServerFeatures();
   const isNew = target?.kind === 'new';
 
-  function openScan(place: Location | null) {
+  function openScan(place: ScanSubject | null) {
     onClose();
     router.push({ pathname: '/pantry/scan', params: place ? { place } : {} });
   }
@@ -106,7 +107,7 @@ interface FormProps {
   /** Saves and starts the next one. */
   onNext?: () => void;
   /** Reads photos of the chosen place instead. */
-  onPhotos?: (place: Location | null) => void;
+  onPhotos?: (place: ScanSubject | null) => void;
   onRemove: () => void;
 }
 
@@ -164,11 +165,14 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove }: FormProps) {
   return (
     <View style={styles.form}>
       {onPhotos ? (
-        <Button
-          icon="camera"
-          label={t('pantry.fromPhotos')}
-          onPress={() => onPhotos(draft.location)}
-        />
+        <View style={styles.buttons}>
+          <Button
+            icon="camera"
+            label={t('pantry.fromPhotos')}
+            onPress={() => onPhotos(draft.location)}
+          />
+          <Button icon="document" label={t('pantry.receipt')} onPress={() => onPhotos('receipt')} />
+        </View>
       ) : null}
       <View style={styles.name}>
         <Input

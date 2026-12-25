@@ -17,6 +17,7 @@ import {
   ingredientLines,
   normalize,
   pickLanguage,
+  shownVersion,
   totalMinutes,
   type RecipeSummary,
 } from '@kirja/core';
@@ -24,7 +25,7 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Orm } from '@/data/database';
 import { tables } from '@/data/tables';
 import { groupBy } from '@/lib/group-by';
-import { contentOf, shownVersion } from './store';
+import { contentOf } from './store';
 
 const { recipes, recipeVariants, recipeVersions, recipeTranslations, variantTranslations } = tables;
 const { recipeCategories, recipeMedia, media, libraries, cookSessions, tasterFeedback } = tables;

@@ -4,6 +4,7 @@ import {
   dayOf,
   daysUntil,
   needsOf,
+  shownVersion,
   Stock,
   toMeasure,
   unitOf,
@@ -22,7 +23,6 @@ import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { inLanguage, loadDishes } from '@/features/plan/dishes';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
-import { shownVersion } from '@/features/recipes/store';
 import { useCookable } from '@/features/recipes/use-recipe';
 import { loadUpcoming } from '@/features/shopping/use-shopping';
 import { useToday } from '@/lib/week';

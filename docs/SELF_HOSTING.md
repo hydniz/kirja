@@ -67,6 +67,10 @@ To restore the database into an empty installation:
 docker compose exec -T postgres pg_restore -U kirja -d kirja --clean --if-exists < kirja.dump
 ```
 
+## Public links
+
+A recipe can get a public page under `/share/`. Only people who can reach the server can open it. When Kirja is only available in a VPN, the proxy can publish that one path (and `/assets/` for the typefaces) and keep everything else private.
+
 ## Moving one person's data
 
 In the settings everyone can export what they see: recipes, plans, lists, pantry, logs and photos, as one zip file. Importing it on another server, or on the same one, adds what is missing and changes nothing that exists. The file is no replacement for a backup, accounts and memberships are not in it.

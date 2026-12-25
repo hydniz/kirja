@@ -1,6 +1,14 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { api, enrichmentSchema, type AiJob, type AiTask, type RecipeDraft } from '@kirja/contracts';
+import {
+  api,
+  CLIENT_HEADER,
+  enrichmentSchema,
+  type AiJob,
+  type AiTask,
+  type RecipeDraft,
+} from '@kirja/contracts';
+import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fetchPage, isPublicAddress } from '../src/ai/fetch-page';
 import { minutes, pageText, recipeFromJsonLd } from '../src/ai/json-ld';
@@ -278,6 +286,50 @@ describe('tasks', () => {
     const link = (path: string) => run('import_url', { url: PUBLIC + path, language: 'de' });
     expect(await link('/recipe')).toMatchObject({ status: 'done', model: null });
     expect(await link('/plain')).toMatchObject({ status: 'failed', error: 'ai_limit' });
+  });
+
+  test('reads a receipt from a photo of its owner', async () => {
+    const page = anna.row('media', {
+      ownerUserId: anna.userId,
+      recipeId: null,
+      kind: 'photo',
+      width: null,
+      height: null,
+      blurhash: null,
+      takenAt: null,
+      uploadedAt: null,
+      copiedFromMediaId: null,
+    });
+    await anna.save(['media', page]);
+    const form = new FormData();
+    const jpeg = await sharp({
+      create: { width: 40, height: 80, channels: 3, background: '#ffffff' },
+    })
+      .jpeg()
+      .toBuffer();
+    form.append(page.id, new File([new Uint8Array(jpeg)], 'receipt.jpg'));
+    await server.app.request('/api/media', {
+      method: 'POST',
+      body: form,
+      headers: { Authorization: `Bearer ${anna.accessToken}`, [CLIENT_HEADER]: 'native' },
+    });
+    const receipt = {
+      currency: 'EUR',
+      paidOn: '2026-12-24',
+      items: [
+        {
+          text: '1 kg flour',
+          printed: 'WHEAT FLOUR 1KG',
+          price: 0.79,
+          place: 'pantry',
+          confidence: 'high',
+        },
+      ],
+    };
+    answers = [() => receipt];
+    const input = { pages: [{ mediaId: page.id, turns: 0, crop: null }], language: 'en' };
+    expect(await run('receipt_photo', input)).toMatchObject({ status: 'done', result: receipt });
+    expect(asked[0]!.request.parts[0]).toMatchObject({ type: 'image' });
   });
 
   test('three open tasks per person are enough', async () => {

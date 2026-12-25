@@ -27,6 +27,7 @@ import { PlanDishSheet } from '@/features/plan/PlanDishSheet';
 import { WarningReasons } from './WarningReasons';
 import { removeEntry } from '@/features/plan/store';
 import { useShopper } from '@/features/plan/use-plan';
+import { TotalsPanel } from '@/features/totals/TotalsPanel';
 import { addRecipeToList, removeRecipeFromList } from '@/features/shopping/store';
 import { formatDate, formatDayLong } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
@@ -278,6 +279,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               <Text selectable>{content.notes}</Text>
             </Section>
           ) : null}
+          <TotalsPanel content={content} factor={scale.factor} />
           <NutritionPanel version={version} writable={isWritable(library)} />
           <Source
             version={version}

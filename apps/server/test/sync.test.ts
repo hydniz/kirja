@@ -89,6 +89,36 @@ describe('push', () => {
     expect(result!.row).toMatchObject({ title: 'Korvapuusti' });
   });
 
+  test('an app that does not know a field yet leaves it as it is', async () => {
+    const price = {
+      amount: 1,
+      currency: 'EUR',
+      quantity: 1,
+      unit: 'kg',
+      paidOn: '2026-12-24',
+    } as const;
+    const row = anna.row('ingredients', {
+      householdId,
+      baseKey: null,
+      names: { de: 'Mehl', en: null, aliases: [] },
+      aisle: 'other',
+      densityGPerMl: null,
+      pieceWeightG: null,
+      flags: [],
+      perishability: 'low',
+      defaultUnit: null,
+      price,
+      energy: null,
+      origin: null,
+    });
+    await anna.save(['ingredients', row]);
+    const { price: _price, energy: _energy, ...old } = ben.edit(row, { aisle: 'baking' });
+    await ben.save(['ingredients', old]);
+    const [stored] = await anna.rows('ingredients');
+    expect(stored).toMatchObject({ aisle: 'baking', price, energy: null });
+    await ben.save(['ingredients', { ...old, id: id() }]);
+  });
+
   test('a clock that runs years ahead does not win forever', async () => {
     const future = Date.now() + 5 * 365 * 24 * 3600 * 1000;
     const tea = item(anna, 'Tea');

@@ -20,6 +20,7 @@ export const aiTasks = [
   'infer_step_structure',
   'leftover_recipe',
   'pantry_photo',
+  'receipt_photo',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -168,11 +169,33 @@ export const pantryAnswerSchema = z.object({
       text: z
         .string()
         .describe('One product with its amount if it can be told, for example "3 eggs"'),
+      kcalPer100: z
+        .number()
+        .nullable()
+        .describe('Kilocalories per 100 g, or per 100 ml of a drink or oil, null when unknown'),
+      kcalPer: z.enum(['g', 'ml']),
+      kcalFromLabel: z.boolean().describe('Read from the label, not a typical value'),
       confidence,
     }),
   ),
 });
 export type PantryAnswer = z.infer<typeof pantryAnswerSchema>;
+
+/** Food on a receipt from a store. */
+export const receiptAnswerSchema = z.object({
+  currency: z.string().nullable().describe('ISO 4217 code, null when it cannot be told'),
+  paidOn: z.string().nullable().describe('Date on the receipt as YYYY-MM-DD, null without one'),
+  items: z.array(
+    z.object({
+      text: z.string().describe('One product with the bought amount, for example "500 g butter"'),
+      printed: z.string().describe('The words on the receipt, without the price'),
+      price: z.number().nullable().describe('Paid for this amount after discounts'),
+      place: z.enum(['fridge', 'freezer', 'pantry']).describe('Where it is kept at home'),
+      confidence,
+    }),
+  ),
+});
+export type ReceiptAnswer = z.infer<typeof receiptAnswerSchema>;
 
 /** A recipe as the AI sees it: lines with their ids, so changes can point at them. */
 const recipeText = z.object({
@@ -264,6 +287,7 @@ export const aiInputSchemas = {
     place: z.enum(['fridge', 'freezer', 'pantry']),
     language: z.string(),
   }),
+  receipt_photo: z.object({ pages: photoPages, language: z.string() }),
 } satisfies Record<AiTask, z.ZodType>;
 
 /** What the server answers for each task. */
@@ -280,6 +304,7 @@ export const aiResultSchemas = {
   infer_step_structure: stepStructureSchema,
   leftover_recipe: recipeDraftSchema,
   pantry_photo: pantryAnswerSchema,
+  receipt_photo: receiptAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

@@ -8,15 +8,22 @@ import { listStore } from '@/lib/list-store';
 import { notify } from '@/lib/notify';
 import type { Location } from './store';
 
-/** Photos of the fridge, freezer or cupboard being read. Kept until someone checked them. */
+/** What is on the photos: a place food is kept in, or what was bought. */
+export type ScanSubject = Location | 'receipt';
+
+/** Photos being read. Kept until someone checked what was found. */
 export interface PendingScan extends QueuedJob {
   createdAt: number;
   householdId: string;
-  place: Location;
+  place: ScanSubject;
   language: string;
   pages: Page[];
-  result: AiResult<'pantry_photo'> | null;
+  /** Of the task that belongs to `place`. */
+  result: AiResult<'pantry_photo'> | AiResult<'receipt_photo'> | null;
 }
+
+export const subjectKey = (subject: ScanSubject) =>
+  subject === 'receipt' ? 'pantry.receipt' : (`pantry.places.${subject}` as const);
 
 export function useScanStore() {
   return listStore<PendingScan>(`pantry-scans:${useUser().id}`);
@@ -34,14 +41,14 @@ export function ScanWatcher() {
   useJobQueue({
     store,
     photosOf: (item) => item.pages.map((page) => page.mediaId),
-    requestOf: ({ pages, place, language }) => ({
-      task: 'pantry_photo',
-      input: { pages, place, language },
-    }),
+    requestOf: ({ pages, place, language }) =>
+      place === 'receipt'
+        ? { task: 'receipt_photo', input: { pages, language } }
+        : { task: 'pantry_photo', input: { pages, place, language } },
     onAnswer: (item, job) => {
-      const result = job.result as AiResult<'pantry_photo'>;
+      const result = job.result as NonNullable<PendingScan['result']>;
       store.update(item.id, { state: 'ready', result, error: null });
-      notify(t('pantry.ready'), t(`pantry.places.${item.place}`), item.id);
+      notify(t('pantry.ready'), t(subjectKey(item.place)), item.id);
     },
   });
   return null;

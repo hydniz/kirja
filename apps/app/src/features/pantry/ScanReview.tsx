@@ -1,11 +1,10 @@
-import type { PantryItem } from '@kirja/contracts';
+import type { AiResult, Energy, PantryItem } from '@kirja/contracts';
 import { parseIngredient } from '@kirja/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Pager } from '@/features/photos/Pager';
-import { Photo } from '@/features/photos/Photo';
+import { readPlain } from '@/features/catalog/FindsSheet';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
@@ -26,7 +25,9 @@ import {
 } from '@/ui';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useScanStore, type PendingScan } from './scans';
-import { applyScan, removeScanPhotos, type ScannedLine } from './store';
+import { ReceiptReview } from './ReceiptReview';
+import { ScanPhotos } from './ScanPhotos';
+import { applyScan, removeScanPhotos, type Location, type ScannedLine } from './store';
 import { usePantry } from './use-pantry';
 
 interface Line {
@@ -34,6 +35,10 @@ interface Line {
   text: string;
   unsure: boolean;
   mode: ScannedLine['mode'];
+  kcal: string;
+  per: Energy['per'];
+  /** Neither read from a label nor typed in. */
+  isEstimate: boolean;
 }
 
 /** What was seen in the photos, checked by a person before anything changes. */
@@ -48,15 +53,21 @@ export function ScanReview({ id }: { id: string }) {
       </Screen>
     );
   }
-  return <Review scan={scan} seen={scan.result.items} />;
+  const { place, result } = scan;
+  if (place === 'receipt') {
+    return <ReceiptReview scan={scan} receipt={result as AiResult<'receipt_photo'>} />;
+  }
+  return <Review scan={scan} place={place} seen={(result as AiResult<'pantry_photo'>).items} />;
 }
 
 function Review({
   scan,
+  place,
   seen,
 }: {
   scan: PendingScan;
-  seen: NonNullable<PendingScan['result']>['items'];
+  place: Location;
+  seen: AiResult<'pantry_photo'>['items'];
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -75,6 +86,9 @@ function Review({
         text: item.text.trim(),
         unsure: item.confidence === 'low',
         mode: 'replace',
+        kcal: item.kcalPer100 ? String(Math.round(item.kcalPer100)) : '',
+        per: item.kcalPer,
+        isEstimate: !item.kcalFromLabel,
       })),
   );
   const [lines, setLines] = useState(first);
@@ -83,15 +97,22 @@ function Review({
   if (!pantry || !catalog) return null;
 
   // The place in the photos belongs to the household it was taken in.
-  const here = pantry.filter(({ item }) => item.location === scan.place);
+  const here = pantry.filter(({ item }) => item.location === place);
   const taken = new Set<string>();
-  const matched = lines.map((line): Line & { existing: PantryItem | null } => {
-    const { name } = parseIngredient(line.text, scan.language);
-    const { key } = catalog.find(name || line.text);
-    const match = here.find(({ item, product }) => product.key === key && !taken.has(item.id));
-    if (match) taken.add(match.item.id);
-    return { ...line, existing: match?.item ?? null };
-  });
+  const matched = lines.map(
+    (line): Line & { existing: PantryItem | null; energy: number | null | undefined } => {
+      const { name } = parseIngredient(line.text, scan.language);
+      const { key } = catalog.find(name || line.text);
+      const match = here.find(({ item, product }) => product.key === key && !taken.has(item.id));
+      if (match) taken.add(match.item.id);
+      const kcal = readPlain(line.kcal);
+      return {
+        ...line,
+        existing: match?.item ?? null,
+        energy: kcal && kcal > 1000 ? undefined : kcal,
+      };
+    },
+  );
   const leaving = whole === 'replace' ? here.filter(({ item }) => !taken.has(item.id)) : [];
   const change = (id: string, changes: Partial<Line>) =>
     setLines(lines.map((line) => (line.id === id ? { ...line, ...changes } : line)));
@@ -102,8 +123,13 @@ function Review({
     await applyScan(
       db,
       { householdId: scan.householdId, language: scan.language },
-      scan.place,
-      matched,
+      place,
+      matched.map(({ text, existing, mode, energy, per, isEstimate }) => ({
+        text,
+        existing,
+        mode,
+        energy: typeof energy === 'number' ? { kcal: energy, per, isEstimate } : null,
+      })),
       whole === 'replace',
     );
     store.remove(scan.id);
@@ -115,13 +141,17 @@ function Review({
   }
   return (
     <Screen
-      title={t(`pantry.places.${scan.place}`)}
+      title={t(`pantry.places.${place}`)}
       before={<BackButton fallback="/pantry" />}
       actions={
         <Button
           kind="primary"
           label={t('pantry.apply')}
-          disabled={busy || (lines.length === 0 && whole === 'add')}
+          disabled={
+            busy ||
+            (lines.length === 0 && whole === 'add') ||
+            matched.some((line) => line.energy === undefined)
+          }
           onPress={() => void apply()}
         />
       }
@@ -141,28 +171,7 @@ function Review({
           onChange={setWhole}
         />
       </Field>
-      <Pager
-        count={scan.pages.length}
-        style={styles.photos}
-        renderPage={(index, width) => {
-          const page = scan.pages[index]!;
-          return (
-            <View style={{ width, height: '100%' }}>
-              <Photo
-                mediaId={page.mediaId}
-                size="1920"
-                title=""
-                fit="contain"
-                label={t('import.photo', { number: index + 1 })}
-                style={[
-                  StyleSheet.absoluteFill,
-                  { transform: [{ rotate: `${page.turns * 90}deg` }] },
-                ]}
-              />
-            </View>
-          );
-        }}
-      />
+      <ScanPhotos pages={scan.pages} height={280} />
       {seen.length === 0 ? <Text color="inkMuted">{t('pantry.nothingSeen')}</Text> : null}
       <View>
         {matched.map((line) => (
@@ -185,6 +194,26 @@ function Review({
                 label={`${t('common.remove')} ${line.text}`}
                 onPress={() => setLines(lines.filter((other) => other.id !== line.id))}
               />
+            </View>
+            <View style={styles.row}>
+              <Text variant="small" color="inkMuted" style={styles.grow}>
+                {t(line.isEstimate && line.kcal ? 'totals.kcalTypical' : 'totals.kcalPer', {
+                  unit: line.per,
+                })}
+              </Text>
+              <View style={styles.kcal}>
+                <Input
+                  label={`${t('totals.kcal')} ${line.text}`}
+                  hideLabel
+                  alignEnd
+                  placeholder={t('totals.kcal')}
+                  value={line.kcal}
+                  inputMode="decimal"
+                  maxLength={6}
+                  error={line.energy === undefined ? t('pantry.badAmount') : undefined}
+                  onChangeText={(kcal) => change(line.id, { kcal, isEstimate: false })}
+                />
+              </View>
             </View>
             {line.existing ? (
               <View style={styles.existing}>
@@ -212,7 +241,18 @@ function Review({
           icon="plus"
           label={t('common.add')}
           onPress={() =>
-            setLines([...lines, { id: platform.newId(), text: '', unsure: false, mode: 'replace' }])
+            setLines([
+              ...lines,
+              {
+                id: platform.newId(),
+                text: '',
+                unsure: false,
+                mode: 'replace',
+                kcal: '',
+                per: 'g',
+                isEstimate: false,
+              },
+            ])
           }
         />
       </View>
@@ -228,9 +268,9 @@ function Review({
 
 const styles = StyleSheet.create({
   tags: { flexDirection: 'row', gap: space.sm },
-  photos: { height: 280 },
   line: { gap: space.sm, paddingVertical: space.md, borderBottomWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   grow: { flex: 1 },
   existing: { gap: space.xs },
+  kcal: { width: 92 },
 });

@@ -9,6 +9,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { BackButton, Button, Input, Screen, Section, Tag, Text, UndoBar, type Undo } from '@/ui';
+import { FindsSheet } from './FindsSheet';
 import { IngredientSheet, type CatalogTarget } from './IngredientSheet';
 import { loadOwnIngredients, removeIngredient, restoreIngredient } from './store';
 
@@ -22,6 +23,7 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
   const [search, setSearch] = useState(initialSearch);
   const [shown, setShown] = useState(PAGE);
   const [target, setTarget] = useState<CatalogTarget | null>(null);
+  const [finds, setFinds] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
   const own = useLive(['ownIngredients', householdId], (orm) =>
@@ -123,7 +125,12 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
         nameOf={nameOf}
         onChange={setTarget}
         onRemove={remove}
+        onFinds={(name) => {
+          setTarget(null);
+          setFinds(name);
+        }}
       />
+      <FindsSheet name={finds} onClose={() => setFinds(null)} />
     </View>
   );
 }

@@ -99,6 +99,32 @@ export const invites = pgTable(
   (t) => [uniqueIndex('invites_code').on(t.codeHash)],
 );
 
+/** Public pages of recipes. Whoever has the address can read one, until the row is gone. */
+export const shareLinks = pgTable(
+  'share_links',
+  {
+    /** UUIDv7 */
+    id: text('id').primaryKey(),
+    /** Random part of the address, readable because the app shows the link again */
+    token: text('token').notNull(),
+    /** The recipe */
+    recipeId: text('recipe_id').notNull(),
+    /** The variant that is shown, in its best version */
+    variantId: text('variant_id').notNull(),
+    /** Who created it, the link ends when this person may no longer edit the recipe */
+    createdByUserId: text('created_by_user_id')
+      .notNull()
+      .references(() => users.id),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('share_links_token').on(t.token),
+    uniqueIndex('share_links_variant').on(t.variantId),
+    index('share_links_recipe').on(t.recipeId),
+  ],
+);
+
 /** Which stored file belongs to a media row. Copied recipes share the file. */
 export const mediaFiles = pgTable(
   'media_files',

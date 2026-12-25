@@ -10,30 +10,37 @@ import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, Field, IconButton, Screen, Section, Tabs, Text } from '@/ui';
-import { useScans, useScanStore, type PendingScan } from './scans';
-import { locations, removeScanPhotos, type Location } from './store';
+import { BackButton, Chip, Button, Field, IconButton, Screen, Section, Text } from '@/ui';
+import { subjectKey, useScans, useScanStore, type PendingScan, type ScanSubject } from './scans';
+import { locations, removeScanPhotos } from './store';
 
-/** Takes photos of a place food is kept in and has them read. */
+const subjects = [...locations, 'receipt'] as const satisfies readonly ScanSubject[];
+
+/** Takes photos of a place food is kept in, or of a receipt, and has them read. */
 export function ScanScreen() {
   const { t } = useTranslation();
   const { sync } = useApp();
   const shopper = useShopper();
   const store = useScanStore();
   const { place: wanted } = useLocalSearchParams<{ place?: string }>();
-  const [place, setPlace] = useState<Location>(
-    () => locations.find((value) => value === wanted) ?? 'fridge',
+  const [place, setPlace] = useState<ScanSubject>(
+    () => subjects.find((value) => value === wanted) ?? 'fridge',
   );
   const [pages, setPages] = useState<Page[]>([]);
   return (
     <Screen title={t('pantry.scan')} before={<BackButton fallback="/pantry" />}>
-      <Field label={t('pantry.place')}>
-        <Tabs
-          label={t('pantry.place')}
-          value={place}
-          options={locations.map((value) => ({ value, label: t(`pantry.places.${value}`) }))}
-          onChange={setPlace}
-        />
+      <Field label={t('pantry.subject')}>
+        <View role="radiogroup" aria-label={t('pantry.subject')} style={styles.subjects}>
+          {subjects.map((value) => (
+            <Chip
+              key={value}
+              single
+              label={t(subjectKey(value))}
+              selected={value === place}
+              onPress={() => setPlace(value)}
+            />
+          ))}
+        </View>
       </Field>
       <PageList isPhoto pages={pages} onChange={setPages} />
       <View style={styles.start}>
@@ -85,7 +92,7 @@ function ScanList() {
       {scans.map((scan) => (
         <View key={scan.id} style={[styles.item, { borderColor: colors.line }]}>
           <View style={styles.grow}>
-            <Text variant="bodyBold">{t(`pantry.places.${scan.place}`)}</Text>
+            <Text variant="bodyBold">{t(subjectKey(scan.place))}</Text>
             <Text
               variant="small"
               color={
@@ -115,7 +122,7 @@ function ScanList() {
           <IconButton
             kind="quiet"
             icon="trash"
-            label={`${t('common.remove')} ${t(`pantry.places.${scan.place}`)}`}
+            label={`${t('common.remove')} ${t(subjectKey(scan.place))}`}
             onPress={() => {
               store.remove(scan.id);
               void removeScanPhotos(
@@ -131,6 +138,7 @@ function ScanList() {
 }
 
 const styles = StyleSheet.create({
+  subjects: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   start: { flexDirection: 'row', justifyContent: 'flex-end' },
   grow: { flex: 1 },
   item: {

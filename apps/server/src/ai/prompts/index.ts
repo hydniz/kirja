@@ -194,12 +194,30 @@ ${DATA_RULE}`,
 - Write amount, unit and name the way a person would type it, for example "3 eggs", "500 g flour" or "2 cans chickpeas". Take weights from the package when they can be read. Leave the amount out when it cannot be told.
 - Name the product, not the brand. Write the names in ${languageName(input.language)}.
 - List only food and drinks you can see. Do not guess what is inside closed containers without a label. Leave out dishes, appliances and people.
+- Give the energy of each product. When a nutrition label can be read, copy the value per 100 g or 100 ml in kilocalories and say that it is from the label. Otherwise give the typical value of such a product. Leave it null when you do not know what the product is.
 - Set the confidence to low when the product or its amount is unclear.
 - When there is no food in the photos, answer with an empty list.
 ${DATA_RULE}`,
     parts: [
       ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
       text('List the food in these photos.'),
+    ],
+  }),
+  receipt_photo: (input, { images }) => ({
+    system: `You list the food on a receipt from a store, so that a person can check the list and add it to their stock.
+- One entry per product, in the order of the receipt. Several photos show parts of the same receipt and may overlap: list a line only once.
+- Write out abbreviations and name the product, not the brand. Write the names in ${languageName(input.language)}, for example "10 eggs" for "FREE RANGE EGGS 10PK".
+- Write the whole bought amount in front, in grams, milliliters, liters, kilograms or pieces: two packs of 500 g are "1 kg pasta". Take sizes and weights from the receipt. When the size is not printed, write the number of packs, cans, jars or bottles, such as "2 packs butter". Do not guess sizes.
+- The price is what was paid for this whole amount. Subtract a discount printed for the product. Leave it null when it cannot be read.
+- Leave out everything that is not food or drink: deposits, bags, household goods, totals, taxes, payment and card details.
+- Copy the printed words of the line, without the price.
+- The date and the currency are those of the receipt. Leave them null when they cannot be told.
+- Set the confidence to low when the product, its amount or its price is unclear.
+- When the photos show no receipt, answer with an empty list.
+${DATA_RULE}`,
+    parts: [
+      ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
+      text('List the food on this receipt.'),
     ],
   }),
   translate_recipe: (input) => ({

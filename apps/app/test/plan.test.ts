@@ -1,9 +1,10 @@
 import type { IngredientLine, PantryItem, ShoppingItem, Unit } from '@kirja/contracts';
-import { parseIngredient, upperEnd, type RecipeContent } from '@kirja/core';
+import { parseIngredient, totalsOf, upperEnd, type RecipeContent } from '@kirja/core';
 import { isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
 import * as pantry from '@/features/pantry/store';
+import { loadCatalog } from '@/features/plan/dishes';
 import * as plan from '@/features/plan/store';
 import * as recipes from '@/features/recipes/store';
 import * as shopping from '@/features/shopping/store';
@@ -247,9 +248,9 @@ describe('pantry', () => {
       shopper,
       'fridge',
       [
-        { text: '2 eggs', existing: eggs, mode: 'replace' },
-        { text: '250 g butter', existing: butter, mode: 'add' },
-        { text: '1 cucumber', existing: null, mode: 'replace' },
+        { text: '2 eggs', existing: eggs, mode: 'replace', energy: null },
+        { text: '250 g butter', existing: butter, mode: 'add', energy: null },
+        { text: '1 cucumber', existing: null, mode: 'replace', energy: null },
       ],
       true,
     );
@@ -263,9 +264,73 @@ describe('pantry', () => {
   test('a photo without an amount keeps the known one', async () => {
     await keep(['200 g butter', '1 l milk'], 'fridge');
     const butter = (await stored('butter'))!;
-    const lines = [{ text: 'butter', existing: butter, mode: 'replace' as const }];
+    const lines = [{ text: 'butter', existing: butter, mode: 'replace' as const, energy: null }];
     await pantry.applyScan(anna.db, shopper, 'fridge', lines, false);
     expect(await stored('butter')).toMatchObject({ quantity: 200, unit: 'g' });
     expect(await stored('milk')).toBeDefined();
+  });
+
+  test('a receipt fills the pantry and tells what a dish costs', async () => {
+    await keep(['6 eggs'], 'fridge');
+    await pantry.applyReceipt(
+      anna.db,
+      shopper,
+      [
+        { text: '1 kg flour', place: 'pantry', isNew: true, price: 0.8 },
+        { text: '10 eggs', place: 'fridge', isNew: false, price: 3 },
+        { text: '1 dragon fruit', place: 'fridge', isNew: true, price: null },
+      ],
+      { currency: 'EUR', paidOn: '2030-05-06' },
+    );
+    expect(await stored('flour')).toMatchObject({ quantity: 1, unit: 'kg', location: 'pantry' });
+    expect(await stored('eggs')).toMatchObject({ quantity: 6 });
+    expect(await stored('dragon fruit')).toMatchObject({ location: 'fridge' });
+
+    const catalog = await loadCatalog(anna.db.orm, shopper.householdId, 'en');
+    const lines = [line('flour', 500, 'g'), line('eggs', 2, null), line('dragon fruit', 1, null)];
+    const { price } = totalsOf(lines, 1, catalog);
+    expect(price).toMatchObject({ value: 1, currency: 'EUR', missing: ['dragon fruit'] });
+  });
+
+  test('newer prices and values from labels win', async () => {
+    const productOf = async (name: string) =>
+      (await loadCatalog(anna.db.orm, shopper.householdId, 'en')).find(name);
+    const pay = (amount: number, paidOn: string) =>
+      pantry.applyReceipt(
+        anna.db,
+        shopper,
+        [{ text: '1 l milk', place: 'fridge', isNew: false, price: amount }],
+        { currency: 'EUR', paidOn },
+      );
+    await pay(1.2, '2030-05-06');
+    await pay(0.9, '2029-01-01');
+    expect((await productOf('milk')).price).toMatchObject({ amount: 1.2 });
+    await pay(1.4, '2030-06-01');
+    expect((await productOf('milk')).price).toMatchObject({ amount: 1.4 });
+
+    const see = (kcal: number, isEstimate: boolean) =>
+      pantry.applyScan(
+        anna.db,
+        shopper,
+        'fridge',
+        [
+          {
+            text: '1 l milk',
+            existing: null,
+            mode: 'replace',
+            energy: { kcal, per: 'ml', isEstimate },
+          },
+        ],
+        false,
+      );
+    await see(60, true);
+    expect((await productOf('milk')).energy).toMatchObject({ kcal: 60, isEstimate: true });
+    await see(64, false);
+    await see(50, true);
+    expect((await productOf('milk')).energy).toMatchObject({ kcal: 64, isEstimate: false });
+    // The price stayed, and there is still only one entry for milk.
+    expect((await productOf('milk')).price).toMatchObject({ amount: 1.4 });
+    const rows = await anna.db.orm.select().from(tables.ingredients);
+    expect(rows.filter((row) => row.baseKey === 'milk')).toHaveLength(1);
   });
 });

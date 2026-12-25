@@ -20,6 +20,7 @@ import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
 import { serverRoutes } from './routes/server';
+import { shareRoutes } from './routes/share';
 import { syncRoutes } from './routes/sync';
 import { transferRoutes } from './routes/transfer';
 import { securityHeaders } from './security-headers';
@@ -108,6 +109,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   serverRoutes(deps, SERVER_VERSION, new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION));
   syncRoutes(deps);
   aiRoutes(deps, jobs);
+  shareRoutes(app, deps);
 
   const document = openApiDocument(SERVER_VERSION);
   app.get('/api/openapi.json', (c) => c.json(document));

@@ -574,4 +574,9 @@ CREATE INDEX \`version_nutrition_version_id\` ON \`version_nutrition\` (\`versio
     name: '0004_warm_lila_cheney',
     sql: `ALTER TABLE \`ingredients\` ADD \`origin\` text;`,
   },
+  {
+    name: '0005_ingredient_price_energy',
+    sql: `ALTER TABLE \`ingredients\` ADD \`price\` text;
+ALTER TABLE \`ingredients\` ADD \`energy\` text;`,
+  },
 ];

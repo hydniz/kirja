@@ -375,18 +375,20 @@ A picture in the gallery of a recipe, or a photographed cookbook page. Scope rec
 
 The ingredient catalog of a household: names it is recognized by, aisle, conversions and diet flags. Scope household, merged by row.
 
-| Field           | Type  | Null | Default    | Description                                                    | Example                             |
-| --------------- | ----- | ---- | ---------- | -------------------------------------------------------------- | ----------------------------------- |
-| `householdId`   | text  | no   |            | The household                                                  |                                     |
-| `baseKey`       | text  | yes  | null       | Key in the built-in catalog                                    | `"butter"`                          |
-| `names`         | json  | no   |            | Names per language                                             | `{"de":["Butter"],"en":["butter"]}` |
-| `aisle`         | text  | no   | `"other"`  | Aisle in the store                                             | `"dairy"`                           |
-| `densityGPerMl` | float | yes  | null       | For volume and weight                                          | `0.91`                              |
-| `pieceWeightG`  | float | yes  | null       | Weight of one piece                                            | `null`                              |
-| `flags`         | json  | no   | `[]`       | Diet flags, see enums                                          | `["dairy","lactose"]`               |
-| `perishability` | enum  | no   | `"medium"` | `low`, `medium`, `high`                                        | `"medium"`                          |
-| `defaultUnit`   | enum  | yes  | null       | Unit it is bought in                                           | `"g"`                               |
-| `origin`        | enum  | yes  | null       | `user`, `ai`, `ai_edited`, null when built in or not described | `"ai"`                              |
+| Field           | Type  | Null | Default    | Description                                                    | Example                                                                            |
+| --------------- | ----- | ---- | ---------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `householdId`   | text  | no   |            | The household                                                  |                                                                                    |
+| `baseKey`       | text  | yes  | null       | Key in the built-in catalog                                    | `"butter"`                                                                         |
+| `names`         | json  | no   |            | Names per language                                             | `{"de":["Butter"],"en":["butter"]}`                                                |
+| `aisle`         | text  | no   | `"other"`  | Aisle in the store                                             | `"dairy"`                                                                          |
+| `densityGPerMl` | float | yes  | null       | For volume and weight                                          | `0.91`                                                                             |
+| `pieceWeightG`  | float | yes  | null       | Weight of one piece                                            | `null`                                                                             |
+| `flags`         | json  | no   | `[]`       | Diet flags, see enums                                          | `["dairy","lactose"]`                                                              |
+| `perishability` | enum  | no   | `"medium"` | `low`, `medium`, `high`                                        | `"medium"`                                                                         |
+| `defaultUnit`   | enum  | yes  | null       | Unit it is bought in                                           | `"g"`                                                                              |
+| `price`         | json  | yes  | null       | Last price: amount, currency, for how much, day                | `{"amount":2.29,"currency":"EUR","quantity":250,"unit":"g","paidOn":"2026-12-24"}` |
+| `energy`        | json  | yes  | null       | Kilocalories per 100 g or ml, and whether AI guessed them      | `{"kcal":741,"per":"g","isEstimate":false}`                                        |
+| `origin`        | enum  | yes  | null       | `user`, `ai`, `ai_edited`, null when built in or not described | `"ai"`                                                                             |
 
 Entries without a `baseKey` belong to the household alone and count before built-in ones of the same name.
 
@@ -512,6 +514,7 @@ These never reach a device. Their columns are in the reference.
 - **users**: accounts. A deleted account keeps an empty row without email and password, because logs of a household still name it. `syncEpoch` goes up when the user gains access to older rows, so the next pull starts over.
 - **auth_sessions**: one row per signed-in device. The refresh token rotates inside the row, and reusing an old token ends the session.
 - **invites**: codes to join the server or a household, stored as hashes, with uses and expiry.
+- **share_links**: public pages of recipes, one per variant. Deleting the row ends the link.
 - **media_files**: which stored files a media row uses. Copies share files.
 - **revocations**: access a user lost. Devices remove those rows on their next pull.
 - **sync_state**: the single revision counter. Locking it orders all writes, so a pull never skips a revision.

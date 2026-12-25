@@ -46,6 +46,14 @@ export const inviteSchema = z.object({
 });
 export type Invite = z.infer<typeof inviteSchema>;
 
+export const shareLinkSchema = z.object({
+  id: z.uuid(),
+  variantId: z.uuid(),
+  token: z.string().describe('The page is at /share/ followed by this'),
+  createdAt: z.number().describe('Milliseconds since 1970'),
+});
+export type ShareLink = z.infer<typeof shareLinkSchema>;
+
 export const adminUserSchema = userSchema.extend({
   createdAt: z.number(),
   disabledAt: z.number().nullable(),
@@ -216,6 +224,31 @@ export const api = define({
     access: 'user',
     body: z.object({ code: inviteCode }),
     response: z.object({ householdId: z.uuid() }),
+  },
+  shareLinks: {
+    method: 'GET',
+    path: '/api/recipes/:id/links',
+    summary: 'Public pages of a recipe the user may edit, at most one per variant',
+    access: 'user',
+    params: byId,
+    response: z.object({ links: z.array(shareLinkSchema) }),
+  },
+  createShareLink: {
+    method: 'POST',
+    path: '/api/recipes/:id/links',
+    summary: 'Make a variant readable for everyone with the link. Returns the existing one',
+    access: 'user',
+    params: byId,
+    body: z.object({ variantId: z.uuid() }),
+    response: shareLinkSchema,
+  },
+  removeShareLink: {
+    method: 'DELETE',
+    path: '/api/links/:id',
+    summary: 'End a public page',
+    access: 'user',
+    params: byId,
+    response: ok,
   },
   createHousehold: {
     method: 'POST',

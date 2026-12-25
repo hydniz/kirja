@@ -152,9 +152,18 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The screenshot tour also checks that every control has a name for screen readers
 - A list of 500 recipes in Chrome at phone size, with the processor slowed down four times: opens in 1.8 seconds, searches in half a second, scrolls at about 60 frames per second
 
+**After M9: extras chosen by the owner**
+
+- Receipts: photos of a receipt become a list with amounts, prices and places, checked by a person before it goes into the pantry
+- Photos of the pantry also bring the energy of the products, from the label or as a marked estimate
+- Price and energy in the recipe, calculated from the ingredients, and the price in the planner. Missing ingredients are named and can be filled in by hand, also without AI
+- Public link for a variant of a recipe, with a page from the server that needs no account
+- Rows from apps and exports that do not know the new fields yet are accepted
+- Tested: calculation, store, server and one browser run each for receipts and links, with made-up answers instead of a model. The full test round was not repeated
+
 ## Next
 
-All milestones are done. The optional extras of the specification wait for a decision of the owner.
+Not chosen so far: two-factor login, passkeys, OIDC, S3 storage, importers for other apps, voice commands, images for ARM.
 
 ## Environment notes
 

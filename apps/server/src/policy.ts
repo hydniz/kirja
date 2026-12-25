@@ -113,6 +113,24 @@ function mayWriteLibrary(access: Access, library: AnyRow): boolean {
   return false;
 }
 
+/** Whether someone may edit a recipe that still exists. */
+export async function mayWriteRecipe(
+  db: Db | Tx,
+  access: Access,
+  recipeId: string,
+): Promise<boolean> {
+  const [library] = await db
+    .select({
+      kind: libraries.kind,
+      ownerUserId: libraries.ownerUserId,
+      householdId: libraries.householdId,
+    })
+    .from(recipes)
+    .innerJoin(libraries, eq(libraries.id, recipes.libraryId))
+    .where(and(eq(recipes.id, recipeId), isNull(recipes.deletedAt), isNull(libraries.deletedAt)));
+  return library !== undefined && mayWriteLibrary(access, library);
+}
+
 async function requireWritableRecipe(tx: Tx, access: Access, recipeId: unknown) {
   const [recipe] = await tx
     .select({ libraryId: recipes.libraryId })

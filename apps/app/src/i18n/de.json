@@ -220,7 +220,10 @@
     "weeks_other": "{{count}} Wochen",
     "months_one": "{{count}} Monat",
     "months_other": "{{count}} Monate",
-    "fromPhotos": "Aus Fotos"
+    "fromPhotos": "Aus Fotos",
+    "subject": "Foto von",
+    "receipt": "Kassenbon",
+    "isThere": "Schon drin"
   },
   "settings": {
     "title": "Einstellungen",
@@ -990,5 +993,36 @@
     "aiModel": "An, mit {{model}}",
     "aiOff": "Aus. Einschalten kannst du sie auf dem Server:",
     "release": "Auf GitHub ansehen"
+  },
+  "totals": {
+    "title": "Preis und kcal",
+    "price": "Preis",
+    "currency": "Währung",
+    "badCurrency": "Kürzel wie EUR",
+    "forAmount": "Für Menge",
+    "kcal": "kcal",
+    "per": "Pro",
+    "kcalPer": "kcal pro 100 {{unit}}",
+    "kcalTypical": "kcal pro 100 {{unit}}, geschätzt",
+    "sum": "Summe",
+    "perServing": "pro Portion",
+    "perPiece": "pro Stück",
+    "whole": "gesamt",
+    "kcalServing": "kcal pro Portion",
+    "kcalPiece": "kcal pro Stück",
+    "noPrice": "Preis fehlt: {{names}}",
+    "noKcal": "kcal fehlen: {{names}}",
+    "estimated": "kcal teils geschätzt",
+    "fill": "Ergänzen",
+    "missing": "Fehlende Angaben",
+    "atLeast": "ab {{price}}"
+  },
+  "shareLink": {
+    "title": "Öffentlicher Link",
+    "off": "Mit dem Link kann jeder das Rezept ohne Konto lesen.",
+    "on": "Jeder mit dem Link kann das Rezept lesen.",
+    "onlyLocal": "Der Link geht nur auf diesem Gerät.",
+    "create": "Link erstellen",
+    "end": "Link beenden"
   }
 }

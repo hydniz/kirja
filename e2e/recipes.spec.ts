@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import sharp from 'sharp';
-import { expect, PASSWORD, signUp, test, watchForProblems } from './support';
+import { expect, PASSWORD, signUp, test, watchForProblems, writePancakes } from './support';
 
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
 
@@ -10,33 +10,6 @@ const shown = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 const sheet = (page: Page) => page.getByRole('dialog');
 const back = (page: Page) => button(page, 'Back').last().click();
-
-/** Pastes text the way a person would, with all line breaks at once. */
-async function paste(page: Page, label: string, text: string) {
-  await page.getByLabel(label, { exact: true }).focus();
-  await page.evaluate((value) => {
-    const field = document.activeElement as HTMLTextAreaElement;
-    const data = new DataTransfer();
-    data.setData('text/plain', value);
-    const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true });
-    if (field.dispatchEvent(event)) document.execCommand('insertText', false, value);
-  }, text);
-}
-
-async function writePancakes(page: Page) {
-  await button(page, 'New').click();
-  await sheet(page).getByText('Write it yourself').click();
-  await page.getByLabel('Title').fill('Pancakes');
-  await page.getByLabel('Amount').fill('4');
-  await paste(page, 'Ingredient 1', '200 g wheat flour\n300 ml milk\n2 eggs\nTopping:\n50 g sugar');
-  await paste(
-    page,
-    'Step 1',
-    'Whisk flour, milk and eggs. Let rest for 10 minutes.\nFry in a hot pan for 2 minutes on each side.',
-  );
-  await button(page, 'Save').click();
-  await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
-}
 
 test('writes a recipe from pasted text and scales it', async ({ page }) => {
   const problems = watchForProblems(page);
@@ -394,4 +367,35 @@ test.describe('with a keyboard', () => {
     await expect(page.getByLabel('Title')).toBeFocused();
     await expect(page.getByLabel('Title')).toHaveValue('');
   });
+});
+
+test('shares a page that needs no account, until the link ends', async ({ page, browser }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'More').click();
+  await sheet(page).getByText('Public link').click();
+  await button(page, 'Create link').click();
+  const address = await sheet(page)
+    .getByText(/\/share\//)
+    .innerText();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/share-link.png' });
+
+  const context = await browser.newContext({
+    locale: 'de-DE',
+    viewport: { width: 390, height: 844 },
+  });
+  const guest = await context.newPage();
+  const problems = watchForProblems(guest);
+  await guest.goto(address);
+  await expect(guest.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+  await expect(guest.getByText('200 g')).toBeVisible();
+  await guest.evaluate(() => document.fonts.ready);
+  await guest.screenshot({ path: 'test-results/screens/shared-page.png', fullPage: true });
+  expect(problems).toEqual([]);
+
+  await button(page, 'End link').click();
+  await expect(button(page, 'Create link')).toBeVisible();
+  expect((await guest.reload())!.status()).toBe(404);
+  await context.close();
 });

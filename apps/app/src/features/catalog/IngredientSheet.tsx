@@ -6,6 +6,7 @@ import {
   type IngredientFlag,
   type Unit,
 } from '@kirja/contracts';
+import type { Product } from '@kirja/core';
 import { aisles, formatNumber, textLanguage, unitName, type BaseIngredient } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,8 @@ import { aiErrorKey, startErrorCode, useAiJob } from '@/features/ai/use-ai-job';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { UnitChips } from '@/features/pantry/UnitChips';
 import { useApp } from '@/features/session/AppProvider';
+import { useCatalog } from '@/features/plan/use-plan';
+import { formatAmountPrice } from './format-finds';
 import { readAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, ListRow, Sheet, Tabs, Tag, Text } from '@/ui';
@@ -40,10 +43,20 @@ interface IngredientSheetProps {
   nameOf: (names: { de: string | null; en: string | null }) => string;
   onChange: (target: CatalogTarget | null) => void;
   onRemove: (entry: Ingredient) => void;
+  /** Asks for the price and the energy. */
+  onFinds: (name: string) => void;
 }
 
-export function IngredientSheet({ target, own, nameOf, onChange, onRemove }: IngredientSheetProps) {
+export function IngredientSheet({
+  target,
+  own,
+  nameOf,
+  onChange,
+  onRemove,
+  onFinds,
+}: IngredientSheetProps) {
   const { t } = useTranslation();
+  const catalog = useCatalog();
   const close = () => onChange(null);
   const title =
     target?.kind === 'own'
@@ -65,6 +78,8 @@ export function IngredientSheet({ target, own, nameOf, onChange, onRemove }: Ing
       {target?.kind === 'builtIn' ? (
         <Details
           entry={target.entry}
+          product={catalog?.find(nameOf(target.entry)) ?? null}
+          onFinds={() => onFinds(nameOf(target.entry))}
           onCopy={() => onChange({ kind: 'new', name: '', from: target.entry })}
         />
       ) : target ? (
@@ -74,6 +89,7 @@ export function IngredientSheet({ target, own, nameOf, onChange, onRemove }: Ing
           own={own}
           onDone={close}
           onRemove={onRemove}
+          onFinds={onFinds}
         />
       ) : null}
     </Sheet>
@@ -81,7 +97,18 @@ export function IngredientSheet({ target, own, nameOf, onChange, onRemove }: Ing
 }
 
 /** A built-in entry. It cannot be changed, but an own one can take its place. */
-function Details({ entry, onCopy }: { entry: BaseIngredient; onCopy: () => void }) {
+function Details({
+  entry,
+  product,
+  onCopy,
+  onFinds,
+}: {
+  entry: BaseIngredient;
+  /** With what the household found out about it. */
+  product: Product | null;
+  onCopy: () => void;
+  onFinds: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const rows = [
@@ -100,6 +127,11 @@ function Details({ entry, onCopy }: { entry: BaseIngredient; onCopy: () => void 
       t('catalog.pieceWeight'),
       entry.pieceWeightG === null ? '' : formatNumber(entry.pieceWeightG, language, true),
     ],
+    [t('totals.price'), product?.price ? formatAmountPrice(product.price, language) : ''],
+    [
+      t('totals.kcalPer', { unit: product?.energy?.per ?? 'g' }),
+      product?.energy ? formatNumber(Math.round(product.energy.kcal), language, false) : '',
+    ],
   ] as const;
   return (
     <View style={styles.form}>
@@ -110,7 +142,10 @@ function Details({ entry, onCopy }: { entry: BaseIngredient; onCopy: () => void 
             <ListRow key={label} label={label} value={value} />
           ))}
       </View>
-      <Button size="large" icon="copy" label={t('catalog.replace')} onPress={onCopy} />
+      <View style={styles.buttons}>
+        <Button size="large" grow icon="copy" label={t('catalog.replace')} onPress={onCopy} />
+        <Button size="large" grow icon="edit" label={t('totals.fill')} onPress={onFinds} />
+      </View>
     </View>
   );
 }
@@ -177,9 +212,10 @@ interface FormProps {
   own: readonly Ingredient[];
   onDone: () => void;
   onRemove: (entry: Ingredient) => void;
+  onFinds: (name: string) => void;
 }
 
-function Form({ target, own, onDone, onRemove }: FormProps) {
+function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const isGerman = textLanguage(language) === 'de';
@@ -383,6 +419,11 @@ function Form({ target, own, onDone, onRemove }: FormProps) {
           />
         </View>
       </View>
+      {target.kind === 'own' && name && Object.keys(edits).length === 0 ? (
+        <View style={styles.row}>
+          <Button icon="edit" label={t('totals.title')} onPress={() => onFinds(name)} />
+        </View>
+      ) : null}
       <View style={styles.buttons}>
         {target.kind === 'own' ? (
           <Button

@@ -75,6 +75,10 @@ async function writeRow(
   }
   const incoming = withSaneClock(parsed.data as SyncedRow);
   const current = await loadRow(tx, key, incoming.id);
+  // An older app does not know every field. What it leaves out stays as it is.
+  for (const field of Object.keys(incoming)) {
+    if (current && !(field in raw)) incoming[field] = current[field];
+  }
   if (key === 'media') {
     for (const field of serverOwnedMediaFields) incoming[field] = current?.[field] ?? null;
   }

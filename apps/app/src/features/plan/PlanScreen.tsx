@@ -5,8 +5,10 @@ import {
   clockOf,
   daysFrom,
   formatNumber,
+  ingredientLines,
   startOfWeek,
   takenBy,
+  totalsOf,
   type MealSlot,
   type RecipeSummary,
 } from '@kirja/core';
@@ -23,7 +25,7 @@ import { round } from '@/features/recipes/servings';
 import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { addPlanToList, takePlanFromList } from '@/features/shopping/store';
-import { formatDayLong } from '@/lib/format';
+import { formatDayLong, formatMoney } from '@/lib/format';
 import { firstWeekday, useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -50,6 +52,7 @@ import { SlotField } from './PlanDishSheet';
 import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
   conflictsOf,
+  useCatalog,
   useMeals,
   useShopper,
   useUsualTasters,
@@ -76,6 +79,7 @@ export function PlanScreen() {
   const recipes = useCookable();
   const tasters = useTasters(shopper?.householdId ?? '') ?? [];
   const factsOf = useIngredientFacts();
+  const catalog = useCatalog();
   const [adding, setAdding] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'copy' | 'list' | null>(null);
@@ -92,6 +96,16 @@ export function PlanScreen() {
       recipes?.find((recipe) => recipe.id === entry.recipeId)?.dislikedBy ?? [],
       factsOf,
     );
+
+  /** Of all servings, null as long as nothing of it has a price. */
+  function priceFor({ entry, version }: PlannedMeal) {
+    if (!version || !catalog || entry.isLeftoverMeal) return null;
+    const factor = entry.servings / version.servings;
+    const { price } = totalsOf(ingredientLines(version), factor, catalog);
+    if (price.counted === 0 || price.currency === null) return null;
+    const text = formatMoney(price.value, price.currency);
+    return price.missing.length > 0 ? t('totals.atLeast', { price: text }) : text;
+  }
 
   async function add(
     recipe: { id: string; title: string },
@@ -262,6 +276,7 @@ export function PlanScreen() {
                   meals={(meals ?? []).filter(({ entry }) => entry.date === date)}
                   tasters={tasters}
                   conflictsFor={conflictsFor}
+                  priceFor={priceFor}
                   canDrag={split}
                   onAdd={() => setAdding(date)}
                   onOpen={(meal) => setOpenId(meal.entry.id)}
@@ -369,6 +384,7 @@ interface DayProps {
   meals: readonly PlannedMeal[];
   tasters: readonly Taster[];
   conflictsFor: (meal: PlannedMeal) => Conflict[];
+  priceFor: (meal: PlannedMeal) => string | null;
   canDrag: boolean;
   onAdd: () => void;
   onOpen: (meal: PlannedMeal) => void;
@@ -376,7 +392,7 @@ interface DayProps {
   onToggleList: (meal: PlannedMeal) => void;
 }
 
-function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayProps) {
+function Day({ date, today, meals, tasters, conflictsFor, priceFor, canDrag, ...on }: DayProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const label = formatDayLong(date);
@@ -427,6 +443,7 @@ function Day({ date, today, meals, tasters, conflictsFor, canDrag, ...on }: DayP
                 .filter((taster) => meal.entry.tasterIds.includes(taster.id))
                 .map((taster) => taster.name)}
               conflicts={conflictsFor(meal)}
+              price={priceFor(meal)}
               canDrag={canDrag}
               onPress={() => on.onOpen(meal)}
               onToggleList={() => on.onToggleList(meal)}
@@ -441,6 +458,7 @@ function Meal({
   meal: { entry, version, coverMediaId, isListed },
   names,
   conflicts,
+  price,
   canDrag,
   onPress,
   onToggleList,
@@ -448,6 +466,7 @@ function Meal({
   meal: PlannedMeal;
   names: readonly string[];
   conflicts: readonly Conflict[];
+  price: string | null;
   canDrag: boolean;
   onPress: () => void;
   onToggleList: () => void;
@@ -489,6 +508,11 @@ function Meal({
                   amount: formatNumber(round(entry.servings), i18n.language, true),
                 })}
               </Text>
+              {price ? (
+                <Text variant="meta" color="inkMuted">
+                  {price}
+                </Text>
+              ) : null}
               {names.length > 0 ? (
                 <Text variant="meta" color="inkMuted">
                   {names.join(', ')}

@@ -1,4 +1,4 @@
-import type { Ingredient, IngredientFlag, Quantity, Unit } from '@kirja/contracts';
+import type { Energy, Ingredient, IngredientFlag, Price, Quantity, Unit } from '@kirja/contracts';
 import {
   baseIndex,
   baseIngredients,
@@ -30,6 +30,9 @@ export interface Product {
   perishability: 'low' | 'medium' | 'high';
   /** Unit it is usually bought in. */
   defaultUnit: Unit | null;
+  /** Null as well when only something similar has one. */
+  price: Price | null;
+  energy: Energy | null;
 }
 
 type CatalogEntry = Pick<
@@ -44,7 +47,8 @@ type CatalogEntry = Pick<
   | 'perishability'
   | 'defaultUnit'
   | 'origin'
->;
+> &
+  Partial<Pick<Ingredient, 'price' | 'energy'>>;
 
 /** Words that say which one to take, not what it is: "große reife Tomaten" are tomatoes. */
 const qualities =
@@ -162,6 +166,8 @@ export class ProductCatalog {
         isLiquid: false,
         perishability: 'low',
         defaultUnit: null,
+        price: null,
+        energy: null,
       };
     }
     const names = own ? own.names : { de: base!.de, en: base!.en, aliases: base!.aliases };
@@ -184,6 +190,8 @@ export class ProductCatalog {
       isLiquid: entry.defaultUnit === 'ml' || entry.defaultUnit === 'l',
       perishability: entry.perishability,
       defaultUnit: entry.defaultUnit,
+      price: (isExact && own?.price) || null,
+      energy: (isExact && own?.energy) || null,
     };
   }
 }

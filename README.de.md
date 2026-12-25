@@ -15,11 +15,13 @@ Kirja (finnisch für „Buch“) ist ein Rezept- und Kochtagebuch, das du selbst
 - **Kochtagebuch.** Bewerte ein Gericht, halte fest, wer mitgegessen hat und was du nächstes Mal anders machst. Der Verlauf zeigt, was an welchem Tag auf dem Tisch stand.
 - **Mehrere Gerichte gleichzeitig.** Du sagst, wann ihr essen wollt, und Kirja rechnet aus, wann was anfängt. Herdplatten und Öfen zählen mit.
 - **Wochenplan, Einkauf und Vorrat.** Aus dem Plan wird eine Einkaufsliste nach Regalen, ohne das, was schon da ist. Gekauftes landet im Vorrat.
+- **Was ein Gericht kostet.** Aus Preisen und Kalorien der Zutaten werden die des Rezepts. Was fehlt, wird genannt und nicht verschwiegen.
+- **Links für andere.** Ein Rezept kann eine öffentliche Seite bekommen, die kein Konto braucht, bis du den Link beendest.
 - **Wer was isst.** Was jemand am Tisch nicht isst oder nicht mag, fällt beim Planen auf.
 - **Mehrere Sprachen.** Ein Rezept kann es in mehreren Sprachen geben, und alle lesen es in ihrer. Die App selbst spricht Deutsch und Englisch.
 - **Auch ohne Netz.** Alles liegt auf deinem Gerät und wird abgeglichen, sobald eine Verbindung da ist. Zwei Leute können dieselbe Einkaufsliste gleichzeitig benutzen.
 - **Eine Sammlung zum Anfangen.** Der Server bringt rund 100 offene Rezepte und einige Menüs mit. Sie sind von KI geschrieben und so gekennzeichnet.
-- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt und schätzt Nährwerte. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf.
+- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt, schätzt Nährwerte und liest, was im Kühlschrank liegt oder auf dem Kassenbon steht. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf.
 - **Deine Daten bleiben deine.** Keine Telemetrie, keine fremden Konten. Alle können ihre Rezepte und Fotos als eine Datei exportieren.
 
 ## Schnellstart
