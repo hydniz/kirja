@@ -428,6 +428,7 @@ Rules:
 `Ingredient`: `id`, `household_id`, `names: { de, en, aliases[] }`, `aisle` (produce, dairy, bakery, ...; user-sortable per store), `density_g_per_ml?`, `piece_weight_g?`, `diet_flags` (contains_animal, dairy, egg, gluten, nuts, ...), `perishability` (low|medium|high), `default_unit`.
 
 New ingredients get created on the fly when parsing; AI (if enabled) fills aisle, density, piece weight and diet flags in the background, all user-editable. Collection recipes reference a built-in base catalog that is copied into the household catalog when a recipe is forked.
+**Duplicates**: with AI, the catalog can be searched for own ingredients that mean the same. Each pair is merged or kept apart by a person, and a merge can be taken back. The names of the merged one stay as other names, so recipes keep finding it. *(Added by the owner on 2026-12-25.)*
 
 ### 3.10 Cooking and logging
 
@@ -513,6 +514,8 @@ Each item gets its own module and a thorough test suite.
 - Sort: recently cooked, rating, name, recently added.
 - A "Cook again" row of recent favorites; no statistics dashboard, no stat cards.
 - Phone: single list with photo thumbnails. Tablet/desktop: list + detail side by side.
+- **In season**: a filter for recipes whose fruit and vegetables have their season now, with months for Central Europe. Works without AI. *(Added by the owner on 2026-12-25.)*
+- **Search in words**: with AI, a sentence of three words or more in the search field, such as "something quick with lentils, not spicy", can be turned into the normal filters. They stay visible and can be changed. *(Added by the owner on 2026-12-25.)*
 
 ### 5.3 Recipe detail
 
@@ -539,6 +542,7 @@ Each item gets its own module and a thorough test suite.
 - Language: picker for the original language, prefilled from the UI language and the detected language of the typed text. Translations are edited in a side-by-side view (original left, translation right, line by line); missing lines are marked.
 - Difficulty: easy, medium, hard.
 - Saving an edit creates a new version on the current variant, with an optional change note. Small fixes (typos) can be saved "as correction" which still creates a version but marks it minor and keeps the best-version pointer.
+- **Gaps and mistakes**: with AI, a recipe can be checked for missing times, difficulty and categories, for ingredients no step uses and for mistakes. Every correction has a reason and is accepted one by one. Accepted ones become a new version. *(Added by the owner on 2026-12-25.)*
 
 ### 5.5 Cook mode
 
@@ -552,6 +556,7 @@ Each item gets its own module and a thorough test suite.
 - Finish -> log sheet (5.8).
 - iPad landscape / desktop: ingredients left, steps right, timers bottom.
 - Optional (Could): hands-free voice commands ("weiter", "Timer starten") if a reliable cross-platform approach exists; otherwise skip and note it.
+- **A question while cooking**: with AI, one question about the current step, answered in at most three sentences. There is no conversation and the app shows no history. The server deletes the question after seven days, like every AI task. The question can be spoken: on the device where it can recognize speech, otherwise with the service of the browser or system after the person agreed once. Nothing else listens, there are no voice commands. *(Added by the owner on 2026-12-25.)*
 
 ### 5.6 Multi-dish timeline (cook plan)
 
@@ -615,6 +620,7 @@ After cook mode (or manually via "I cooked this"):
 - "Generate shopping list" for a date range.
 - **Leftover planning** (7.3): one central button in the week planner, "Plan a leftover meal", for any day and any meal. *(Corrected by the owner on 2026-12-22, was: only Sat and/or Sun, with a button on those days.)*
 - Copy a past week, repeat a meal.
+- **Cost of the week**: the sum of the used ingredients of the week, with "from" when prices are missing. Works without AI. *(Added by the owner on 2026-12-25.)*
 
 ### 5.13 Shopping list
 
@@ -633,6 +639,8 @@ After cook mode (or manually via "I cooked this"):
 - Expiring soon hints (high perishability, near expiry) feed into the leftover ranking.
 - **Photos of the pantry**: with AI, photos of the fridge, freezer or cupboard become a list to check. Every product also gets its energy per 100 g or 100 ml, read from the label where it is visible and marked as an estimate otherwise. *(Added by the owner on 2026-12-25.)*
 - **Receipts**: with AI, photos of a receipt become a list of products with amount, price and place. What was just checked off the shopping list is recognized and not added twice. The photos are deleted after the check. *(Added by the owner on 2026-12-25.)*
+- **Staples**: ingredients that should always be at home, with an amount from which more is bought. When one runs low it goes on the shopping list by itself, once. Removing it from the list counts until the next time. Works without AI. *(Added by the owner on 2026-12-25.)*
+- **A look through the pantry**: entries that are probably gone or spoiled are shown one after the other to be kept or removed, with undo. Works without AI. *(Added by the owner on 2026-12-25.)*
 
 ### 5.15 Nutrition
 
@@ -640,6 +648,8 @@ After cook mode (or manually via "I cooked this"):
 - Shown compactly in recipe detail; scales with servings. No goals, streaks or diet coaching.
 - **Price and energy from the ingredients**: the catalog entry of an ingredient holds what was last paid for which amount and its energy, from receipts, photos or typed in by hand (works without AI). A recipe shows the price per serving and in total and the energy per serving, a planned meal its price. Only the used amounts count, not whole packages. Often not everything is known: then the sum says "from", names the missing ingredients and offers to fill them in. *(Added by the owner on 2026-12-25.)*
 - **Typical energy**: the built-in ingredients bring a typical energy per 100 g or 100 ml, so that recipes show an estimate without AI and without typing. It is always marked as an estimate and only counts while the household has no value of its own. Fat for frying counts only as far as it is eaten. *(Added by the owner on 2026-12-25.)*
+- **Photos of a food**: with AI, one or more photos of a package fill in energy, protein, fat, carbohydrates and the amount of a package. The person checks them before saving. *(Added by the owner on 2026-12-25.)*
+- **Missing energy**: with AI, own ingredients without energy get an estimate in the background, always marked as such. *(Added by the owner on 2026-12-25.)*
 
 ### 5.16 Settings
 
@@ -690,6 +700,13 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 | `leftover_recipe` | leftovers + constraints + tasters | recipe draft |
 | `substitution` | ingredient + context | 2-4 quick substitutes with ratios (for cook mode "I don't have this") |
 | `translate_recipe` | version (or only its missing lines) + target language | `RecipeTranslation` draft with origin `ai` |
+| `food_photo` | 1-n photos of one food | energy, nutrients and package size, from the label or estimated |
+| `find_duplicates` | names of the ingredients | pairs that mean the same |
+| `tidy_recipe` | recipe, times, difficulty, categories | corrections and missing fields, each with a reason |
+| `search_words` | words from the search field, categories | filters of the recipe list |
+| `cooking_question` | recipe, step, servings, question | answer in at most three sentences |
+
+The last five were added by the owner on 2026-12-25.
 
 ### 6.3 How AI looks in the UI
 

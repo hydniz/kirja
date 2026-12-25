@@ -21,7 +21,7 @@ Kirja (finnisch für „Buch“) ist ein Rezept- und Kochtagebuch, das du selbst
 - **Mehrere Sprachen.** Ein Rezept kann es in mehreren Sprachen geben, und alle lesen es in ihrer. Die App selbst spricht Deutsch und Englisch.
 - **Auch ohne Netz.** Alles liegt auf deinem Gerät und wird abgeglichen, sobald eine Verbindung da ist. Zwei Leute können dieselbe Einkaufsliste gleichzeitig benutzen.
 - **Eine Sammlung zum Anfangen.** Der Server bringt rund 100 offene Rezepte und einige Menüs mit. Sie sind von KI geschrieben und so gekennzeichnet.
-- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt, schätzt Nährwerte und liest, was im Kühlschrank liegt oder auf dem Kassenbon steht. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf.
+- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt, schätzt Nährwerte, liest, was im Kühlschrank liegt oder auf dem Kassenbon steht, findet Lücken in einem Rezept und beantwortet beim Kochen eine Frage. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf.
 - **Deine Daten bleiben deine.** Keine Telemetrie, keine fremden Konten. Alle können ihre Rezepte und Fotos als eine Datei exportieren.
 
 ## Schnellstart

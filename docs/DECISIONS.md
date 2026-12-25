@@ -340,3 +340,29 @@ The page is plain HTML from the server without scripts, so there is no way from 
 ## Rows from older apps
 
 Fields that can be empty may be missing in a row. The server keeps the value it has. Without this, an app that was not updated yet could not save ingredients any more, and older exports could not be imported.
+
+## Staples are added once, at the moment they run low
+
+The app adds a staple to the shopping list when its amount falls below the limit, not whenever it is below. Otherwise an item someone removed on purpose would come back every time. A dish that needs a staple which is running low puts its amount on the list without looking at the pantry, because the pantry is being refilled anyway.
+
+## Merged ingredients keep their names
+
+A merge makes the names of one ingredient other names of the one that stays. Recipes find ingredients by name, so none has to be changed and the merge can be taken back. Merging into a built-in ingredient makes an own copy of it.
+
+## Seasons are months for Central Europe
+
+The catalog lists the months in which fruit and vegetables are harvested or come from storage there. A recipe is in season when it has at least one such ingredient and none that is out of season. Other regions would need lists of their own.
+
+## A search in words becomes filters
+
+The answer of the model is not a list of recipes. It only sets the filters that exist, so a person sees what was understood and can change it. Unknown categories and impossible times are dropped. There is no filter for taste, "not spicy" leaves out chili.
+
+## Questions while cooking have no history
+
+The model gets the recipe, the step and the question, and nothing from earlier questions. The app does not store the answer. On the server the question is an AI task like any other and is deleted after seven days. Each question counts as one request of the daily limit.
+
+## Speech recognition
+
+The question can be spoken. Kirja uses the recognition of the phone (`expo-speech-recognition`, MIT) or of the browser (Web Speech API) and never sends audio to its own server. It prefers recognition on the device. Where the device cannot do it, the maker of the browser or system processes the audio, so the app asks once before the first time. The button is missing where there is no recognition, for example in Firefox, and on pages without https. Alternative: a speech model on the server, which would need much more memory than Kirja itself.
+
+The microphone is only opened by the button. The iOS app now asks for microphone and speech recognition, the Android app for the microphone, both on first use.
