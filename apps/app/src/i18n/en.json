@@ -971,7 +971,16 @@
     "replace": "Own entry",
     "duplicate": "Already exists",
     "fill": "Fill in properties",
-    "filling": "Filling in"
+    "filling": "Filling in",
+    "findDuplicates": "Find duplicates",
+    "duplicates": "Duplicate ingredients",
+    "sameAs": "is the same as {{name}}",
+    "merge": "Merge",
+    "keepApart": "Keep apart",
+    "searching": "Comparing ingredients",
+    "noDuplicates": "No duplicates found",
+    "merged_one": "{{count}} ingredient merged",
+    "merged_other": "{{count}} ingredients merged"
   },
   "history": {
     "title": "History",

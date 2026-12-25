@@ -22,6 +22,7 @@ export const aiTasks = [
   'pantry_photo',
   'receipt_photo',
   'food_photo',
+  'find_duplicates',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -200,6 +201,16 @@ export const foodAnswerSchema = z.object({
 });
 export type FoodAnswer = z.infer<typeof foodAnswerSchema>;
 
+/** Names of ingredients that mean the same thing. */
+export const duplicatesAnswerSchema = z.object({
+  pairs: z.array(
+    z.object({
+      name: z.string().describe('A name from <own>, exactly as written there'),
+      sameAs: z.string().describe('The better name for it, from <own> or <known>, as written'),
+    }),
+  ),
+});
+
 /** Food on a receipt from a store. */
 export const receiptAnswerSchema = z.object({
   currency: z.string().nullable().describe('ISO 4217 code, null when it cannot be told'),
@@ -308,6 +319,10 @@ export const aiInputSchemas = {
   }),
   receipt_photo: z.object({ pages: photoPages, language: z.string() }),
   food_photo: z.object({ pages: photoPages, name: z.string().min(1).max(200) }),
+  find_duplicates: z.object({
+    names: z.array(z.string().min(1).max(120)).min(1).max(300),
+    language: z.string(),
+  }),
 } satisfies Record<AiTask, z.ZodType>;
 
 /** What the server answers for each task. */
@@ -326,6 +341,7 @@ export const aiResultSchemas = {
   pantry_photo: pantryAnswerSchema,
   receipt_photo: receiptAnswerSchema,
   food_photo: foodAnswerSchema,
+  find_duplicates: duplicatesAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

@@ -1,6 +1,7 @@
 export * from './catalog/base-ingredients';
 export * from './catalog/categories';
 export * from './catalog/match';
+export * from './catalog/merge';
 export * from './catalog/season';
 export * from './recipe/content';
 export * from './recipe/detect';

@@ -1,9 +1,9 @@
 import { aiResultSchemas, type AiInput, type AiTask, type RecipeText } from '@kirja/contracts';
-import { builtInCategories } from '@kirja/core';
+import { baseIngredients, builtInCategories, textLanguage } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 2;
+export const PROMPT_VERSION = 3;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -232,6 +232,22 @@ ${DATA_RULE}`,
       text(`The person calls it <ingredient>${input.name}</ingredient>. Read its nutrition facts.`),
     ],
   }),
+  find_duplicates: (input) => {
+    const language = textLanguage(input.language);
+    return {
+      system: `You find duplicates in the ingredient list of a household, so that a person can merge them. <own> holds what the household added, <known> what the app already knows.
+- A pair is two names for the same grocery item: another word for it, another spelling, another language, a typing mistake, or a word that only describes its state, such as "fresh".
+- Not a pair: things that are only similar or replace each other, such as butter and margarine, different kinds or cuts, such as red and yellow lentils, and the same food in another form, such as fresh, dried, ground or canned.
+- For each name from <own> give at most one other name, preferring one from <known>. Of two names from <own> keep the more common one.
+- When you are not sure, leave the pair out. An empty list is a good answer.
+${DATA_RULE}`,
+      parts: [
+        text(`<own>\n${input.names.join('\n')}\n</own>`),
+        text(`<known>\n${baseIngredients.map((entry) => entry[language]).join('\n')}\n</known>`),
+        text('Find the duplicates.'),
+      ],
+    };
+  },
   translate_recipe: (input) => ({
     system: `You translate a recipe into ${languageName(input.target)} for home cooks. Keep numbers as they are. Use the usual names of ingredients and dishes in that language. Keep every id and the order of the groups. Leave a field empty or null when the source has none.
 ${DATA_RULE}`,

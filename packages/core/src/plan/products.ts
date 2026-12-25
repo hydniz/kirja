@@ -13,7 +13,7 @@ import {
   type Aisle,
   type BaseIngredient,
 } from '../catalog/base-ingredients';
-import { flagsOf, IngredientIndex, sameName, stemJoined } from '../catalog/match';
+import { flagsOf, IngredientIndex, isMoreExact, sameName, stemJoined } from '../catalog/match';
 import { upperEnd } from '../recipe/numbers';
 import { units } from '../recipe/units';
 import { normalize } from '../text';
@@ -65,7 +65,7 @@ type CatalogEntry = Pick<
 /** Words that say which one to take, not what it is: "große reife Tomaten" are tomatoes. */
 const qualities =
   /\b(frisch|gross|klein|mittelgross|reif|weich|kalt|warm|gut|bio|fresh|large|small|medium|ripe|soft|cold|warm|good|organic)(e[rnsm]?)?\b/g;
-const withoutQualities = (normalized: string) =>
+export const withoutQualities = (normalized: string) =>
   normalized.replace(qualities, ' ').replace(/\s+/g, ' ').trim() || normalized;
 
 const plain = (name: string) => name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
@@ -137,7 +137,12 @@ export class ProductCatalog {
     const known = linked ?? this.index.find(name);
     // "Sojamilch" ends like "Milch". The built-in catalog knows better than a loose match.
     const own =
-      known && (known === linked || !base || !known.baseKey || known.baseKey === base.key)
+      known &&
+      (known === linked ||
+        !base ||
+        !known.baseKey ||
+        known.baseKey === base.key ||
+        isMoreExact(name, known, base))
         ? known
         : ([...this.byId.values()].find((entry) => base && entry.baseKey === base.key) ?? null);
     return { own: own ?? null, base };

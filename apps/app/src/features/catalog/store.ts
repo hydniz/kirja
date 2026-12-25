@@ -1,5 +1,12 @@
 import type { Energy, Ingredient, Price, Staple } from '@kirja/contracts';
-import { baseIngredients, sameName, type BaseIngredient } from '@kirja/core';
+import {
+  baseIngredients,
+  isBuiltIn,
+  mergeInto,
+  sameName,
+  type BaseIngredient,
+  type DuplicatePair,
+} from '@kirja/core';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { LocalDatabase, Orm, Writer } from '@/data/database';
 import { tables } from '@/data/tables';
@@ -58,6 +65,49 @@ export const removeIngredient = (db: LocalDatabase, id: string) =>
 
 export const restoreIngredient = (db: LocalDatabase, id: string) =>
   db.write((tx) => tx.update('ingredients', id, { deletedAt: null }));
+
+/**
+ * Makes an entry a part of another one. Recipes, lists and the pantry find it by its name, which
+ * the other one takes over. Returns what takes the merge back.
+ */
+export async function mergeIngredients(
+  db: LocalDatabase,
+  householdId: string,
+  language: string,
+  { from, into }: DuplicatePair,
+): Promise<() => Promise<void>> {
+  const { id, before } = await db.write(async (tx) => {
+    const rows = (await tx.orm
+      .select()
+      .from(ingredients)
+      .where(
+        and(eq(ingredients.householdId, householdId), isNull(ingredients.deletedAt)),
+      )) as Ingredient[];
+    const existing = rows.find((row) =>
+      isBuiltIn(into) ? row.baseKey === into.key : row.id === into.id,
+    );
+    const target =
+      existing ??
+      (await tx.insert(
+        'ingredients',
+        newIngredient(householdId, from.names.de ?? '', language, isBuiltIn(into) ? into : null),
+      ));
+    await tx.update('ingredients', target.id, mergeInto(target, from));
+    await tx.remove('ingredients', from.id);
+    return { id: target.id, before: existing ?? null };
+  });
+  return () =>
+    db.write(async (tx) => {
+      await tx.update('ingredients', from.id, { deletedAt: null });
+      if (!before) return tx.remove('ingredients', id);
+      const { names, aisle, flags, perishability, densityGPerMl, pieceWeightG } = before;
+      const { defaultUnit, price, energy, staple, origin } = before;
+      await tx.update('ingredients', id, {
+        ...{ names, aisle, flags, perishability, densityGPerMl, pieceWeightG },
+        ...{ defaultUnit, price, energy, staple, origin },
+      });
+    });
+}
 
 /** An own entry that already has one of the names. */
 export const findDuplicate = (

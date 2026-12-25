@@ -971,7 +971,16 @@
     "replace": "Eigener Eintrag",
     "duplicate": "Gibt es schon",
     "fill": "Eigenschaften ausfüllen",
-    "filling": "Wird ausgefüllt"
+    "filling": "Wird ausgefüllt",
+    "findDuplicates": "Doppelte finden",
+    "duplicates": "Doppelte Zutaten",
+    "sameAs": "ist dasselbe wie {{name}}",
+    "merge": "Zusammenlegen",
+    "keepApart": "Getrennt lassen",
+    "searching": "Zutaten werden verglichen",
+    "noDuplicates": "Nichts Doppeltes gefunden",
+    "merged_one": "{{count}} Zutat zusammengelegt",
+    "merged_other": "{{count}} Zutaten zusammengelegt"
   },
   "history": {
     "title": "Verlauf",

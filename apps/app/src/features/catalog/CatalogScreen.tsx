@@ -1,14 +1,23 @@
 import type { Ingredient } from '@kirja/contracts';
-import { aisles, baseIngredients, joined, textLanguage, type BaseIngredient } from '@kirja/core';
+import {
+  aisles,
+  baseIngredients,
+  duplicatePairs,
+  joined,
+  textLanguage,
+  type BaseIngredient,
+} from '@kirja/core';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLive } from '@/data/use-live';
+import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { BackButton, Button, Input, Screen, Section, Tag, Text, UndoBar, type Undo } from '@/ui';
+import { DuplicatesSheet } from './DuplicatesSheet';
 import { FindsSheet } from './FindsSheet';
 import { IngredientSheet, type CatalogTarget } from './IngredientSheet';
 import { loadOwnIngredients, removeIngredient, restoreIngredient } from './store';
@@ -25,6 +34,8 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
   const [target, setTarget] = useState<CatalogTarget | null>(null);
   const [finds, setFinds] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const features = useServerFeatures();
   const clearUndo = useCallback(() => setUndo(null), []);
   const own = useLive(['ownIngredients', householdId], (orm) =>
     loadOwnIngredients(orm, householdId),
@@ -43,6 +54,10 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
   const builtIn = baseIngredients
     .filter(matches)
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+
+  // Without AI only entries with a name in common can be found, so the button waits for them.
+  const canCompare =
+    (features?.ai === true && (own ?? []).length > 0) || duplicatePairs(own ?? []).length > 0;
 
   function remove(entry: Ingredient) {
     setTarget(null);
@@ -97,6 +112,15 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
               ))}
             </View>
           )}
+          {canCompare && !words ? (
+            <View style={styles.actions}>
+              <Button
+                label={t('catalog.findDuplicates')}
+                aria-haspopup="dialog"
+                onPress={() => setComparing(true)}
+              />
+            </View>
+          ) : null}
         </Section>
         <Section title={t('catalog.builtIn')}>
           {builtIn.length === 0 ? <Text color="inkMuted">{t('recipes.nothingFound')}</Text> : null}
@@ -128,6 +152,22 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
         onFinds={(name) => {
           setTarget(null);
           setFinds(name);
+        }}
+      />
+      <DuplicatesSheet
+        open={comparing}
+        own={own ?? []}
+        nameOf={nameOf}
+        onClose={(merges) => {
+          setComparing(false);
+          if (merges.length === 0) return;
+          setUndo({
+            message: t('catalog.merged', { count: merges.length }),
+            undo: () =>
+              void (async () => {
+                for (const takeBack of merges) await takeBack();
+              })(),
+          });
         }}
       />
       <FindsSheet name={finds} onClose={() => setFinds(null)} />
@@ -182,5 +222,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   text: { flex: 1 },
+  actions: { flexDirection: 'row' },
   pressed: { opacity: 0.6 },
 });

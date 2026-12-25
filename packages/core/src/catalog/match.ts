@@ -21,6 +21,13 @@ export function sameName(name: string, { de, en, aliases }: NamedIngredient['nam
   );
 }
 
+/** Whether a name was given to an entry on purpose, while a second one is only similar to it. */
+export const isMoreExact = (
+  name: string,
+  entry: NamedIngredient,
+  other: NamedIngredient['names'],
+): boolean => sameName(name, entry.names) && !sameName(name, other);
+
 /**
  * Finds catalog entries by name. Built once for a catalog, because the editor asks for every
  * line on every key press.

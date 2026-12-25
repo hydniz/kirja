@@ -9,7 +9,13 @@ import {
 import { isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
-import { addIngredient, saveFinds, valuesOfBase } from '@/features/catalog/store';
+import {
+  addIngredient,
+  loadOwnIngredients,
+  mergeIngredients,
+  saveFinds,
+  valuesOfBase,
+} from '@/features/catalog/store';
 import * as staples from '@/features/pantry/staples';
 import * as pantry from '@/features/pantry/store';
 import { loadCatalog } from '@/features/plan/dishes';
@@ -280,6 +286,47 @@ describe('pantry', () => {
     await pantry.deduct(anna.db, shopper, [{ id: flour!, taken: 600 }]);
     expect(await items()).toHaveLength(1);
     expect(await item('flour')).toMatchObject({ quantity: 300, ignorePantry: true });
+  });
+
+  test('merging two ingredients keeps the price and finds everything under both names', async () => {
+    const blank = { ...valuesOfBase(baseIngredients[0]!), aisle: 'other', flags: [] };
+    const named = (en: string) => ({ ...blank, names: { de: null, en, aliases: [] } });
+    await addIngredient(anna.db, shopper.householdId, named('Zatar'));
+    await addIngredient(anna.db, shopper.householdId, named('Mountain blend'));
+    const paid = { amount: 2, currency: 'EUR', quantity: 50, unit: 'g', paidOn: '2030-01-01' };
+    const price = paid as Parameters<typeof saveFinds>[3]['price'];
+    await saveFinds(anna.db, shopper, 'Mountain blend', { price });
+    await keep(['50 g mountain blend']);
+
+    const own = await loadOwnIngredients(anna.db.orm, shopper.householdId);
+    const [into, from] = ['Zatar', 'Mountain blend'].map((name) =>
+      own.find((entry) => entry.names.en === name),
+    );
+    const find = async (name: string, id: string | null = null) =>
+      (await loadCatalog(anna.db.orm, shopper.householdId, 'en')).find(name, id);
+    const pair = { from: from!, into: into! };
+    const takeBack = await mergeIngredients(anna.db, shopper.householdId, 'en', pair);
+    const { text, ingredientId } = (await stored('mountain blend'))!;
+    expect(await find(text, ingredientId)).toMatchObject({ ingredientId: into!.id, name: 'Zatar' });
+    expect(await find('Zatar')).toMatchObject({ price });
+
+    await takeBack();
+    expect(await find(text, ingredientId)).toMatchObject({ ingredientId: from!.id, price });
+    expect(await find('Zatar')).toMatchObject({ price: null });
+
+    // Into a built-in one, which the household has no copy of yet.
+    const flour = baseIngredients.find(({ key }) => key === 'flour')!;
+    const undo = await mergeIngredients(anna.db, shopper.householdId, 'en', {
+      from: from!,
+      into: flour,
+    });
+    expect(await find(text, ingredientId)).toMatchObject({
+      baseKey: 'flour',
+      isKnown: true,
+      price,
+    });
+    await undo();
+    expect(await find('flour')).toMatchObject({ ingredientId: null, price: null });
   });
 
   test('a photo changes only the place it shows', async () => {

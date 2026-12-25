@@ -85,6 +85,7 @@ export function IngredientSheet({
       {target?.kind === 'builtIn' ? (
         <Details
           entry={target.entry}
+          aliases={catalog?.lookup(nameOf(target.entry)).own?.names.aliases ?? target.entry.aliases}
           product={catalog?.find(nameOf(target.entry)) ?? null}
           onFinds={() => onFinds(nameOf(target.entry))}
           onCopy={() => onChange({ kind: 'new', name: '', from: target.entry })}
@@ -106,11 +107,14 @@ export function IngredientSheet({
 /** A built-in entry. It cannot be changed, but an own one can take its place. */
 function Details({
   entry,
+  aliases,
   product,
   onCopy,
   onFinds,
 }: {
   entry: BaseIngredient;
+  /** With the names of own ingredients that became a part of it. */
+  aliases: readonly string[];
   /** With what the household found out about it. */
   product: Product | null;
   onCopy: () => void;
@@ -124,7 +128,7 @@ function Details({
   const rows = [
     [t('catalog.nameDe'), entry.de],
     [t('catalog.nameEn'), entry.en],
-    [t('catalog.aliases'), entry.aliases.join(', ')],
+    [t('catalog.aliases'), aliases.join(', ')],
     [t('shopping.aisle'), t(`aisles.${entry.aisle}`)],
     [t('catalog.flags'), entry.flags.map((flag) => t(`reason.flags.${flag}`)).join(', ')],
     [t('catalog.perishability'), t(`catalog.keeps.${entry.perishability}`)],

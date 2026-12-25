@@ -18,6 +18,7 @@ import {
   carryTranslation,
   diffContent,
   IngredientIndex,
+  isMoreExact,
   type RecipeContent,
   shownVersion,
   splitTranslatedEdit,
@@ -833,7 +834,13 @@ async function withCatalog(
     const known = index.find(line.displayName);
     const base = baseIndex.find(line.displayName);
     // "Sojamilch" ends like "Milch". The built-in catalog knows better than a loose match.
-    if (known && (!base || known.baseKey === base.key || known.baseKey === null)) {
+    if (
+      known &&
+      (!base ||
+        known.baseKey === base.key ||
+        known.baseKey === null ||
+        isMoreExact(line.displayName, known, base))
+    ) {
       return { ...line, ingredientId: known.id };
     }
     const sameBase = base && own.find((entry) => entry.baseKey === base.key);
