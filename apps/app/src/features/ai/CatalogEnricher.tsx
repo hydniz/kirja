@@ -1,4 +1,5 @@
 import { api, type AiResult, type Ingredient } from '@kirja/contracts';
+import { ProductCatalog } from '@kirja/core';
 import { and, eq, isNull } from 'drizzle-orm';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { tables } from '@/data/tables';
@@ -8,7 +9,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useServerFeatures } from './features';
 
-const TRIED = 'catalog:tried';
+const TRIED = 'catalog:tried-energy';
 /** At most this many per start of the app, so a long import does not use up the daily limit. */
 const PER_RUN = 20;
 const WAIT_MS = 2000;
@@ -26,6 +27,15 @@ const isBlank = (entry: Ingredient) =>
   entry.densityGPerMl === null &&
   entry.pieceWeightG === null;
 
+const nameOf = ({ names }: Ingredient) => names.de ?? names.en ?? names.aliases[0];
+
+const builtIn = new ProductCatalog([], 'en');
+/** Own entries without energy, unless the built-in catalog has a typical one for the name. */
+const lacksEnergy = (entry: Ingredient) =>
+  entry.baseKey === null &&
+  entry.energy === null &&
+  builtIn.find(nameOf(entry) ?? '').typicalEnergy === null;
+
 function tried(): Set<string> {
   try {
     return new Set(JSON.parse(readPreference(TRIED) ?? '[]') as string[]);
@@ -35,8 +45,9 @@ function tried(): Set<string> {
 }
 
 /**
- * Fills in aisle, conversions and diet flags of ingredients that were added by name. Runs in the
- * background, writes only into entries that are still blank, and asks about each entry once.
+ * Fills in aisle, conversions and diet flags of ingredients that were added by name, and the energy
+ * of all that have none. Runs in the background, writes only what is still empty, and asks about
+ * each entry once.
  */
 export function CatalogEnricher() {
   const runtime = useApp();
@@ -55,13 +66,13 @@ export function CatalogEnricher() {
                 isNull(tables.ingredients.deletedAt),
               ),
             )
-        ).filter(isBlank)
+        ).filter((entry) => isBlank(entry) || lacksEnergy(entry))
       : [],
   );
   const enabled = features?.ai ?? false;
 
   const describe = useEffectEvent(async (entry: Ingredient) => {
-    const name = entry.names.de ?? entry.names.en ?? entry.names.aliases[0];
+    const name = nameOf(entry);
     const markTried = () => {
       const done = tried();
       done.add(entry.id);
@@ -97,8 +108,14 @@ export function CatalogEnricher() {
         .select()
         .from(tables.ingredients)
         .where(eq(tables.ingredients.id, entry.id));
+      if (!now) return;
+      const { kcalPer100G: kcal } = found;
+      if (kcal !== null && kcal >= 0 && kcal <= 1000 && lacksEnergy(now)) {
+        const energy = { kcal: Math.round(kcal), per: 'g' as const, isEstimate: true };
+        await tx.update('ingredients', entry.id, { energy });
+      }
       // Someone described it meanwhile: their values win.
-      if (!now || !isBlank(now)) return;
+      if (!isBlank(now)) return;
       await tx.update('ingredients', entry.id, {
         aisle: found.aisle,
         densityGPerMl: found.densityGPerMl && found.densityGPerMl > 0 ? found.densityGPerMl : null,

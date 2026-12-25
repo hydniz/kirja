@@ -119,6 +119,8 @@ function Details({
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const energy = product && energyOf(product);
+  const grams = (value: number | null | undefined) =>
+    typeof value === 'number' ? `${formatNumber(value, language, true)} g` : '';
   const rows = [
     [t('catalog.nameDe'), entry.de],
     [t('catalog.nameEn'), entry.en],
@@ -140,6 +142,9 @@ function Details({
       t(energy?.isEstimate ? 'totals.kcalTypical' : 'totals.kcalPer', { unit: energy?.per ?? 'g' }),
       energy ? formatNumber(Math.round(energy.kcal), language, false) : '',
     ],
+    ...(['proteinG', 'fatG', 'carbsG'] as const).map(
+      (field) => [t(`nutrition.${field}`), grams(energy?.nutrients?.[field])] as const,
+    ),
   ] as const;
   return (
     <View style={styles.form}>

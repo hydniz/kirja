@@ -42,7 +42,12 @@ const IMPORTS: ReadonlySet<AiTask> = new Set([
   'import_text',
   'leftover_recipe',
 ]);
-const WITH_PHOTOS: ReadonlySet<AiTask> = new Set(['import_photo', 'pantry_photo', 'receipt_photo']);
+const WITH_PHOTOS: ReadonlySet<AiTask> = new Set([
+  'import_photo',
+  'pantry_photo',
+  'receipt_photo',
+  'food_photo',
+]);
 
 type Row = typeof aiJobs.$inferSelect;
 

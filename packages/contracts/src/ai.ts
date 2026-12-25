@@ -21,6 +21,7 @@ export const aiTasks = [
   'leftover_recipe',
   'pantry_photo',
   'receipt_photo',
+  'food_photo',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -115,6 +116,10 @@ export const enrichmentSchema = z.object({
   pieceWeightG: z.number().nullable().describe('Only for things counted in pieces, else null'),
   flags: z.array(ingredientFlagSchema).describe('Every flag that applies'),
   perishability: z.enum(['low', 'medium', 'high']),
+  kcalPer100G: z
+    .number()
+    .nullable()
+    .describe('Typical kilocalories per 100 g as bought, null for things nobody eats'),
 });
 export type Enrichment = z.infer<typeof enrichmentSchema>;
 
@@ -180,6 +185,20 @@ export const pantryAnswerSchema = z.object({
   ),
 });
 export type PantryAnswer = z.infer<typeof pantryAnswerSchema>;
+
+/** One food, seen from several sides: the front, the nutrition label, the weight. */
+export const foodAnswerSchema = z.object({
+  isFood: z.boolean().describe('False when the photos show no food or drink'),
+  kcalPer100: z.number().nullable().describe('Kilocalories per 100 g or 100 ml'),
+  per: z.enum(['g', 'ml']).describe('What the label counts in, ml for drinks and oils'),
+  fromLabel: z.boolean().describe('Read from the label, not a typical value'),
+  proteinG: z.number().nullable().describe('Per 100 g or 100 ml'),
+  fatG: z.number().nullable().describe('Per 100 g or 100 ml'),
+  carbsG: z.number().nullable().describe('Per 100 g or 100 ml'),
+  packageAmount: z.number().nullable().describe('Net content printed on the package'),
+  packageUnit: z.enum(['g', 'kg', 'ml', 'l']).nullable(),
+});
+export type FoodAnswer = z.infer<typeof foodAnswerSchema>;
 
 /** Food on a receipt from a store. */
 export const receiptAnswerSchema = z.object({
@@ -288,6 +307,7 @@ export const aiInputSchemas = {
     language: z.string(),
   }),
   receipt_photo: z.object({ pages: photoPages, language: z.string() }),
+  food_photo: z.object({ pages: photoPages, name: z.string().min(1).max(200) }),
 } satisfies Record<AiTask, z.ZodType>;
 
 /** What the server answers for each task. */
@@ -305,6 +325,7 @@ export const aiResultSchemas = {
   leftover_recipe: recipeDraftSchema,
   pantry_photo: pantryAnswerSchema,
   receipt_photo: receiptAnswerSchema,
+  food_photo: foodAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

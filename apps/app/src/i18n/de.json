@@ -1015,7 +1015,12 @@
     "estimated": "kcal teils geschätzt",
     "fill": "Ergänzen",
     "missing": "Fehlende Angaben",
-    "atLeast": "ab {{price}}"
+    "atLeast": "ab {{price}}",
+    "kcalEstimate": "kcal, geschätzt",
+    "proteinG": "Eiweiß g",
+    "fatG": "Fett g",
+    "carbsG": "Kohlenh. g",
+    "nothingRead": "Keine Nährwerte gefunden"
   },
   "shareLink": {
     "title": "Öffentlicher Link",

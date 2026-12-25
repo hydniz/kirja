@@ -63,10 +63,18 @@ export const priceSchema = z.object({
 });
 export type Price = z.infer<typeof priceSchema>;
 
+export const nutrientsSchema = z.object({
+  proteinG: z.number().nonnegative().max(100).nullable(),
+  fatG: z.number().nonnegative().max(100).nullable(),
+  carbsG: z.number().nonnegative().max(100).nullable(),
+});
+export type Nutrients = z.infer<typeof nutrientsSchema>;
+
 export const energySchema = z.object({
   kcal: z.number().nonnegative().max(1000).describe('Per 100 of the unit'),
   per: z.enum(['g', 'ml']),
   isEstimate: z.boolean().describe('Guessed by AI, not read from a label or typed in'),
+  nutrients: nutrientsSchema.optional().describe('Grams per 100 of the unit, where known'),
 });
 export type Energy = z.infer<typeof energySchema>;
 

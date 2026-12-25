@@ -1015,7 +1015,12 @@
     "estimated": "kcal partly estimated",
     "fill": "Fill in",
     "missing": "Missing details",
-    "atLeast": "from {{price}}"
+    "atLeast": "from {{price}}",
+    "kcalEstimate": "kcal, estimated",
+    "proteinG": "Protein g",
+    "fatG": "Fat g",
+    "carbsG": "Carbs g",
+    "nothingRead": "No nutrition facts found"
   },
   "shareLink": {
     "title": "Public link",

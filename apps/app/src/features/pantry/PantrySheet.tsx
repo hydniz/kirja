@@ -38,9 +38,11 @@ interface PantrySheetProps {
   target: PantryTarget | null;
   onClose: () => void;
   onRemove: () => void;
+  /** Asks for the price and the energy. */
+  onFinds: (name: string) => void;
 }
 
-export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
+export function PantrySheet({ target, onClose, onRemove, onFinds }: PantrySheetProps) {
   const { t } = useTranslation();
   const [round, setRound] = useState(0);
   const features = useServerFeatures();
@@ -64,6 +66,7 @@ export function PantrySheet({ target, onClose, onRemove }: PantrySheetProps) {
           onNext={isNew ? () => setRound(round + 1) : undefined}
           onPhotos={isNew && features?.aiPhotoImport ? openScan : undefined}
           onRemove={onRemove}
+          onFinds={onFinds}
         />
       ) : null}
     </Sheet>
@@ -109,9 +112,10 @@ interface FormProps {
   /** Reads photos of the chosen place instead. */
   onPhotos?: (place: ScanSubject | null) => void;
   onRemove: () => void;
+  onFinds: (name: string) => void;
 }
 
-function Form({ target, onSaved, onNext, onPhotos, onRemove }: FormProps) {
+function Form({ target, onSaved, onNext, onPhotos, onRemove, onFinds }: FormProps) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const { db } = useApp();
@@ -256,6 +260,11 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove }: FormProps) {
           />
         ) : null}
       </View>
+      {target.kind === 'item' && name === target.item.text ? (
+        <View style={styles.chips}>
+          <Button icon="edit" label={t('totals.title')} onPress={() => onFinds(name)} />
+        </View>
+      ) : null}
       <View style={styles.buttons}>
         {onNext ? (
           <Button

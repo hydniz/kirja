@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
+import { FindsSheet } from '@/features/catalog/FindsSheet';
 import { SwipeRow } from '@/features/library/SwipeRow';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
@@ -25,6 +26,7 @@ export function PantryScreen() {
   const today = useToday();
   const items = usePantry();
   const [target, setTarget] = useState<PantryTarget | null>(null);
+  const [finds, setFinds] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
   const urgent = urgentOf(items ?? [], today);
@@ -123,7 +125,12 @@ export function PantryScreen() {
         target={target}
         onClose={() => setTarget(null)}
         onRemove={() => target?.kind === 'item' && remove(target.item)}
+        onFinds={(name) => {
+          setTarget(null);
+          setFinds(name);
+        }}
       />
+      <FindsSheet name={finds} onClose={() => setFinds(null)} />
     </View>
   );
 }

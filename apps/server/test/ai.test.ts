@@ -207,6 +207,7 @@ const enrichment = {
   pieceWeightG: null,
   flags: [],
   perishability: 'low',
+  kcalPer100G: 300,
 };
 
 describe('tasks', () => {
@@ -241,6 +242,35 @@ describe('tasks', () => {
   const run = async (task: AiTask, input: unknown, device = anna) =>
     finish(device, await start(device, task, input));
   const text = { text: 'Suppe: 1 kg Kartoffeln kochen', language: 'de' };
+
+  /** A photo of `person` that is on the server. */
+  async function photo(person: TestDevice) {
+    const page = person.row('media', {
+      ownerUserId: person.userId,
+      recipeId: null,
+      kind: 'photo',
+      width: null,
+      height: null,
+      blurhash: null,
+      takenAt: null,
+      uploadedAt: null,
+      copiedFromMediaId: null,
+    });
+    await person.save(['media', page]);
+    const form = new FormData();
+    const jpeg = await sharp({
+      create: { width: 40, height: 80, channels: 3, background: '#ffffff' },
+    })
+      .jpeg()
+      .toBuffer();
+    form.append(page.id, new File([new Uint8Array(jpeg)], 'receipt.jpg'));
+    await server.app.request('/api/media', {
+      method: 'POST',
+      body: form,
+      headers: { Authorization: `Bearer ${person.accessToken}`, [CLIENT_HEADER]: 'native' },
+    });
+    return page;
+  }
 
   test('answers a task and shows it to its owner only', async () => {
     answers = [() => draft()];
@@ -289,30 +319,7 @@ describe('tasks', () => {
   });
 
   test('reads a receipt from a photo of its owner', async () => {
-    const page = anna.row('media', {
-      ownerUserId: anna.userId,
-      recipeId: null,
-      kind: 'photo',
-      width: null,
-      height: null,
-      blurhash: null,
-      takenAt: null,
-      uploadedAt: null,
-      copiedFromMediaId: null,
-    });
-    await anna.save(['media', page]);
-    const form = new FormData();
-    const jpeg = await sharp({
-      create: { width: 40, height: 80, channels: 3, background: '#ffffff' },
-    })
-      .jpeg()
-      .toBuffer();
-    form.append(page.id, new File([new Uint8Array(jpeg)], 'receipt.jpg'));
-    await server.app.request('/api/media', {
-      method: 'POST',
-      body: form,
-      headers: { Authorization: `Bearer ${anna.accessToken}`, [CLIENT_HEADER]: 'native' },
-    });
+    const page = await photo(anna);
     const receipt = {
       currency: 'EUR',
       paidOn: '2026-12-24',
@@ -330,6 +337,27 @@ describe('tasks', () => {
     const input = { pages: [{ mediaId: page.id, turns: 0, crop: null }], language: 'en' };
     expect(await run('receipt_photo', input)).toMatchObject({ status: 'done', result: receipt });
     expect(asked[0]!.request.parts[0]).toMatchObject({ type: 'image' });
+  });
+
+  test('reads what the package of a food says', async () => {
+    const page = await photo(anna);
+    const facts = {
+      isFood: true,
+      kcalPer100: 352,
+      per: 'g',
+      fromLabel: true,
+      proteinG: 12.5,
+      fatG: 1.2,
+      carbsG: 71,
+      packageAmount: 500,
+      packageUnit: 'g',
+    };
+    answers = [() => facts];
+    const input = { pages: [{ mediaId: page.id, turns: 0, crop: null }], name: 'Spaghetti' };
+    expect(await run('food_photo', input)).toMatchObject({ status: 'done', result: facts });
+    const { parts } = asked[0]!.request;
+    expect(parts[0]).toMatchObject({ type: 'image' });
+    expect(parts.at(-1)).toMatchObject({ text: expect.stringContaining('Spaghetti') });
   });
 
   test('three open tasks per person are enough', async () => {

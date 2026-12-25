@@ -3,7 +3,7 @@ import { builtInCategories } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -148,7 +148,7 @@ ${DATA_RULE}`,
     parts: [text(recipeTag(input.recipe)), text('Estimate the nutrition of one serving.')],
   }),
   enrich_ingredient: (input) => ({
-    system: `You describe a grocery item for a shopping list and diet checks: the aisle of a typical supermarket, density for liquids and powders, the weight of one piece for things counted in pieces, what it contains, and how fast it spoils once bought.
+    system: `You describe a grocery item for a shopping list and diet checks: the aisle of a typical supermarket, density for liquids and powders, the weight of one piece for things counted in pieces, what it contains, how fast it spoils once bought, and its typical energy.
 ${DATA_RULE}`,
     parts: [text(`<ingredient lang="${input.language}">${input.name}</ingredient>`)],
     fast: true,
@@ -218,6 +218,18 @@ ${DATA_RULE}`,
     parts: [
       ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
       text('List the food on this receipt.'),
+    ],
+  }),
+  food_photo: (input, { images }) => ({
+    system: `You read the nutrition facts of one food from photos, so that a person can check and keep them. All photos show the same food, for example the front and the back of its package.
+- When a nutrition label can be read, copy the values per 100 g or 100 ml and say that they are from the label. Use kilocalories, not kilojoules. When the label only states a portion, convert to 100 g or 100 ml.
+- Without a readable label, give the typical kilocalories of this food per 100 g, say that they are not from the label, and leave protein, fat and carbohydrates null.
+- The net content is the weight or volume printed on the package. Leave it null when it cannot be read. Do not guess it.
+- When the photos show no food or drink, say so and leave every number null.
+${DATA_RULE}`,
+    parts: [
+      ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
+      text(`The person calls it <ingredient>${input.name}</ingredient>. Read its nutrition facts.`),
     ],
   }),
   translate_recipe: (input) => ({
