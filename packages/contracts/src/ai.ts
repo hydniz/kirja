@@ -24,6 +24,7 @@ export const aiTasks = [
   'food_photo',
   'find_duplicates',
   'tidy_recipe',
+  'search_words',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -101,6 +102,22 @@ export const tidyAnswerSchema = z.object({
   changes: z.array(recipeChangeSchema).describe('Corrections of lines, at most ten'),
   fields: z.array(recipeFieldSchema).describe('Missing details, one entry per value'),
 });
+
+/** A search in words as filters of the recipe list. */
+export const searchAnswerSchema = z.object({
+  search: z.string().describe('Words of a dish name to look for, empty when filters say it all'),
+  minMinutes: z.number().nullable(),
+  maxMinutes: z.number().nullable(),
+  difficulties: z.array(z.enum(['easy', 'medium', 'hard'])),
+  dietTags: z.array(dietTagSchema),
+  withIngredients: z.array(z.string()).describe('Single ingredients that must be in it'),
+  withoutIngredients: z.array(z.string()).describe('Single ingredients that must not be in it'),
+  categories: z.array(z.string()).describe('Keys from the given list'),
+  minRating: z.number().nullable().describe('3, 4 or 5'),
+  cooked: z.enum(['all', 'never', 'not_recently']),
+  inSeason: z.boolean(),
+});
+export type SearchAnswer = z.infer<typeof searchAnswerSchema>;
 
 export const nutritionSchema = z.object({
   kcal: z.number(),
@@ -346,6 +363,12 @@ export const aiInputSchemas = {
     difficulty: z.enum(['easy', 'medium', 'hard']).nullable(),
     categories: z.array(z.string().max(80)).max(60),
   }),
+  search_words: z.object({
+    text: z.string().min(1).max(300),
+    /** Categories that recipes in the list have, only those make sense. */
+    categories: z.array(z.object({ key: z.string().max(80), name: z.string().max(80) })).max(200),
+    language: z.string(),
+  }),
   find_duplicates: z.object({
     names: z.array(z.string().min(1).max(120)).min(1).max(300),
     language: z.string(),
@@ -370,6 +393,7 @@ export const aiResultSchemas = {
   food_photo: foodAnswerSchema,
   find_duplicates: duplicatesAnswerSchema,
   tidy_recipe: tidyAnswerSchema,
+  search_words: searchAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

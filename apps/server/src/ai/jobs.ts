@@ -35,6 +35,7 @@ const CACHED: ReadonlySet<AiTask> = new Set([
   'enrich_ingredient',
   'translate_recipe',
   'infer_step_structure',
+  'search_words',
 ]);
 const IMPORTS: ReadonlySet<AiTask> = new Set([
   'import_photo',

@@ -500,7 +500,9 @@
     "upTo": "bis {{time}}",
     "from": "ab {{time}}",
     "between": "{{from}} bis {{to}}",
-    "inSeason": "Gerade Saison"
+    "inSeason": "Gerade Saison",
+    "fromWords": "Filter daraus machen",
+    "reading": "Filter werden gesetzt"
   },
   "sort": {
     "added": "Neu",

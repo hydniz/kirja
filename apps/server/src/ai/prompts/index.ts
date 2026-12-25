@@ -3,7 +3,7 @@ import { baseIngredients, builtInCategories, textLanguage } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 4;
+export const PROMPT_VERSION = 5;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -167,6 +167,24 @@ ${DATA_RULE}`,
       ),
       text('Check this recipe.'),
     ],
+  }),
+  search_words: (input) => ({
+    system: `You turn what someone types into the search field of a recipe collection into its filters.
+- Set only what the words ask for. Leave the rest null, empty, false or "all".
+- Times are whole minutes for the whole dish: "quick" is at most 30, "very quick" at most 15.
+- Ingredients are single words in ${languageName(input.language)}, in the singular, the way a recipe names them.
+- There is no filter for taste or for "not": say it with ingredients to leave out, for example "not spicy" without chili.
+- Use a category only when the words mean it, never one that merely fits. Keys come from <categories>.
+- "Not cooked for a long time" is not_recently, "never tried" is never. "In season" or "seasonal" sets inSeason.
+- Words of a dish name, such as "lasagne", go into search. Do not repeat them as ingredients.
+${DATA_RULE}`,
+    parts: [
+      text(
+        `<categories>\n${input.categories.map(({ key, name }) => `${key}: ${name}`).join('\n')}\n</categories>`,
+      ),
+      text(`<search>${input.text}</search>`),
+    ],
+    fast: true,
   }),
   estimate_nutrition: (input) => ({
     system: `You estimate the nutrition of one serving of a recipe from typical values of its ingredients. Round to whole numbers. List the assumptions you made, such as the fat content of meat or how much oil stays in the pan, in short sentences in the language of the recipe.

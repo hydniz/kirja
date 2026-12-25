@@ -37,6 +37,7 @@ import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
 import { RecipeRow } from './RecipeRow';
 import { SwipeRow, type SwipeAction } from './SwipeRow';
 import { isWritable } from './use-libraries';
+import { WordSearch } from './WordSearch';
 
 const FAVORITES = 3;
 
@@ -269,6 +270,7 @@ function Header() {
         text={filter.search}
         onPick={(search) => changeFilter({ search })}
       />
+      <WordSearch />
       <CategoryChips />
       {isFiltered || selection ? null : <CookAgain />}
       <View style={styles.listHeader}>
