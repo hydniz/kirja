@@ -7,6 +7,7 @@ import {
   type Product,
   type ProductCatalog,
 } from './products';
+import { eatenShare, type Frying } from './frying';
 import { needsOf, type Need } from './shopping';
 
 /** Added up from the ingredients that are known, with the names of those that are not. */
@@ -29,28 +30,42 @@ const tiny: ReadonlySet<Unit | null> = new Set<Unit>(['pinch', 'knife_tip', 'das
 
 /**
  * What a dish costs and how much energy it has. Lines without an amount and pinches are left out,
- * everything else that cannot be calculated is named as missing.
+ * everything else that cannot be calculated is named as missing. Fat for frying is paid in full, but
+ * only partly eaten, which can be told when the recipe is given.
  */
 export function totalsOf(
   lines: readonly IngredientLine[],
   factor: number,
   catalog: ProductCatalog,
+  recipe?: Frying,
 ): DishTotals {
-  const dish = { planEntryId: null, recipeId: '', versionId: '', title: '', factor, lines };
-  const needs = needsOf(dish, catalog).filter(
-    ({ source }) => source.quantity !== null && source.quantity > 0 && !tiny.has(source.unit),
+  const dish = { planEntryId: null, recipeId: '', versionId: '', title: '', factor };
+  const needs = lines
+    .flatMap((line) =>
+      needsOf({ ...dish, lines: [line] }, catalog).map((need) => ({ ...need, line })),
+    )
+    .filter(
+      ({ source }) => source.quantity !== null && source.quantity > 0 && !tiny.has(source.unit),
+    );
+  const energies = new Map(
+    needs.map((need) => {
+      const used = energyUsed(need);
+      if (!used || !recipe) return [need, used];
+      const share = eatenShare(need.line, { ...used, factor }, recipe);
+      return [need, share < 1 ? { kcal: used.kcal * share, isEstimate: true } : used];
+    }),
   );
   const currency = usualCurrency(needs);
   return {
     price: { ...addUp(needs, (need) => priceOf(need, currency)), currency },
     energy: {
-      ...addUp(needs, (need) => energyUsed(need)?.kcal ?? null),
-      isEstimate: needs.some((need) => energyUsed(need)?.isEstimate === true),
+      ...addUp(needs, (need) => energies.get(need)?.kcal ?? null),
+      isEstimate: [...energies.values()].some((energy) => energy?.isEstimate === true),
     },
   };
 }
 
-function addUp(needs: readonly Need[], valueOf: (need: Need) => number | null): Total {
+function addUp<T extends Need>(needs: readonly T[], valueOf: (need: T) => number | null): Total {
   const missing = new Set<string>();
   let value = 0;
   let counted = 0;
@@ -101,7 +116,14 @@ function roughWeight(unit: Unit | null, product: Product): number | null {
   return weight === null || usual === null ? (weight ?? usual) : Math.max(weight, usual);
 }
 
-function energyUsed(need: Need): { kcal: number; isEstimate: boolean } | null {
+interface EnergyUsed {
+  kcal: number;
+  isEstimate: boolean;
+  grams: number;
+  kcalPer100: number;
+}
+
+function energyUsed(need: Need): EnergyUsed | null {
   const energy = energyOf(need.product);
   if (!energy) return null;
   const kind = energy.per === 'g' ? 'mass' : 'volume';
@@ -114,7 +136,14 @@ function energyUsed(need: Need): { kcal: number; isEstimate: boolean } | null {
     used = convertMeasure({ kind: 'mass', value: measure.value * weight }, kind, need.product);
     isEstimate = true;
   }
-  return used === null ? null : { kcal: (energy.kcal * used) / 100, isEstimate };
+  if (used === null) return null;
+  return {
+    kcal: (energy.kcal * used) / 100,
+    isEstimate,
+    // Without a density a milliliter counts as a gram.
+    grams: convertMeasure({ kind, value: used }, 'mass', need.product) ?? used,
+    kcalPer100: energy.kcal,
+  };
 }
 
 /** The one most ingredients were paid in. */

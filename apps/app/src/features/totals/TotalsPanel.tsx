@@ -21,7 +21,7 @@ export function TotalsPanel({ content, factor }: TotalsPanelProps) {
   const [filling, setFilling] = useState(false);
   const [name, setName] = useState<string | null>(null);
   if (!catalog) return null;
-  const { price, energy } = totalsOf(ingredientLines(content), factor, catalog);
+  const { price, energy } = totalsOf(ingredientLines(content), factor, catalog, content);
   if (price.counted + price.missing.length === 0) return null;
 
   const servings = content.servings * factor;

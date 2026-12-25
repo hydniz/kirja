@@ -323,6 +323,10 @@ The numbers are rounded and were written for Kirja from general knowledge, not c
 
 A clove of garlic, a bunch of parsley or a bay leaf used to make the energy of most recipes incomplete, although they hardly count. Cloves, cans and packs now use the known weight of one, bunches, sprigs, leaves and handfuls a rough one, and the result is an estimate. In the collection this raised the recipes with a complete estimate from 26 to 71 of 99. Prices do not use these weights, there they would be wrong too often.
 
+## Fat for frying is only partly eaten
+
+Of the fat something is fried in, 15 percent count for the energy, at most 15 g per serving, because a bigger pot does not make the food fatter. The price counts in full. Fat is taken for frying fat when the recipe says so ("zum Frittieren", "for deep frying"), or when there are at least 45 g per serving and it is heated: its step uses a burner or speaks of frying. In the collection ordinary dishes stay below 30 g, and the oil in a mayonnaise is not heated and counts in full.
+
 ## Receipts and the shopping list do not count twice
 
 Checking something off the list already puts it into the pantry. A line of a receipt that belongs to an item checked off in the last three days starts as "already there" and only its price is kept. The person can change that for every line.

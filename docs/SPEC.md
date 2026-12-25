@@ -639,7 +639,7 @@ After cook mode (or manually via "I cooked this"):
 - Per-serving estimate (kcal, protein, carbs, fat, fiber) per recipe version, computed by AI from the ingredient list and cached on the version; recomputed when a new version is created. Always labeled as an estimate; user can override values.
 - Shown compactly in recipe detail; scales with servings. No goals, streaks or diet coaching.
 - **Price and energy from the ingredients**: the catalog entry of an ingredient holds what was last paid for which amount and its energy, from receipts, photos or typed in by hand (works without AI). A recipe shows the price per serving and in total and the energy per serving, a planned meal its price. Only the used amounts count, not whole packages. Often not everything is known: then the sum says "from", names the missing ingredients and offers to fill them in. *(Added by the owner on 2026-12-25.)*
-- **Typical energy**: the built-in ingredients bring a typical energy per 100 g or 100 ml, so that recipes show an estimate without AI and without typing. It is always marked as an estimate and only counts while the household has no value of its own. *(Added by the owner on 2026-12-25.)*
+- **Typical energy**: the built-in ingredients bring a typical energy per 100 g or 100 ml, so that recipes show an estimate without AI and without typing. It is always marked as an estimate and only counts while the household has no value of its own. Fat for frying counts only as far as it is eaten. *(Added by the owner on 2026-12-25.)*
 
 ### 5.16 Settings
 

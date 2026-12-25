@@ -157,7 +157,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Receipts: photos of a receipt become a list with amounts, prices and places, checked by a person before it goes into the pantry
 - Photos of the pantry also bring the energy of the products, from the label or as a marked estimate
 - Price and energy in the recipe, calculated from the ingredients, and the price in the planner. Missing ingredients are named and can be filled in by hand, also without AI
-- Typical energy for the built-in ingredients, so that recipes show an estimate without AI and without typing. 71 of the 99 recipes of the collection are complete with it
+- Typical energy for the built-in ingredients, so that recipes show an estimate without AI and without typing. 71 of the 99 recipes of the collection are complete with it. Fat for frying counts only in part
 - Public link for a variant of a recipe, with a page from the server that needs no account
 - Rows from apps and exports that do not know the new fields yet are accepted
 - Tested: calculation, store, server and one browser run each for receipts and links, with made-up answers instead of a model. The full test round was not repeated

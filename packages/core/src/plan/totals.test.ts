@@ -1,4 +1,4 @@
-import type { Ingredient, IngredientLine, Unit } from '@kirja/contracts';
+import type { Ingredient, IngredientLine, Step, Unit } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { baseIngredients } from '../catalog/base-ingredients';
 import { ProductCatalog } from './products';
@@ -178,5 +178,59 @@ describe('typical energy of built-in ingredients', () => {
   test('such weights are not used for prices', () => {
     const own = new ProductCatalog([entry('Knoblauch', { price: euros(6, 1, 'kg') })], 'de');
     expect(totalsOf([line('Knoblauch', 2, 'clove')], 1, own).price.missing).toHaveLength(1);
+  });
+});
+
+describe('fat for frying', () => {
+  const empty = new ProductCatalog([], 'de');
+  const step = (text: string, uses: string[], equipment: Step['equipment'] = []) =>
+    ({
+      id: text,
+      text,
+      ingredientLineIds: uses,
+      mediaIds: [],
+      timers: [],
+      temperature: null,
+      dependsOnStepIds: null,
+      canHoldMin: null,
+      equipment,
+    }) satisfies Step;
+  const kcalOf = (fat: IngredientLine, steps: Step[], servings = 4, factor = 1) =>
+    totalsOf([fat], factor, empty, { servings, steps }).energy.value;
+  const grams = (value: number, name: string) => (value * typical(name)) / 100;
+
+  test('counts only as far as it is eaten', () => {
+    const fat = line('Butterschmalz', 400, 'g');
+    const steps = [step('Schnitzel hineingeben.', [fat.id], ['burner'])];
+    expect(kcalOf(fat, steps)).toBeCloseTo(grams(60, 'Butterschmalz'));
+    // Twice the servings, twice the energy.
+    expect(kcalOf(fat, steps, 4, 2)).toBeCloseTo(grams(120, 'Butterschmalz'));
+    // A bigger pot does not make the food fatter.
+    const pot = line('Butterschmalz', 2, 'kg');
+    expect(kcalOf(pot, steps)).toBeCloseTo(grams(60, 'Butterschmalz'));
+  });
+
+  test('is found by the words of a recipe as well', () => {
+    const fried = [step('Im heißen Öl goldbraun braten.', ['Butterschmalz'])];
+    expect(kcalOf(line('Butterschmalz', 400, 'g'), fried)).toBeLessThan(600);
+    // 25 g for each of 40 doughnuts would not stand out.
+    const fat = { ...line('Butterschmalz', 1, 'kg'), note: 'zum Ausbacken' };
+    expect(kcalOf(fat, [], 40)).toBeCloseTo(grams(150, 'Butterschmalz'));
+  });
+
+  test('is still paid in full', () => {
+    const own = new ProductCatalog([entry('Butterschmalz', { price: euros(10, 1, 'kg') })], 'de');
+    const fat = line('Butterschmalz', 400, 'g');
+    const steps = [step('Braten.', [fat.id], ['burner'])];
+    expect(totalsOf([fat], 1, own, { servings: 4, steps }).price.value).toBeCloseTo(4);
+  });
+
+  test.each([
+    ['oil in mayonnaise', line('Butterschmalz', 250, 'g'), 'Langsam unterrühren.', []],
+    ['a little fat in the pan', line('Butterschmalz', 60, 'g'), 'Zwiebeln braten.', ['burner']],
+    ['butter', line('Butter', 250, 'g'), 'Schmelzen.', ['burner']],
+  ] as const)('leaves %s alone', (_, fat, text, equipment) => {
+    const steps = [step(text, [fat.id], [...equipment])];
+    expect(kcalOf(fat, steps)).toBeCloseTo(grams(fat.quantity as number, fat.displayName));
   });
 });
