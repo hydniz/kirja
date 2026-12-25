@@ -121,7 +121,10 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
   // 200 g flour and 2 eggs: 0.16 + 0.60 for four people, milk and sugar are unknown.
   await expect(page.getByText('from €0.76')).toBeVisible();
   await expect(page.getByText('No price: Milk, Sugar')).toBeVisible();
-  await expect(page.getByText('No kcal: Flour, Sugar')).toBeVisible();
+  // Milk from its label, eggs from the photo, flour and sugar with typical values.
+  await expect(page.getByText('311', { exact: true })).toBeVisible();
+  await expect(page.getByText('kcal partly estimated')).toBeVisible();
+  await expect(page.getByText(/^No kcal/)).toBeHidden();
   await page.getByRole('button', { name: 'Fill in' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/screens/totals.png' });
 
@@ -150,5 +153,19 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
   await page.getByText('Milk', { exact: true }).last().click();
   await expect(page.getByRole('dialog').getByText('€1.20, 1 l')).toBeVisible();
   await page.waitForTimeout(400);
+  await expect(
+    page.getByRole('dialog').getByText('kcal per 100 ml', { exact: true }),
+  ).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/catalog-price.png' });
+
+  await page.goto('/settings/catalog?search=Honey');
+  await page.getByText('Honey', { exact: true }).last().click();
+  await expect(page.getByRole('dialog').getByText('kcal per 100 g, estimated')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/catalog-typical.png' });
+  await page.getByRole('dialog').getByRole('button', { name: 'Fill in' }).click();
+  await expect(page.getByLabel('kcal')).toHaveAttribute('placeholder', '305');
+  await expect(page.getByLabel('kcal')).toHaveValue('');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/finds-typical.png' });
 });

@@ -1,8 +1,15 @@
 import type { IngredientLine, PantryItem, ShoppingItem, Unit } from '@kirja/contracts';
-import { parseIngredient, totalsOf, upperEnd, type RecipeContent } from '@kirja/core';
+import {
+  baseIngredients,
+  parseIngredient,
+  totalsOf,
+  upperEnd,
+  type RecipeContent,
+} from '@kirja/core';
 import { isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
+import { addIngredient, saveFinds, valuesOfBase } from '@/features/catalog/store';
 import * as pantry from '@/features/pantry/store';
 import { loadCatalog } from '@/features/plan/dishes';
 import * as plan from '@/features/plan/store';
@@ -290,6 +297,25 @@ describe('pantry', () => {
     const lines = [line('flour', 500, 'g'), line('eggs', 2, null), line('dragon fruit', 1, null)];
     const { price } = totalsOf(lines, 1, catalog);
     expect(price).toMatchObject({ value: 1, currency: 'EUR', missing: ['dragon fruit'] });
+  });
+
+  test('typical values of the built-in catalog are never stored', async () => {
+    const productOf = async (name: string) =>
+      (await loadCatalog(anna.db.orm, shopper.householdId, 'en')).find(name);
+    expect((await productOf('honey')).typicalEnergy).toMatchObject({ isEstimate: true });
+    await saveFinds(anna.db, shopper, 'honey', {
+      price: { amount: 5, currency: 'EUR', quantity: 500, unit: 'g', paidOn: '2030-05-06' },
+    });
+    await addIngredient(anna.db, shopper.householdId, {
+      ...valuesOfBase(baseIngredients.find(({ key }) => key === 'maple_syrup')!),
+    });
+    const rows = await anna.db.orm.select().from(tables.ingredients);
+    for (const name of ['Honey', 'Maple syrup']) {
+      const row = rows.find(({ names }) => names.en === name);
+      expect(row).toMatchObject({ energy: null });
+      expect(row).not.toHaveProperty('typicalEnergy');
+      expect(await productOf(name)).toMatchObject({ energy: null, typicalEnergy: { per: 'g' } });
+    }
   });
 
   test('newer prices and values from labels win', async () => {

@@ -313,6 +313,16 @@ Price and energy of a dish are added up from the ingredients that are known. Whe
 
 The energy of a photographed product comes from its label when it can be read. Otherwise the model gives a typical value, marked as an estimate in the review and in the recipe. An estimate never replaces a value from a label or one a person typed in.
 
+## Typical energy stays in the built-in catalog
+
+Built-in ingredients have a typical energy, always marked as an estimate. A product carries it next to the value of the household and not in the same field, so nothing that saves an ingredient can store it as if a person had entered it, and an update can correct it.
+
+The numbers are rounded and were written for Kirja from general knowledge, not copied from a database. A sample of twelve was compared with FoodData Central of the US Department of Agriculture, which is in the public domain. They count for the uncooked, edible part. Only beef bones and things nobody eats have none.
+
+## Rough weights are enough for energy
+
+A clove of garlic, a bunch of parsley or a bay leaf used to make the energy of most recipes incomplete, although they hardly count. Cloves, cans and packs now use the known weight of one, bunches, sprigs, leaves and handfuls a rough one, and the result is an estimate. In the collection this raised the recipes with a complete estimate from 26 to 71 of 99. Prices do not use these weights, there they would be wrong too often.
+
 ## Receipts and the shopping list do not count twice
 
 Checking something off the list already puts it into the pantry. A line of a receipt that belongs to an item checked off in the last three days starts as "already there" and only its price is kept. The person can change that for every line.

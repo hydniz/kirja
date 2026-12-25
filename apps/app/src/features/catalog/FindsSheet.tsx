@@ -1,5 +1,5 @@
 import type { Energy, Price, Unit } from '@kirja/contracts';
-import type { Product } from '@kirja/core';
+import { energyOf, type Product } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -62,7 +62,7 @@ function Form({
     quantity: written(product.price?.quantity ?? 1, 3),
     unit: (product.price ? (product.price.unit ?? 'piece') : usualUnit(product)) as Unit,
     kcal: written(product.energy?.kcal, 0),
-    per: product.energy?.per ?? (product.isLiquid ? ('ml' as const) : ('g' as const)),
+    per: energyOf(product)?.per ?? (product.isLiquid ? ('ml' as const) : ('g' as const)),
   }));
   const [draft, setDraft] = useState(first);
   const [busy, setBusy] = useState(false);
@@ -149,6 +149,8 @@ function Form({
           <Input
             label={t('totals.kcal')}
             need="optional"
+            // The typical value counts until someone enters a better one.
+            placeholder={written(product.typicalEnergy?.kcal, 0)}
             value={draft.kcal}
             inputMode="decimal"
             maxLength={6}

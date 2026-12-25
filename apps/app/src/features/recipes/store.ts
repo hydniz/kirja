@@ -863,7 +863,8 @@ export function newIngredient(
   base: (typeof baseIngredients)[number] | null,
 ): NewRow<Entities['ingredients']> {
   if (base) {
-    const { key, de, en, aliases, ...values } = base;
+    // The typical energy stays in the built-in catalog, nobody has entered it.
+    const { key, de, en, aliases, typicalEnergy: _, ...values } = base;
     return {
       householdId,
       baseKey: key,

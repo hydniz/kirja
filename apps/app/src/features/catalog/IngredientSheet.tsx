@@ -7,7 +7,14 @@ import {
   type Unit,
 } from '@kirja/contracts';
 import type { Product } from '@kirja/core';
-import { aisles, formatNumber, textLanguage, unitName, type BaseIngredient } from '@kirja/core';
+import {
+  aisles,
+  energyOf,
+  formatNumber,
+  textLanguage,
+  unitName,
+  type BaseIngredient,
+} from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -111,6 +118,7 @@ function Details({
 }) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
+  const energy = product && energyOf(product);
   const rows = [
     [t('catalog.nameDe'), entry.de],
     [t('catalog.nameEn'), entry.en],
@@ -129,8 +137,8 @@ function Details({
     ],
     [t('totals.price'), product?.price ? formatAmountPrice(product.price, language) : ''],
     [
-      t('totals.kcalPer', { unit: product?.energy?.per ?? 'g' }),
-      product?.energy ? formatNumber(Math.round(product.energy.kcal), language, false) : '',
+      t(energy?.isEstimate ? 'totals.kcalTypical' : 'totals.kcalPer', { unit: energy?.per ?? 'g' }),
+      energy ? formatNumber(Math.round(energy.kcal), language, false) : '',
     ],
   ] as const;
   return (

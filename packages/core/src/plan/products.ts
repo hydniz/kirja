@@ -33,6 +33,8 @@ export interface Product {
   /** Null as well when only something similar has one. */
   price: Price | null;
   energy: Energy | null;
+  /** What the built-in catalog says. Only counts while the household knows nothing better. */
+  typicalEnergy: Energy | null;
 }
 
 type CatalogEntry = Pick<
@@ -168,6 +170,7 @@ export class ProductCatalog {
         defaultUnit: null,
         price: null,
         energy: null,
+        typicalEnergy: null,
       };
     }
     const names = own ? own.names : { de: base!.de, en: base!.en, aliases: base!.aliases };
@@ -192,9 +195,28 @@ export class ProductCatalog {
       defaultUnit: entry.defaultUnit,
       price: (isExact && own?.price) || null,
       energy: (isExact && own?.energy) || null,
+      typicalEnergy: (isExact && typicalEnergyOf([name, plain], own, base)) || null,
     };
   }
 }
+
+/** An own entry keeps the value of the built-in one it is a copy of or shares its name with. */
+function typicalEnergyOf(
+  spellings: readonly string[],
+  own: CatalogEntry | null,
+  base: BaseIngredient | null,
+): Energy | null {
+  if (own?.baseKey) {
+    return baseIngredients.find(({ key }) => key === own.baseKey)?.typicalEnergy ?? null;
+  }
+  if (!base) return null;
+  const { de, en, aliases, typicalEnergy } = base;
+  return spellings.some((name) => sameName(name, { de, en, aliases })) ? typicalEnergy : null;
+}
+
+/** What is known about this product, or else what is typical. */
+export const energyOf = (product: Pick<Product, 'energy' | 'typicalEnergy'>): Energy | null =>
+  product.energy ?? product.typicalEnergy;
 
 /** Amounts of one kind can be added up: grams, milliliters, or the same thing counted. */
 export type Kind = 'mass' | 'volume' | Exclude<Unit, 'g' | 'kg'>;

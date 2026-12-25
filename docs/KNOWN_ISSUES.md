@@ -10,3 +10,5 @@
 - Reading photos, receipts, drafts and estimates were tested with made-up answers, not with a real AI provider.
 - Pulling a published image and the notice about new releases were not tried against a real repository, because there is none yet.
 - A price counts for the amount on the receipt. When a receipt only says "1 pack", recipes in grams cannot use it until someone enters the weight, and the ingredient is listed as missing.
+- The energy of a recipe counts everything in the list. Fat for deep frying and meat that only flavors a broth count in full, so a schnitzel or a ramen shows far too much.
+- Most of the typical energy values of the built-in ingredients were not compared with a source, only a sample.
