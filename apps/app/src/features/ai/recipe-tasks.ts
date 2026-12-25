@@ -7,7 +7,7 @@ import { listStore } from '@/lib/list-store';
 export interface RecipeTask {
   /** The id of the job on the server. */
   id: string;
-  task: 'create_variant' | 'suggest_improvements';
+  task: 'create_variant' | 'suggest_improvements' | 'tidy_recipe';
   recipeId: string;
   /** The version the changes apply to. */
   versionId: string;

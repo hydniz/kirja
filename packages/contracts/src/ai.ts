@@ -23,6 +23,7 @@ export const aiTasks = [
   'receipt_photo',
   'food_photo',
   'find_duplicates',
+  'tidy_recipe',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -84,6 +85,21 @@ export type VariantAnswer = z.infer<typeof variantAnswerSchema>;
 
 export const improvementsAnswerSchema = z.object({
   changes: z.array(recipeChangeSchema).describe('Small, concrete changes, at most five'),
+});
+
+/** Something about a recipe that is not one of its lines. */
+export const recipeFieldSchema = z.object({
+  field: z.enum(['prepMin', 'activeMin', 'passiveMin', 'totalMin', 'difficulty', 'category']),
+  value: z
+    .string()
+    .describe('Whole minutes for times; easy, medium or hard; or the key of one category'),
+  reason: z.string().describe('One short sentence'),
+});
+export type RecipeField = z.infer<typeof recipeFieldSchema>;
+
+export const tidyAnswerSchema = z.object({
+  changes: z.array(recipeChangeSchema).describe('Corrections of lines, at most ten'),
+  fields: z.array(recipeFieldSchema).describe('Missing details, one entry per value'),
 });
 
 export const nutritionSchema = z.object({
@@ -319,6 +335,17 @@ export const aiInputSchemas = {
   }),
   receipt_photo: z.object({ pages: photoPages, language: z.string() }),
   food_photo: z.object({ pages: photoPages, name: z.string().min(1).max(200) }),
+  tidy_recipe: z.object({
+    recipe: recipeText,
+    times: z.object({
+      prepMin: z.number().nullable(),
+      activeMin: z.number().nullable(),
+      passiveMin: z.number().nullable(),
+      totalMin: z.number().nullable(),
+    }),
+    difficulty: z.enum(['easy', 'medium', 'hard']).nullable(),
+    categories: z.array(z.string().max(80)).max(60),
+  }),
   find_duplicates: z.object({
     names: z.array(z.string().min(1).max(120)).min(1).max(300),
     language: z.string(),
@@ -342,6 +369,7 @@ export const aiResultSchemas = {
   receipt_photo: receiptAnswerSchema,
   food_photo: foodAnswerSchema,
   find_duplicates: duplicatesAnswerSchema,
+  tidy_recipe: tidyAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

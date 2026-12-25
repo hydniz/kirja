@@ -489,6 +489,20 @@ export async function setCategories(tx: Writer, recipeId: string, categoryIds: r
   }
 }
 
+/** Adds categories to those a recipe has. */
+export const addCategories = (
+  db: LocalDatabase,
+  recipeId: string,
+  categoryIds: readonly string[],
+) =>
+  db.write(async (tx) => {
+    const current = await tx.orm
+      .select({ categoryId: recipeCategories.categoryId })
+      .from(recipeCategories)
+      .where(and(eq(recipeCategories.recipeId, recipeId), isNull(recipeCategories.deletedAt)));
+    await setCategories(tx, recipeId, [...current.map((row) => row.categoryId), ...categoryIds]);
+  });
+
 export interface RecipePlace {
   libraryId: string;
   tags: string[];

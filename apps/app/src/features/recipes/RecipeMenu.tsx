@@ -64,6 +64,12 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
     setProblem(code);
   }
 
+  async function tidy() {
+    onClose();
+    const target = { recipeId: recipe.id, versionId: version.id, content };
+    setProblem(await start.tidy(target, data.categories));
+  }
+
   const next = (action: Follow) => {
     onClose();
     setFollow(action);
@@ -86,6 +92,9 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
             <ListRow label={t('recipe.translate')} icon="edit" onPress={() => go('translate')} />
             {features?.ai && cooked.length > 0 ? (
               <ListRow label={t('ai.suggest')} icon="document" onPress={() => void suggest()} />
+            ) : null}
+            {features?.ai ? (
+              <ListRow label={t('ai.tidy')} icon="check" onPress={() => void tidy()} />
             ) : null}
             <ListRow label={t('recipe.photos')} icon="image" onPress={() => go('photos')} />
           </>
@@ -189,7 +198,7 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
       <Confirm
         open={problem !== null}
         onClose={() => setProblem(null)}
-        title={t('ai.suggest')}
+        title={t('ai.notStarted')}
         text={problem ? t(aiErrorKey(problem)) : ''}
         action={t('common.ok')}
         onConfirm={() => setProblem(null)}

@@ -1,10 +1,12 @@
-import type { RecipeChange } from '@kirja/contracts';
+import type { RecipeChange, RecipeField } from '@kirja/contracts';
+import { formatDuration } from '@kirja/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useCategories } from '@/features/library/use-libraries';
 import { viewRecipe, type RecipeData } from '@/features/recipes/queries';
-import { createVariant, saveVersion } from '@/features/recipes/store';
+import { addCategories, createVariant, saveVersion } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
@@ -12,6 +14,7 @@ import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { BackButton, Button, Icon, Input, Screen, Tag, Text } from '@/ui';
 import { applyChanges, currentText } from './apply-changes';
+import { applyFields, usableFields, type FieldProposal } from './recipe-fields';
 import type { RecipeTask } from './recipe-tasks';
 import { useRecipeTaskStore } from './recipe-tasks';
 
@@ -19,14 +22,25 @@ interface ChangeReviewProps {
   data: RecipeData;
   task: RecipeTask;
   changes: RecipeChange[];
+  /** Missing times, difficulty and categories. */
+  fields: RecipeField[];
   /** Proposed name of a variant. */
   name: string;
   model: string | null;
 }
 
+const timeLabels = {
+  prepMin: 'recipe.prep',
+  activeMin: 'recipe.active',
+  passiveMin: 'recipe.passive',
+  totalMin: 'edit.total',
+} as const;
+
 /** Every change with its reason, accepted or left out one by one before anything is saved. */
-export function ChangeReview({ data, task, changes, name: proposed, model }: ChangeReviewProps) {
-  const { t } = useTranslation();
+export function ChangeReview(props: ChangeReviewProps) {
+  const { data, task, changes, name: proposed, model } = props;
+  const { t, i18n } = useTranslation();
+  const categories = useCategories();
   const { db, sync } = useApp();
   const author = useAuthor();
   const store = useRecipeTaskStore();
@@ -34,25 +48,66 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
   // into a translation where the changed lines are missing, instead of quietly being out of date.
   const base =
     viewRecipe(data, { versionId: task.versionId, language: task.language }, [])?.content ?? null;
-  const [accepted, setAccepted] = useState(() => changes.map(() => true));
+  const fields = base
+    ? usableFields(props.fields, base, data.categories, categories?.offered ?? [])
+    : [];
+  const [refused, setRefused] = useState<ReadonlySet<string>>(new Set());
   const [name, setName] = useState(proposed);
   const [saving, setSaving] = useState(false);
   const isVariant = task.task === 'create_variant';
+  const title = t(
+    isVariant
+      ? 'ai.variantDraft'
+      : task.task === 'tidy_recipe'
+        ? 'ai.corrections'
+        : 'ai.suggestions',
+  );
 
   if (!base) {
     return (
-      <Screen title={t('ai.suggestions')} before={<BackButton />}>
+      <Screen title={title} before={<BackButton />}>
         <Text color="inkMuted">{t('import.gone')}</Text>
       </Screen>
     );
   }
-  const chosen = changes.filter((_, index) => accepted[index]);
+  const chosen = changes.filter((_, index) => !refused.has(`change ${index}`));
+  const chosenFields = fields.filter((proposal) => !refused.has(keyOf(proposal)));
+  const toggle = (key: string) =>
+    setRefused((now) => {
+      const next = new Set(now);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  const minutes = (value: number | null) =>
+    value === null ? '' : formatDuration(value * 60, i18n.language);
+  const describe = (proposal: FieldProposal) => {
+    if (proposal.field === 'category') {
+      const { category } = proposal;
+      return {
+        where: t('categories.title'),
+        before: '',
+        after: categories?.nameOf(category) ?? category.key,
+      };
+    }
+    if (proposal.field === 'difficulty') {
+      return {
+        where: t('difficulty.title'),
+        before: base.difficulty ? t(`difficulty.${base.difficulty}`) : '',
+        after: t(`difficulty.${proposal.difficulty}`),
+      };
+    }
+    return {
+      where: t(timeLabels[proposal.field]),
+      before: minutes(base.times[proposal.field]),
+      after: minutes(proposal.minutes),
+    };
+  };
 
   async function save() {
     if (!base) return;
     setSaving(true);
     try {
-      const content = applyChanges(base, chosen, platform.newId);
+      const content = applyFields(applyChanges(base, chosen, platform.newId), chosenFields);
       const ai = { model: model ?? '', task: task.task };
       let versionId: string | null;
       if (isVariant) {
@@ -64,12 +119,20 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
           drafted: { content, ...ai },
         }));
       } else {
-        versionId = await saveVersion(db, author, base.id, {
-          content,
-          isMinor: false,
-          changeNote: null,
-          ai,
-        });
+        const isChanged =
+          chosen.length > 0 || chosenFields.some(({ field }) => field !== 'category');
+        versionId = isChanged
+          ? await saveVersion(db, author, base.id, {
+              content,
+              isMinor: false,
+              changeNote: null,
+              ai,
+            })
+          : null;
+        const added = chosenFields.flatMap((proposal) =>
+          proposal.field === 'category' ? [proposal.category.id] : [],
+        );
+        if (added.length > 0) await addCategories(db, data.recipe.id, added);
       }
       store.remove(task.id);
       void sync.run();
@@ -88,7 +151,7 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
 
   return (
     <Screen
-      title={t(isVariant ? 'ai.variantDraft' : 'ai.suggestions')}
+      title={title}
       before={<BackButton />}
       actions={<Tag kind="quiet" label={t('ai.draft')} />}
     >
@@ -101,19 +164,38 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
           onChangeText={setName}
         />
       ) : null}
-      {changes.length === 0 ? <Text color="inkMuted">{t('ai.noChanges')}</Text> : null}
-      {changes.map((change, index) => (
+      {changes.length + fields.length === 0 ? (
+        <Text color="inkMuted">{t('ai.noChanges')}</Text>
+      ) : null}
+      {fields.map((proposal) => (
         <ChangeRow
-          key={`${change.target}-${change.targetId}-${index}`}
-          change={change}
-          before={currentText(base, change)}
-          stepNumber={base.steps.findIndex((step) => step.id === change.targetId) + 1}
-          accepted={accepted[index] ?? false}
-          onToggle={() =>
-            setAccepted((now) => now.map((value, at) => (at === index ? !value : value)))
-          }
+          key={keyOf(proposal)}
+          {...describe(proposal)}
+          reason={proposal.reason}
+          accepted={!refused.has(keyOf(proposal))}
+          onToggle={() => toggle(keyOf(proposal))}
         />
       ))}
+      {changes.map((change, index) => {
+        const stepNumber = base.steps.findIndex((step) => step.id === change.targetId) + 1;
+        const where =
+          change.target === 'step'
+            ? stepNumber > 0
+              ? t('edit.stepNumber', { number: stepNumber })
+              : t('edit.step')
+            : t(`ai.targets.${change.target}`);
+        return (
+          <ChangeRow
+            key={`${change.target}-${change.targetId}-${index}`}
+            where={where}
+            before={change.action === 'add' ? '' : currentText(base, change)}
+            after={change.action === 'remove' ? '' : change.text}
+            reason={change.reason}
+            accepted={!refused.has(`change ${index}`)}
+            onToggle={() => toggle(`change ${index}`)}
+          />
+        );
+      })}
       <View style={styles.buttons}>
         <Button
           label={t('ai.discard')}
@@ -126,7 +208,9 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
           kind="primary"
           grow
           label={t(isVariant ? 'ai.saveVariant' : 'ai.saveVersion')}
-          disabled={saving || chosen.length === 0 || (isVariant && name.trim() === '')}
+          disabled={
+            saving || chosen.length + chosenFields.length === 0 || (isVariant && name.trim() === '')
+          }
           onPress={() => void save()}
         />
       </View>
@@ -134,32 +218,28 @@ export function ChangeReview({ data, task, changes, name: proposed, model }: Cha
   );
 }
 
-function ChangeRow({
-  change,
-  before,
-  stepNumber,
-  accepted,
-  onToggle,
-}: {
-  change: RecipeChange;
+const keyOf = (proposal: FieldProposal) =>
+  proposal.field === 'category' ? `category ${proposal.category.id}` : proposal.field;
+
+interface ChangeRowProps {
+  /** The part of the recipe. */
+  where: string;
+  /** Empty for something new. */
   before: string;
-  stepNumber: number;
+  /** Empty for something that goes away. */
+  after: string;
+  reason: string;
   accepted: boolean;
   onToggle: () => void;
-}) {
-  const { t } = useTranslation();
+}
+
+function ChangeRow({ where, before, after, reason, accepted, onToggle }: ChangeRowProps) {
   const { colors } = useTheme();
-  const where =
-    change.target === 'step'
-      ? stepNumber > 0
-        ? t('edit.stepNumber', { number: stepNumber })
-        : t('edit.step')
-      : t(`ai.targets.${change.target}`);
   return (
     <Pressable
       role="checkbox"
       aria-checked={accepted}
-      aria-label={`${where}: ${change.reason}`}
+      aria-label={`${where}: ${reason}`}
       onPress={onToggle}
       style={[
         styles.row,
@@ -181,14 +261,14 @@ function ChangeRow({
         <Text variant="meta" color="inkMuted">
           {where}
         </Text>
-        {change.action !== 'add' && before ? (
+        {before ? (
           <Text color="inkMuted" style={styles.struck}>
             {before}
           </Text>
         ) : null}
-        {change.action !== 'remove' && change.text ? <Text>{change.text}</Text> : null}
+        {after ? <Text>{after}</Text> : null}
         <Text variant="small" color="inkMuted">
-          {change.reason}
+          {reason}
         </Text>
       </View>
     </Pressable>

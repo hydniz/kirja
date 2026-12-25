@@ -1,6 +1,6 @@
 import { api, type DietTag } from '@kirja/contracts';
 import type { RecipeContent } from '@kirja/core';
-import type { CookSession } from '@kirja/contracts';
+import type { Category, CookSession } from '@kirja/contracts';
 import { useApp } from '@/features/session/AppProvider';
 import { toRecipeText } from './recipe-text';
 import { useRecipeTaskStore } from './recipe-tasks';
@@ -12,7 +12,7 @@ interface Target {
   content: RecipeContent;
 }
 
-/** Starts a variant or suggestions on the server. Returns an error code or null. */
+/** Starts a variant, suggestions or a check on the server. Returns an error code or null. */
 export function useStartRecipeTask() {
   const { api: client } = useApp();
   const store = useRecipeTaskStore();
@@ -89,5 +89,37 @@ export function useStartRecipeTask() {
     }
   }
 
-  return { variant, improvements };
+  /** Looks for gaps and mistakes. */
+  async function tidy(target: Target, categories: readonly Category[]): Promise<string | null> {
+    const { recipeId, versionId, content } = target;
+    const { times, difficulty, language } = content;
+    try {
+      const job = await client.call(api.startAiJob, {
+        body: {
+          task: 'tidy_recipe',
+          input: {
+            recipe: toRecipeText(content),
+            times,
+            difficulty,
+            categories: categories.map((category) => category.key).slice(0, 60),
+          },
+        },
+      });
+      store.add({
+        id: job.id,
+        task: 'tidy_recipe',
+        recipeId,
+        versionId,
+        language,
+        createdAt: Date.now(),
+        dietTags: [],
+        without: [],
+      });
+      return null;
+    } catch (error) {
+      return startErrorCode(error);
+    }
+  }
+
+  return { variant, improvements, tidy };
 }

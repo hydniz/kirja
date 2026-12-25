@@ -839,7 +839,10 @@
     "title": "KI",
     "on": "Dieser Server bietet KI an.",
     "off": "Dieser Server bietet keine KI an.",
-    "usage": "Heute {{used}} von {{limit}} Aufgaben genutzt."
+    "usage": "Heute {{used}} von {{limit}} Aufgaben genutzt.",
+    "tidy": "Lücken und Fehler suchen",
+    "corrections": "Korrekturen",
+    "notStarted": "Nicht gestartet"
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",

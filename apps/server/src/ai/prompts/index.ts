@@ -3,7 +3,7 @@ import { baseIngredients, builtInCategories, textLanguage } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -140,6 +140,32 @@ ${DATA_RULE}`,
           )
           .join('\n\n')}\n</notes>`,
       ),
+    ],
+  }),
+  tidy_recipe: (input) => ({
+    system: `You check a home recipe for gaps and mistakes, so that its owner can fix them one by one. The dish stays as it is: do not improve the taste, do not rewrite sentences that can be understood.
+Look for:
+- Ingredients that no step uses, and ingredients a step uses that are not in the list. Add them to the step or the list where they belong.
+- Amounts, units, temperatures and times that cannot be right or contradict each other.
+- Steps without a time or temperature that a cook needs there.
+- Typing mistakes that change the meaning.
+- Times, difficulty and categories that are missing. Propose them as fields. Leave out fields that are filled in and plausible.
+Preparation (prepMin) is the work before cooking, activeMin the work while cooking, passiveMin waiting such as rising or baking, totalMin everything together.
+Propose at most ten changes of lines. A recipe without gaps gets empty lists.
+${CHANGE_RULES}
+${CATEGORY_RULE}
+Propose no category of a group that already has one.
+${DATA_RULE}`,
+    parts: [
+      text(recipeTag(input.recipe)),
+      text(
+        [
+          ...Object.entries(input.times).map(([field, value]) => `${field}: ${value ?? 'missing'}`),
+          `difficulty: ${input.difficulty ?? 'missing'}`,
+          `categories: ${input.categories.join(', ') || 'missing'}`,
+        ].join('\n'),
+      ),
+      text('Check this recipe.'),
     ],
   }),
   estimate_nutrition: (input) => ({

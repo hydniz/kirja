@@ -7,9 +7,11 @@ import { aiErrorKey, useAiJob } from '@/features/ai/use-ai-job';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { BackButton, Screen, Text } from '@/ui';
 
+const NO_FIELDS: AiResult<'tidy_recipe'>['fields'] = [];
+
 type Params = { id: string; job: string };
 
-/** The review of a variant or of suggestions drafted by AI. */
+/** The review of a variant, of suggestions or of corrections drafted by AI. */
 export default function DraftScreen() {
   const { t } = useTranslation();
   const { id, job } = useLocalSearchParams<Params>();
@@ -29,12 +31,14 @@ export default function DraftScreen() {
       </Screen>
     );
   }
-  const result = state.job.result as AiResult<'create_variant'> | AiResult<'suggest_improvements'>;
+  const result = state.job.result as
+    AiResult<'create_variant'> | AiResult<'suggest_improvements'> | AiResult<'tidy_recipe'>;
   return (
     <ChangeReview
       data={data}
       task={task}
       changes={result.changes}
+      fields={'fields' in result ? result.fields : NO_FIELDS}
       name={'name' in result ? result.name : ''}
       model={state.job.model}
     />

@@ -839,7 +839,10 @@
     "title": "AI",
     "on": "This server offers AI.",
     "off": "This server offers no AI.",
-    "usage": "{{used}} of {{limit}} tasks used today."
+    "usage": "{{used}} of {{limit}} tasks used today.",
+    "tidy": "Find gaps and mistakes",
+    "corrections": "Corrections",
+    "notStarted": "Not started"
   },
   "nutrition": {
     "title": "Nutrition per serving",

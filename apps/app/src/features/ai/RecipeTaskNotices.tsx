@@ -25,7 +25,13 @@ function TaskNotice({ task }: { task: RecipeTask }) {
   const { colors } = useTheme();
   const store = useRecipeTaskStore();
   const state = useAiJob(task.id);
-  const name = t(task.task === 'create_variant' ? 'ai.variantDraft' : 'ai.suggestions');
+  const name = t(
+    task.task === 'create_variant'
+      ? 'ai.variantDraft'
+      : task.task === 'tidy_recipe'
+        ? 'ai.corrections'
+        : 'ai.suggestions',
+  );
   const status =
     state?.status === 'done'
       ? t('import.states.ready')

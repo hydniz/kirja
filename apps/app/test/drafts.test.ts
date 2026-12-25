@@ -1,6 +1,8 @@
 import { ingredientLines } from '@kirja/core';
 import { describe, expect, test } from 'vitest';
+import type { Category } from '@kirja/contracts';
 import { applyChanges, currentText } from '@/features/ai/apply-changes';
+import { applyFields, usableFields } from '@/features/ai/recipe-fields';
 import { fromImport, splitRecipeText, uncertainOf } from '@/features/imports/draft';
 import { toContent } from '@/features/recipes/editor/draft';
 
@@ -87,6 +89,38 @@ describe('changes proposed for a recipe', () => {
       'Pürieren.',
     ]);
     expect(next.steps[1]!.timers).toMatchObject([{ durationSec: 1500 }]);
+  });
+
+  test('missing times, difficulty and categories are checked before they are offered', () => {
+    const category = (key: string, householdId: string | null = null) =>
+      ({ id: `id-${key}`, key, householdId }) as Category;
+    const [soup, winter, own] = [category('soup'), category('winter'), category('own', 'home')];
+    const known = { ...content, times: { ...content.times, activeMin: 20 } };
+    const field = (name: string, value: string) => ({ field: name, value, reason: '' });
+    const fields = usableFields(
+      [
+        field('activeMin', '20'),
+        field('prepMin', '15'),
+        field('prepMin', '30'),
+        field('passiveMin', 'about 20'),
+        field('difficulty', 'easy'),
+        field('category', 'soup'),
+        field('category', 'winter'),
+        field('category', 'own'),
+        field('category', 'unknown'),
+      ] as Parameters<typeof usableFields>[0],
+      known,
+      [soup],
+      [soup, winter, own],
+    );
+    expect(fields).toMatchObject([
+      { field: 'prepMin', minutes: 15 },
+      { field: 'difficulty', difficulty: 'easy' },
+      { field: 'category', category: { key: 'winter' } },
+    ]);
+    const next = applyFields(known, fields);
+    expect(next).toMatchObject({ difficulty: 'easy', times: { prepMin: 15, activeMin: 20 } });
+    expect(known.times.prepMin).toBeNull();
   });
 
   test('show the line they replace and do nothing for unknown lines', () => {
