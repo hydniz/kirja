@@ -10,6 +10,7 @@ import { isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
 import { addIngredient, saveFinds, valuesOfBase } from '@/features/catalog/store';
+import * as staples from '@/features/pantry/staples';
 import * as pantry from '@/features/pantry/store';
 import { loadCatalog } from '@/features/plan/dishes';
 import * as plan from '@/features/plan/store';
@@ -66,7 +67,7 @@ const isNamed = (text: string) => (row: { text: string }) =>
   row.text.toLowerCase() === text.toLowerCase();
 const item = async (text: string) => (await items()).find(isNamed(text));
 const stored = async (text: string): Promise<PantryItem | undefined> =>
-  (await pantry.loadPantry(anna.db.orm, shopper.householdId)).find(isNamed(text));
+  (await staples.loadPantry(anna.db.orm, shopper.householdId)).find(isNamed(text));
 /** Puts things in the pantry, given like "1 kg flour". */
 const keep = async (texts: string[], location: pantry.Location = 'pantry') => {
   const ids: string[] = [];
@@ -235,7 +236,7 @@ describe('purchases', () => {
 describe('pantry', () => {
   test('takes used amounts out and removes what is used up', async () => {
     const ids = await keep(['1 kg flour', '3 eggs', 'salt']);
-    await pantry.deduct(anna.db, [
+    await pantry.deduct(anna.db, shopper, [
       { id: ids[0]!, taken: 250 },
       { id: ids[1]!, taken: 3 },
       { id: ids[2]!, taken: 5 },
@@ -243,6 +244,42 @@ describe('pantry', () => {
     expect(await stored('flour')).toMatchObject({ quantity: 0.75, unit: 'kg' });
     expect(await stored('eggs')).toBeUndefined();
     expect(await stored('salt')).toMatchObject({ quantity: null });
+  });
+
+  test('staples go on the list once when they run low', async () => {
+    const always = { quantity: null, unit: null };
+    const [flour, milk] = await keep(['1 kg flour', '1 l milk']);
+    await staples.setStaple(anna.db, shopper, 'flour', { quantity: 500, unit: 'g' });
+    await staples.setStaple(anna.db, shopper, 'milk', always);
+    expect(await items()).toEqual([]);
+    // Nothing of it is there, so it is wanted from the start.
+    await staples.setStaple(anna.db, shopper, 'butter', always);
+    expect(await item('butter')).toMatchObject({ quantity: null, manual: true });
+
+    await pantry.deduct(anna.db, shopper, [{ id: flour!, taken: 400 }]);
+    expect(await item('flour')).toBeUndefined();
+    await pantry.deduct(anna.db, shopper, [{ id: flour!, taken: 200 }]);
+    const listed = (await item('flour'))!;
+    expect(listed).toBeDefined();
+    // Taken off by hand it stays off, although even less is left.
+    await shopping.removeItems(anna.db, [listed.id]);
+    await pantry.deduct(anna.db, shopper, [{ id: flour!, taken: 100 }]);
+    expect(await item('flour')).toBeUndefined();
+
+    const added = await pantry.removePantryItems(anna.db, shopper, [milk!]);
+    expect(await item('milk')).toMatchObject({ id: added[0] });
+    await pantry.restorePantryItems(anna.db, [milk!], added);
+    expect(await item('milk')).toBeUndefined();
+    expect(await stored('milk')).toBeDefined();
+  });
+
+  test('a staple that a dish needs too is bought although some is at home', async () => {
+    const [flour] = await keep(['1 kg flour']);
+    await staples.setStaple(anna.db, shopper, 'flour', { quantity: 500, unit: 'g' });
+    await planned((await create('Bread', [line('Flour', 300, 'g')])).recipeId);
+    await pantry.deduct(anna.db, shopper, [{ id: flour!, taken: 600 }]);
+    expect(await items()).toHaveLength(1);
+    expect(await item('flour')).toMatchObject({ quantity: 300, ignorePantry: true });
   });
 
   test('a photo changes only the place it shows', async () => {

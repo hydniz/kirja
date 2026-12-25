@@ -224,7 +224,25 @@
     "fromPhotos": "Aus Fotos",
     "subject": "Foto von",
     "receipt": "Kassenbon",
-    "isThere": "Schon drin"
+    "isThere": "Schon drin",
+    "staples": "Grundvorrat",
+    "always": "Immer da haben",
+    "buyBelow": "Nachkaufen unter",
+    "supply": {
+      "enough": "da",
+      "low": "wird knapp",
+      "missing": "fehlt"
+    },
+    "review_one": "{{count}} Sache durchsehen",
+    "review_other": "{{count}} Sachen durchsehen",
+    "stillThere": "Noch da?",
+    "keep": "Noch da",
+    "gone": "Weg",
+    "allChecked": "Alles durchgesehen",
+    "expiredOn": "abgelaufen am {{date}}",
+    "untouchedSince": "unverändert seit {{date}}",
+    "removedMany_one": "{{count}} Sache entfernt",
+    "removedMany_other": "{{count}} Sachen entfernt"
   },
   "settings": {
     "title": "Einstellungen",

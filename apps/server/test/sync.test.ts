@@ -109,6 +109,7 @@ describe('push', () => {
       defaultUnit: null,
       price,
       energy: null,
+      staple: null,
       origin: null,
     });
     await anna.save(['ingredients', row]);

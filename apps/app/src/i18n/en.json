@@ -224,7 +224,25 @@
     "fromPhotos": "From photos",
     "subject": "Photo of",
     "receipt": "Receipt",
-    "isThere": "Already there"
+    "isThere": "Already there",
+    "staples": "Staples",
+    "always": "Always keep at home",
+    "buyBelow": "Buy more below",
+    "supply": {
+      "enough": "there",
+      "low": "running low",
+      "missing": "missing"
+    },
+    "review_one": "Check {{count}} thing",
+    "review_other": "Check {{count}} things",
+    "stillThere": "Still there?",
+    "keep": "Still there",
+    "gone": "Gone",
+    "allChecked": "All checked",
+    "expiredOn": "expired on {{date}}",
+    "untouchedSince": "unchanged since {{date}}",
+    "removedMany_one": "{{count}} thing removed",
+    "removedMany_other": "{{count}} things removed"
   },
   "settings": {
     "title": "Settings",

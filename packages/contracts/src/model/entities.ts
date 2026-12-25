@@ -316,6 +316,9 @@ export const ingredients = defineEntity('ingredients', {
     defaultUnit: f.nullable(f.oneOf(content.unitCodes, 'Unit it is usually bought in')),
     price: f.nullable(f.json(content.priceSchema, 'What it cost the last time')),
     energy: f.nullable(f.json(content.energySchema, 'Energy per 100 grams or milliliters')),
+    staple: f.nullable(
+      f.json(content.stapleSchema, 'Always wanted at home, goes on the list when it runs low'),
+    ),
     origin: f.nullable(
       f.oneOf(
         ['user', 'ai', 'ai_edited'],
@@ -510,6 +513,7 @@ export const pantryItems = defineEntity('pantry_items', {
     location: f.oneOf(['fridge', 'freezer', 'pantry'], 'Where it is kept'),
     expiresOn: f.nullable(f.date('Best before')),
     openedOn: f.nullable(f.date('Day it was opened')),
+    checkedOn: f.nullable(f.date('Day someone last looked whether it is still there')),
   },
   indexes: [['householdId']],
 });

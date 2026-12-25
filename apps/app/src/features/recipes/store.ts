@@ -872,6 +872,7 @@ export function newIngredient(
       ...values,
       price: null,
       energy: null,
+      staple: null,
       origin: null,
     };
   }
@@ -888,6 +889,7 @@ export function newIngredient(
     defaultUnit: null,
     price: null,
     energy: null,
+    staple: null,
     origin: null,
   };
 }

@@ -6,22 +6,26 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { FindsSheet } from '@/features/catalog/FindsSheet';
 import { SwipeRow } from '@/features/library/SwipeRow';
+import { useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
 import { formatDateOnly } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 import { Button, Chip, IconButton, Screen, Section, Text, UndoBar, type Undo } from '@/ui';
 import { PantrySheet, type PantryTarget } from './PantrySheet';
-import { locations, removePantryItem, restorePantryItem } from './store';
+import { PlaceCard } from './PlaceCard';
+import { ReviewSheet, type Removed } from './ReviewSheet';
+import { Staples } from './Staples';
+import { locations, removePantryItems, restorePantryItems } from './store';
 import { urgentOf, usePantry, type StoredItem } from './use-pantry';
 
 /** What is at home, by the place it is kept in. */
 export function PantryScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { db } = useApp();
+  const shopper = useShopper();
   const features = useServerFeatures();
   const today = useToday();
   const items = usePantry();
@@ -30,14 +34,17 @@ export function PantryScreen() {
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
   const urgent = urgentOf(items ?? [], today);
+  const [reviewing, setReviewing] = useState(false);
+  const doubtful = (items ?? []).filter(({ doubt }) => doubt !== null);
 
-  function remove(item: PantryItem) {
+  function offerUndo(message: string, { ids, listed }: Removed) {
+    setUndo({ message, undo: () => void restorePantryItems(db, ids, listed) });
+  }
+  async function remove(item: PantryItem) {
+    if (!shopper) return;
     setTarget(null);
-    void removePantryItem(db, item.id);
-    setUndo({
-      message: t('plan.removed', { title: item.text }),
-      undo: () => void restorePantryItem(db, item.id),
-    });
+    const listed = await removePantryItems(db, shopper, [item.id]);
+    offerUndo(t('plan.removed', { title: item.text }), { ids: [item.id], listed });
   }
   return (
     <View style={styles.page}>
@@ -62,6 +69,15 @@ export function PantryScreen() {
           </>
         }
       >
+        {doubtful.length > 0 ? (
+          <View style={styles.chips}>
+            <Button
+              label={t('pantry.review', { count: doubtful.length })}
+              aria-haspopup="dialog"
+              onPress={() => setReviewing(true)}
+            />
+          </View>
+        ) : null}
         {urgent.length > 0 ? (
           <Section title={t('pantry.soon')}>
             <View style={styles.chips}>
@@ -80,24 +96,19 @@ export function PantryScreen() {
           const here = (items ?? []).filter(({ item }) => item.location === place);
           const name = t(`pantry.places.${place}`);
           return (
-            <View
+            <PlaceCard
               key={place}
-              style={[styles.place, { backgroundColor: colors.surface, borderColor: colors.line }]}
-            >
-              <View style={styles.placeHead}>
-                <Text variant="heading" role="heading" aria-level={2} style={styles.grow}>
-                  {name}
-                </Text>
-                <Text variant="small" color="inkMuted">
-                  {here.length > 0 ? String(here.length) : t('pantry.nothingHere')}
-                </Text>
+              title={name}
+              count={here.length}
+              action={
                 <IconButton
                   kind="quiet"
                   icon="plus"
                   label={`${name}: ${t('pantry.add')}`}
                   onPress={() => setTarget({ kind: 'new', location: place })}
                 />
-              </View>
+              }
+            >
               {here.map((entry) => (
                 <SwipeRow
                   key={entry.item.id}
@@ -106,7 +117,7 @@ export function PantryScreen() {
                       label: t('common.remove'),
                       icon: 'trash',
                       tone: 'accent',
-                      onPress: () => remove(entry.item),
+                      onPress: () => void remove(entry.item),
                     },
                   ]}
                 >
@@ -116,18 +127,28 @@ export function PantryScreen() {
                   />
                 </SwipeRow>
               ))}
-            </View>
+            </PlaceCard>
           );
         })}
+        <Staples />
       </Screen>
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       <PantrySheet
         target={target}
         onClose={() => setTarget(null)}
-        onRemove={() => target?.kind === 'item' && remove(target.item)}
+        onRemove={() => target?.kind === 'item' && void remove(target.item)}
         onFinds={(name) => {
           setTarget(null);
           setFinds(name);
+        }}
+      />
+      <ReviewSheet
+        open={reviewing}
+        items={doubtful}
+        onClose={(removed) => {
+          setReviewing(false);
+          const count = removed.ids.length;
+          if (count > 0) offerUndo(t('pantry.removedMany', { count }), removed);
         }}
       />
       <FindsSheet name={finds} onClose={() => setFinds(null)} />
@@ -192,11 +213,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
-  place: {
-    borderWidth: 1,
-    borderRadius: radius.control,
-    paddingHorizontal: space.lg,
-    overflow: 'hidden',
-  },
-  placeHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
 });

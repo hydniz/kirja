@@ -63,6 +63,12 @@ export const priceSchema = z.object({
 });
 export type Price = z.infer<typeof priceSchema>;
 
+export const stapleSchema = z.object({
+  quantity: z.number().positive().nullable().describe('Buy more below this, null when it is gone'),
+  unit: unitSchema.nullable(),
+});
+export type Staple = z.infer<typeof stapleSchema>;
+
 export const nutrientsSchema = z.object({
   proteinG: z.number().nonnegative().max(100).nullable(),
   fatG: z.number().nonnegative().max(100).nullable(),

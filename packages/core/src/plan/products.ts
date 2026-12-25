@@ -1,4 +1,12 @@
-import type { Energy, Ingredient, IngredientFlag, Price, Quantity, Unit } from '@kirja/contracts';
+import type {
+  Energy,
+  Ingredient,
+  IngredientFlag,
+  Price,
+  Quantity,
+  Staple,
+  Unit,
+} from '@kirja/contracts';
 import {
   baseIndex,
   baseIngredients,
@@ -35,6 +43,8 @@ export interface Product {
   energy: Energy | null;
   /** What the built-in catalog says. Only counts while the household knows nothing better. */
   typicalEnergy: Energy | null;
+  /** Set when it should always be at home. */
+  staple: Staple | null;
 }
 
 type CatalogEntry = Pick<
@@ -50,7 +60,7 @@ type CatalogEntry = Pick<
   | 'defaultUnit'
   | 'origin'
 > &
-  Partial<Pick<Ingredient, 'price' | 'energy'>>;
+  Partial<Pick<Ingredient, 'price' | 'energy' | 'staple'>>;
 
 /** Words that say which one to take, not what it is: "große reife Tomaten" are tomatoes. */
 const qualities =
@@ -171,6 +181,7 @@ export class ProductCatalog {
         price: null,
         energy: null,
         typicalEnergy: null,
+        staple: null,
       };
     }
     const names = own ? own.names : { de: base!.de, en: base!.en, aliases: base!.aliases };
@@ -196,6 +207,7 @@ export class ProductCatalog {
       price: (isExact && own?.price) || null,
       energy: (isExact && own?.energy) || null,
       typicalEnergy: (isExact && typicalEnergyOf([name, plain], own, base)) || null,
+      staple: (isExact && own?.staple) || null,
     };
   }
 }

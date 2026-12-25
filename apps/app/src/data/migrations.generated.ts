@@ -579,4 +579,9 @@ CREATE INDEX \`version_nutrition_version_id\` ON \`version_nutrition\` (\`versio
     sql: `ALTER TABLE \`ingredients\` ADD \`price\` text;
 ALTER TABLE \`ingredients\` ADD \`energy\` text;`,
   },
+  {
+    name: '0006_staples',
+    sql: `ALTER TABLE \`ingredients\` ADD \`staple\` text;
+ALTER TABLE \`pantry_items\` ADD \`checked_on\` text;`,
+  },
 ];

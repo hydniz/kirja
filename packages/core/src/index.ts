@@ -32,4 +32,5 @@ export * from './plan/leftovers';
 export * from './plan/products';
 export * from './plan/totals';
 export * from './plan/shopping';
+export * from './plan/staples';
 export * from './plan/week';

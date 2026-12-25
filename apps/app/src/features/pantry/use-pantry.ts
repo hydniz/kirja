@@ -3,6 +3,7 @@ import {
   cleanSum,
   dayOf,
   daysUntil,
+  doubtAbout,
   needsOf,
   shownVersion,
   Stock,
@@ -10,6 +11,7 @@ import {
   unitOf,
   urgency,
   type Candidate,
+  type Doubt,
   type Need,
   type Product,
   type ProductCatalog,
@@ -26,7 +28,7 @@ import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useCookable } from '@/features/recipes/use-recipe';
 import { loadUpcoming } from '@/features/shopping/use-shopping';
 import { useToday } from '@/lib/week';
-import { loadPantry } from './store';
+import { loadPantry, loadStaples, suppliesOf } from './staples';
 
 export interface StoredItem {
   item: PantryItem;
@@ -34,6 +36,8 @@ export interface StoredItem {
   /** Days until it expires, null without a date. */
   daysLeft: number | null;
   isUrgent: boolean;
+  /** Why it is probably no longer there. */
+  doubt: Doubt | null;
 }
 
 /** Things that spoil fast are worth a hint a few days after they came. */
@@ -55,10 +59,38 @@ export function usePantry(): StoredItem[] | undefined {
           product.perishability === 'high' &&
           daysUntil(today, dayOf(item.createdAt)) >= FRESH_FOR_DAYS;
         const isUrgent = daysLeft === null ? isOld : daysLeft <= 3;
-        return { item, product, daysLeft, isUrgent };
+        const touchedOn = dayOf(item.updatedAt);
+        const doubt = doubtAbout(item, product.perishability, touchedOn, today);
+        return { item, product, daysLeft, isUrgent, doubt };
       })
       .sort((a, b) => a.item.text.localeCompare(b.item.text));
   }, [rows, catalog, today]);
+}
+
+export type SuppliedStaple = ReturnType<typeof suppliesOf>[number];
+
+/** What should always be at home, what is missing first. */
+export function useStaples(): SuppliedStaple[] | undefined {
+  const shopper = useShopper();
+  const catalog = useCatalog();
+  const householdId = shopper?.householdId ?? '';
+  const language = shopper?.language ?? 'en';
+  const rows = useLive(['staples', householdId], async (orm) => {
+    const [staples, pantry] = await Promise.all([
+      loadStaples(orm, householdId),
+      loadPantry(orm, householdId),
+    ]);
+    return { staples, pantry };
+  });
+  return useMemo(() => {
+    if (!rows || !catalog) return undefined;
+    const order = ['missing', 'low', 'enough'];
+    return suppliesOf(rows.staples, rows.pantry, catalog, language).sort(
+      (a, b) =>
+        order.indexOf(a.supply) - order.indexOf(b.supply) ||
+        a.product.name.localeCompare(b.product.name),
+    );
+  }, [rows, catalog, language]);
 }
 
 /** Pantry items to use up, the most urgent first. */

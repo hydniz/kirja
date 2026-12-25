@@ -43,6 +43,13 @@
       "when": 1798184751835,
       "tag": "0005_ingredient_price_energy",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798229144235,
+      "tag": "0006_staples",
+      "breakpoints": true
     }
   ]
 }

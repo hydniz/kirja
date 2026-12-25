@@ -2,16 +2,16 @@ import type { Energy, PantryItem, Price, ShoppingItem } from '@kirja/contracts';
 import {
   cleanSum,
   convertMeasure,
+  dayOf,
   parseIngredient,
   toMeasure,
   upperEnd,
   type Product,
 } from '@kirja/core';
-import { and, eq, isNull } from 'drizzle-orm';
-import type { LocalDatabase, Orm, Writer } from '@/data/database';
-import { tables } from '@/data/tables';
+import type { LocalDatabase, Writer } from '@/data/database';
 import { keepFinds } from '@/features/catalog/store';
 import { loadCatalog } from '@/features/plan/dishes';
+import { loadPantry, watchStaples } from './staples';
 
 /** Everything that changes the pantry. */
 
@@ -22,16 +22,6 @@ interface Amount {
   quantity: number | null;
   unit: PantryItem['unit'];
 }
-
-const { pantryItems } = tables;
-
-export const loadPantry = async (orm: Orm, householdId: string): Promise<PantryItem[]> =>
-  (await orm
-    .select()
-    .from(pantryItems)
-    .where(
-      and(eq(pantryItems.householdId, householdId), isNull(pantryItems.deletedAt)),
-    )) as PantryItem[];
 
 const cooled = new Set(['meat', 'fish', 'dairy']);
 
@@ -70,7 +60,10 @@ export async function putAway(
     (row) => catalog.find(row.text, row.ingredientId).key === product.key,
   );
   const uncounted = same.find((row) => row.quantity === null);
-  if (uncounted) return uncounted.id;
+  if (uncounted) {
+    await tx.update('pantryItems', uncounted.id, { checkedOn: dayOf(Date.now()) });
+    return uncounted.id;
+  }
   // Something with a date is an older package, the new one stands next to it.
   for (const row of same.filter((other) => !other.expiresOn && !other.openedOn)) {
     const added = inUnitOf(row, bought, product);
@@ -86,6 +79,7 @@ export async function putAway(
     location: place ?? usualLocation(product),
     expiresOn: null,
     openedOn: null,
+    checkedOn: null,
   });
   return created.id;
 }
@@ -129,44 +123,70 @@ export function addToPantry(
   return db.write(async (tx) => {
     const catalog = await loadCatalog(tx.orm, householdId, language);
     const { ingredientId } = catalog.find(values.text);
-    return (await tx.insert('pantryItems', { householdId, ingredientId, ...values })).id;
+    return (
+      await tx.insert('pantryItems', { householdId, ingredientId, checkedOn: null, ...values })
+    ).id;
   });
 }
 
 export type PantryChanges = Partial<PantryValues>;
 
-export function changePantryItem(
+export async function changePantryItem(
   db: LocalDatabase,
-  { householdId, language }: Keeper,
+  keeper: Keeper,
   id: string,
   changes: PantryChanges,
 ): Promise<void> {
-  return db.write(async (tx) => {
+  const change = async (tx: Writer) => {
     if (changes.text === undefined) return tx.update('pantryItems', id, changes);
-    const catalog = await loadCatalog(tx.orm, householdId, language);
+    const catalog = await loadCatalog(tx.orm, keeper.householdId, keeper.language);
     const { ingredientId } = catalog.find(changes.text);
     return tx.update('pantryItems', id, { ...changes, ingredientId });
-  });
+  };
+  await db.write((tx) => watchStaples(tx, keeper, () => change(tx)));
 }
 
-export const removePantryItem = (db: LocalDatabase, id: string) =>
-  db.write((tx) => tx.remove('pantryItems', id));
+/** Returns what went on the shopping list because of it, to take it back with the items. */
+export const removePantryItems = (
+  db: LocalDatabase,
+  keeper: Keeper,
+  ids: readonly string[],
+): Promise<string[]> =>
+  db.write((tx) =>
+    watchStaples(tx, keeper, async () => {
+      for (const id of ids) await tx.remove('pantryItems', id);
+    }),
+  );
 
-export const restorePantryItem = (db: LocalDatabase, id: string) =>
-  db.write((tx) => tx.update('pantryItems', id, { deletedAt: null }));
+export const restorePantryItems = (
+  db: LocalDatabase,
+  ids: readonly string[],
+  listed: readonly string[],
+) =>
+  db.write(async (tx) => {
+    for (const id of ids) await tx.update('pantryItems', id, { deletedAt: null });
+    for (const id of listed) await tx.remove('shoppingItems', id);
+  });
+
+/** Someone looked, and it is still there. */
+export const confirmPantryItem = (db: LocalDatabase, id: string, today: string) =>
+  db.write((tx) => tx.update('pantryItems', id, { checkedOn: today }));
 
 /** Takes used amounts out, given in grams, milliliters or pieces. */
-export function deduct(
+export async function deduct(
   db: LocalDatabase,
+  keeper: Keeper,
   uses: readonly { id: string; taken: number }[],
 ): Promise<void> {
-  return db.write(async (tx) => {
-    for (const { id, taken } of uses) {
-      const row = (await tx.load('pantryItems', id)) as PantryItem | null;
-      if (!row || row.deletedAt !== null || row.quantity === null) continue;
-      await reduce(tx, row, taken / toMeasure(1, row.unit).value);
-    }
-  });
+  await db.write((tx) =>
+    watchStaples(tx, keeper, async () => {
+      for (const { id, taken } of uses) {
+        const row = (await tx.load('pantryItems', id)) as PantryItem | null;
+        if (!row || row.deletedAt !== null || row.quantity === null) continue;
+        await reduce(tx, row, taken / toMeasure(1, row.unit).value);
+      }
+    }),
+  );
 }
 
 /** One line of a photographed shelf after a person checked it. */
@@ -183,14 +203,15 @@ export interface ScannedLine {
  * Writes a checked photo of the fridge, freezer or cupboard. `replaceAll` also removes what lies
  * in that place in the pantry but was not on the photo. Other places stay as they are.
  */
-export function applyScan(
+export async function applyScan(
   db: LocalDatabase,
-  { householdId, language }: Keeper,
+  keeper: Keeper,
   location: Location,
   lines: readonly ScannedLine[],
   replaceAll: boolean,
 ): Promise<void> {
-  return db.write(async (tx) => {
+  const { householdId, language } = keeper;
+  const apply = async (tx: Writer) => {
     const catalog = await loadCatalog(tx.orm, householdId, language);
     const seen = new Set(lines.flatMap((line) => line.existing?.id ?? []));
     if (replaceAll) {
@@ -214,6 +235,7 @@ export function applyScan(
           location,
           expiresOn: null,
           openedOn: null,
+          checkedOn: null,
         });
         continue;
       }
@@ -237,10 +259,12 @@ export function applyScan(
           location,
           expiresOn: null,
           openedOn: null,
+          checkedOn: null,
         });
       }
     }
-  });
+  };
+  await db.write((tx) => watchStaples(tx, keeper, () => apply(tx)));
 }
 
 /** One line of a receipt after a person checked it. */

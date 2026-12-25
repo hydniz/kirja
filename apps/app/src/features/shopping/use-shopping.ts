@@ -14,7 +14,7 @@ import { useMemo } from 'react';
 import type { Orm } from '@/data/database';
 import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
-import { loadPantry } from '@/features/pantry/store';
+import { loadPantry } from '@/features/pantry/staples';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useToday } from '@/lib/week';
 

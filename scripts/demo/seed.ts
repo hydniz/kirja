@@ -13,10 +13,10 @@ import { tables } from '@/data/tables';
 import {
   addToPantry,
   changePantryItem,
-  loadPantry,
   usualLocation,
   type Location,
 } from '@/features/pantry/store';
+import { loadPantry } from '@/features/pantry/staples';
 import { loadCatalog } from '@/features/plan/dishes';
 import { planDish } from '@/features/plan/store';
 import {

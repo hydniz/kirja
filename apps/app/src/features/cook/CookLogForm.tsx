@@ -9,6 +9,7 @@ import { tables } from '@/data/tables';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { deduct } from '@/features/pantry/store';
 import { usePantryUse } from '@/features/pantry/use-pantry';
+import { useShopper } from '@/features/plan/use-plan';
 import { Photo } from '@/features/photos/Photo';
 import { AddPhotos } from '@/features/photos/PhotoRows';
 import { ChangeList } from '@/features/recipes/ChangeList';
@@ -64,6 +65,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
   const author = useAuthor();
   const ownCopy = useOwnCopy();
   const household = useActiveHousehold();
+  const shopper = useShopper();
   const tasters = useTasters(household?.id ?? '');
   const { recipe, library } = data;
   const { version, variant } = view;
@@ -185,9 +187,10 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           .where(eq(tables.recipeVariants.id, variantId));
         if (row) await setBestVersion(db, row, resultingVersionId);
       }
-      if (deducting) {
+      if (deducting && shopper) {
         await deduct(
           db,
+          shopper,
           uses.map((use) => ({ id: use.item.id, taken: use.taken })),
         );
       }

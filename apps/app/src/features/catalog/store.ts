@@ -1,4 +1,4 @@
-import type { Energy, Ingredient, Price } from '@kirja/contracts';
+import type { Energy, Ingredient, Price, Staple } from '@kirja/contracts';
 import { baseIngredients, sameName, type BaseIngredient } from '@kirja/core';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { LocalDatabase, Orm, Writer } from '@/data/database';
@@ -38,12 +38,13 @@ export const addIngredient = (db: LocalDatabase, householdId: string, values: In
   db.write(async (tx) => {
     const { de, en } = values.names;
     const catalog = await loadCatalog(tx.orm, householdId, de === null ? 'en' : 'de');
-    const { price, energy } = catalog.find(de ?? en ?? '');
+    const { price, energy, staple } = catalog.find(de ?? en ?? '');
     const row = await tx.insert('ingredients', {
       householdId,
       baseKey: null,
       price,
       energy,
+      staple,
       ...values,
     });
     return row.id;
@@ -99,6 +100,7 @@ interface Keeper {
 export interface IngredientFinds {
   price?: Price | null;
   energy?: Energy | null;
+  staple?: Staple | null;
 }
 
 /**
@@ -126,6 +128,7 @@ export async function keepFinds(
   ) {
     changes.energy = finds.energy;
   }
+  if (finds.staple !== undefined) changes.staple = finds.staple;
   if (Object.keys(changes).length === 0) return;
   if (product.isKnown && product.ingredientId) {
     return tx.update('ingredients', product.ingredientId, changes);

@@ -13,6 +13,7 @@ import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { Button, Chip, DateField, Field, Input, Sheet, Switch, Tabs } from '@/ui';
 import type { ScanSubject } from './scans';
+import { setStaple } from './staples';
 import { UnitChips } from './UnitChips';
 import {
   addToPantry,
@@ -81,6 +82,8 @@ interface Draft {
   location: Location | null;
   expiresOn: string | null;
   openedOn: string | null;
+  /** Undefined as long as nobody changed it. */
+  isStaple?: boolean;
 }
 
 function draftOf(target: PantryTarget, language: string): Draft {
@@ -138,6 +141,7 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove, onFinds }: FormProp
     amount?.unit ??
     (target.kind === 'new' ? product?.defaultUnit : null);
   const shownUnit = unit ?? 'piece';
+  const wasStaple = Boolean(product?.staple);
   const location = draft.location ?? (product ? usualLocation(product) : 'pantry');
 
   function takeName() {
@@ -163,6 +167,14 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove, onFinds }: FormProp
     };
     if (target.kind === 'item') await changePantryItem(db, shopper, target.item.id, values);
     else await addToPantry(db, shopper, values);
+    if (draft.isStaple !== undefined && draft.isStaple !== wasStaple) {
+      await setStaple(
+        db,
+        shopper,
+        values.text.slice(0, 120),
+        draft.isStaple ? { quantity: null, unit: null } : null,
+      );
+    }
     next();
   }
   const disabled = busy || !shopper || !name || !amount;
@@ -260,6 +272,11 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove, onFinds }: FormProp
           />
         ) : null}
       </View>
+      <Switch
+        label={t('pantry.always')}
+        value={draft.isStaple ?? wasStaple}
+        onChange={(isStaple) => change({ isStaple })}
+      />
       {target.kind === 'item' && name === target.item.text ? (
         <View style={styles.chips}>
           <Button icon="edit" label={t('totals.title')} onPress={() => onFinds(name)} />
