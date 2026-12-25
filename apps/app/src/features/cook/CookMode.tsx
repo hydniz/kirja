@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useServerFeatures } from '@/features/ai/features';
 import type { RecipeData, RecipeView } from '@/features/recipes/queries';
 import { amountOf, IngredientList } from '@/features/recipes/IngredientList';
 import { round, stepFor } from '@/features/recipes/servings';
@@ -29,6 +30,7 @@ import { space } from '@/theme/tokens';
 import { Button, IconButton, Notice, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
 import { PrepList, prepTasks } from './PrepList';
+import { QuestionSheet } from './QuestionSheet';
 import { clearDraft, writeDraft, type CookDraft } from './draft';
 
 const TICK = 5;
@@ -57,6 +59,8 @@ export function CookMode({ data, view, initial }: CookModeProps) {
   const [adjusting, setAdjusting] = useState<IngredientLine | null>(null);
   const [adjustingStep, setAdjustingStep] = useState<Step | null>(null);
   const [manual, setManual] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const features = useServerFeatures();
   const { recipe } = data;
   const { version } = view;
 
@@ -256,15 +260,20 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         <Button kind="strong" label={t('cook.finish')} onPress={finish} />
       </View>
       <View style={styles.tabs}>
-        <Tabs
-          label={t('cook.view')}
-          value={overview ? 'all' : 'one'}
-          options={[
-            { value: 'one', label: t('cook.oneStep') },
-            { value: 'all', label: t('cook.overview') },
-          ]}
-          onChange={(value) => setOverview(value === 'all')}
-        />
+        <View style={styles.grow}>
+          <Tabs
+            label={t('cook.view')}
+            value={overview ? 'all' : 'one'}
+            options={[
+              { value: 'one', label: t('cook.oneStep') },
+              { value: 'all', label: t('cook.overview') },
+            ]}
+            onChange={(value) => setOverview(value === 'all')}
+          />
+        </View>
+        {features?.ai ? (
+          <IconButton icon="question" label={t('cook.ask')} onPress={() => setAsking(true)} />
+        ) : null}
       </View>
       <View style={[styles.body, wide && styles.bodyWide]}>
         {ingredientsAside ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
@@ -339,6 +348,13 @@ export function CookMode({ data, view, initial }: CookModeProps) {
           }))
         }
       />
+      <QuestionSheet
+        open={asking}
+        onClose={() => setAsking(false)}
+        content={content}
+        servings={draft.servings}
+        step={step && !overview ? { id: step.id, number: draft.step + 1 } : null}
+      />
       <ManualTimer open={manual} onClose={() => setManual(false)} />
     </View>
   );
@@ -396,7 +412,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
-  tabs: { paddingHorizontal: space.lg, paddingBottom: space.sm, maxWidth: 420 },
+  tabs: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+    paddingBottom: space.sm,
+    maxWidth: 480,
+  },
   body: { flex: 1 },
   bodyWide: { flexDirection: 'row', gap: space.xl, paddingHorizontal: space.lg },
   side: { width: 360, flexGrow: 0 },

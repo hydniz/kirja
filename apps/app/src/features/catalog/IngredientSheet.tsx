@@ -124,7 +124,7 @@ function Details({
   const { language } = i18n;
   const energy = product && energyOf(product);
   const grams = (value: number | null | undefined) =>
-    typeof value === 'number' ? `${formatNumber(value, language, true)} g` : '';
+    typeof value === 'number' ? `${formatNumber(value, language, false)} g` : '';
   const rows = [
     [t('catalog.nameDe'), entry.de],
     [t('catalog.nameEn'), entry.en],
@@ -135,7 +135,7 @@ function Details({
     [t('pantry.unit'), entry.defaultUnit ? unitName(entry.defaultUnit, 1, language) : ''],
     [
       t('catalog.density'),
-      entry.densityGPerMl === null ? '' : formatNumber(entry.densityGPerMl, language, true),
+      entry.densityGPerMl === null ? '' : formatNumber(entry.densityGPerMl, language, false),
     ],
     [
       t('catalog.pieceWeight'),

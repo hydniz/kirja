@@ -37,7 +37,10 @@ interface LibraryState {
   /** What the list shows. */
   recipes: RecipeSummary[];
   filter: RecipeFilter;
-  changeFilter: (changes: Partial<RecipeFilter>) => void;
+  /** A function gets the filter as it is at that moment. */
+  changeFilter: (
+    changes: Partial<RecipeFilter> | ((current: RecipeFilter) => Partial<RecipeFilter>),
+  ) => void;
   resetFilter: () => void;
   /** Number of filters apart from search and categories. */
   activeFilters: number;
@@ -136,7 +139,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         )
         .sort(compareRecipes(sort, i18n.language)),
       filter,
-      changeFilter: (changes) => setFilter((current) => ({ ...current, ...changes })),
+      changeFilter: (changes) =>
+        setFilter((current) => ({
+          ...current,
+          ...(typeof changes === 'function' ? changes(current) : changes),
+        })),
       resetFilter: () => setFilter(noFilter),
       activeFilters: countActive(filter),
       sort,

@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import sharp from 'sharp';
-import { expect, signUp, test, writePancakes } from './support';
+import { answerWith, expect, photo, signUp, test, withAi, writePancakes } from './support';
 
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
 
@@ -10,43 +8,12 @@ const newItem = async (page: Page) => {
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 };
 
-/** Lets the app believe that the server has a model. */
-async function withAi(page: Page) {
-  await page.route('**/api/meta', async (route) => {
-    const response = await route.fetch();
-    const meta = await response.json();
-    await route.fulfill({
-      response,
-      json: { ...meta, features: { ...meta.features, ai: true, aiPhotoImport: true } },
-    });
-  });
-}
-
-/** Answers every task with `result`, without a model. */
-async function answerWith(page: Page, result: unknown) {
-  const id = randomUUID();
-  const reply = (task: string) => ({
-    json: { id, task, status: 'done', result, error: null, model: 'test', createdAt: Date.now() },
-  });
-  let task = '';
-  await page.route('**/api/ai/jobs', async (route) => {
-    task = route.request().postDataJSON().task;
-    await route.fulfill(reply(task));
-  });
-  await page.route(`**/api/ai/jobs/${id}`, (route) => route.fulfill(reply(task)));
-}
-
 async function photograph(page: Page, subject: string) {
   await page.goto('/pantry/scan');
   await page.getByRole('radio', { name: subject }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Choose', exact: true }).click();
-  const jpeg = await sharp({
-    create: { width: 300, height: 500, channels: 3, background: '#f7f3ec' },
-  })
-    .jpeg()
-    .toBuffer();
-  await (await chooser).setFiles([{ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: jpeg }]);
+  await (await chooser).setFiles([await photo()]);
   await page.getByRole('button', { name: 'Read photos' }).click();
   await page.getByRole('button', { name: 'Check', exact: true }).click();
 }
@@ -146,7 +113,7 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
   await page.getByRole('dialog').getByRole('button', { name: 'Plan', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('/plan');
-  await expect(page.getByText('from €1.12')).toBeVisible();
+  await expect(page.getByText('Ingredients this week: from €1.12')).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/plan-price.png' });
 
   await page.goto('/settings/catalog?search=Milk');

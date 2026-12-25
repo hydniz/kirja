@@ -25,6 +25,7 @@ export const aiTasks = [
   'find_duplicates',
   'tidy_recipe',
   'search_words',
+  'cooking_question',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
 export type AiTask = z.infer<typeof aiTaskSchema>;
@@ -118,6 +119,10 @@ export const searchAnswerSchema = z.object({
   inSeason: z.boolean(),
 });
 export type SearchAnswer = z.infer<typeof searchAnswerSchema>;
+
+export const cookingAnswerSchema = z.object({
+  answer: z.string().describe('At most three short sentences'),
+});
 
 export const nutritionSchema = z.object({
   kcal: z.number(),
@@ -363,6 +368,15 @@ export const aiInputSchemas = {
     difficulty: z.enum(['easy', 'medium', 'hard']).nullable(),
     categories: z.array(z.string().max(80)).max(60),
   }),
+  cooking_question: z.object({
+    recipe: recipeText,
+    /** Servings that are being cooked, the amounts are those of the recipe. */
+    servings: z.number().positive().max(999),
+    /** The step the cook is at, null while preparing. */
+    stepId: z.string().nullable(),
+    question: z.string().min(1).max(500),
+    language: z.string(),
+  }),
   search_words: z.object({
     text: z.string().min(1).max(300),
     /** Categories that recipes in the list have, only those make sense. */
@@ -394,6 +408,7 @@ export const aiResultSchemas = {
   find_duplicates: duplicatesAnswerSchema,
   tidy_recipe: tidyAnswerSchema,
   search_words: searchAnswerSchema,
+  cooking_question: cookingAnswerSchema,
 } satisfies Record<AiTask, z.ZodType>;
 
 export type AiInput<T extends AiTask> = z.infer<(typeof aiInputSchemas)[T]>;

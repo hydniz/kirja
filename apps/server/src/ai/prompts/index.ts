@@ -3,7 +3,7 @@ import { baseIngredients, builtInCategories, textLanguage } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 5;
+export const PROMPT_VERSION = 6;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -186,6 +186,24 @@ ${DATA_RULE}`,
     ],
     fast: true,
   }),
+  cooking_question: (input) => {
+    const step = input.recipe.steps.find(({ id }) => id === input.stepId);
+    return {
+      system: `You answer a question of someone who is cooking this recipe right now and reads the answer next to the stove. Answer in ${languageName(input.language)}, in at most three short sentences of plain text, the most useful one first. Say what to do, with amounts, times or temperatures where they help.
+- Go by the recipe. When it does not say something, answer from general cooking knowledge.
+- Amounts in the recipe are for ${input.recipe.servings} servings, the cook is making ${input.servings}. Name amounts for what is being made.
+- When food could be unsafe to eat, say so clearly.
+- When you cannot know, say what to look, smell or feel for. Do not make up an answer.
+- When the question has nothing to do with food or cooking, say that you only help with the recipe.
+${DATA_RULE}`,
+      parts: [
+        text(recipeTag(input.recipe)),
+        text(step ? `The cook is at this step: [${step.id}]` : 'The cook is preparing.'),
+        text(`<question>${input.question}</question>`),
+      ],
+      fast: true,
+    };
+  },
   estimate_nutrition: (input) => ({
     system: `You estimate the nutrition of one serving of a recipe from typical values of its ingredients. Round to whole numbers. List the assumptions you made, such as the fat content of meat or how much oil stays in the pan, in short sentences in the language of the recipe.
 ${DATA_RULE}`,

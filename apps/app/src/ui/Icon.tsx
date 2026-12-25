@@ -96,6 +96,18 @@ const icons = {
       <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
+  mic: (
+    <>
+      <Rect x="9" y="3.5" width="6" height="11" rx="3" />
+      <Path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+    </>
+  ),
+  question: (
+    <>
+      <Circle cx="12" cy="12" r="8" />
+      <Path d="M9.8 10a2.3 2.3 0 1 1 3.4 2c-.8.5-1.2.9-1.2 1.8M12 16h.01" />
+    </>
+  ),
   more: <Path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={2.6} />,
   share: <Path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v8h14v-8" />,
   thermometer: <Path d="M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0M12 9v7.5" />,

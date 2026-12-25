@@ -1,14 +1,16 @@
-import { api, type AiResult } from '@kirja/contracts';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { ask, AskError } from '@/features/ai/ask';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey, startErrorCode, useAiJob } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/use-ai-job';
 import { useApp } from '@/features/session/AppProvider';
 import { space } from '@/theme/tokens';
 import { Button, Text } from '@/ui';
 import { useLibrary } from './LibraryProvider';
 import { filterFrom, isSentence } from './word-search';
+
+type State = { text: string; status: 'asking' } | { text: string; status: 'failed'; code: string };
 
 /** Turns a whole sentence in the search field into filters, which stay visible and changeable. */
 export function WordSearch() {
@@ -16,63 +18,47 @@ export function WordSearch() {
   const { api: client } = useApp();
   const features = useServerFeatures();
   const { filter, changeFilter, categories, inLibrary } = useLibrary();
-  const [asked, setAsked] = useState<{ text: string; jobId: string | null } | null>(null);
-  const [refused, setRefused] = useState<{ text: string; code: string } | null>(null);
+  const [state, setState] = useState<State | null>(null);
+  const latest = useRef('');
   const text = filter.search.trim();
-  // An answer to words that were changed meanwhile is of no use.
-  const isCurrent = asked?.text === text;
-  const state = useAiJob(isCurrent ? (asked?.jobId ?? null) : null);
-  const answer = state?.status === 'done' ? (state.job.result as AiResult<'search_words'>) : null;
-
-  const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));
-  const offered = categories.offered.filter(({ id }) => used.has(id));
-
-  useEffect(() => {
-    if (!answer) return;
-    changeFilter(filterFrom(answer, offered));
-    setAsked(null);
-    // Applied once per answer, the filter belongs to the person from then on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answer]);
-
   if (!features?.ai || !isSentence(text)) return null;
 
-  async function ask() {
-    setAsked({ text, jobId: null });
-    setRefused(null);
+  async function translate() {
+    const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));
+    const offered = categories.offered.filter(({ id }) => used.has(id)).slice(0, 200);
+    latest.current = text;
+    setState({ text, status: 'asking' });
     try {
-      const { id } = await client.call(api.startAiJob, {
-        body: {
-          task: 'search_words',
-          input: {
-            text: text.slice(0, 300),
-            categories: offered
-              .slice(0, 200)
-              .map((category) => ({ key: category.key, name: categories.nameOf(category) })),
-            language: i18n.language,
-          },
-        },
+      const answer = await ask(client, 'search_words', {
+        text: text.slice(0, 300),
+        categories: offered.map((category) => ({
+          key: category.key,
+          name: categories.nameOf(category),
+        })),
+        language: i18n.language,
       });
-      setAsked({ text, jobId: id });
+      // Asked for something else meanwhile, or the words were changed by hand.
+      if (latest.current !== text) return;
+      changeFilter((now) => (now.search.trim() === text ? filterFrom(answer, offered) : {}));
+      setState(null);
     } catch (error) {
-      setAsked(null);
-      setRefused({ text, code: startErrorCode(error) });
+      const code = error instanceof AskError ? error.code : 'ai_failed';
+      if (latest.current === text) setState({ text, status: 'failed', code });
     }
   }
-  const failed =
-    state?.status === 'failed' ? state.error : refused?.text === text ? refused.code : null;
-  const isAsking = isCurrent && !failed;
+  const current = state?.text === text ? state : null;
+  const isAsking = current?.status === 'asking';
   return (
     <View style={styles.row}>
       <Button
         icon="filter"
         label={t(isAsking ? 'filter.reading' : 'filter.fromWords')}
         disabled={isAsking}
-        onPress={() => void ask()}
+        onPress={() => void translate()}
       />
-      {failed ? (
+      {current?.status === 'failed' ? (
         <Text variant="small" color="accent" role="alert">
-          {t(aiErrorKey(failed))}
+          {t(aiErrorKey(current.code))}
         </Text>
       ) : null}
     </View>

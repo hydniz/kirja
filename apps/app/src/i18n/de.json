@@ -765,7 +765,22 @@
     "effortReal": "Gemessen eher {{time}}",
     "suggestSwap": "Ersatz vorschlagen",
     "preheat": "Backofen vorheizen",
-    "otherDay": "Anderer Tag"
+    "otherDay": "Anderer Tag",
+    "ask": "Frage stellen",
+    "askStep": "Frage zu Schritt {{number}}",
+    "question": "Frage",
+    "send": "Fragen",
+    "speak": "Sprechen",
+    "stopListening": "Stoppen",
+    "listening": "Mikrofon ist an",
+    "thinking": "Antwort kommt",
+    "speechAllow": "Einverstanden",
+    "speechService": "Dieses Gerät erkennt Sprache nicht selbst. Die Aufnahme geht an den Anbieter von Browser oder System.",
+    "speechProblems": {
+      "denied": "Kein Zugriff auf das Mikrofon",
+      "nothing": "Nichts verstanden",
+      "failed": "Spracherkennung geht gerade nicht"
+    }
   },
   "import": {
     "title": "Importieren",

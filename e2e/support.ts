@@ -1,5 +1,6 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { test as base, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 
 export { expect };
 export const PASSWORD = 'correct horse battery';
@@ -54,6 +55,46 @@ export function watchForProblems(page: Page): string[] {
     if (protocol.startsWith('http') && hostname !== 'localhost') problems.push(request.url());
   });
   return problems;
+}
+
+/** Lets the app believe that the server has a model. */
+export async function withAi(page: Page) {
+  await page.route('**/api/meta', async (route) => {
+    const response = await route.fetch();
+    const meta = await response.json();
+    await route.fulfill({
+      response,
+      json: { ...meta, features: { ...meta.features, ai: true, aiPhotoImport: true } },
+    });
+  });
+}
+
+/** Answers every task with `result`, or with the one for its name, without a model. */
+export async function answerWith(page: Page, result: unknown, byTask?: Record<string, unknown>) {
+  const jobs = new Map<string, unknown>();
+  await page.route('**/api/ai/jobs', async (route) => {
+    const { task } = route.request().postDataJSON();
+    const id = randomUUID();
+    const job = {
+      ...{ id, task, status: 'done', error: null, model: 'test', createdAt: Date.now() },
+      result: byTask?.[task] ?? result,
+    };
+    jobs.set(id, job);
+    await route.fulfill({ json: job });
+  });
+  await page.route('**/api/ai/jobs/*', (route) =>
+    route.fulfill({ json: jobs.get(route.request().url().split('/').pop()!) }),
+  );
+}
+
+/** A photo as a file for a file dialog. */
+export async function photo() {
+  const buffer = await sharp({
+    create: { width: 300, height: 500, channels: 3, background: '#f7f3ec' },
+  })
+    .jpeg()
+    .toBuffer();
+  return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer };
 }
 
 /** Pastes text the way a person would, with all line breaks at once. */

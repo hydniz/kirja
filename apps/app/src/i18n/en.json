@@ -765,7 +765,22 @@
     "effortReal": "Measured closer to {{time}}",
     "suggestSwap": "Suggest replacement",
     "preheat": "Preheat the oven",
-    "otherDay": "Other day"
+    "otherDay": "Other day",
+    "ask": "Ask a question",
+    "askStep": "Question about step {{number}}",
+    "question": "Question",
+    "send": "Ask",
+    "speak": "Speak",
+    "stopListening": "Stop",
+    "listening": "Microphone is on",
+    "thinking": "Answer on its way",
+    "speechAllow": "Agree",
+    "speechService": "This device does not recognize speech itself. The recording goes to the maker of the browser or system.",
+    "speechProblems": {
+      "denied": "No access to the microphone",
+      "nothing": "Nothing understood",
+      "failed": "Speech recognition does not work right now"
+    }
   },
   "import": {
     "title": "Import",

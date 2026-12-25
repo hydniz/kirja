@@ -74,16 +74,23 @@
         {
           "photosPermission": "Kirja adds the photos you choose to your recipes.",
           "cameraPermission": "Kirja adds the photos you take to your recipes.",
-          "microphonePermission": false
+          "microphonePermission": "Kirja listens while you ask a question in cook mode."
         }
       ],
       "expo-sharing",
       [
         "expo-audio",
         {
-          "microphonePermission": false,
+          "microphonePermission": "Kirja listens while you ask a question in cook mode.",
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Kirja listens while you ask a question in cook mode.",
+          "speechRecognitionPermission": "Kirja turns your spoken question into text."
         }
       ],
       [
