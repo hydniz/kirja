@@ -20,3 +20,4 @@ expo-env.d.ts
 *.p12
 *.mobileprovision
 apps/app/native/*/android/build/
+/backups/

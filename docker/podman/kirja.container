@@ -1,0 +1,44 @@
+# Written by setup.sh and kirja.sh from docker/podman. Change the file there, not the copy.
+[Unit]
+Description=Kirja
+Requires=kirja-postgres.service
+After=kirja-postgres.service
+
+[Container]
+ContainerName=kirja
+Image=@IMAGE@
+Network=kirja.network
+PodmanArgs=--network-alias=app
+PublishPort=@PORT@:3000
+# Without a value they are taken from .env and stay out of the process list.
+PodmanArgs=--env=AUTH_SECRET
+PodmanArgs=--env=DATABASE_URL
+PodmanArgs=--env=PUBLIC_URL
+PodmanArgs=--env=TRUST_PROXY
+PodmanArgs=--env=SERVER_NAME
+PodmanArgs=--env=REGISTRATION_MODE
+PodmanArgs=--env=MAX_UPLOAD_MB
+PodmanArgs=--env=MAX_IMPORT_MB
+PodmanArgs=--env=UPDATE_REPOSITORY
+PodmanArgs=--env=AI_PROVIDER
+PodmanArgs=--env=AI_API_KEY
+PodmanArgs=--env=AI_BASE_URL
+PodmanArgs=--env=AI_MODEL
+PodmanArgs=--env=AI_MODEL_FAST
+PodmanArgs=--env=AI_MAX_REQUESTS_PER_USER_PER_DAY
+PodmanArgs=--env=COLLECTIONS_ENABLED
+PodmanArgs=--env=COLLECTION_PATHS
+Volume=kirja_media:/data/media
+HealthCmd=wget -qO- http://127.0.0.1:3000/api/health
+HealthInterval=30s
+HealthStartPeriod=20s
+
+[Service]
+EnvironmentFile=@FOLDER@/.env
+# Also waits this way until the database answers after the first start.
+Restart=always
+RestartSec=3
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

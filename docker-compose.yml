@@ -1,7 +1,7 @@
 services:
   app:
     # The finished image when KIRJA_IMAGE names one, otherwise it is built from this folder.
-    image: ${KIRJA_IMAGE:-localhost/kirja}
+    image: ${KIRJA_IMAGE:-localhost/kirja:latest}
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -32,6 +32,21 @@ services:
       postgres:
         condition: service_healthy
 
+  # Gets a certificate and adds https. Runs only with COMPOSE_PROFILES=https in .env.
+  https:
+    profiles: [https]
+    image: docker.io/library/caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${PUBLIC_URL:-} --to app:3000
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy:/data
+    depends_on:
+      - app
+
   # Not published to the host on purpose: only the app talks to the database.
   postgres:
     image: docker.io/library/postgres:18-alpine
@@ -51,3 +66,4 @@ services:
 volumes:
   media:
   postgres:
+  caddy:

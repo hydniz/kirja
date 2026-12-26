@@ -1,0 +1,6 @@
+# Written by setup.sh and kirja.sh from docker/podman. Change the file there, not the copy.
+[Unit]
+Description=Network of Kirja
+
+[Network]
+NetworkName=kirja

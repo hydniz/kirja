@@ -1,0 +1,22 @@
+# Written by setup.sh and kirja.sh from docker/podman. Change the file there, not the copy.
+[Unit]
+Description=Https for Kirja
+After=kirja.service
+
+[Container]
+ContainerName=kirja-https
+Image=docker.io/library/caddy:2-alpine
+Exec=caddy reverse-proxy --from @PUBLIC_URL@ --to app:3000
+Network=kirja.network
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=kirja_caddy:/data
+
+[Service]
+Restart=always
+RestartSec=10
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

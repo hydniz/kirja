@@ -1,58 +1,31 @@
 #!/bin/sh
-# Asks for the few values a Kirja server needs, writes .env and starts it with Docker.
-#   ./setup.sh            first setup, or change the answers later
-#   ./setup.sh ai         only the AI settings
-#   ./setup.sh --no-start only write .env
+# Asks for the few values a Kirja server needs, writes .env and starts it with Docker or Podman.
+#   ./setup.sh               first setup, or change the answers later
+#   ./setup.sh ai            only the AI settings
+#   ./setup.sh --defaults    no questions, for http://localhost:3000 or what .env says
+#   ./setup.sh --with podman use docker, podman or compose (podman-compose) instead of the best fit
+#   ./setup.sh --no-start    only write .env
+# Everyday commands such as backups and updates are in ./kirja.sh.
 set -eu
 cd "$(dirname "$0")"
+. docker/common.sh
 
-FILE=.env
 only=all
 start=yes
-for argument in "$@"; do
-  case $argument in
+questions=yes
+chosen=
+while [ $# -gt 0 ]; do
+  case $1 in
     ai) only=ai ;;
     --no-start) start=no ;;
-    *) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    --defaults) questions=no ;;
+    --with) chosen=${2:-}; [ $# -lt 2 ] || shift ;;
+    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1 ;;
   esac
+  shift
 done
 
-case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in de*) german=yes ;; *) german=no ;; esac
-# say "German" "English"
-text() { if [ $german = yes ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
-say() { text "$1" "$2"; echo; }
-fail() { say "$1" "$2" >&2; exit 1; }
-
-# Current value of a variable, without the quotes this script writes.
-value() {
-  [ -f "$FILE" ] || return 0
-  sed -n "s/^$1=//p" "$FILE" | tail -n 1 | sed "s/^'\(.*\)'\$/\1/"
-}
-
-# Writes a variable: in the place it has, also when it is commented out there, or at the end.
-store() {
-  case $2 in *"'"*) fail "Ein Wert darf kein ' enthalten." "A value must not contain a '." ;; esac
-  NAME=$1 VALUE=$2 awk '
-    BEGIN { name = ENVIRON["NAME"]; line = name "=\047" ENVIRON["VALUE"] "\047" }
-    !done && (index($0, name "=") == 1 || index($0, "# " name "=") == 1) { print line; done = 1; next }
-    { print }
-    END { if (!done) print line }
-  ' "$FILE" > "$FILE.new"
-  # Written into the same file, so that its permissions stay.
-  cat "$FILE.new" > "$FILE"
-  rm "$FILE.new"
-}
-
-# ask "German" "English" "default", the answer is in $answer
-ask() {
-  text "$1" "$2"
-  if [ -n "$3" ]; then printf ' [%s]' "$3"; fi
-  printf ': '
-  read -r answer || fail "Abgebrochen." "Cancelled."
-  answer=${answer:-$3}
-}
-
-# The same for secrets: nothing appears while typing, and a known one is only mentioned.
+# The same as ask for secrets: nothing appears while typing, and a known one is only mentioned.
 ask_secret() {
   text "$1" "$2"
   if [ -n "$3" ]; then text " [bleibt]" " [unchanged]"; fi
@@ -66,12 +39,7 @@ ask_secret() {
 
 random() { od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'; }
 
-if docker compose version > /dev/null 2>&1; then compose='docker compose'
-elif podman compose version > /dev/null 2>&1; then compose='podman compose'
-elif [ $start = yes ]; then
-  fail "Docker mit Compose fehlt: https://docs.docker.com/engine/install" \
-    "Docker with Compose is missing: https://docs.docker.com/engine/install"
-fi
+[ $start = no ] && [ -z "$chosen" ] || find_engine "$chosen"
 
 umask 077
 if [ ! -f "$FILE" ]; then
@@ -84,110 +52,188 @@ case $(value AUTH_SECRET) in
   '' | replace-me*) store AUTH_SECRET "$(random 32)" ;;
 esac
 [ -n "$(value POSTGRES_PASSWORD)" ] || store POSTGRES_PASSWORD "$(random 24)"
+[ -z "${engine:-}" ] || store KIRJA_ENGINE "$engine"
+[ -n "$(value PORT)" ] || store PORT 3000
+[ -n "$(value COMPOSE_PROJECT_NAME)" ] || store COMPOSE_PROJECT_NAME kirja
 
-if [ $only = all ]; then
+# A clone from GitHub knows where its finished image is, install.sh passes the repository on.
+if [ -z "$(value KIRJA_IMAGE)" ]; then
+  origin=$(git config --get remote.origin.url 2> /dev/null || true)
+  repository=${KIRJA_REPOSITORY:-$(printf '%s' "$origin" |
+    sed -n 's#^.*github\.com[:/]\([^/]*/[^/]*\)$#\1#p' | sed 's/\.git$//')}
+  repository=$(printf '%s' "$repository" | tr '[:upper:]' '[:lower:]')
+  [ -z "$repository" ] || store KIRJA_IMAGE "ghcr.io/$repository:latest"
+fi
+
+ask_port() {
   while :; do
-    ask "Adresse, unter der Kirja erreichbar ist" "Address people open Kirja with" \
-      "$(value PUBLIC_URL)"
+    ask "Port auf diesem Rechner" "Port on this machine" "$(value PORT)"
+    case ${answer##*:} in
+      '' | *[!0-9]*) ;;
+      *) [ "${answer##*:}" -ge 1 ] && [ "${answer##*:}" -le 65535 ] && break ;;
+    esac
+    say "Eine Zahl von 1 bis 65535." "A number from 1 to 65535."
+  done
+  store PORT "$answer"
+}
+
+ask_address() {
+  say "Unter welcher Adresse öffnen alle Kirja? Beispiele:" "Which address does everyone open Kirja with? Examples:"
+  say "  http://localhost:3000        nur auf diesem Rechner, zum Ausprobieren" \
+    "  http://localhost:3000        only on this machine, to try it"
+  say "  https://kirja.example.com    für alle Geräte, auch im Browser" \
+    "  https://kirja.example.com    for all devices, also in a browser"
+  say "  http://192.168.1.20:3000     im Heimnetz, nur für die Apps" \
+    "  http://192.168.1.20:3000     in the home network, for the apps only"
+  while :; do
+    ask "Adresse" "Address" "$(value PUBLIC_URL)"
     answer=${answer%/}
     case $answer in
+      *' '* | http://*/* | https://*/*)
+        say "Nur die Adresse, ohne Leerzeichen und ohne Pfad." \
+          "Only the address, without spaces and without a path." ;;
       http://?* | https://?*) break ;;
       *) say "Bitte mit http:// oder https:// beginnen." "Please start with http:// or https://." ;;
     esac
   done
-  store PUBLIC_URL "$answer"
-  case $answer in
+  address=$answer
+  host=${address#*://}
+
+  case $address in
     https://*)
       # Https is made by something in front of Kirja, which then names the real addresses.
-      store TRUST_PROXY true ;;
-    http://localhost* | http://127.0.0.1*)
-      store TRUST_PROXY false ;;
+      store TRUST_PROXY true
+      current=no
+      ! wants_https || current=yes
+      say "Für https braucht es ein Zertifikat. Kirja holt es selbst, wenn die Ports 80 und 443 aus dem Internet auf diesem Rechner landen. Läuft schon ein Proxy wie Caddy, nginx oder Traefik, antworte nein." \
+        "Https needs a certificate. Kirja gets it by itself when ports 80 and 443 lead from the internet to this machine. If a proxy such as Caddy, nginx or Traefik is running already, answer no."
+      if confirm "Soll Kirja das Zertifikat holen?" "Should Kirja get the certificate?" $current; then
+        store COMPOSE_PROFILES https
+        # Only the part that makes https talks to Kirja, nobody can go around it.
+        port=$(value PORT)
+        store PORT "127.0.0.1:${port##*:}"
+        check_low_ports
+      else
+        store COMPOSE_PROFILES ''
+        ask_port
+        port=$(value PORT)
+        say "Dein Proxy leitet $address an Port ${port##*:} dieses Rechners weiter. Beispiele: docker/examples" \
+          "Your proxy sends $address to port ${port##*:} of this machine. Examples: docker/examples"
+      fi ;;
     *)
       store TRUST_PROXY false
-      say "Ohne https läuft Kirja nur in den Apps, nicht im Browser." \
-        "Without https Kirja works in the apps only, not in a browser." ;;
+      store COMPOSE_PROFILES ''
+      # Without https in front, other devices have to reach the port themselves.
+      port=$(value PORT)
+      store PORT "${port##*:}"
+      case $host in
+        *:*) store PORT "${host##*:}" ;;
+        *)
+          ask_port
+          port=$(value PORT)
+          [ "${port##*:}" = 80 ] || address=$address:${port##*:} ;;
+      esac
+      case $host in
+        localhost* | 127.0.0.1*) ;;
+        *) say "Ohne https läuft Kirja nur in den Apps, nicht im Browser." \
+          "Without https Kirja works in the apps only, not in a browser." ;;
+      esac ;;
   esac
+  store PUBLIC_URL "$address"
+}
 
+# Podman without root may not open ports below 1024 unless the system allows it.
+check_low_ports() {
+  [ "${engine:-docker}" != docker ] && ! is_root || return 0
+  lowest=$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start 2> /dev/null || echo 0)
+  [ "$lowest" -gt 80 ] || return 0
+  say "Podman darf die Ports 80 und 443 noch nicht öffnen. Führ das hier einmal aus:" \
+    "Podman may not open ports 80 and 443 yet. Run this once:"
+  echo "  echo net.ipv4.ip_unprivileged_port_start=80 | sudo tee /etc/sysctl.d/99-kirja.conf"
+  echo "  sudo sysctl --system"
+  confirm "Erledigt?" "Done?" yes || start=no
+}
+
+ask_ai() {
   while :; do
-    ask "Port auf diesem Rechner" "Port on this machine" "$(value PORT)"
-    answer=${answer:-3000}
-    case $answer in *[!0-9]*) ;; *) [ "$answer" -ge 1 ] && [ "$answer" -le 65535 ] && break ;; esac
-    say "Eine Zahl von 1 bis 65535." "A number from 1 to 65535."
+    current=$(value AI_PROVIDER)
+    ask "KI: none, anthropic, openai oder openai-compatible" \
+      "AI: none, anthropic, openai or openai-compatible" "${current:-none}"
+    case $answer in none | anthropic | openai | openai-compatible) break ;; esac
   done
-  store PORT "$answer"
-
-  # A clone from GitHub knows where its finished image is.
-  if [ -z "$(value KIRJA_IMAGE)" ]; then
-    origin=$(git config --get remote.origin.url 2> /dev/null || true)
-    repository=$(printf '%s' "$origin" |
-      sed -n 's#^.*github\.com[:/]\([^/]*/[^/]*\)$#\1#p' | sed 's/\.git$//' | tr '[:upper:]' '[:lower:]')
-    [ -z "$repository" ] || store KIRJA_IMAGE "ghcr.io/$repository:latest"
+  provider=$answer
+  key=$(value AI_API_KEY)
+  base=$(value AI_BASE_URL)
+  model=$(value AI_MODEL)
+  # Models and addresses of one provider mean nothing to another.
+  if [ "$provider" != "$current" ]; then key=; base=; model=; store AI_MODEL_FAST ''; fi
+  if [ "$provider" = openai-compatible ]; then
+    ask "Adresse des Modellservers" "Address of the model server" "${base:-http://ollama:11434/v1}"
+    base=$answer
   fi
-fi
+  if [ "$provider" != none ]; then
+    while :; do
+      ask_secret "Schlüssel" "Key" "$key"
+      key=$answer
+      [ -n "$key" ] || [ "$provider" = openai-compatible ] || continue
+      break
+    done
+  fi
+  case $provider in openai*)
+    while :; do
+      ask "Modell" "Model" "$model"
+      model=$answer
+      [ -z "$model" ] || break
+    done ;;
+  esac
+  store AI_PROVIDER "$provider"
+  store AI_API_KEY "$key"
+  store AI_BASE_URL "$base"
+  store AI_MODEL "$model"
+}
 
-while :; do
-  current=$(value AI_PROVIDER)
-  ask "KI: none, anthropic, openai oder openai-compatible" \
-    "AI: none, anthropic, openai or openai-compatible" "${current:-none}"
-  case $answer in none | anthropic | openai | openai-compatible) break ;; esac
-done
-provider=$answer
-key=$(value AI_API_KEY)
-base=$(value AI_BASE_URL)
-model=$(value AI_MODEL)
-# Models and addresses of one provider mean nothing to another.
-if [ "$provider" != "$current" ]; then key=; base=; model=; store AI_MODEL_FAST ''; fi
-if [ "$provider" = openai-compatible ]; then
-  ask "Adresse des Modellservers" "Address of the model server" "${base:-http://ollama:11434/v1}"
-  base=$answer
+# Without this, Podman of a normal user stops with the last sign-out and does not start again.
+offer_linger() {
+  if [ "$engine" = compose ]; then
+    say "Nach einem Neustart dieses Rechners: ./kirja.sh start" \
+      "After a restart of this machine: ./kirja.sh start"
+    return 0
+  fi
+  ! is_root && command -v loginctl > /dev/null || return 0
+  [ "$(loginctl show-user "$(id -un)" -p Linger 2> /dev/null)" != Linger=yes ] || return 0
+  if [ $questions = yes ] &&
+    confirm "Soll Kirja auch nach einem Neustart laufen, ohne dass du dich anmeldest?" \
+      "Should Kirja also run after a restart, without you signing in?" yes; then
+    loginctl enable-linger ||
+      say "Das hat nicht geklappt: sudo loginctl enable-linger $(id -un)" \
+        "That did not work: sudo loginctl enable-linger $(id -un)"
+  else
+    say "Kirja läuft nur, solange du angemeldet bist. Ändern: loginctl enable-linger" \
+      "Kirja only runs while you are signed in. To change it: loginctl enable-linger"
+  fi
+}
+
+if [ $questions = yes ]; then
+  [ $only = ai ] || ask_address
+  ask_ai
 fi
-if [ "$provider" != none ]; then
-  while :; do
-    ask_secret "Schlüssel" "Key" "$key"
-    key=$answer
-    [ -n "$key" ] || [ "$provider" = openai-compatible ] || continue
-    break
-  done
-fi
-case $provider in openai*)
-  while :; do
-    ask "Modell" "Model" "$model"
-    model=$answer
-    [ -z "$model" ] || break
-  done ;;
-esac
-store AI_PROVIDER "$provider"
-store AI_API_KEY "$key"
-store AI_BASE_URL "$base"
-store AI_MODEL "$model"
 
 say "Gespeichert in .env. Bewahr die Datei gut auf, sie enthält die Schlüssel." \
   "Saved in .env. Keep the file safe, it holds the keys."
-[ $start = yes ] || exit 0
-
-if [ -n "$(value KIRJA_IMAGE)" ] && $compose pull app; then
-  $compose up -d --no-build
-elif [ -f docker/Dockerfile ]; then
-  say "Kein fertiges Image gefunden, Kirja wird hier gebaut. Das dauert einige Minuten." \
-    "No finished image found, building Kirja here. This takes a few minutes."
-  $compose up -d --build
-else
-  fail "Setz KIRJA_IMAGE in .env auf ein fertiges Image." "Set KIRJA_IMAGE in .env to a finished image."
+if [ $start = no ]; then
+  say "Starten: ./setup.sh --defaults" "To start: ./setup.sh --defaults"
+  exit 0
 fi
 
-port=$(value PORT)
-tries=60
-until curl -fs "http://127.0.0.1:$port/api/health" > /dev/null 2>&1 ||
-  wget -qO- "http://127.0.0.1:$port/api/health" > /dev/null 2>&1; do
-  tries=$((tries - 1))
-  if [ $tries -eq 0 ]; then
-    $compose logs --tail 30 app
-    fail "Kirja antwortet nicht. Oben steht, was der Server meldet." \
-      "Kirja does not answer. The messages of the server are above."
-  fi
-  sleep 2
-done
+# Changing the AI settings needs no other image.
+[ $only = ai ] && is_healthy || get_image
+start_app
+wait_until_healthy
+[ "$engine" = docker ] || offer_linger
+
 address=$(value PUBLIC_URL)
+echo
 say "Kirja läuft: $address" "Kirja is running: $address"
 say "Das erste Konto wird Admin, leg es am besten gleich an." \
   "The first account becomes the admin, so create it right away."
+say "Backup, Update und mehr: ./kirja.sh" "Backup, update and more: ./kirja.sh"

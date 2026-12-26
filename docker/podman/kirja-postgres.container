@@ -1,0 +1,23 @@
+# Written by setup.sh and kirja.sh from docker/podman. Change the file there, not the copy.
+[Unit]
+Description=Database of Kirja
+
+[Container]
+ContainerName=kirja-postgres
+Image=docker.io/library/postgres:18-alpine
+Network=kirja.network
+PodmanArgs=--network-alias=postgres
+Environment=POSTGRES_USER=kirja POSTGRES_DB=kirja
+# Without a value it is taken from .env and stays out of the process list.
+PodmanArgs=--env=POSTGRES_PASSWORD
+Volume=kirja_postgres:/var/lib/postgresql
+HealthCmd=pg_isready -U kirja -d kirja
+HealthInterval=30s
+
+[Service]
+EnvironmentFile=@FOLDER@/.env
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

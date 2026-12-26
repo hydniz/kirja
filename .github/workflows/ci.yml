@@ -19,6 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: shellcheck -x -S error setup.sh kirja.sh install.sh docker/common.sh
       - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
