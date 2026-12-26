@@ -15,6 +15,8 @@ export interface Duration {
 
 const MINUTE = 60;
 const HOUR = 3600;
+/** "Whisk and chill overnight" is mostly waiting, although it names some work. */
+const NOBODY_WORKS_SO_LONG = 3 * HOUR;
 const DAY = 86_400;
 
 /** Order matters: longer spellings first. */
@@ -251,7 +253,10 @@ export function timersForStep(
         label: timerLabel(text, match, language),
         durationSec: seconds,
         maxDurationSec: maxSeconds,
-        kind: activeWork[textLanguage(language)].test(clause) ? 'active' : 'passive',
+        kind:
+          seconds < NOBODY_WORKS_SO_LONG && activeWork[textLanguage(language)].test(clause)
+            ? 'active'
+            : 'passive',
       },
     ];
   });

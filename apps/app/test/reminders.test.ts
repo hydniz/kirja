@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { aheadAlarms } from '@/features/reminders/ahead-alarms';
 import { expiryAlarms } from '@/features/reminders/expiry-alarms';
 import { listText } from '@/features/shopping/send-list';
 
@@ -43,4 +44,21 @@ test('a shopping list as text', () => {
     ],
   });
   expect(text).toBe('Einkaufsliste\n\nObst und Gemüse\n- 3 Zwiebeln\n\nKühlregal\n- Milch');
+});
+
+test('one reminder on the evening before, also about several dishes', () => {
+  const dish = { recipeId: 'r', step: null, thaw: [] as string[] };
+  const list = [
+    { ...dish, id: 'a', title: 'Hummus', date: '2026-12-28', step: 'Soak the chickpeas.' },
+    { ...dish, id: 'b', title: 'Ragù', date: '2026-12-28', thaw: ['Minced beef'] },
+    { ...dish, id: 'c', title: 'Toast', date: '2026-12-30', thaw: ['Bread'] },
+  ];
+  const words = { title: 'For tomorrow', thaw: (names: string) => `Thaw: ${names}.` };
+  const alarms = aheadAlarms(list, '18:30', words);
+  expect(alarms.map(({ body }) => body)).toEqual([
+    'Hummus: Soak the chickpeas.\nRagù: Thaw: Minced beef.',
+    'Toast: Thaw: Bread.',
+  ]);
+  const at = new Date(alarms[0]!.at);
+  expect([at.getDate(), at.getHours(), at.getMinutes()]).toEqual([27, 18, 30]);
 });

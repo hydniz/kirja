@@ -15,6 +15,16 @@ export const addRecipes = (recipes: Pages, mediaIds: readonly string[]): Pages =
   ...toPages(mediaIds).map((page) => [page]),
 ];
 
+/** The pages of a file belong together, as long as they fit into one recipe. */
+export const addFile = (recipes: Pages, mediaIds: readonly string[]): Pages =>
+  mediaIds.length > MAX_PAGES
+    ? addRecipes(recipes, mediaIds)
+    : [...recipes, ...(mediaIds.length > 0 ? [toPages(mediaIds)] : [])];
+
+/** Makes every page of a recipe a recipe of its own. */
+export const splitAll = (recipes: Pages, index: number): Pages =>
+  recipes.flatMap((pages, at) => (at === index ? pages.map((page) => [page]) : [pages]));
+
 export const canJoin = (recipes: Pages, index: number): boolean =>
   index > 0 && (recipes[index - 1]?.length ?? 0) + (recipes[index]?.length ?? 0) <= MAX_PAGES;
 

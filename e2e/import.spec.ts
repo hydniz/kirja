@@ -108,3 +108,31 @@ test.describe('shared from another app', () => {
     await expect(button(page, 'Choose')).toBeVisible();
   });
 });
+
+test('a PDF becomes photos of its pages', async ({ page }) => {
+  await withAi(page);
+  await page.route('**/api/pdf-pages', async (route) => {
+    const isBroken = route.request().postDataBuffer()?.toString() === 'broken';
+    if (isBroken) {
+      return route.fulfill({ status: 400, json: { code: 'bad_request', message: '' } });
+    }
+    const picture = (await photo()).buffer.toString('base64');
+    return route.fulfill({ json: { pages: [picture, picture, picture], total: 3 } });
+  });
+  await signUp(page, 'Cook', 'en');
+  await page.goto('/recipe/import?kind=photo');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'PDF files' }).click();
+  const pdf = (name: string, text: string) => ({
+    name,
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(text),
+  });
+  await (await chooser).setFiles([pdf('soup.pdf', 'fine'), pdf('cake.pdf', 'broken')]);
+  await expect(page.getByText('cake.pdf cannot be read.')).toBeVisible();
+  // All pages of one file are one recipe, until someone says otherwise.
+  await expect(page.getByRole('group', { name: /^Recipe/ })).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/screens/import-pdf.png', fullPage: true });
+  await page.getByRole('button', { name: 'Recipe 1, Each page is a recipe' }).click();
+  await expect(page.getByRole('group', { name: /^Recipe/ })).toHaveCount(3);
+});

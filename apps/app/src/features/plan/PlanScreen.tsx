@@ -23,6 +23,7 @@ import { SwipeRow } from '@/features/library/SwipeRow';
 import { useMeal } from '@/features/meal/use-meal';
 import { Photo } from '@/features/photos/Photo';
 import { round } from '@/features/recipes/servings';
+import { AheadHint } from '@/features/reminders/AheadHint';
 import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { useMoney } from '@/features/totals/use-money';
@@ -302,6 +303,7 @@ export function PlanScreen() {
                 })}
               </Text>
             ) : null}
+            <AheadHint />
             <NutrientHint />
             {cooking ? (
               <Notice text={t('meal.running', { time: clockOf(cooking.readyAt) })}>

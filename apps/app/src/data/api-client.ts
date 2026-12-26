@@ -1,10 +1,12 @@
 import {
   api,
   CLIENT_HEADER,
+  PDF_PATH,
   type Endpoint,
   type ErrorCode,
   type ImportResult,
   type MediaVariant,
+  type PdfPages,
   type Tokens,
   type UploadResponse,
 } from '@kirja/contracts';
@@ -95,6 +97,18 @@ export class ApiClient {
     const request = () =>
       this.send('/api/media', { method: 'POST', body: form, timeoutMs: UPLOAD_TIMEOUT_MS });
     return (await this.withSession(request)) as UploadResponse;
+  }
+
+  /** The pages of a PDF as pictures. */
+  async readPdf(file: Blob): Promise<PdfPages> {
+    const request = () =>
+      this.send(PDF_PATH, {
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': 'application/pdf' },
+        timeoutMs: UPLOAD_TIMEOUT_MS,
+      });
+    return (await this.withSession(request)) as PdfPages;
   }
 
   /** Adds what an export holds. Large files take their time, so this waits up to an hour. */

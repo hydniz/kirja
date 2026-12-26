@@ -64,7 +64,10 @@ export async function withAi(page: Page) {
     const meta = await response.json();
     await route.fulfill({
       response,
-      json: { ...meta, features: { ...meta.features, ai: true, aiPhotoImport: true } },
+      json: {
+        ...meta,
+        features: { ...meta.features, ai: true, aiPhotoImport: true, pdfImport: true },
+      },
     });
   });
 }
@@ -109,17 +112,16 @@ async function paste(page: Page, label: string, text: string) {
   }, text);
 }
 
-export async function writePancakes(page: Page) {
+export async function writePancakes(
+  page: Page,
+  method = 'Whisk flour, milk and eggs. Let rest for 10 minutes.\nFry in a hot pan for 2 minutes on each side.',
+) {
   await page.getByRole('button', { name: 'New' }).click();
   await page.getByRole('dialog').getByText('Write it yourself').click();
   await page.getByLabel('Title').fill('Pancakes');
   await page.getByLabel('Amount').fill('4');
   await paste(page, 'Ingredient 1', '200 g wheat flour\n300 ml milk\n2 eggs\nTopping:\n50 g sugar');
-  await paste(
-    page,
-    'Step 1',
-    'Whisk flour, milk and eggs. Let rest for 10 minutes.\nFry in a hot pan for 2 minutes on each side.',
-  );
+  await paste(page, 'Step 1', method);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
 }

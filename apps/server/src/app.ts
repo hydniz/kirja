@@ -16,6 +16,7 @@ import { createRouter } from './http';
 import type { MediaStorage } from './media/storage';
 import { createMessenger } from './messenger';
 import { openApiDocument } from './openapi';
+import { canReadPdf } from './media/pdf';
 import { ProductSource } from './product-source';
 import { aiRoutes } from './routes/ai';
 import { authRoutes } from './routes/auth';
@@ -23,6 +24,7 @@ import { calendarRoutes } from './routes/calendar';
 import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
+import { pdfRoutes } from './routes/pdf';
 import { productRoutes } from './routes/products';
 import { serverRoutes } from './routes/server';
 import { shareRoutes } from './routes/share';
@@ -78,6 +80,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   const provider = aiProvider === undefined ? createProvider(config) : aiProvider;
   const jobs = new AiJobs({ db, config, storage, provider });
 
+  const hasPdf = canReadPdf();
   deps.handle(api.meta, async () => {
     const settings = await readServerSettings(db, config);
     // The first account needs no invite, nobody could have sent one.
@@ -90,6 +93,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
       features: {
         ai,
         aiPhotoImport: ai,
+        pdfImport: ai && (await hasPdf),
         aiVariants: ai,
         aiNutrition: ai,
         urlImport: true,
@@ -102,6 +106,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   // Before the limit for JSON, photos and exports are larger.
   mediaRoutes(app, deps);
   transferRoutes(app, deps);
+  pdfRoutes(app, deps);
   app.use(
     '/api/*',
     bodyLimit({

@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { usePantry } from '@/features/pantry/use-pantry';
 import { syncAlarms, type Alarm } from '@/features/timers/notify';
 import { useToday } from '@/lib/week';
-import { useExpiryTime } from './expiry';
+import { useReminderTime } from './reminder-times';
 import { expiryAlarms } from './expiry-alarms';
 
 /** Keeps the reminders of this device in step with the pantry. */
 export function ExpiryWatcher() {
-  const time = useExpiryTime();
+  const time = useReminderTime('expiry');
   return time ? <Watching time={time} /> : <Silent />;
 }
 

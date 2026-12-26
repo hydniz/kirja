@@ -233,3 +233,31 @@ test('a spoken question while cooking gets a short answer', async ({ page }) => 
   await expect(dialog(page).getByLabel('Question')).toHaveValue('Can I use water instead of milk');
   await picture(page, 'question-answer');
 });
+
+test('the plan says what has to begin the evening before', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page, 'Whisk everything and chill overnight.\nFry for 2 minutes.');
+  await keep(page, '300 g salmon');
+  await page.goto('/');
+  await page.getByText('Pancakes').first().click();
+  await button(page, 'Plan').first().click();
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(tomorrow);
+  if (weekday === 'Monday') await dialog(page).getByRole('button', { name: 'Next week' }).click();
+  await dialog(page)
+    .getByRole('radio', { name: new RegExp(`^${weekday}`) })
+    .click();
+  await dialog(page).getByRole('button', { name: 'Plan', exact: true }).click();
+  await expect(dialog(page)).toBeHidden();
+  await page.goto('/plan');
+  const hint = page.getByText('Today for Pancakes tomorrow: Whisk everything');
+  await expect(hint).toBeVisible();
+  await picture(page, 'plan-ahead');
+  await button(page, 'Done').click();
+  await expect(hint).toBeHidden();
+  await page.goto('/settings');
+  await page.getByRole('switch', { name: 'Remind on the evening before' }).click();
+  await page.getByRole('switch', { name: 'Remind on the evening before' }).scrollIntoViewIfNeeded();
+  await picture(page, 'settings-ahead');
+});

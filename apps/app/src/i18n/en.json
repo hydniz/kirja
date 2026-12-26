@@ -956,7 +956,16 @@
     "loadAll_one": "Load recipe",
     "loadAll_other": "Load {{count}} recipes",
     "dropOrPaste": "You can also drop or paste pictures here.",
-    "notTaken": "What you shared could not be taken over. Try again."
+    "notTaken": "What you shared could not be taken over. Try again.",
+    "pdf": "PDF files",
+    "pdfReading_one": "Preparing the pages",
+    "pdfReading_other": "Preparing the pages, {{count}} files left",
+    "pdfLong": "{{name}} has {{total}} pages. The first {{count}} are here. Split the file to read the rest.",
+    "pdfOffline": "{{name}}: The server cannot be reached right now.",
+    "pdfTooLarge": "{{name}} is too large. Up to 40 MB are possible.",
+    "pdfTooMany": "{{name}}: Those were many files at once. Try again in a few minutes.",
+    "pdfUnreadable": "{{name}} cannot be read. It may be protected with a password.",
+    "splitAll": "Each page is a recipe"
   },
   "ai": {
     "draft": "Draft",
@@ -1635,7 +1644,15 @@
     "expiryToday": "Last day today: {{names}}.",
     "expirySoon": "Two days left: {{names}}.",
     "nutrients": "Tell me when nutrients are lacking",
-    "nutrientsHint": "Kirja looks at your planned dishes of the last three weeks and the next days. If they bring little omega 3, fiber, iron or calcium, the plan says so. Only you see it."
+    "nutrientsHint": "Kirja looks at your planned dishes of the last three weeks and the next days. If they bring little omega 3, fiber, iron or calcium, the plan says so. Only you see it.",
+    "ahead": "Remind on the evening before",
+    "aheadHint": "On this device, when something for a dish planned for tomorrow has to soak, rest or thaw. The plan always shows it.",
+    "aheadWeb": "When something for a dish planned for tomorrow has to soak, rest or thaw. In the browser this only works while Kirja is open. The plan always shows it.",
+    "aheadTitle": "Today for tomorrow",
+    "aheadFor": "Today for {{title}} tomorrow: {{text}}",
+    "thaw": "Thaw: {{names}}.",
+    "aheadDone": "Done",
+    "toRecipe": "Open recipe"
   },
   "nutrients": {
     "names": {

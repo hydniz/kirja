@@ -11,6 +11,7 @@ export type RegistrationMode = z.infer<typeof registrationModeSchema>;
 export const featuresSchema = z.object({
   ai: z.boolean().describe('An AI provider is configured'),
   aiPhotoImport: z.boolean().describe('Recipes can be read from photos'),
+  pdfImport: z.boolean().optional().describe('Recipes can be read from PDF files'),
   aiVariants: z.boolean().describe('Recipe variants can be drafted by AI'),
   aiNutrition: z.boolean().describe('Nutrition can be estimated by AI'),
   urlImport: z

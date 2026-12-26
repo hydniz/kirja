@@ -2,18 +2,22 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { isWeb } from '@/lib/platform';
+import { useServerFeatures } from '@/features/ai/features';
 import { AddPhotos } from '@/features/photos/PhotoRows';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button, Text, useWideLayout } from '@/ui';
 import { PageRow } from './PageRow';
 import { PageViewer, type OpenPage } from './PageViewer';
+import { AddPdf } from './AddPdf';
 import {
+  addFile,
   addRecipes,
   canJoin,
   changePage,
   joinPrevious,
   removePage,
+  splitAll,
   splitBefore,
   type Pages,
 } from './pages';
@@ -28,6 +32,7 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const wide = useWideLayout();
+  const features = useServerFeatures();
   const [open, setOpen] = useState<OpenPage | null>(null);
   const nameOf = (index: number, at: number) =>
     `${t('import.recipe', { number: index + 1 })}, ${t('import.page', { number: at + 1 })}`;
@@ -44,6 +49,13 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
           >
             <View style={styles.head}>
               <Text variant="bodyBold">{title}</Text>
+              {pages.length > 1 ? (
+                <Button
+                  label={t('import.splitAll')}
+                  aria-label={`${title}, ${t('import.splitAll')}`}
+                  onPress={() => onChange((now) => splitAll(now, index))}
+                />
+              ) : null}
               {index > 0 ? (
                 <Button
                   label={t('import.join')}
@@ -83,6 +95,9 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
         {isWeb && wide ? ` ${t('import.dropOrPaste')}` : null}
       </Text>
       <AddPhotos recipeId={null} onAdded={(ids) => onChange((now) => addRecipes(now, ids))} />
+      {features?.pdfImport ? (
+        <AddPdf onAdded={(ids) => onChange((now) => addFile(now, ids))} />
+      ) : null}
       <PageViewer
         pages={recipes.flatMap((pages, index) =>
           pages.map((page, at) => ({ page, name: nameOf(index, at) })),

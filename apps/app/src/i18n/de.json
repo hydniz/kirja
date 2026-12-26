@@ -956,7 +956,16 @@
     "loadAll_one": "Rezept laden",
     "loadAll_other": "{{count}} Rezepte laden",
     "dropOrPaste": "Du kannst Bilder auch hierher ziehen oder einfügen.",
-    "notTaken": "Das Geteilte ließ sich nicht übernehmen. Versuch es noch einmal."
+    "notTaken": "Das Geteilte ließ sich nicht übernehmen. Versuch es noch einmal.",
+    "pdf": "PDF-Dateien",
+    "pdfReading_one": "Seiten werden vorbereitet",
+    "pdfReading_other": "Seiten werden vorbereitet, noch {{count}} Dateien",
+    "pdfLong": "{{name}} hat {{total}} Seiten. Die ersten {{count}} sind dabei. Teil die Datei auf, um den Rest zu lesen.",
+    "pdfOffline": "{{name}}: Der Server ist gerade nicht erreichbar.",
+    "pdfTooLarge": "{{name}} ist zu groß. Bis 40 MB sind möglich.",
+    "pdfTooMany": "{{name}}: Das waren viele Dateien auf einmal. Versuch es in ein paar Minuten noch einmal.",
+    "pdfUnreadable": "{{name}} lässt sich nicht lesen. Vielleicht ist die Datei mit einem Passwort geschützt.",
+    "splitAll": "Jede Seite ist ein Rezept"
   },
   "ai": {
     "draft": "Entwurf",
@@ -1635,7 +1644,15 @@
     "expiryToday": "Heute zuletzt: {{names}}.",
     "expirySoon": "Noch zwei Tage: {{names}}.",
     "nutrients": "Hinweis, wenn Nährstoffe fehlen",
-    "nutrientsHint": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es."
+    "nutrientsHint": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es.",
+    "ahead": "Am Vorabend erinnern",
+    "aheadHint": "Auf diesem Gerät, wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Plan steht der Hinweis immer.",
+    "aheadWeb": "Wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Browser klappt das nur, solange Kirja offen ist. Im Plan steht der Hinweis immer.",
+    "aheadTitle": "Heute schon für morgen",
+    "aheadFor": "Heute schon für {{title}} morgen: {{text}}",
+    "thaw": "Auftauen: {{names}}.",
+    "aheadDone": "Erledigt",
+    "toRecipe": "Zum Rezept"
   },
   "nutrients": {
     "names": {

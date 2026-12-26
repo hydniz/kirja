@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import {
+  addFile,
   addRecipes,
   canJoin,
   changePage,
   joinPrevious,
   MAX_PAGES,
   removePage,
+  splitAll,
   splitBefore,
   type Pages,
 } from '@/features/imports/pages';
@@ -37,4 +39,13 @@ test('changing and removing a page leaves the others alone', () => {
   expect(changePage(joined, 'b', { turns: 1 })[0]!.map((page) => page.turns)).toEqual([0, 1]);
   expect(ids(removePage(joined, 'a'))).toEqual(['b', 'c', 'd']);
   expect(ids(removePage(joined, 'd'))).toEqual(['ab', 'c']);
+});
+
+test('a file is one recipe unless it is too long, and can be taken apart', () => {
+  const recipes = addFile(addRecipes([], ['a']), ['b', 'c', 'd']);
+  expect(ids(recipes)).toEqual(['a', 'bcd']);
+  expect(ids(splitAll(recipes, 1))).toEqual(['a', 'b', 'c', 'd']);
+  const names = Array.from({ length: MAX_PAGES + 1 }, (_, i) => String(i));
+  expect(addFile([], names)).toHaveLength(MAX_PAGES + 1);
+  expect(addFile([], [])).toEqual([]);
 });

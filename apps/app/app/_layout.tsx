@@ -16,6 +16,7 @@ import { CatalogEnricher } from '@/features/ai/CatalogEnricher';
 import { ScanWatcher } from '@/features/pantry/scans';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { MealWatcher } from '@/features/meal/MealWatcher';
+import { AheadWatcher } from '@/features/reminders/AheadWatcher';
 import { ExpiryWatcher } from '@/features/reminders/ExpiryWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
 import { CrashGuard } from '@/features/session/CrashGuard';
@@ -105,6 +106,7 @@ function Navigation() {
       <CatalogEnricher />
       <MealWatcher />
       <ExpiryWatcher />
+      <AheadWatcher />
       <TimerShortcut />
       {stack}
     </TimerProvider>
