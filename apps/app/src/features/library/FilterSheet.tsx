@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, RangeSlider, Sheet, Switch, Tabs } from '@/ui';
+import { Button, Chip, Field, Input, RangeSlider, Select, Sheet, Switch, Tabs } from '@/ui';
 import { useLibrary } from './LibraryProvider';
 
 const difficulties = ['easy', 'medium', 'hard'] as const;
@@ -71,14 +71,12 @@ function Filters({ onClose }: { onClose: () => void }) {
           : t('filter.between', { from: duration(low), to: duration(high) });
   return (
     <View style={styles.form}>
-      <Field label={t('filter.sort')}>
-        <Tabs
-          label={t('filter.sort')}
-          value={state.sort}
-          options={recipeSorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
-          onChange={state.setSort}
-        />
-      </Field>
+      <Select
+        label={t('filter.sort')}
+        value={state.sort}
+        options={recipeSorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
+        onChange={state.setSort}
+      />
       <Field label={`${t('filter.time')}: ${timeText}`}>
         <RangeSlider
           label={t('filter.time')}

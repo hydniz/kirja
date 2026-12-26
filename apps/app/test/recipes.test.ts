@@ -421,3 +421,44 @@ test('a recipe nobody marked is found as vegetarian by its ingredients', async (
   const { recipeId } = await create(anna, author);
   expect((await summary(anna, recipeId))!.dietTags).toEqual(['vegetarian']);
 });
+
+test('several recipes are organized together and set back', async () => {
+  const { recipeId: first } = await create(anna, author, { tags: ['schnell'] });
+  const { recipeId: second } = await create(anna, author, { tags: ['Oma'] });
+  const [main, dessert] = (
+    await anna.db.orm.select().from(tables.categories).where(isNull(tables.categories.deletedAt))
+  ).map((category) => category.id);
+  await store.addCategories(anna.db, first, [main!]);
+  const state = async () =>
+    Promise.all(
+      [first, second].map(async (id) => {
+        const { tags, categoryIds } = (await summary(anna, id))!;
+        return { tags, categoryIds };
+      }),
+    );
+  const before = await state();
+  const takeBack = await store.sortRecipes(
+    anna.db,
+    [first, second],
+    { categoryIds: [dessert!], tags: ['Fest'] },
+    { categoryIds: [main!], tags: ['schnell'] },
+  );
+  expect(await state()).toEqual([
+    { tags: ['Fest'], categoryIds: [dessert] },
+    { tags: ['Oma', 'Fest'], categoryIds: [dessert] },
+  ]);
+  await takeBack();
+  expect(await state()).toEqual(before);
+});
+
+test('saving a recipe is private and reaches the other devices', async () => {
+  const { recipeId: id } = await create(anna, author, { libraryId: shared });
+  await store.saveForLater(anna.db, author.userId, id, true);
+  await store.saveForLater(anna.db, author.userId, id, true);
+  expect((await summary(anna, id))?.isSaved).toBe(true);
+  await anna.settle();
+  await ben.settle();
+  expect((await summary(ben, id))?.isSaved).toBe(false);
+  await store.saveForLater(anna.db, author.userId, id, false);
+  expect((await summary(anna, id))?.isSaved).toBe(false);
+});

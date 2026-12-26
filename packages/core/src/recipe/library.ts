@@ -6,6 +6,8 @@ import { containsWords, joined, normalize } from '../text';
 export interface RecipeSummary {
   id: string;
   libraryId: string;
+  /** The version lists show. */
+  versionId: string;
   title: string;
   coverMediaId: string | null;
   languages: readonly string[];
@@ -31,9 +33,13 @@ export interface RecipeSummary {
   cookCount: number;
   likedBy: readonly string[];
   dislikedBy: readonly string[];
+  /** On the list of the reader. */
+  isSaved: boolean;
 }
 
 export interface RecipeFilter {
+  /** Only what the reader has saved for later. */
+  savedOnly: boolean;
   search: string;
   /** Null shows all libraries. */
   libraryIds: readonly string[] | null;
@@ -68,6 +74,7 @@ export interface TasterNeeds {
 }
 
 export const noFilter: RecipeFilter = {
+  savedOnly: false,
   search: '',
   libraryIds: null,
   categoryIds: [],
@@ -89,7 +96,15 @@ export const noFilter: RecipeFilter = {
   inSeason: false,
 };
 
-export const recipeSorts = ['added', 'cooked', 'rating', 'name'] as const;
+export const recipeSorts = [
+  'added',
+  'cooked',
+  'rating',
+  'name',
+  'time',
+  'price',
+  'energy',
+] as const;
 export type RecipeSort = (typeof recipeSorts)[number];
 
 const NOT_RECENTLY = 60 * 24 * 60 * 60 * 1000;
@@ -109,6 +124,7 @@ export function matchesFilter(
   needsOf: (tasterId: string) => TasterNeeds | undefined = () => undefined,
 ): boolean {
   if (!containsWords(recipe.searchText, filter.search)) return false;
+  if (filter.savedOnly && !recipe.isSaved) return false;
   if (filter.libraryIds && !filter.libraryIds.includes(recipe.libraryId)) return false;
 
   for (const facet of new Set(filter.categoryIds.map((id) => facetOf.get(id)))) {
@@ -158,9 +174,22 @@ export function matchesFilter(
   return !(filter.notDislikedBy && recipe.dislikedBy.includes(filter.notDislikedBy));
 }
 
-export function compareRecipes(sort: RecipeSort, language: string) {
+/** Per serving. Null while too many ingredients are unknown to compare it with others. */
+export interface RecipeCosts {
+  price: number | null;
+  kcal: number | null;
+}
+
+export function compareRecipes(
+  sort: RecipeSort,
+  language: string,
+  costs: ReadonlyMap<string, RecipeCosts> = new Map(),
+) {
   const byName = new Intl.Collator(language, { numeric: true });
   const name = (a: RecipeSummary, b: RecipeSummary) => byName.compare(a.title, b.title);
+  /** The least first, what nobody knows comes last. */
+  const least = (a: number | null | undefined, b: number | null | undefined) =>
+    (a ?? Infinity) === (b ?? Infinity) ? 0 : (a ?? Infinity) - (b ?? Infinity);
   return (a: RecipeSummary, b: RecipeSummary): number => {
     switch (sort) {
       case 'added':
@@ -171,6 +200,12 @@ export function compareRecipes(sort: RecipeSort, language: string) {
         return (b.rating ?? 0) - (a.rating ?? 0) || name(a, b);
       case 'name':
         return name(a, b);
+      case 'time':
+        return least(a.totalMin, b.totalMin) || name(a, b);
+      case 'price':
+        return least(costs.get(a.id)?.price, costs.get(b.id)?.price) || name(a, b);
+      case 'energy':
+        return least(costs.get(a.id)?.kcal, costs.get(b.id)?.kcal) || name(a, b);
     }
   };
 }

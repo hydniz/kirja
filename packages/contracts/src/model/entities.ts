@@ -66,6 +66,9 @@ export const userSettings = defineEntity('user_settings', {
     seenTips: f.nullable(
       f.json(z.array(z.string().max(60)).max(500), 'Explanations of pages the user has read'),
     ),
+    nutrientHints: f.nullable(
+      f.boolean('Say so when the planned dishes bring little of a nutrient for weeks'),
+    ),
   },
 });
 
@@ -413,6 +416,18 @@ export const timers = defineEntity('timers', {
   indexes: [['userId']],
 });
 
+export const bookmarks = defineEntity('bookmarks', {
+  description: 'A recipe someone wants to find again, only for that person.',
+  scope: 'user',
+  merge: 'row',
+  fields: {
+    userId: f.id('Who saved it', 'users'),
+    // Not enforced, so that a bookmark never keeps anyone from deleting a recipe.
+    recipeId: f.id('The recipe'),
+  },
+  indexes: [['userId']],
+});
+
 export const menus = defineEntity('menus', {
   description: 'Several dishes of the collection that make one meal, for the cooking timeline.',
   scope: 'category',
@@ -558,6 +573,7 @@ export const entities = {
   tasterFeedback,
   sessionMedia,
   timers,
+  bookmarks,
   menus,
   mealPlanEntries,
   shoppingLists,
@@ -592,6 +608,7 @@ export type CookSession = RowOf<'cookSessions'>;
 export type TasterFeedback = RowOf<'tasterFeedback'>;
 export type SessionMedia = RowOf<'sessionMedia'>;
 export type Timer = RowOf<'timers'>;
+export type Bookmark = RowOf<'bookmarks'>;
 export type Menu = RowOf<'menus'>;
 export type MealPlanEntry = RowOf<'mealPlanEntries'>;
 export type ShoppingList = RowOf<'shoppingLists'>;

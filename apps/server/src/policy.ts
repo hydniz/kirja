@@ -186,6 +186,11 @@ export async function requireWrite(
     case 'user':
       if (next.userId !== access.userId) throw deny('Belongs to someone else');
       if (key === 'userSettings' && next.id !== access.userId) throw deny('Wrong id');
+      if (key === 'bookmarks' && !current) {
+        if (!(await canSee(tx, access, 'recipes', String(next.recipeId)))) {
+          throw deny('Recipe is not visible');
+        }
+      }
       return;
 
     case 'household':

@@ -6,7 +6,7 @@ import {
   type ConversionHints,
   type RecipeSummary,
 } from '@kirja/core';
-import { isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tables } from '@/data/tables';
@@ -135,4 +135,17 @@ export function useCookable(): RecipeSummary[] | undefined {
         recipe.languages.some((language) => languages.includes(language)),
     );
   }, [all, libraries, languages]);
+}
+
+/** Whether the reader has put the recipe on their own list. */
+export function useIsSaved(recipeId: string): boolean {
+  const { bookmarks } = tables;
+  const rows = useLive(['saved', recipeId], (orm) =>
+    orm
+      .select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(and(eq(bookmarks.recipeId, recipeId), isNull(bookmarks.deletedAt)))
+      .limit(1),
+  );
+  return (rows?.length ?? 0) > 0;
 }

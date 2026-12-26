@@ -390,6 +390,8 @@ describe('library', () => {
   const recipe = (over: Partial<RecipeSummary>): RecipeSummary => ({
     id: 'r',
     libraryId: 'l1',
+    versionId: 'v',
+    isSaved: false,
     title: 'Linsen-Dal',
     coverMediaId: null,
     languages: ['de'],
@@ -501,6 +503,25 @@ describe('library', () => {
       [...list].sort(compareRecipes(sort, 'de')).map(({ title }) => title);
     expect(titles('name')).toEqual(['Apfel', 'Öl', 'Pizza']);
     expect(titles('rating')).toEqual(['Apfel', 'Pizza', 'Öl']);
+  });
+
+  it('the cheapest and lightest come first, unknown ones last', () => {
+    const list = ['Pizza', 'Apfel', 'Öl', 'Brot'].map((title) => recipe({ id: title, title }));
+    const costs = new Map([
+      ['Pizza', { price: 2.5, kcal: 900 }],
+      ['Apfel', { price: null, kcal: 52 }],
+      ['Brot', { price: 0.4, kcal: null }],
+    ]);
+    const titles = (sort: 'price' | 'energy') =>
+      [...list].sort(compareRecipes(sort, 'de', costs)).map(({ title }) => title);
+    expect(titles('price')).toEqual(['Brot', 'Pizza', 'Apfel', 'Öl']);
+    expect(titles('energy')).toEqual(['Apfel', 'Pizza', 'Brot', 'Öl']);
+  });
+
+  it('only saved ones are left when asked for', () => {
+    const wanted = { ...noFilter, savedOnly: true };
+    expect(matchesFilter(recipe({}), wanted, new Map(), now)).toBe(false);
+    expect(matchesFilter(recipe({ isSaved: true }), wanted, new Map(), now)).toBe(true);
   });
 });
 

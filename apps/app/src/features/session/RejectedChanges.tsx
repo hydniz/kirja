@@ -42,6 +42,7 @@ const areas: Record<EntityKey, Area> = {
   tasterFeedback: 'cooking',
   sessionMedia: 'photo',
   timers: 'cooking',
+  bookmarks: 'recipe',
   menus: 'plan',
   mealPlanEntries: 'plan',
   shoppingLists: 'shopping',

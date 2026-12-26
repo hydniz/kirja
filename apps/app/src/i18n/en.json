@@ -69,7 +69,21 @@
     "untimed_one": "{{count}} matching recipe without a time is left out.",
     "untimed_other": "{{count}} matching recipes without a time are left out.",
     "deleted_one": "{{count}} recipe deleted.",
-    "deleted_other": "{{count}} recipes deleted."
+    "deleted_other": "{{count}} recipes deleted.",
+    "sort": "Organize",
+    "sortTitle_one": "Organize {{count}} recipe",
+    "sortTitle_other": "Organize {{count}} recipes",
+    "sortHint": "What you tap applies to all selected recipes. Tap again to remove it from all of them.",
+    "sortSome": "{{name}}, {{count}} have it",
+    "newTag": "New tag",
+    "sorted_one": "{{count}} recipe organized.",
+    "sorted_other": "{{count}} recipes organized.",
+    "pricePerServing": "{{price}} per serving",
+    "kcalPerServing": "{{kcal}} kcal per serving",
+    "unpriced_one": "{{count}} recipe is at the end because too many prices are missing.",
+    "unpriced_other": "{{count}} recipes are at the end because too many prices are missing.",
+    "noKcal_one": "{{count}} recipe is at the end because too many kcal are missing.",
+    "noKcal_other": "{{count}} recipes are at the end because too many kcal are missing."
   },
   "plan": {
     "title": "Plan",
@@ -543,10 +557,13 @@
     "nothingFound": "No filter could be made of this. Try other words, for example a time or ingredients."
   },
   "sort": {
-    "added": "New",
-    "cooked": "Cooked",
-    "rating": "Rating",
-    "name": "Name"
+    "added": "Newest first",
+    "cooked": "Last cooked",
+    "rating": "Best rating",
+    "name": "Name",
+    "time": "Time, shortest first",
+    "price": "Price, cheapest first",
+    "energy": "Calories, fewest first"
   },
   "difficulty": {
     "title": "Difficulty",
@@ -603,7 +620,10 @@
     "exactly": "exactly {{amount}}",
     "toShopping": "Add to shopping list",
     "onShopping": "On the shopping list",
-    "print": "Print"
+    "print": "Print",
+    "save": "Save for later",
+    "saved": "Saved",
+    "unsave": "Remove from saved"
   },
   "pan": {
     "title": "Pan",

@@ -43,7 +43,7 @@ export async function loadSummaries(
   orm: Orm,
   languages: readonly string[],
 ): Promise<RecipeSummary[]> {
-  const [rows, variants, numbers, placed, cooked, verdicts, products] = await Promise.all([
+  const [rows, variants, numbers, placed, cooked, verdicts, products, saved] = await Promise.all([
     orm.select().from(recipes).where(isNull(recipes.deletedAt)),
     orm
       .select({
@@ -86,7 +86,12 @@ export async function loadSummaries(
       .from(tasterFeedback)
       .where(isNull(tasterFeedback.deletedAt)),
     orm.select().from(tables.ingredients).where(isNull(tables.ingredients.deletedAt)),
+    orm
+      .select({ recipeId: tables.bookmarks.recipeId })
+      .from(tables.bookmarks)
+      .where(isNull(tables.bookmarks.deletedAt)),
   ]);
+  const savedIds = new Set(saved.map((row) => row.recipeId));
 
   const catalog = new ProductCatalog(products, textLanguage(languages[0] ?? 'en'));
   const known = new Map<string, readonly IngredientFlag[] | null>();
@@ -187,6 +192,7 @@ export async function loadSummaries(
       {
         id: recipe.id,
         libraryId: recipe.libraryId,
+        versionId: content.id,
         title: texts?.title ?? content.title,
         coverMediaId: recipe.coverMediaId,
         languages: [recipe.originalLanguage, ...translated.map((row) => row.language)],
@@ -221,6 +227,7 @@ export async function loadSummaries(
         cookCount: sessions.length,
         likedBy: latestVerdicts.filter(({ liked }) => liked).map(({ tasterId }) => tasterId),
         dislikedBy: latestVerdicts.filter(({ liked }) => liked === false).map((v) => v.tasterId),
+        isSaved: savedIds.has(recipe.id),
       },
     ];
   });

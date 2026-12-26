@@ -552,6 +552,62 @@ export function restoreRecipes(db: LocalDatabase, ids: readonly string[]) {
   });
 }
 
+/** Puts a recipe on the reader's own list or takes it off. */
+export function saveForLater(db: LocalDatabase, userId: string, recipeId: string, saved: boolean) {
+  const { bookmarks } = tables;
+  return db.write(async (tx) => {
+    // Two devices may both have added it while offline.
+    const rows = await tx.orm
+      .select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(and(eq(bookmarks.recipeId, recipeId), isNull(bookmarks.deletedAt)));
+    if (!saved) for (const { id } of rows) await tx.remove('bookmarks', id);
+    else if (rows.length === 0) await tx.insert('bookmarks', { userId, recipeId });
+  });
+}
+
+export interface Sorting {
+  categoryIds: readonly string[];
+  tags: readonly string[];
+}
+
+/**
+ * Gives several recipes the same categories and tags, or takes some of them away. Returns what takes
+ * it back.
+ */
+export function sortRecipes(
+  db: LocalDatabase,
+  ids: readonly string[],
+  add: Sorting,
+  remove: Sorting,
+): Promise<() => Promise<void>> {
+  const changed = (now: readonly string[], more: readonly string[], less: readonly string[]) => [
+    ...new Set([...now, ...more].filter((item) => !less.includes(item))),
+  ];
+  return db.write(async (tx) => {
+    const before = new Map<string, Sorting>();
+    for (const id of ids) {
+      const recipe = await one<Recipe>(tx.orm, recipes, id);
+      const tags = changed(recipe.tags, add.tags, remove.tags);
+      if (!same(tags, recipe.tags)) await tx.update('recipes', id, { tags });
+      const placed = await tx.orm
+        .select({ categoryId: recipeCategories.categoryId })
+        .from(recipeCategories)
+        .where(and(eq(recipeCategories.recipeId, id), isNull(recipeCategories.deletedAt)));
+      const current = placed.map((row) => row.categoryId);
+      before.set(id, { categoryIds: current, tags: recipe.tags });
+      await setCategories(tx, id, changed(current, add.categoryIds, remove.categoryIds));
+    }
+    return () =>
+      db.write(async (tx) => {
+        for (const [id, { categoryIds, tags }] of before) {
+          await tx.update('recipes', id, { tags: [...tags] });
+          await setCategories(tx, id, categoryIds);
+        }
+      });
+  });
+}
+
 /* Photos */
 
 export async function attachPhotos(tx: Writer, recipeId: string, photoIds: readonly string[]) {

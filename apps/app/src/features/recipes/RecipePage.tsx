@@ -21,7 +21,7 @@ import { CookActions } from '@/features/cook/CookActions';
 import { useLibraryIfShown } from '@/features/library/LibraryProvider';
 import { isWritable, useCategories } from '@/features/library/use-libraries';
 import { OriginTag } from '@/features/library/RecipeRow';
-import { useApp } from '@/features/session/AppProvider';
+import { useApp, useUser } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { PlanDishSheet } from '@/features/plan/PlanDishSheet';
 import { WarningReasons } from './WarningReasons';
@@ -59,8 +59,8 @@ import { RecipeMenu } from './RecipeMenu';
 import { RecipePrint } from './RecipePrint';
 import { round, stepFor } from './servings';
 import { StepList } from './StepList';
-import { setBestVersion } from './store';
-import { useIngredientFacts, useVariantName } from './use-recipe';
+import { saveForLater, setBestVersion } from './store';
+import { useIngredientFacts, useIsSaved, useVariantName } from './use-recipe';
 
 interface RecipePageProps {
   data: RecipeData;
@@ -73,6 +73,8 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   const insets = useSafeAreaInsets();
   const split = useSplitLayout();
   const { db } = useApp();
+  const user = useUser();
+  const isSaved = useIsSaved(data.recipe.id);
   const settings = useSettings();
   const factsOf = useIngredientFacts();
   const nameOf = useVariantName(data);
@@ -128,6 +130,13 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
       <Spot name="recipe.plan">
         <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
       </Spot>
+      <IconButton
+        icon="bookmark"
+        kind={isSaved ? 'strong' : 'outline'}
+        label={t(isSaved ? 'recipe.saved' : 'recipe.save')}
+        aria-pressed={isSaved}
+        onPress={() => void saveForLater(db, user.id, recipe.id, !isSaved)}
+      />
       <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
       <Spot name="recipe.menu">
         <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />

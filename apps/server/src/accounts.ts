@@ -6,6 +6,7 @@ import {
   authSessions,
   householdMembers,
   invites,
+  calendarLinks,
   shareLinks,
   libraries,
   media,
@@ -92,6 +93,7 @@ export async function createAccount(tx: Tx, account: NewAccount) {
     purchasesToPantry: true,
     disabledAiFeatures: [],
     seenTips: null,
+    nutrientHints: null,
   });
   return user!;
 }
@@ -288,6 +290,7 @@ export async function deleteAccount(db: Db, userId: string): Promise<string[]> {
     }
     await tx.delete(invites).where(eq(invites.createdByUserId, userId));
     await tx.delete(shareLinks).where(eq(shareLinks.createdByUserId, userId));
+    await tx.delete(calendarLinks).where(eq(calendarLinks.userId, userId));
     if (alone.length > 0) {
       await tx.delete(invites).where(inArray(invites.householdId, alone));
       for (const key of entityKeys.toReversed()) {
@@ -298,7 +301,7 @@ export async function deleteAccount(db: Db, userId: string): Promise<string[]> {
       }
       await tx.delete(tableFor('households')).where(inArray(tableFor('households').id!, alone));
     }
-    for (const key of ['userSettings', 'timers'] as const) {
+    for (const key of ['userSettings', 'timers', 'bookmarks'] as const) {
       await tx.delete(tableFor(key)).where(eq(tableFor(key).userId!, userId));
     }
     await tx.delete(revocations).where(eq(revocations.userId, userId));

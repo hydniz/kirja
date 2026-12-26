@@ -75,6 +75,7 @@ export const {
   tasterFeedback,
   sessionMedia,
   timers,
+  bookmarks,
   menus,
   mealPlanEntries,
   shoppingLists,

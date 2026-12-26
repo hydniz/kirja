@@ -150,6 +150,25 @@ describe('writing', () => {
   });
 });
 
+test('people save what they see, and nobody else learns of it', async () => {
+  const secret = recipeRows(anna, (await anna.library('personal')).id, 'Hidden');
+  const ours = recipeRows(anna, (await anna.library('household')).id, 'Both');
+  await anna.save(...secret.all, ...ours.all);
+  const sync = (device: TestDevice) => ({
+    ...{ id: id(), createdAt: 1, updatedAt: 1, hlc: device.clock.next(), fieldHlc: null },
+    ...{ deletedAt: null, serverRev: 0 },
+  });
+  const push = async (device: TestDevice, userId: string, recipeId: string) => {
+    const [result] = await device.push(['bookmarks', { ...sync(device), userId, recipeId }]);
+    return result!.status;
+  };
+  expect(await push(ben, ben.userId, ours.recipe.id)).toBe('accepted');
+  expect(await push(ben, ben.userId, secret.recipe.id)).toBe('rejected');
+  expect(await push(ben, anna.userId, ours.recipe.id)).toBe('rejected');
+  expect(await ben.rows('bookmarks')).toHaveLength(1);
+  expect(await anna.rows('bookmarks')).toEqual([]);
+});
+
 describe('households', () => {
   test('a new member sees everything that was there before', async () => {
     const carl = await server.signUp('Carl');

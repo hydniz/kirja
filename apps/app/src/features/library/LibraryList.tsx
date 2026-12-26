@@ -1,4 +1,4 @@
-import type { RecipeSummary } from '@kirja/core';
+import { formatNumber, type RecipeSummary } from '@kirja/core';
 import { router, useGlobalSearchParams } from 'expo-router';
 import { memo, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,10 +17,11 @@ import {
   deleteRecipes,
   moveRecipes,
   restoreRecipes,
+  saveForLater,
 } from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { withTour } from '@/features/tour/Tour';
-import { formatDayLong } from '@/lib/format';
+import { formatDayLong, formatMoney } from '@/lib/format';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -32,6 +33,8 @@ import {
   Reach,
   IconButton,
   Input,
+  ListRow,
+  Sheet,
   Spot,
   Text,
   useSpot,
@@ -43,6 +46,7 @@ import { FilterSheet } from './FilterSheet';
 import { useLibrary } from './LibraryProvider';
 import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
 import { RecipeRow } from './RecipeRow';
+import { SortSheet } from './SortSheet';
 import { SwipeRow, type SwipeAction } from './SwipeRow';
 import { isWritable } from './use-libraries';
 import { WordSearch } from './WordSearch';
@@ -53,14 +57,14 @@ const FAVORITES = 3;
 export const LibraryList = withTour('library', List);
 
 function List() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
   const { db } = useApp();
   const shopper = useShopper();
   const { recipes, untimed, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
     useLibrary();
-  const { undo, setUndo } = useLibrary();
+  const { undo, setUndo, sort, costs } = useLibrary();
   const clearUndo = useCallback(() => setUndo(null), [setUndo]);
   const [moving, setMoving] = useState<RecipeSummary | null>(null);
   const [planning, setPlanning] = useState<DishToPlan | null>(null);
@@ -77,6 +81,20 @@ function List() {
     },
     [db, t, setUndo],
   );
+  const factOf = ({ id }: RecipeSummary): string | undefined => {
+    const { price, kcal } = costs.costs.get(id) ?? {};
+    if (sort === 'price' && price != null) {
+      return t('recipes.pricePerServing', { price: formatMoney(price, costs.currency) });
+    }
+    if (sort === 'energy' && kcal != null) {
+      const text = formatNumber(Math.round(kcal), i18n.language, false);
+      return t('recipes.kcalPerServing', { kcal: text });
+    }
+    return undefined;
+  };
+  // Until the sums are there nothing is missing yet.
+  const unknown =
+    costs.costs.size > 0 ? recipes.filter((recipe) => factOf(recipe) === undefined).length : 0;
   return (
     <View style={styles.page}>
       <FlatList
@@ -89,6 +107,7 @@ function List() {
               isArchive={isArchive}
               isShared={shared.has(item.libraryId)}
               isOpen={item.id === openId}
+              fact={factOf(item)}
               selected={selection?.has(item.id)}
               onToggle={toggleSelected}
               onArchive={archive}
@@ -111,9 +130,16 @@ function List() {
           </Text>
         }
         ListFooterComponent={
-          untimed > 0 ? (
+          untimed > 0 || unknown > 0 ? (
             <Text variant="small" color="inkMuted" style={styles.empty}>
-              {t('recipes.untimed', { count: untimed })}
+              {[
+                untimed > 0 ? t('recipes.untimed', { count: untimed }) : '',
+                unknown > 0
+                  ? t(sort === 'price' ? 'recipes.unpriced' : 'recipes.noKcal', { count: unknown })
+                  : '',
+              ]
+                .join(' ')
+                .trim()}
             </Text>
           ) : undefined
         }
@@ -160,6 +186,7 @@ interface RowProps {
   /** From a library that cannot be changed. */
   isShared: boolean;
   isOpen: boolean;
+  fact: string | undefined;
   selected: boolean | undefined;
   onToggle: (id: string) => void;
   onArchive: (recipe: RecipeSummary, value: boolean) => void;
@@ -169,7 +196,7 @@ interface RowProps {
 
 /** Drawn again only when something about this recipe changes, not with every letter of a search. */
 const Row = memo(function Row(props: RowProps) {
-  const { recipe, isArchive, isShared, isOpen, selected, onToggle } = props;
+  const { recipe, isArchive, isShared, isOpen, fact, selected, onToggle } = props;
   const { t } = useTranslation();
   const isSelecting = selected !== undefined;
   const plan: SwipeAction = {
@@ -199,6 +226,7 @@ const Row = memo(function Row(props: RowProps) {
         recipe={recipe}
         canBeNew={!isArchive && !isShared}
         isOpen={isOpen}
+        fact={fact}
         selected={selected}
         onPress={() => (isSelecting ? onToggle(recipe.id) : router.push(`/recipe/${recipe.id}`))}
         onLongPress={() => onToggle(recipe.id)}
@@ -218,7 +246,8 @@ function Header() {
   const [switching, setSwitching] = useState(false);
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
-  const isFiltered = activeFilters > 0 || filter.search !== '' || filter.categoryIds.length > 0;
+  const isFiltered =
+    activeFilters > 0 || filter.savedOnly || filter.search !== '' || filter.categoryIds.length > 0;
   return (
     <View style={styles.header}>
       {selection ? (
@@ -325,13 +354,14 @@ const chipOrder = ['flavor', 'course', 'type', 'occasion', 'cuisine', 'custom'];
 
 function CategoryChips() {
   const { t } = useTranslation();
-  const { categories, inLibrary, filter, changeFilter } = useLibrary();
+  const { categories, inLibrary, all, filter, changeFilter, isArchive } = useLibrary();
+  const hasSaved = !isArchive && all.some((recipe) => recipe.isSaved);
   const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));
   const shown = categories.offered
     .filter(({ id }) => used.has(id) || filter.categoryIds.includes(id))
     .sort((a, b) => chipOrder.indexOf(a.facet) - chipOrder.indexOf(b.facet));
-  if (shown.length === 0) return null;
-  const { categoryIds } = filter;
+  if (shown.length === 0 && !hasSaved && !filter.savedOnly) return null;
+  const { categoryIds, savedOnly } = filter;
   return (
     <ScrollView
       horizontal
@@ -341,9 +371,16 @@ function CategoryChips() {
     >
       <Chip
         label={t('recipes.all')}
-        selected={categoryIds.length === 0}
-        onPress={() => changeFilter({ categoryIds: [] })}
+        selected={categoryIds.length === 0 && !savedOnly}
+        onPress={() => changeFilter({ categoryIds: [], savedOnly: false })}
       />
+      {hasSaved || savedOnly ? (
+        <Chip
+          label={t('recipe.saved')}
+          selected={savedOnly}
+          onPress={() => changeFilter({ savedOnly: !savedOnly })}
+        />
+      ) : null}
       {shown.map((category) => {
         const selected = categoryIds.includes(category.id);
         return (
@@ -420,9 +457,13 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
   const { db } = useApp();
   const user = useUser();
   const household = useActiveHousehold();
-  const { library, setSelection, setUndo, isArchive } = useLibrary();
-  const [action, setAction] = useState<'move' | 'copy' | 'delete' | null>(null);
+  const { library, libraries, all, archived, setSelection, setUndo, isArchive } = useLibrary();
+  const [action, setAction] = useState<'move' | 'copy' | 'delete' | 'sort' | 'more' | null>(null);
   const ids = [...selection];
+  const chosen = [...all, ...archived].filter(({ id }) => selection.has(id));
+  const writable = new Set(libraries.filter(isWritable).map(({ id }) => id));
+  const own = chosen.filter((recipe) => writable.has(recipe.libraryId)).map(({ id }) => id);
+  const areSaved = chosen.length > 0 && chosen.every((recipe) => recipe.isSaved);
   const disabled = ids.length === 0;
   const finish = () => {
     setAction(null);
@@ -434,31 +475,17 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
       {readOnly ? null : (
         <Button
           grow
+          label={t('recipes.sort')}
+          disabled={own.length === 0}
+          onPress={() => setAction('sort')}
+        />
+      )}
+      {readOnly ? null : (
+        <Button
+          grow
           label={t('common.move')}
           disabled={disabled}
           onPress={() => setAction('move')}
-        />
-      )}
-      <Button
-        grow
-        label={t('recipes.copy')}
-        disabled={disabled}
-        onPress={() => setAction('copy')}
-      />
-      {readOnly ? null : (
-        <Button
-          grow
-          label={t(isArchive ? 'recipes.restore' : 'recipes.archive')}
-          disabled={disabled}
-          onPress={() => void archiveRecipes(db, ids, !isArchive).then(finish)}
-        />
-      )}
-      {readOnly ? null : (
-        <Button
-          grow
-          label={t('common.delete')}
-          disabled={disabled}
-          onPress={() => setAction('delete')}
         />
       )}
       <Button
@@ -469,6 +496,46 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
           finish();
           router.push({ pathname: '/meal', params: { recipes: ids.join() } });
         }}
+      />
+      <IconButton
+        icon="more"
+        label={t('common.more')}
+        disabled={disabled}
+        aria-haspopup="dialog"
+        onPress={() => setAction('more')}
+      />
+      <Sheet
+        open={action === 'more'}
+        onClose={() => setAction(null)}
+        title={t('recipes.selected', { count: ids.length })}
+      >
+        <ListRow
+          icon="bookmark"
+          label={t(areSaved ? 'recipe.unsave' : 'recipe.save')}
+          onPress={() =>
+            void (async () => {
+              for (const id of ids) await saveForLater(db, user.id, id, !areSaved);
+              finish();
+            })()
+          }
+        />
+        <ListRow icon="copy" label={t('recipes.copy')} onPress={() => setAction('copy')} />
+        {readOnly ? null : (
+          <>
+            <ListRow
+              icon={isArchive ? 'back' : 'archive'}
+              label={t(isArchive ? 'recipes.restore' : 'recipes.archive')}
+              onPress={() => void archiveRecipes(db, ids, !isArchive).then(finish)}
+            />
+            <ListRow icon="trash" label={t('common.delete')} onPress={() => setAction('delete')} />
+          </>
+        )}
+      </Sheet>
+      <SortSheet
+        open={action === 'sort'}
+        onClose={() => setAction(null)}
+        ids={own}
+        onDone={finish}
       />
       <LibraryPicker
         open={action === 'move' || action === 'copy'}

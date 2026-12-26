@@ -155,8 +155,9 @@ async function resolveIds(
 /** Something that moves to another parent becomes a new row, always with the same id. */
 function startId(key: EntityKey, row: AnyRow, ids: ReadonlyMap<string, string>): string {
   const moved = Object.entries(entityByKey(key).fields).flatMap(([name, { references }]) => {
-    // The recipe of a photo is not a reference in the database, it can arrive later.
-    if (!references && !(key === 'media' && name === 'recipeId')) return [];
+    // The recipe of a photo or a bookmark is not a reference in the database.
+    const isLoose = name === 'recipeId' && ['media', 'bookmarks'].includes(key);
+    if (!references && !isLoose) return [];
     const value = row[name];
     const target = typeof value === 'string' ? ids.get(value) : undefined;
     return target && target !== value ? [target] : [];

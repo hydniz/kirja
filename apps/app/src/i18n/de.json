@@ -69,7 +69,21 @@
     "untimed_one": "{{count}} passendes Rezept ohne Zeitangabe ist nicht dabei.",
     "untimed_other": "{{count}} passende Rezepte ohne Zeitangabe sind nicht dabei.",
     "deleted_one": "{{count}} Rezept gelöscht.",
-    "deleted_other": "{{count}} Rezepte gelöscht."
+    "deleted_other": "{{count}} Rezepte gelöscht.",
+    "sort": "Einordnen",
+    "sortTitle_one": "{{count}} Rezept einordnen",
+    "sortTitle_other": "{{count}} Rezepte einordnen",
+    "sortHint": "Was du antippst, gilt für alle ausgewählten Rezepte. Nochmal tippen nimmt es allen weg.",
+    "sortSome": "{{name}}, bei {{count}}",
+    "newTag": "Neues Tag",
+    "sorted_one": "{{count}} Rezept eingeordnet.",
+    "sorted_other": "{{count}} Rezepte eingeordnet.",
+    "pricePerServing": "{{price}} pro Portion",
+    "kcalPerServing": "{{kcal}} kcal pro Portion",
+    "unpriced_one": "{{count}} Rezept steht am Ende, weil zu viele Preise fehlen.",
+    "unpriced_other": "{{count}} Rezepte stehen am Ende, weil zu viele Preise fehlen.",
+    "noKcal_one": "{{count}} Rezept steht am Ende, weil zu viele kcal fehlen.",
+    "noKcal_other": "{{count}} Rezepte stehen am Ende, weil zu viele kcal fehlen."
   },
   "plan": {
     "title": "Plan",
@@ -543,10 +557,13 @@
     "nothingFound": "Daraus ließ sich kein Filter machen. Beschreib es anders, zum Beispiel mit Dauer oder Zutaten."
   },
   "sort": {
-    "added": "Neu",
-    "cooked": "Gekocht",
-    "rating": "Bewertung",
-    "name": "Name"
+    "added": "Neu hinzugefügt",
+    "cooked": "Zuletzt gekocht",
+    "rating": "Beste Bewertung",
+    "name": "Name",
+    "time": "Dauer, kurze zuerst",
+    "price": "Preis, günstige zuerst",
+    "energy": "Kalorien, wenige zuerst"
   },
   "difficulty": {
     "title": "Schwierigkeit",
@@ -603,7 +620,10 @@
     "exactly": "genau {{amount}}",
     "toShopping": "Auf die Einkaufsliste",
     "onShopping": "Steht auf der Einkaufsliste",
-    "print": "Drucken"
+    "print": "Drucken",
+    "save": "Merken",
+    "saved": "Gemerkt",
+    "unsave": "Nicht mehr merken"
   },
   "pan": {
     "title": "Form",

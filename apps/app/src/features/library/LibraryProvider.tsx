@@ -16,6 +16,7 @@ import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useNow } from '@/lib/use-now';
 import type { Undo } from '@/ui';
+import { useCosts, type CostList } from './use-costs';
 import { isWritable, useCategories, useLibraries, type CategoryList } from './use-libraries';
 
 export const ALL_LIBRARIES = 'all';
@@ -45,10 +46,12 @@ interface LibraryState {
     changes: Partial<RecipeFilter> | ((current: RecipeFilter) => Partial<RecipeFilter>),
   ) => void;
   resetFilter: () => void;
-  /** Number of filters apart from search and categories. */
+  /** Number of filters apart from search, categories and saved recipes. */
   activeFilters: number;
   sort: RecipeSort;
   setSort: (sort: RecipeSort) => void;
+  /** Price and energy, only known while the list is sorted by them. */
+  costs: CostList;
   showAllLanguages: boolean;
   setShowAllLanguages: (value: boolean) => void;
   /** Ids of chosen recipes, null while nothing can be chosen. */
@@ -82,6 +85,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [libraryId, setLibraryId] = useState(() => readPreference('library'));
   const [filter, setFilter] = useState(noFilter);
   const [sort, setSort] = useState<RecipeSort>('added');
+  const { costs, currency } = useCosts(sort, summaries);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -124,7 +128,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         0,
       );
     const inLibrary = (isArchive ? archived : live).filter(
-      (recipe) => (isArchive || shown.includes(recipe.libraryId)) && isReadable(recipe),
+      (recipe) =>
+        // What someone saved is shown wherever it is, or they would have to know where to look.
+        (isArchive || filter.savedOnly || shown.includes(recipe.libraryId)) && isReadable(recipe),
     );
     const matches = (recipe: RecipeSummary, wanted: RecipeFilter) =>
       matchesFilter(recipe, wanted, categories.facetOf, now, (id) => needs.get(id));
@@ -146,7 +152,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       inLibrary,
       recipes: inLibrary
         .filter((recipe) => matches(recipe, filter))
-        .sort(compareRecipes(sort, i18n.language)),
+        .sort(compareRecipes(sort, i18n.language, costs)),
       untimed: isTimed
         ? inLibrary.filter((recipe) => recipe.totalMin === null && matches(recipe, anyTime)).length
         : 0,
@@ -160,6 +166,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       activeFilters: countActive(filter),
       sort,
       setSort,
+      costs: { costs, currency },
       showAllLanguages,
       setShowAllLanguages,
       selection,
@@ -178,6 +185,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     libraryId,
     filter,
     sort,
+    costs,
+    currency,
     showAllLanguages,
     selection,
     toggleSelected,
@@ -191,7 +200,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 }
 
 function countActive(filter: RecipeFilter): number {
-  const { search: _search, categoryIds: _categoryIds, minMinutes, ...rest } = filter;
+  const {
+    search: _search,
+    categoryIds: _categoryIds,
+    savedOnly: _savedOnly,
+    minMinutes,
+    ...rest
+  } = filter;
   // The time range is one filter, whichever ends are set.
   const time = minMinutes !== null && rest.maxMinutes === null ? 1 : 0;
   return (

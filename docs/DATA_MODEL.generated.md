@@ -90,6 +90,7 @@ Settings of one user, the same on all devices. The id equals the user id.
 | `purchases_to_pantry`    | boolean |      | Put checked off items into the pantry.                                        |
 | `disabled_ai_features`   | jsonb   |      | AI features the user switched off.                                            |
 | `seen_tips`              | jsonb   | yes  | Explanations of pages the user has read.                                      |
+| `nutrient_hints`         | boolean | yes  | Say so when the planned dishes bring little of a nutrient for weeks.          |
 
 ## tasters
 
@@ -427,6 +428,19 @@ A kitchen timer. Stored by its end time, so it survives restarts and syncs.
 | `ends_at`                   | bigint  | yes  | End while running.                                                  |
 | `remaining_sec_when_paused` | integer | yes  | Rest while paused.                                                  |
 
+## bookmarks
+
+A recipe someone wants to find again, only for that person.
+
+- Access: user
+- Merge: row, the newest write replaces the row
+- Indexes: `bookmarks_server_rev`, `bookmarks_user_id`
+
+| Column      | Type | Null | Description                             |
+| ----------- | ---- | ---- | --------------------------------------- |
+| `user_id`   | text |      | Who saved it. Links to [users](#users). |
+| `recipe_id` | text |      | The recipe.                             |
+
 ## menus
 
 Several dishes of the collection that make one meal, for the cooking timeline.
@@ -606,6 +620,16 @@ Public pages of recipes. Whoever has the address can read one, until the row is 
 | `variant_id`         | text   |      | The variant that is shown, in its best version.                                                         |
 | `created_by_user_id` | text   |      | Who created it, the link ends when this person may no longer edit the recipe. Links to [users](#users). |
 | `created_at`         | bigint |      | Milliseconds since 1970.                                                                                |
+
+## calendar_links
+
+| Column         | Type   | Null | Description                                                                                    |
+| -------------- | ------ | ---- | ---------------------------------------------------------------------------------------------- |
+| `token`        | text   |      | Random part of the address, readable because the app shows the link again.                     |
+| `user_id`      | text   |      | Who created it, the link ends when this person leaves the household. Links to [users](#users). |
+| `household_id` | text   |      | The household whose plan it shows.                                                             |
+| `language`     | text   |      | Language of the names in the calendar.                                                         |
+| `created_at`   | bigint |      | Milliseconds since 1970.                                                                       |
 
 ## media_files
 

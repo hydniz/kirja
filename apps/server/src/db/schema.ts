@@ -129,6 +129,25 @@ export const shareLinks = pgTable(
   ],
 );
 
+export const calendarLinks = pgTable(
+  'calendar_links',
+  {
+    /** Random part of the address, readable because the app shows the link again */
+    token: text('token').primaryKey(),
+    /** Who created it, the link ends when this person leaves the household */
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    /** The household whose plan it shows */
+    householdId: text('household_id').notNull(),
+    /** Language of the names in the calendar */
+    language: text('language').notNull(),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('calendar_links_owner').on(t.userId, t.householdId)],
+);
+
 /** Which stored file belongs to a media row. Copied recipes share the file. */
 export const mediaFiles = pgTable(
   'media_files',
@@ -273,6 +292,7 @@ export const {
   tasterFeedback,
   sessionMedia,
   timers,
+  bookmarks,
   menus,
   mealPlanEntries,
   shoppingLists,

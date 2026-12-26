@@ -64,6 +64,13 @@
       "when": 1798313755800,
       "tag": "0008_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798316828905,
+      "tag": "0009_bookmarks",
+      "breakpoints": true
     }
   ]
 }

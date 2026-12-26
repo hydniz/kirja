@@ -29,6 +29,8 @@ interface RecipeRowProps {
   canBeNew: boolean;
   /** The recipe shown next to the list. */
   isOpen: boolean;
+  /** What the list is sorted by, when the row does not show it anyway. */
+  fact?: string;
   /** Undefined while nothing can be chosen. */
   selected?: boolean;
   onPress: () => void;
@@ -39,6 +41,7 @@ export function RecipeRow({
   recipe,
   canBeNew,
   isOpen,
+  fact,
   selected,
   onPress,
   onLongPress,
@@ -75,8 +78,14 @@ export function RecipeRow({
             {recipe.title}
           </Text>
           <OriginTag origin={recipe.origin} />
+          {recipe.isSaved ? (
+            <View role="img" aria-label={t('recipe.saved')}>
+              <Icon name="bookmark" size={14} color="accent" />
+            </View>
+          ) : null}
         </View>
         <View style={styles.meta}>
+          {fact ? <Text variant="meta">{fact}</Text> : null}
           {totalMin === null ? null : (
             <Text variant="meta" color="inkMuted">
               {formatDuration(totalMin * 60, i18n.language)}
