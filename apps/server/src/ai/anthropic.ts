@@ -62,12 +62,17 @@ export class AnthropicProvider implements AiProvider {
     } catch (error) {
       if (error instanceof AiError) throw error;
       if (error instanceof Anthropic.RateLimitError) {
-        throw new AiError('ai_unavailable', 'The provider is busy');
+        throw new AiError('ai_busy', 'The provider is busy');
       }
-      if (error instanceof Anthropic.AuthenticationError) {
-        throw new AiError('ai_unavailable', 'The API key was not accepted');
+      if (
+        error instanceof Anthropic.AuthenticationError ||
+        error instanceof Anthropic.PermissionDeniedError
+      ) {
+        throw new AiError('ai_key', 'The API key was not accepted');
       }
-      if (error instanceof Anthropic.APIError) {
+      // A failed connection is an APIError too, only without a status.
+      if (error instanceof Anthropic.APIError && error.status !== undefined) {
+        if (error.status >= 500) throw new AiError('ai_busy', `Provider answered ${error.status}`);
         throw new AiError('ai_failed', `Provider answered ${error.status}`);
       }
       throw new AiError('ai_unavailable', 'The provider could not be reached');

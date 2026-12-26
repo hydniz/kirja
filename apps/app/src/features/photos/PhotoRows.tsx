@@ -73,14 +73,25 @@ export function PhotoRows<T extends PhotoItem>(props: PhotoRowsProps<T>) {
   );
 }
 
+const reasons = ['payload_too_large', 'unsupported_image', 'file_missing'] as const;
+
 function Status({ mediaId }: { mediaId: string }) {
   const { t } = useTranslation();
+  const { media } = useApp();
   const photo = usePhoto(mediaId);
   if (!photo?.failure) return null;
+  const reason = reasons.find((known) => known === photo.failure);
   return (
-    <Text variant="meta" color="accent">
-      {t('photos.failed')}
-    </Text>
+    <>
+      <Text variant="meta" color="accent">
+        {t(reason ? `photos.reasons.${reason}` : 'photos.failed')}
+      </Text>
+      {reason === 'file_missing' || reason === 'unsupported_image' ? null : (
+        <View style={styles.retry}>
+          <Button label={t('common.retry')} onPress={() => void media.retry([mediaId])} />
+        </View>
+      )}
+    </>
   );
 }
 
@@ -96,19 +107,23 @@ export function AddPhotos({
   const { media } = useApp();
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
+  const [notAdded, setNotAdded] = useState(false);
   const webcam = useWebcam();
   const [filming, setFilming] = useState(false);
 
   async function add(uris: readonly string[]) {
     if (uris.length === 0) return;
     setBusy(true);
+    setNotAdded(false);
+    const ids: string[] = [];
     try {
-      const ids: string[] = [];
       for (const uri of uris) ids.push(await media.add(uri, recipeId));
-      onAdded(ids);
-    } finally {
-      setBusy(false);
+    } catch (error) {
+      console.error('Could not keep a photo', error);
+      setNotAdded(true);
     }
+    if (ids.length > 0) onAdded(ids);
+    setBusy(false);
   }
   usePhotoDrop((uris) => void add(uris));
   return (
@@ -136,6 +151,11 @@ export function AddPhotos({
       {denied ? (
         <Text variant="meta" color="accent" role="alert">
           {t('photos.noCamera')}
+        </Text>
+      ) : null}
+      {notAdded ? (
+        <Text variant="meta" color="accent" role="alert">
+          {t('photos.notAdded')}
         </Text>
       ) : null}
     </View>
@@ -168,6 +188,7 @@ function usePhotoDrop(onDrop: (uris: string[]) => void) {
 }
 
 const styles = StyleSheet.create({
+  retry: { flexDirection: 'row' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

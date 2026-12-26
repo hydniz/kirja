@@ -17,6 +17,7 @@ import { ScanWatcher } from '@/features/pantry/scans';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { MealWatcher } from '@/features/meal/MealWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
+import { CrashGuard } from '@/features/session/CrashGuard';
 import { SessionBar } from '@/features/session/SessionBar';
 import { TimerProvider } from '@/features/timers/TimerProvider';
 import { TimerShortcut } from '@/features/timers/TimerShortcut';
@@ -49,9 +50,11 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <Background />
-          <AppProvider onReady={markOpened}>
-            <Navigation />
-          </AppProvider>
+          <CrashGuard>
+            <AppProvider onReady={markOpened}>
+              <Navigation />
+            </AppProvider>
+          </CrashGuard>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

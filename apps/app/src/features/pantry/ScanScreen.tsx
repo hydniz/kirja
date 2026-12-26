@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { PageList } from '@/features/imports/PageList';
 import type { Page } from '@/features/imports/store';
 import { useShopper } from '@/features/plan/use-plan';
@@ -76,7 +76,7 @@ export function ScanScreen() {
 function ScanList() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { db } = useApp();
+  const { db, media } = useApp();
   const store = useScanStore();
   const scans = useScans();
   if (scans.length === 0) return null;
@@ -116,7 +116,11 @@ function ScanList() {
           {scan.state === 'failed' ? (
             <Button
               label={t('common.retry')}
-              onPress={() => store.update(scan.id, { state: 'waiting', error: null, jobId: null })}
+              onPress={() =>
+                void media
+                  .retry(scan.pages.map((page) => page.mediaId))
+                  .then(() => store.update(scan.id, { state: 'waiting', error: null, jobId: null }))
+              }
             />
           ) : null}
           <IconButton

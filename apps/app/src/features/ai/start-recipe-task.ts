@@ -4,7 +4,7 @@ import type { Category, CookSession } from '@kirja/contracts';
 import { useApp } from '@/features/session/AppProvider';
 import { toRecipeText } from './recipe-text';
 import { useRecipeTaskStore } from './recipe-tasks';
-import { startErrorCode } from './use-ai-job';
+import { startErrorCode } from './error-codes';
 
 interface Target {
   recipeId: string;

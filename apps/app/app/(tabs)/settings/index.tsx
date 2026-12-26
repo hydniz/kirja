@@ -1,17 +1,16 @@
 import { api } from '@kirja/contracts';
-import { desc } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { countPending } from '@/data/sync-engine';
-import { rejectedChanges } from '@/data/schema';
 import { useLive } from '@/data/use-live';
 import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { followAppLanguage } from '@/features/recipes/languages';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
 import { useServerInfo } from '@/features/server/use-server-info';
+import { RejectedChanges } from '@/features/session/RejectedChanges';
 import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
 import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
@@ -163,9 +162,6 @@ function SyncSection() {
   const { running, failure } = useSyncStatus();
   const pending = useLive(['pending'], countPending);
   const last = useLive(['lastSyncedAt'], () => db.readMeta('lastSyncedAt'));
-  const rejected = useLive(['rejected'], (orm) =>
-    orm.select().from(rejectedChanges).orderBy(desc(rejectedChanges.id)),
-  );
   return (
     <Section
       title={t('sync.title')}
@@ -174,26 +170,20 @@ function SyncSection() {
       <View style={styles.status}>
         <Text color="inkMuted">
           {failure
-            ? t(`errors.${failure}`)
+            ? t(
+                failure === 'offline'
+                  ? 'sync.offline'
+                  : failure === 'internal'
+                    ? 'sync.failed'
+                    : `errors.${failure}`,
+              )
             : last
               ? t('sync.last', { time: formatMoment(last) })
               : t('sync.never')}
         </Text>
         {pending ? <Text color="inkMuted">{t('sync.pending', { count: pending })}</Text> : null}
       </View>
-      {rejected && rejected.length > 0 ? (
-        <Notice text={t('sync.rejected', { count: rejected.length })}>
-          <Button
-            label={t('common.ok')}
-            onPress={() =>
-              void db.write(async (tx) => {
-                await tx.orm.delete(rejectedChanges);
-                tx.touch('rejected_changes');
-              })
-            }
-          />
-        </Notice>
-      ) : null}
+      <RejectedChanges />
     </Section>
   );
 }

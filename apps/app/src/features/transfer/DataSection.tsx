@@ -62,7 +62,11 @@ export function DataSection() {
       ) : null}
       {error ? (
         <Text color="accent" role="alert">
-          {code === 'validation_failed' ? t('data.wrongFile') : error}
+          {code === 'validation_failed'
+            ? t('data.wrongFile')
+            : code === 'rate_limited'
+              ? t('data.importing')
+              : error}
         </Text>
       ) : null}
       <Confirm

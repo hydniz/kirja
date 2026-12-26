@@ -276,7 +276,10 @@
     "failed": "Storage not available",
     "failedHint": "Kirja keeps recipes in the browser. Private windows often do not allow that.",
     "insecure": "Kirja needs https in the browser",
-    "insecureHint": "With an address without https Kirja runs in the app only."
+    "insecureHint": "With an address without https Kirja runs in the app only.",
+    "notSaved": "The last change was not saved. The storage may be full.",
+    "crashed": "This page crashed",
+    "crashedHint": "Saved recipes are still there. If trying again does not help, restart Kirja."
   },
   "server": {
     "title": "Server",
@@ -285,7 +288,7 @@
     "use": "Use",
     "change": "Change server",
     "invalid": "This is not a valid address.",
-    "unreachable": "Server not reachable.",
+    "unreachable": "No server answers there. Check the address and your network.",
     "notKirja": "There is no Kirja at this address.",
     "unprotected": "Without https anyone on the network can read along.",
     "withAi": "AI available",
@@ -400,14 +403,37 @@
     "rejected_one": "The server refused {{count}} change.",
     "rejected_other": "The server refused {{count}} changes.",
     "signInAgain": "Session expired. New changes stay on this device.",
-    "last": "Last at {{time}}"
+    "last": "Last at {{time}}",
+    "offline": "Offline. Changes are synced later.",
+    "failed": "Sync did not work. Your changes stay on this device.",
+    "show": "Show",
+    "rejectedTitle": "Refused changes",
+    "rejectedText": "This device shows the state of the server again.",
+    "reasons": {
+      "forbidden": "You are not allowed to do this.",
+      "not_found": "This was deleted in the meantime.",
+      "conflict": "This does not fit another change.",
+      "validation_failed": "The server cannot store it like this.",
+      "other": "The server gives no reason."
+    },
+    "areas": {
+      "recipe": "Recipe",
+      "photo": "Photo",
+      "ingredient": "Ingredient",
+      "cooking": "Cooking",
+      "plan": "Week plan",
+      "shopping": "Shopping list",
+      "pantry": "Pantry",
+      "household": "Household",
+      "settings": "Settings"
+    }
   },
   "errors": {
-    "offline": "Offline. Changes are synced later.",
+    "offline": "No connection to the server.",
     "bad_request": "That did not work.",
     "validation_failed": "Please check what you entered.",
     "unauthorized": "Please sign in.",
-    "session_expired": "Session expired.",
+    "session_expired": "Session expired. Please sign in.",
     "invalid_credentials": "Email or password is wrong.",
     "weak_password": "This password is too easy to guess.",
     "email_taken": "There is already an account for this email.",
@@ -416,12 +442,14 @@
     "invite_invalid": "This invite is no longer valid.",
     "last_owner": "Someone has to stay owner.",
     "forbidden": "You are not allowed to do this.",
-    "not_found": "Not found.",
-    "conflict": "This does not fit the current state.",
+    "not_found": "This does not exist anymore.",
+    "conflict": "This was changed in the meantime. Please try again.",
     "payload_too_large": "The file is too large.",
     "unsupported_image": "This image format is not supported.",
     "rate_limited": "Too many attempts. Please wait a moment.",
-    "internal": "That did not work."
+    "internal": "Something went wrong. Please try again.",
+    "wait_one": "Too many attempts. Try again in a minute.",
+    "wait_other": "Too many attempts. Try again in {{count}} minutes."
   },
   "time": {
     "today": "today",
@@ -643,7 +671,13 @@
     "failed": "Not uploaded",
     "noCamera": "Kirja may not use the camera.",
     "pages": "Photographed pages",
-    "take": "Take photo"
+    "take": "Take photo",
+    "reasons": {
+      "payload_too_large": "Too large for this server",
+      "unsupported_image": "Image format not supported",
+      "file_missing": "The file is gone from this device"
+    },
+    "notAdded": "The photo could not be saved. The storage may be full."
   },
   "compare": {
     "title": "Compare",
@@ -818,12 +852,21 @@
     },
     "errors": {
       "ai_unavailable": "The AI cannot be reached right now.",
-      "ai_failed": "Reading did not work.",
+      "ai_failed": "That did not work. Please try again.",
       "ai_refused": "The AI declined this request.",
-      "ai_limit": "The daily limit is reached.",
-      "page_unreachable": "The page could not be reached.",
-      "no_recipe_found": "No recipe found.",
-      "upload_failed": "A photo could not be uploaded."
+      "ai_limit": "You reached your daily limit for AI.",
+      "page_unreachable": "The page could not be loaded. Copy its text and paste it.",
+      "no_recipe_found": "There is no recipe in it.",
+      "upload_failed": "A photo could not be uploaded.",
+      "ai_busy": "The AI is overloaded right now. Try again in a few minutes.",
+      "ai_key": "The AI does not accept the key of the server. An admin has to check it.",
+      "ai_off": "This server has no AI.",
+      "ai_running": "Several tasks are running already. Try again in a moment.",
+      "ai_slow": "The AI took too long. Please try again.",
+      "offline": "No connection to the server.",
+      "session_expired": "Session expired. Please sign in.",
+      "photo_too_large": "A photo is too large for this server.",
+      "photo_unsupported": "A photo has a format that is not supported."
     },
     "manual": "Write it yourself",
     "fromPhoto": "Recipe from photo",
@@ -1024,7 +1067,8 @@
     "nothingNew": "No new recipes in the file.",
     "failed_one": "{{count}} entry could not be imported.",
     "failed_other": "{{count}} entries could not be imported.",
-    "wrongFile": "This is not an export of Kirja."
+    "wrongFile": "This is not an export of Kirja.",
+    "importing": "An import is already running."
   },
   "serverAdmin": {
     "title": "Server admin",

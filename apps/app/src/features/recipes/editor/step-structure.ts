@@ -2,7 +2,8 @@ import { api, equipmentKinds, type AiResult } from '@kirja/contracts';
 import type { RecipeContent } from '@kirja/core';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { toRecipeText } from '@/features/ai/recipe-text';
-import { startErrorCode, useAiJob } from '@/features/ai/use-ai-job';
+import { startErrorCode } from '@/features/ai/error-codes';
+import { useAiJob } from '@/features/ai/use-ai-job';
 import { useApp } from '@/features/session/AppProvider';
 import { setStep, type StepRow } from './draft';
 

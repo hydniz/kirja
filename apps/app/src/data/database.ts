@@ -92,9 +92,27 @@ export class LocalDatabase {
       this.emit(changed);
       return result;
     });
-    this.queue = run.catch(() => undefined);
+    this.queue = run.catch((error: unknown) => {
+      console.error('Could not save', error);
+      this.setUnsaved(true);
+    });
     return run;
   }
+
+  /* Whether a change could not be stored, for example because the disk is full. */
+
+  private unsaved = false;
+  private readonly unsavedListeners = new Set<() => void>();
+  readonly hasUnsaved = (): boolean => this.unsaved;
+  readonly subscribeUnsaved = (listener: () => void): (() => void) => {
+    this.unsavedListeners.add(listener);
+    return () => this.unsavedListeners.delete(listener);
+  };
+  readonly setUnsaved = (unsaved: boolean): void => {
+    if (this.unsaved === unsaved) return;
+    this.unsaved = unsaved;
+    for (const listener of this.unsavedListeners) listener();
+  };
 
   private lastStamp = '';
   nextStamp(): string {

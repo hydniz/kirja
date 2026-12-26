@@ -1,4 +1,4 @@
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, inArray } from 'drizzle-orm';
 import type { ApiClient } from './api-client';
 import { UNSENT, type LocalDatabase } from './database';
 import { localMedia } from './schema';
@@ -76,8 +76,13 @@ export class MediaQueue {
     }
   }
 
-  async retry(mediaId: string): Promise<void> {
-    await this.setState(mediaId, 'pending', null);
+  /** Sends photos once more that were refused. The others are left alone. */
+  async retry(mediaIds: readonly string[]): Promise<void> {
+    const failed = await this.db.orm
+      .select({ mediaId: localMedia.mediaId })
+      .from(localMedia)
+      .where(and(eq(localMedia.state, 'failed'), inArray(localMedia.mediaId, [...mediaIds])));
+    for (const { mediaId } of failed) await this.setState(mediaId, 'pending', null);
   }
 
   private finish(mediaId: string, code: string | null): Promise<void> {

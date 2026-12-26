@@ -1,22 +1,21 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RequestError, type FailureCode } from '@/data/api-client';
+import { failureText, toFailure, type Failure } from './failure-text';
 
 /** Runs something that can fail and provides the state a form needs. */
 export function useAction() {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
-  const [code, setCode] = useState<FailureCode | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
 
   async function run(action: () => Promise<void>): Promise<boolean> {
     setBusy(true);
-    setCode(null);
+    setFailure(null);
     try {
       await action();
       return true;
     } catch (error) {
-      if (!(error instanceof RequestError)) console.error(error);
-      setCode(error instanceof RequestError ? error.code : 'internal');
+      setFailure(toFailure(error));
       return false;
     } finally {
       setBusy(false);
@@ -25,8 +24,8 @@ export function useAction() {
   return {
     run,
     busy,
-    code,
-    error: code ? t(`errors.${code}`) : undefined,
-    reset: () => setCode(null),
+    code: failure?.code ?? null,
+    error: failure ? failureText(t, failure) : undefined,
+    reset: () => setFailure(null),
   };
 }

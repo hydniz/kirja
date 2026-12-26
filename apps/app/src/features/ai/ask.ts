@@ -1,6 +1,6 @@
 import { api, type AiInput, type AiResult, type AiTask } from '@kirja/contracts';
 import type { ApiClient } from '@/data/api-client';
-import { startErrorCode } from './use-ai-job';
+import { startErrorCode } from './error-codes';
 
 /** Short answers are there soon. After the last wait it is repeated until time is up. */
 const WAITS_MS = [500, 700, 1000, 1500, 2500];
@@ -32,5 +32,5 @@ export async function ask<T extends AiTask>(
   } catch (error) {
     throw error instanceof AskError ? error : new AskError(startErrorCode(error));
   }
-  throw new AskError('ai_failed');
+  throw new AskError('ai_slow');
 }

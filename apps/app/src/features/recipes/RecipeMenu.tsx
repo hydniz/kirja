@@ -6,7 +6,7 @@ import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { isWritable } from '@/features/library/use-libraries';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { describeDeviation } from '@/features/cook/describe';
 import { useApp } from '@/features/session/AppProvider';
 import { isWeb } from '@/lib/platform';

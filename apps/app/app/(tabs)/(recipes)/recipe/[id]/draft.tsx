@@ -3,7 +3,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ChangeReview } from '@/features/ai/ChangeReview';
 import { useRecipeTaskStore } from '@/features/ai/recipe-tasks';
-import { aiErrorKey, useAiJob } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
+import { useAiJob } from '@/features/ai/use-ai-job';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { BackButton, Screen, Text } from '@/ui';
 

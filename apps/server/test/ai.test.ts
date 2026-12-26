@@ -397,7 +397,9 @@ describe('tasks', () => {
     const plain = await createTestServer({}, null);
     const ben = await plain.signUp('Ben');
     const body = { task: 'import_text', input: text } as const;
-    expect(await ben.fails(api.startAiJob, { body })).toBe('not_found');
+    await expect(ben.call(api.startAiJob, { body })).rejects.toThrow(
+      /"not_found".*"details":\{"ai":false\}/,
+    );
     const link = (path: string) => run('import_url', { url: PUBLIC + path, language: 'de' }, ben);
     expect((await link('/recipe')).status).toBe('done');
     expect((await link('/plain')).error).toBe('no_recipe_found');
@@ -432,8 +434,9 @@ describe('OpenAI and compatible servers', () => {
   });
 
   test.each([
-    [401, {}, 'ai_unavailable'],
-    [429, {}, 'ai_unavailable'],
+    [401, {}, 'ai_key'],
+    [429, {}, 'ai_busy'],
+    [503, {}, 'ai_busy'],
     [500, {}, 'ai_failed'],
     [200, { choices: [{ message: { refusal: 'no' } }] }, 'ai_refused'],
   ])('turns answer %i into a code', async (status, body, code) => {

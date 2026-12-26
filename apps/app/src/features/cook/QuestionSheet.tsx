@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { ask, AskError } from '@/features/ai/ask';
 import { toRecipeText } from '@/features/ai/recipe-text';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { useApp } from '@/features/session/AppProvider';
 import { space } from '@/theme/tokens';
 import { Button, Input, Notice, Sheet, Tag, Text } from '@/ui';

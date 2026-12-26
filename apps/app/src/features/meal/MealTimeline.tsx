@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { dishColor } from '@/features/timers/colors';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { useTimers } from '@/features/timers/TimerProvider';

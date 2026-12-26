@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useSyncExternalStore } from 'react';
 import { RequestError } from '@/data/api-client';
 import { localMedia } from '@/data/schema';
 import { useApp } from '@/features/session/AppProvider';
+import { startErrorCode } from './error-codes';
 import type { ListStore } from '@/lib/list-store';
 
 const EVERY_MS = 3000;
@@ -16,6 +17,12 @@ export interface QueuedJob {
   state: 'waiting' | 'reading' | 'ready' | 'failed';
   error: string | null;
 }
+
+const photoErrors: Record<string, string> = {
+  payload_too_large: 'photo_too_large',
+  unsupported_image: 'photo_unsupported',
+};
+const notYet: readonly string[] = ['conflict', 'not_found'];
 
 type Request = { [T in AiTask]: { task: T; input: AiInput<T> } }[AiTask];
 
@@ -48,11 +55,13 @@ export function useJobQueue<T extends QueuedJob>({
     const photos = photosOf(item);
     if (photos.length > 0) {
       const rows = await runtime.db.orm
-        .select({ state: localMedia.state })
+        .select({ state: localMedia.state, code: localMedia.code })
         .from(localMedia)
         .where(inArray(localMedia.mediaId, photos));
-      if (rows.some((row) => row.state === 'failed')) {
-        return update(item, { state: 'failed', error: 'upload_failed' });
+      const failed = rows.find((row) => row.state === 'failed');
+      if (failed) {
+        const error = photoErrors[failed.code ?? ''] ?? 'upload_failed';
+        return update(item, { state: 'failed', error });
       }
       // Photos from another device are on the server already and have no local row.
       if (rows.some((row) => row.state === 'pending')) return;
@@ -61,12 +70,14 @@ export function useJobQueue<T extends QueuedJob>({
       const job = await runtime.api.call(api.startAiJob, { body: requestOf(item) });
       update(item, { state: 'reading', jobId: job.id });
     } catch (error) {
-      const code = error instanceof RequestError ? error.code : 'internal';
-      // Not reachable now: it stays waiting and is tried again.
-      if (code === 'offline') return;
+      const code = startErrorCode(error);
+      // Not possible now: it stays waiting and is tried again.
+      if (code === 'offline' || code === 'ai_running' || code === 'session_expired') return;
       // The server has not seen the photo rows yet.
-      if (code === 'conflict' || code === 'not_found') return void runtime.sync.run();
-      update(item, { state: 'failed', error: code === 'rate_limited' ? 'ai_limit' : code });
+      if (code === 'ai_failed' && error instanceof RequestError && notYet.includes(error.code)) {
+        return void runtime.sync.run();
+      }
+      update(item, { state: 'failed', error: code });
     }
   }
 

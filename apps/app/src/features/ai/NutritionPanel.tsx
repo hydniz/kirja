@@ -11,7 +11,8 @@ import { space } from '@/theme/tokens';
 import { Button, Section, Tag, Text } from '@/ui';
 import { useServerFeatures } from './features';
 import { toRecipeText } from './recipe-text';
-import { aiErrorKey, startErrorCode, useAiJob } from './use-ai-job';
+import { aiErrorKey, startErrorCode } from './error-codes';
+import { useAiJob } from './use-ai-job';
 
 type Values = Pick<
   AiResult<'estimate_nutrition'>,

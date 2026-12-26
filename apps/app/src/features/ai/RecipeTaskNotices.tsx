@@ -5,7 +5,8 @@ import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button, IconButton, Text } from '@/ui';
 import { useRecipeTasks, useRecipeTaskStore, type RecipeTask } from './recipe-tasks';
-import { aiErrorKey, useAiJob } from './use-ai-job';
+import { aiErrorKey } from './error-codes';
+import { useAiJob } from './use-ai-job';
 
 /** Variants and suggestions in the making, on the page of their recipe. */
 export function RecipeTaskNotices({ recipeId }: { recipeId: string }) {

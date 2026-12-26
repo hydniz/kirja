@@ -276,7 +276,10 @@
     "failed": "Speicher nicht verfügbar",
     "failedHint": "Kirja speichert Rezepte im Browser. Im privaten Modus geht das oft nicht.",
     "insecure": "Im Browser braucht Kirja https",
-    "insecureHint": "Mit einer Adresse ohne https läuft Kirja nur in der App."
+    "insecureHint": "Mit einer Adresse ohne https läuft Kirja nur in der App.",
+    "notSaved": "Die letzte Änderung wurde nicht gespeichert. Vielleicht ist der Speicher voll.",
+    "crashed": "Diese Seite ist abgestürzt",
+    "crashedHint": "Gespeicherte Rezepte sind noch da. Hilft ein neuer Versuch nicht, starte Kirja neu."
   },
   "server": {
     "title": "Server",
@@ -285,7 +288,7 @@
     "use": "Verwenden",
     "change": "Server wechseln",
     "invalid": "Das ist keine gültige Adresse.",
-    "unreachable": "Server nicht erreichbar.",
+    "unreachable": "Dort antwortet kein Server. Prüf die Adresse und dein Netz.",
     "notKirja": "Dort läuft kein Kirja.",
     "unprotected": "Ohne https kann jeder im Netz mitlesen.",
     "withAi": "KI verfügbar",
@@ -400,14 +403,37 @@
     "rejected_one": "{{count}} Änderung wurde vom Server abgelehnt.",
     "rejected_other": "{{count}} Änderungen wurden vom Server abgelehnt.",
     "signInAgain": "Sitzung abgelaufen. Neue Änderungen bleiben auf diesem Gerät.",
-    "last": "Zuletzt {{time}}"
+    "last": "Zuletzt {{time}}",
+    "offline": "Offline. Änderungen werden später synchronisiert.",
+    "failed": "Synchronisieren hat nicht geklappt. Deine Änderungen bleiben auf diesem Gerät.",
+    "show": "Ansehen",
+    "rejectedTitle": "Abgelehnte Änderungen",
+    "rejectedText": "Auf diesem Gerät gilt wieder der Stand des Servers.",
+    "reasons": {
+      "forbidden": "Dafür fehlt dir die Berechtigung.",
+      "not_found": "Das wurde inzwischen gelöscht.",
+      "conflict": "Das passt nicht zu einer anderen Änderung.",
+      "validation_failed": "Der Server kann das so nicht speichern.",
+      "other": "Der Server nennt keinen Grund."
+    },
+    "areas": {
+      "recipe": "Rezept",
+      "photo": "Foto",
+      "ingredient": "Zutat",
+      "cooking": "Kochen",
+      "plan": "Wochenplan",
+      "shopping": "Einkaufsliste",
+      "pantry": "Vorrat",
+      "household": "Haushalt",
+      "settings": "Einstellungen"
+    }
   },
   "errors": {
-    "offline": "Offline. Änderungen werden später synchronisiert.",
+    "offline": "Keine Verbindung zum Server.",
     "bad_request": "Das hat nicht geklappt.",
     "validation_failed": "Bitte prüf die Eingaben.",
     "unauthorized": "Bitte melde dich an.",
-    "session_expired": "Sitzung abgelaufen.",
+    "session_expired": "Sitzung abgelaufen. Bitte melde dich an.",
     "invalid_credentials": "E-Mail oder Passwort falsch.",
     "weak_password": "Dieses Passwort ist zu leicht zu erraten.",
     "email_taken": "Für diese E-Mail gibt es schon ein Konto.",
@@ -416,12 +442,14 @@
     "invite_invalid": "Diese Einladung gilt nicht mehr.",
     "last_owner": "Jemand muss die Verwaltung behalten.",
     "forbidden": "Dafür fehlt dir die Berechtigung.",
-    "not_found": "Nicht gefunden.",
-    "conflict": "Das passt nicht zum aktuellen Stand.",
+    "not_found": "Das gibt es nicht mehr.",
+    "conflict": "Das wurde inzwischen geändert. Versuch es noch einmal.",
     "payload_too_large": "Die Datei ist zu groß.",
     "unsupported_image": "Dieses Bildformat wird nicht unterstützt.",
     "rate_limited": "Zu viele Versuche. Bitte warte etwas.",
-    "internal": "Das hat nicht geklappt."
+    "internal": "Da ist etwas schiefgelaufen. Versuch es noch einmal.",
+    "wait_one": "Zu viele Versuche. In einer Minute geht es weiter.",
+    "wait_other": "Zu viele Versuche. In {{count}} Minuten geht es weiter."
   },
   "time": {
     "today": "heute",
@@ -643,7 +671,13 @@
     "failed": "Nicht hochgeladen",
     "noCamera": "Kirja darf die Kamera nicht benutzen.",
     "pages": "Fotografierte Seiten",
-    "take": "Aufnehmen"
+    "take": "Aufnehmen",
+    "reasons": {
+      "payload_too_large": "Zu groß für diesen Server",
+      "unsupported_image": "Bildformat nicht unterstützt",
+      "file_missing": "Die Datei fehlt auf dem Gerät"
+    },
+    "notAdded": "Das Foto ließ sich nicht speichern. Vielleicht ist der Speicher voll."
   },
   "compare": {
     "title": "Vergleichen",
@@ -818,12 +852,21 @@
     },
     "errors": {
       "ai_unavailable": "Die KI ist gerade nicht erreichbar.",
-      "ai_failed": "Das Lesen hat nicht geklappt.",
+      "ai_failed": "Das hat nicht geklappt. Versuch es noch einmal.",
       "ai_refused": "Die KI hat diese Anfrage abgelehnt.",
-      "ai_limit": "Das Tageslimit ist erreicht.",
-      "page_unreachable": "Die Seite war nicht erreichbar.",
-      "no_recipe_found": "Kein Rezept gefunden.",
-      "upload_failed": "Ein Foto konnte nicht hochgeladen werden."
+      "ai_limit": "Dein Tageslimit für KI ist erreicht.",
+      "page_unreachable": "Die Seite ließ sich nicht laden. Kopier den Text und füg ihn ein.",
+      "no_recipe_found": "Darin steckt kein Rezept.",
+      "upload_failed": "Ein Foto konnte nicht hochgeladen werden.",
+      "ai_busy": "Die KI ist gerade überlastet. Versuch es in ein paar Minuten.",
+      "ai_key": "Die KI nimmt den Schlüssel des Servers nicht an. Ein Admin muss ihn prüfen.",
+      "ai_off": "Dieser Server bietet keine KI an.",
+      "ai_running": "Es laufen schon mehrere Aufgaben. Versuch es gleich noch einmal.",
+      "ai_slow": "Die KI hat zu lange gebraucht. Versuch es noch einmal.",
+      "offline": "Keine Verbindung zum Server.",
+      "session_expired": "Sitzung abgelaufen. Bitte melde dich an.",
+      "photo_too_large": "Ein Foto ist zu groß für diesen Server.",
+      "photo_unsupported": "Ein Foto hat ein Format, das nicht unterstützt wird."
     },
     "manual": "Selbst schreiben",
     "fromPhoto": "Rezept aus Foto",
@@ -1024,7 +1067,8 @@
     "nothingNew": "Keine neuen Rezepte in der Datei.",
     "failed_one": "{{count}} Eintrag ließ sich nicht übernehmen.",
     "failed_other": "{{count}} Einträge ließen sich nicht übernehmen.",
-    "wrongFile": "Das ist kein Export von Kirja."
+    "wrongFile": "Das ist kein Export von Kirja.",
+    "importing": "Es läuft schon ein Import."
   },
   "serverAdmin": {
     "title": "Serververwaltung",

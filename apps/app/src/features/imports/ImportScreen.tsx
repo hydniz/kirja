@@ -18,7 +18,8 @@ import {
   type IconName,
 } from '@/ui';
 import { PageList } from './PageList';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
+import { useApp } from '@/features/session/AppProvider';
 import { splitRecipeText } from './draft';
 import { useImports, useImportStore, useStartImport } from './ImportWatcher';
 import type { ImportKind, Page, PendingImport } from './store';
@@ -161,6 +162,7 @@ const kindIcons: Record<ImportKind, IconName> = {
 function ImportList() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { media } = useApp();
   const items = useImports();
   const store = useImportStore();
   if (items.length === 0) return null;
@@ -230,7 +232,11 @@ function ImportList() {
               <Button
                 label={t('common.retry')}
                 onPress={() =>
-                  store.update(item.id, { state: 'waiting', error: null, jobId: null })
+                  void media
+                    .retry(item.kind === 'photo' ? item.pages.map((page) => page.mediaId) : [])
+                    .then(() =>
+                      store.update(item.id, { state: 'waiting', error: null, jobId: null }),
+                    )
                 }
               />
             ) : null}

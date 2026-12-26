@@ -31,6 +31,11 @@ export const errorResponseSchema = z.object({
 });
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
 
+/** Details of `not_found` when a task needs AI and the server has none. */
+export const AI_OFF_DETAILS = { ai: false } as const;
+export const isAiOff = (details: unknown): boolean =>
+  typeof details === 'object' && details !== null && 'ai' in details && details.ai === false;
+
 /** Details of `session_expired` after someone signed out everywhere: remove the data as well. */
 export const FORGET_DETAILS = { forget: true } as const;
 export const asksToForget = (details: unknown): boolean =>

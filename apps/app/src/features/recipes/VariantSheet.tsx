@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
 import { space } from '@/theme/tokens';

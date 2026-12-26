@@ -143,6 +143,9 @@ describe('local database', () => {
     ).rejects.toThrow('stop');
     expect((await rows(anna, 'shoppingItems')).map((row) => row.text)).not.toContain('Ghost');
     expect(await countPending(anna.db.orm)).toBe(before);
+    // The page says so until somebody has read it.
+    expect(anna.db.hasUnsaved()).toBe(true);
+    anna.db.setUnsaved(false);
   });
 
   test('only tells listeners of tables that changed, after the change is visible', async () => {
@@ -396,6 +399,15 @@ describe('photos', () => {
     );
     await ben.settle();
     expect(await find(ben, 'media', ids[0]!)).toMatchObject({ width: 300, height: 200 });
+
+    // Another try only concerns the photo that was refused.
+    await anna.media.retry(ids);
+    const waiting = await anna.db.orm
+      .select()
+      .from(localMedia)
+      .where(eq(localMedia.state, 'pending'));
+    expect(waiting.map(({ mediaId }) => mediaId)).toEqual([ids[1]]);
+    await anna.settle();
   });
 });
 

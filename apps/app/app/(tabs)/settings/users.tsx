@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { InviteSheet } from '@/features/household/InviteSheet';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { failureText, toFailure, type Failure } from '@/lib/failure-text';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, ListRow, Screen, Sheet, Text } from '@/ui';
+import { BackButton, Button, ListRow, LoadFailed, Screen, Sheet, Text } from '@/ui';
 
 type Account = User & { createdAt: number; disabledAt: number | null };
 
@@ -18,7 +19,7 @@ export default function UsersScreen() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selected, setSelected] = useState<Account | null>(null);
   const [inviting, setInviting] = useState(false);
-  const [offline, setOffline] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const { run, busy, error } = useAction();
 
   const load = useCallback(
@@ -26,9 +27,9 @@ export default function UsersScreen() {
       client.call(api.adminUsers).then(
         (result) => {
           setAccounts(result.users);
-          setOffline(false);
+          setFailure(null);
         },
-        () => setOffline(true),
+        (reason: unknown) => setFailure(toFailure(reason)),
       ),
     [client],
   );
@@ -51,7 +52,7 @@ export default function UsersScreen() {
       before={<BackButton fallback="/settings" />}
       actions={<Button icon="plus" label={t('invites.create')} onPress={() => setInviting(true)} />}
     >
-      {offline ? <Text color="inkMuted">{t('errors.offline')}</Text> : null}
+      {failure ? <LoadFailed text={failureText(t, failure)} onRetry={() => void load()} /> : null}
       <View>
         {accounts.map((account) => (
           <ListRow

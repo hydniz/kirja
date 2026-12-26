@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { PageList } from '@/features/imports/PageList';
 import type { Page } from '@/features/imports/store';
 import { UnitChips } from '@/features/pantry/UnitChips';

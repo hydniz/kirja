@@ -6,6 +6,7 @@ export * from './Field';
 export * from './Icon';
 export * from './Input';
 export * from './ListRow';
+export * from './LoadFailed';
 export * from './Notice';
 export * from './Screen';
 export * from './Section';

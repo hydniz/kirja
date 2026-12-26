@@ -26,11 +26,11 @@ export function Setup() {
   const members = useMembers(household?.id ?? '');
   const isOwner = useIsOwner(members);
   const { isAdmin } = useUser();
-  const { info, change } = useServerInfo();
+  const { info, failure, change } = useServerInfo();
   const [index, setIndex] = useState(0);
   const [name, setName] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
-  if (!household || !members || (isAdmin && info === undefined)) return null;
+  if (!household || !members || (isAdmin && !info && !failure)) return null;
 
   const steps: Step[] = info ? ['server', 'kitchen', 'devices', 'ai'] : ['kitchen'];
   const step = steps[Math.min(index, steps.length - 1)]!;

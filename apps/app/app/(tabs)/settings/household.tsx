@@ -109,7 +109,7 @@ function OpenInvites({ householdId }: { householdId: string }) {
   const { t } = useTranslation();
   const { api: client } = useApp();
   const [invites, setInvites] = useState<Invite[]>([]);
-  const { run } = useAction();
+  const { run, error } = useAction();
   useEffect(() => {
     let active = true;
     client.call(api.invites).then(
@@ -142,6 +142,11 @@ function OpenInvites({ householdId }: { householdId: string }) {
           />
         </ListRow>
       ))}
+      {error ? (
+        <Text color="accent" role="alert">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }

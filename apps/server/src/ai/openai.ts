@@ -61,8 +61,11 @@ export class OpenAiProvider implements AiProvider {
     } catch {
       throw new AiError('ai_unavailable', 'The provider could not be reached');
     }
-    if (response.status === 401 || response.status === 403 || response.status === 429) {
-      throw new AiError('ai_unavailable', `Provider answered ${response.status}`);
+    if (response.status === 401 || response.status === 403) {
+      throw new AiError('ai_key', `Provider answered ${response.status}`);
+    }
+    if (response.status === 429 || response.status === 503 || response.status === 529) {
+      throw new AiError('ai_busy', `Provider answered ${response.status}`);
     }
     if (!response.ok) throw new AiError('ai_failed', `Provider answered ${response.status}`);
     const body = (await response.json().catch(() => null)) as {

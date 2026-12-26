@@ -13,7 +13,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryPicker } from '@/features/library/CategoryPicker';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey } from '@/features/ai/use-ai-job';
+import { aiErrorKey } from '@/features/ai/error-codes';
 import { useLibrary } from '@/features/library/LibraryProvider';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { useCategories } from '@/features/library/use-libraries';

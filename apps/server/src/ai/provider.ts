@@ -25,6 +25,8 @@ export interface AiProvider {
 /** Stable codes, the app translates them. */
 export type AiErrorCode =
   | 'ai_unavailable'
+  | 'ai_busy'
+  | 'ai_key'
   | 'ai_failed'
   | 'ai_refused'
   | 'ai_limit'

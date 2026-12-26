@@ -1,4 +1,5 @@
 import {
+  AI_OFF_DETAILS,
   aiInputSchemas,
   aiResultSchemas,
   aiTaskSchema,
@@ -76,7 +77,7 @@ export class AiJobs {
   async start(userId: string, task: AiTask, rawInput: unknown): Promise<AiJob> {
     const { db } = this.deps;
     if (!this.enabled && task !== 'import_url') {
-      throw new ApiError('not_found', 'No AI provider is configured');
+      throw new ApiError('not_found', 'No AI provider is configured', AI_OFF_DETAILS);
     }
     const parsed = aiInputSchemas[task].safeParse(rawInput);
     if (!parsed.success) {
