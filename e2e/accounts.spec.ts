@@ -143,5 +143,5 @@ test('an admin blocks an account and invites to the server', async ({ page, brow
 
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Synchronisieren' }).click();
-  await expect(page.getByText('Die Sitzung ist abgelaufen.')).toBeVisible();
+  await expect(page.getByText(/^Sitzung abgelaufen/).first()).toBeVisible();
 });

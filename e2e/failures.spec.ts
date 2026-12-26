@@ -68,3 +68,24 @@ test('a refused change says what it was about and why', async ({ page }) => {
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByText(/The server refused/)).toBeHidden();
 });
+
+test('a page that crashes explains itself and can be opened again', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await page.evaluate(() => {
+    const real = Intl.DateTimeFormat;
+    const broken = function () {
+      throw new Error('broken on purpose');
+    } as unknown as typeof Intl.DateTimeFormat;
+    Object.assign(window, {
+      repair: () => Object.assign(Intl, { DateTimeFormat: real }),
+    });
+    Object.assign(Intl, { DateTimeFormat: broken });
+    Date.prototype.toLocaleDateString = broken as unknown as Date['toLocaleDateString'];
+  });
+  await page.getByRole('link', { name: 'Plan' }).click();
+  await expect(page.getByText('This page crashed')).toBeVisible();
+  await page.screenshot({ path: 'test-results/screens/failure-crash.png' });
+  await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('This page crashed')).toBeHidden();
+});
