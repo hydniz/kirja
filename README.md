@@ -73,7 +73,7 @@ All settings are environment variables in `.env`. [.env.example](.env.example) e
 | `UPDATE_REPOSITORY`                | set in the image        | GitHub repository to look for updates in, as `owner/name`      |
 | `EXCHANGE_RATES`                   | `true`                  | Ask the European Central Bank for rates when prices need them  |
 | `BARCODE_LOOKUP`                   | `true`                  | Ask Open Food Facts what a scanned barcode is                  |
-| `NOTIFY_SERVICE`                   | empty                   | `ntfy`, `gotify`, `discord` or `slack`, for messages to admins |
+| `NOTIFY_SERVICE`                   | `ntfy`                  | `ntfy`, `gotify`, `discord` or `slack`, for messages to admins |
 | `NOTIFY_URL`                       | empty                   | Address of the topic or webhook                                |
 | `NOTIFY_TOKEN`                     | empty                   | Key for ntfy or Gotify, where they need one                    |
 | `NOTIFY_LANGUAGE`                  | `en`                    | `de` or `en`                                                   |
