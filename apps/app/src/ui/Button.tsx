@@ -4,6 +4,7 @@ import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type Palette } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Reach } from './Reach';
+import { Spinner } from './Spinner';
 import { Text } from './Text';
 
 type Kind = 'primary' | 'strong' | 'outline' | 'quiet';
@@ -13,7 +14,13 @@ interface BaseProps extends Omit<PressableProps, 'children' | 'style'> {
   size?: 'small' | 'large';
   ref?: Ref<ComponentRef<typeof Pressable>>;
 }
-type ButtonProps = BaseProps & { label: string; icon?: IconName; grow?: boolean };
+type ButtonProps = BaseProps & {
+  label: string;
+  icon?: IconName;
+  grow?: boolean;
+  /** Works on it: a spinner turns and more taps do nothing. */
+  busy?: boolean;
+};
 type IconButtonProps = Omit<BaseProps, 'size'> & {
   label: string;
   icon: IconName;
@@ -44,7 +51,9 @@ export function Button({
   kind = 'outline',
   size = 'small',
   grow,
+  busy = false,
   disabled,
+  onPress,
   ...props
 }: ButtonProps) {
   const frame = useFrame(kind);
@@ -54,9 +63,12 @@ export function Button({
   return (
     <Pressable
       role="button"
-      disabled={disabled}
+      disabled={disabled && !busy}
+      aria-busy={busy}
       hitSlop={large ? 0 : 2}
       {...props}
+      // Stays focusable, so that people with a keyboard or screen reader do not lose their place.
+      onPress={busy ? undefined : onPress}
       style={({ pressed }) => [
         styles.base,
         frame,
@@ -66,12 +78,16 @@ export function Button({
           paddingHorizontal: large ? space.xl : 14,
         },
         grow && styles.grow,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
+        pressed && !busy && styles.pressed,
+        disabled && !busy && styles.disabled,
       ]}
     >
       {large ? null : <Reach x={2} y={2} />}
-      {icon ? <Icon name={icon} size={16} color={textColor[kind]} /> : null}
+      {busy ? (
+        <Spinner color={textColor[kind]} />
+      ) : icon ? (
+        <Icon name={icon} size={16} color={textColor[kind]} />
+      ) : null}
       <Text
         variant={large ? 'action' : 'label'}
         color={textColor[kind]}

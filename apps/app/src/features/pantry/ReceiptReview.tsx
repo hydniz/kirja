@@ -8,10 +8,10 @@ import { StyleSheet, View } from 'react-native';
 import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { readPlain } from '@/features/catalog/FindsSheet';
-import { useUsualCurrency } from '@/features/catalog/use-usual-currency';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
+import { useCurrency } from '@/features/totals/use-money';
 import { isCurrency } from '@/lib/currency';
 import { formatDateOnly, formatMoney } from '@/lib/format';
 import { platform } from '@/lib/platform';
@@ -67,7 +67,7 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
   const amountText = useAmountText();
   const pantry = usePantry();
   const today = useToday();
-  const usualCurrency = useUsualCurrency();
+  const usualCurrency = useCurrency();
   const [since] = useState(() => Date.now() - RECENT_MS);
   const { shoppingItems } = tables;
   const checkedOff = useLive(['checkedOff', scan.householdId], (orm) =>

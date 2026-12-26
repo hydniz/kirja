@@ -20,6 +20,7 @@ PodmanArgs=--env=REGISTRATION_MODE
 PodmanArgs=--env=MAX_UPLOAD_MB
 PodmanArgs=--env=MAX_IMPORT_MB
 PodmanArgs=--env=UPDATE_REPOSITORY
+PodmanArgs=--env=EXCHANGE_RATES
 PodmanArgs=--env=AI_PROVIDER
 PodmanArgs=--env=AI_API_KEY
 PodmanArgs=--env=AI_BASE_URL

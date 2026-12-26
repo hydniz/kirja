@@ -36,6 +36,8 @@ interface LibraryState {
   inLibrary: RecipeSummary[];
   /** What the list shows. */
   recipes: RecipeSummary[];
+  /** Recipes left out only because nobody wrote down how long they take. */
+  untimed: number;
   filter: RecipeFilter;
   /** A function gets the filter as it is at that moment. */
   changeFilter: (
@@ -119,6 +121,10 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     const inLibrary = (isArchive ? archived : live).filter(
       (recipe) => (isArchive || shown.includes(recipe.libraryId)) && isReadable(recipe),
     );
+    const matches = (recipe: RecipeSummary, wanted: RecipeFilter) =>
+      matchesFilter(recipe, wanted, categories.facetOf, now, (id) => needs.get(id));
+    const isTimed = filter.minMinutes !== null || filter.maxMinutes !== null;
+    const anyTime = { ...filter, minMinutes: null, maxMinutes: null };
     return {
       libraries,
       categories,
@@ -134,10 +140,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       all: live,
       inLibrary,
       recipes: inLibrary
-        .filter((recipe) =>
-          matchesFilter(recipe, filter, categories.facetOf, now, (id) => needs.get(id)),
-        )
+        .filter((recipe) => matches(recipe, filter))
         .sort(compareRecipes(sort, i18n.language)),
+      untimed: isTimed
+        ? inLibrary.filter((recipe) => recipe.totalMin === null && matches(recipe, anyTime)).length
+        : 0,
       filter,
       changeFilter: (changes) =>
         setFilter((current) => ({

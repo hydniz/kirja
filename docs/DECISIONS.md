@@ -317,7 +317,13 @@ What was paid is kept once per ingredient in the catalog of the household: amoun
 
 ## Sums that may be incomplete say so
 
-Price and energy of a dish are added up from the ingredients that are known. When something is missing the number starts with "from" and the ingredients are named, because a sum that silently leaves out the meat would be wrong. Lines without an amount, pinches and water are left out without a word. Ingredients that are only similar to a known one count as missing. Amounts in different currencies are not added, the currency most ingredients have wins and the others are missing.
+Price and energy of a dish are added up from the ingredients that are known. When something is missing the number starts with "from" and the ingredients are named, because a sum that silently leaves out the meat would be wrong. Lines without an amount, pinches and water are left out without a word. Ingredients that are only similar to a known one count as missing. Amounts in other currencies are converted, see below.
+
+## Prices keep the currency they were paid in
+
+Everybody chooses a currency, so two people in a household can see the same dish in euros and in francs. The stored price is never changed, only the sum is converted, because yesterday's receipt does not change with today's rate. The rates come from the European Central Bank: free, without a key, about 30 currencies, one list per working day.
+
+The server asks for them, at most every six hours and only when an app has a price in another currency. The bank sees the address of the server and nothing else. `EXCHANGE_RATES=false` turns it off. The app keeps the last rates for times without a connection. When no rate leads to the chosen currency, the currency most ingredients were paid in is shown, which is better than no price.
 
 ## Measured values beat guesses
 
@@ -406,3 +412,11 @@ Nightly backups go into a folder of their own. Only there are old ones deleted, 
 ## Meatless recipes are found by their ingredients
 
 The filters for vegetarian and vegan used to see only what someone had marked, so most own recipes were missing. Now they count when every ingredient is known and none has meat or fish. This does not apply to gluten, lactose and nuts: whoever filters for those may get ill from a gap in the catalog.
+
+## A photo is a recipe until someone joins it
+
+Most people photograph one page per recipe, so every chosen photo starts as a recipe of its own, and pages that belong together are joined by hand. Letting the model decide would cost a request before anything is read, and a wrong guess mixes two recipes.
+
+## The light of an explanation ends where a row ends
+
+A part higher than about half of the screen is only lit at its beginning. The cut used to be at a fixed height and went through photos and texts. Now it is at the end of the last block that fits, measured in the page itself, so no list has to say how high its rows are.

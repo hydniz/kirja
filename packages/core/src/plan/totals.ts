@@ -8,6 +8,7 @@ import {
   type ProductCatalog,
 } from './products';
 import { eatenShare, type Frying } from './frying';
+import { convertMoney, type Money } from './money';
 import { needsOf, type Need } from './shopping';
 
 /** Added up from the ingredients that are known, with the names of those that are not. */
@@ -20,7 +21,11 @@ export interface Total {
 
 export interface DishTotals {
   /** Of the used amounts, not of whole packages. */
-  price: Total & { currency: string | null };
+  price: Total & {
+    currency: string | null;
+    /** Whether something was paid in another currency. */
+    isConverted: boolean;
+  };
   /** Kilocalories of everything together. */
   energy: Total & { isEstimate: boolean };
 }
@@ -31,13 +36,15 @@ const tiny: ReadonlySet<Unit | null> = new Set<Unit>(['pinch', 'knife_tip', 'das
 /**
  * What a dish costs and how much energy it has. Lines without an amount and pinches are left out,
  * everything else that cannot be calculated is named as missing. Fat for frying is paid in full, but
- * only partly eaten, which can be told when the recipe is given.
+ * only partly eaten, which can be told when the recipe is given. Prices in other currencies are
+ * converted as far as there are rates.
  */
 export function totalsOf(
   lines: readonly IngredientLine[],
   factor: number,
   catalog: ProductCatalog,
   recipe?: Frying,
+  money?: Money,
 ): DishTotals {
   const dish = { planEntryId: null, recipeId: '', versionId: '', title: '', factor };
   const needs = lines
@@ -55,9 +62,16 @@ export function totalsOf(
       return [need, share < 1 ? { kcal: used.kcal * share, isEstimate: true } : used];
     }),
   );
-  const currency = usualCurrency(needs);
+  const to = targetOf(needs, money);
   return {
-    price: { ...addUp(needs, (need) => priceOf(need, currency)), currency },
+    price: {
+      ...addUp(needs, (need) => (to ? priceOf(need, to) : null)),
+      currency: to?.currency ?? null,
+      isConverted: needs.some(
+        (need) =>
+          to !== null && need.product.price?.currency !== to.currency && priceOf(need, to) !== null,
+      ),
+    },
     energy: {
       ...addUp(needs, (need) => energies.get(need)?.kcal ?? null),
       isEstimate: [...energies.values()].some((energy) => energy?.isEstimate === true),
@@ -82,13 +96,13 @@ function addUp<T extends Need>(needs: readonly T[], valueOf: (need: T) => number
 
 const measureOf = ({ source }: Need) => toMeasure(source.quantity!, source.unit);
 
-function priceOf(need: Need, currency: string | null): number | null {
+function priceOf(need: Need, money: Money): number | null {
   const { price } = need.product;
-  // Amounts in another currency cannot be added.
-  if (!price || price.currency !== currency) return null;
+  const amount = price && convertMoney(price.amount, price.currency, money);
+  if (!price || amount === null) return null;
   const paid = toMeasure(price.quantity, price.unit);
   const used = convertMeasure(measureOf(need), paid.kind, need.product);
-  return used === null || paid.value <= 0 ? null : (price.amount * used) / paid.value;
+  return used === null || paid.value <= 0 ? null : (amount * used) / paid.value;
 }
 
 /** Grams of one of them. Such things hardly count for the energy of a dish, whatever they are. */
@@ -144,6 +158,17 @@ function energyUsed(need: Need): EnergyUsed | null {
     grams: convertMeasure({ kind, value: used }, 'mass', need.product) ?? used,
     kcalPer100: energy.kcal,
   };
+}
+
+/** The wanted currency, or the one most was paid in when no rate leads to the wanted one. */
+function targetOf(needs: readonly Need[], money?: Money): Money | null {
+  const isReachable = needs.some(
+    ({ product: { price } }) =>
+      price && money && convertMoney(price.amount, price.currency, money) !== null,
+  );
+  if (money && isReachable) return money;
+  const currency = usualCurrency(needs);
+  return currency === null ? null : { currency, rates: money?.rates ?? {} };
 }
 
 /** The one most ingredients were paid in. */

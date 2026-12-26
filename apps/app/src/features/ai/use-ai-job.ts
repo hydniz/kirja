@@ -7,7 +7,7 @@ import { useApp } from '@/features/session/AppProvider';
 const WAITS_MS = [600, 900, 1500, 2500] as const;
 
 export type JobState =
-  | { status: 'queued' | 'running' }
+  | { status: 'queued' | 'running'; isOffline?: boolean }
   | { status: 'done'; job: AiJob }
   | { status: 'failed'; error: string };
 
@@ -38,6 +38,7 @@ export function useAiJob(jobId: string | null): JobState | null {
         if (error instanceof RequestError && error.code === 'not_found') {
           return setState({ id: jobId, value: { status: 'failed', error: 'ai_failed' } });
         }
+        setState({ id: jobId, value: { status: 'running', isOffline: true } });
       }
       timer = setTimeout(() => void ask(), WAITS_MS[asked] ?? WAITS_MS[3]);
       asked += 1;

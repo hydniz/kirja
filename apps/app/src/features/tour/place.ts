@@ -13,11 +13,18 @@ export interface Edges {
 
 /** Between the light and the card, and between both and the edge of the screen. */
 const GAP = 14;
-const AROUND = 6;
+export const AROUND = 6;
 const EDGE = 3;
 const RADIUS = 10;
 /** Of long lists only the beginning is lit, the card needs room too. */
 const MOST = 0.44;
+
+/** How high a part can be so that all of it is lit, seen from where it begins. */
+export const mostLit = (part: Rect, screen: Size): number =>
+  Math.min(
+    Math.max(EDGE, part.y - AROUND) + screen.height * MOST - AROUND,
+    screen.height - EDGE - AROUND,
+  ) - part.y;
 
 /** The lit area: a little larger than the part itself, with its whole outline on the screen. */
 export function lit(part: Rect, screen: Size): Rect {

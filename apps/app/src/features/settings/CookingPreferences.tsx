@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { CurrencyField } from '@/features/totals/CurrencyField';
+import { useCurrency } from '@/features/totals/use-money';
 import { SoundChoice } from '@/features/timers/SoundChoice';
 import { space } from '@/theme/tokens';
 import { Field, Stepper, Tabs } from '@/ui';
@@ -17,6 +19,7 @@ export function CookingPreferences() {
   const { t } = useTranslation();
   const settings = useSettings();
   const change = useChangeSettings();
+  const currency = useCurrency();
   return (
     <>
       <Field label={t('settings.units')}>
@@ -30,6 +33,7 @@ export function CookingPreferences() {
           onChange={(units) => void change({ units })}
         />
       </Field>
+      <CurrencyField value={currency} onChange={(code) => void change({ currency: code })} />
       <Field label={t('settings.oven')}>
         <Tabs
           label={t('settings.oven')}

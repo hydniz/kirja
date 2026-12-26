@@ -1,17 +1,17 @@
-import { api, type AiResult, type Ingredient } from '@kirja/contracts';
+import type { Ingredient } from '@kirja/contracts';
 import { duplicatePairs, isBuiltIn, namesOf, type DuplicatePair } from '@kirja/core';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey, startErrorCode } from '@/features/ai/error-codes';
-import { useAiJob } from '@/features/ai/use-ai-job';
+import { AiStatus } from '@/features/ai/AiProgress';
+import { useAiTask } from '@/features/ai/use-ai-task';
 import { useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Button, Sheet, Text } from '@/ui';
+import { Button, Sheet, Spinner, Text } from '@/ui';
 import { mergeIngredients } from './store';
 
 const SEPARATE = 'catalog:separate';
@@ -68,7 +68,7 @@ function Pairs({
 }: Pick<DuplicatesSheetProps, 'own' | 'nameOf'> & { onMerged: (takeBack: TakeBack) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { api: client, db } = useApp();
+  const { db } = useApp();
   const shopper = useShopper();
   const features = useServerFeatures();
   const [asked] = useState(() => ({
@@ -78,30 +78,19 @@ function Pairs({
       .slice(0, MOST),
     language: shopper?.language ?? 'en',
   }));
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [refused, setRefused] = useState<string | null>(null);
+  const task = useAiTask('find_duplicates');
   const [apart, setApart] = useState(keptApart);
   const [busy, setBusy] = useState(false);
-  const state = useAiJob(jobId);
   const isAsking = features?.ai === true && asked.names.length > 0;
 
+  const search = useEffectEvent(() => void task.start(asked));
   useEffect(() => {
-    if (!isAsking) return;
-    let stopped = false;
-    client.call(api.startAiJob, { body: { task: 'find_duplicates', input: asked } }).then(
-      (job) => !stopped && setJobId(job.id),
-      (error: unknown) => !stopped && setRefused(startErrorCode(error)),
-    );
-    return () => {
-      stopped = true;
-    };
-  }, [client, asked, isAsking]);
+    if (isAsking) search();
+  }, [isAsking]);
 
-  const failed = refused ?? (state?.status === 'failed' ? state.error : null);
-  const answer =
-    state?.status === 'done' ? (state.job.result as AiResult<'find_duplicates'>).pairs : [];
-  const isLoading = isAsking && !failed && state?.status !== 'done';
-  const pairs = duplicatePairs(own, answer).filter((pair) => !apart.includes(keyOf(pair)));
+  const pairs = duplicatePairs(own, task.result?.pairs ?? []).filter(
+    (pair) => !apart.includes(keyOf(pair)),
+  );
 
   async function merge(pair: DuplicatePair) {
     if (!shopper) return;
@@ -147,14 +136,19 @@ function Pairs({
           </View>
         );
       })}
-      {isLoading ? (
-        <Text color="inkMuted" role="status">
-          {t('catalog.searching')}
-        </Text>
-      ) : failed ? (
-        <Text color="accent" role="alert">
-          {t(aiErrorKey(failed))}
-        </Text>
+      {task.isBusy ? (
+        <View style={styles.searching}>
+          <Spinner />
+          <Text color="inkMuted" role="status">
+            {t('catalog.searching')}
+          </Text>
+        </View>
+      ) : null}
+      <AiStatus task={task} />
+      {task.isBusy ? null : task.error ? (
+        <View style={styles.searching}>
+          <Button label={t('common.retry')} onPress={() => void task.start(asked)} />
+        </View>
       ) : pairs.length === 0 ? (
         <Text color="inkMuted">{t('catalog.noDuplicates')}</Text>
       ) : null}
@@ -163,6 +157,12 @@ function Pairs({
 }
 
 const styles = StyleSheet.create({
+  searching: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.sm,
+  },
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',

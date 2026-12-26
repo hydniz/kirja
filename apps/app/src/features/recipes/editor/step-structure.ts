@@ -1,47 +1,19 @@
-import { api, equipmentKinds, type AiResult } from '@kirja/contracts';
-import type { RecipeContent } from '@kirja/core';
-import { useEffect, useEffectEvent, useState } from 'react';
-import { toRecipeText } from '@/features/ai/recipe-text';
-import { startErrorCode } from '@/features/ai/error-codes';
-import { useAiJob } from '@/features/ai/use-ai-job';
-import { useApp } from '@/features/session/AppProvider';
+import { equipmentKinds, type AiResult } from '@kirja/contracts';
+import { useEffect, useEffectEvent } from 'react';
+import { useAiTask } from '@/features/ai/use-ai-task';
 import { setStep, type StepRow } from './draft';
 
 type Found = AiResult<'infer_step_structure'>['steps'];
 
 /** Asks AI which steps wait for which, how long results keep and what they occupy. */
-export function useStepStructure(content: RecipeContent, onFound: (found: Found) => void) {
-  const { api: client } = useApp();
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const state = useAiJob(jobId);
+export function useStepStructure(onFound: (found: Found) => void) {
+  const task = useAiTask('infer_step_structure');
+  const { result } = task;
   const found = useEffectEvent(onFound);
-
   useEffect(() => {
-    if (state?.status === 'done') {
-      found((state.job.result as AiResult<'infer_step_structure'>).steps);
-    }
-  }, [state]);
-
-  async function find() {
-    setProblem(null);
-    try {
-      const job = await client.call(api.startAiJob, {
-        body: { task: 'infer_step_structure', input: { recipe: toRecipeText(content) } },
-      });
-      setJobId(job.id);
-    } catch (error) {
-      setProblem(startErrorCode(error));
-    }
-  }
-
-  const failed = state?.status === 'failed' ? state.error : problem;
-  return {
-    find,
-    busy: jobId !== null && state?.status !== 'done' && !failed,
-    done: state?.status === 'done',
-    problem: failed,
-  };
+    if (result) found(result.steps);
+  }, [result]);
+  return task;
 }
 
 /** Takes what was found into a step, the way the step sheet would set it by hand. */

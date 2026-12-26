@@ -7,17 +7,18 @@ import { useServerFeatures } from '@/features/ai/features';
 import { aiErrorKey } from '@/features/ai/error-codes';
 import { PageList } from '@/features/imports/PageList';
 import type { Page } from '@/features/imports/store';
-import { UnitChips } from '@/features/pantry/UnitChips';
+import { UnitField } from '@/features/pantry/UnitField';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
+import { CurrencyField } from '@/features/totals/CurrencyField';
+import { useCurrency } from '@/features/totals/use-money';
 import { readAmount } from '@/lib/amount';
-import { isCurrency } from '@/lib/currency';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { Button, Field, Input, Sheet, Tabs, Text } from '@/ui';
 import { useFoodPhotos } from './food-photos';
 import { saveFinds } from './store';
-import { useUsualCurrency } from './use-usual-currency';
+import { PriceMeaning } from './PriceMeaning';
 
 interface FindsSheetProps {
   /** Name of the ingredient, null while closed. */
@@ -28,7 +29,7 @@ interface FindsSheetProps {
 /** What an ingredient costs and how much energy it has, typed in by hand. */
 export function FindsSheet({ name, onClose }: FindsSheetProps) {
   const catalog = useCatalog();
-  const currency = useUsualCurrency();
+  const currency = useCurrency();
   const product = name !== null && catalog ? catalog.find(name) : null;
   return (
     <Sheet open={name !== null} onClose={onClose} title={product?.name ?? name ?? ''}>
@@ -108,10 +109,9 @@ function Form({
   const paid = readPlain(draft.paid);
   const quantity = readPlain(draft.quantity);
   const kcal = readPlain(draft.kcal);
-  const currency = draft.currency.trim().toUpperCase();
+  const { currency } = draft;
   const hasPrice = typeof paid === 'number';
   const badQuantity = hasPrice && !quantity;
-  const badCurrency = hasPrice && !isCurrency(currency);
   const badKcal = kcal === undefined || (kcal !== null && kcal > 1000);
   const nutrients = {
     proteinG: readPlain(draft.proteinG),
@@ -159,10 +159,14 @@ function Form({
   return (
     <View style={styles.form}>
       <Photos photos={photos} />
+      <Text variant="bodyBold">{t('totals.price')}</Text>
+      <Text variant="small" color="inkMuted">
+        {t('totals.priceHint')}
+      </Text>
       <View style={styles.row}>
         <View style={styles.number}>
           <Input
-            label={t('totals.price')}
+            label={t('totals.paid')}
             need="optional"
             value={draft.paid}
             inputMode="decimal"
@@ -171,16 +175,8 @@ function Form({
             onChangeText={(text) => change({ paid: text })}
           />
         </View>
-        <View style={styles.number}>
-          <Input
-            label={t('totals.currency')}
-            value={draft.currency}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={3}
-            error={badCurrency ? t('totals.badCurrency') : undefined}
-            onChangeText={(text) => change({ currency: text })}
-          />
+        <View style={styles.grow}>
+          <CurrencyField value={currency} onChange={(code) => change({ currency: code })} />
         </View>
       </View>
       <View style={styles.row}>
@@ -196,11 +192,16 @@ function Form({
           />
         </View>
         <View style={styles.grow}>
-          <Field label={t('pantry.unit')}>
-            <UnitChips value={draft.unit} onChange={(unit) => change({ unit })} />
-          </Field>
+          <UnitField value={draft.unit} onChange={(unit) => change({ unit })} />
         </View>
       </View>
+      {hasPrice && quantity ? (
+        <PriceMeaning
+          product={product}
+          price={{ amount: paid, currency, quantity, unit: draft.unit }}
+        />
+      ) : null}
+      <Text variant="bodyBold">{t('totals.energy')}</Text>
       <View style={styles.row}>
         <View style={styles.number}>
           <Input
@@ -246,15 +247,7 @@ function Form({
         size="large"
         kind="primary"
         label={t('common.save')}
-        disabled={
-          busy ||
-          !shopper ||
-          paid === undefined ||
-          badQuantity ||
-          badCurrency ||
-          badKcal ||
-          badNutrient
-        }
+        disabled={busy || !shopper || paid === undefined || badQuantity || badKcal || badNutrient}
         onPress={() => void save()}
       />
     </View>
@@ -271,11 +264,7 @@ function Photos({ photos }: { photos: ReturnType<typeof useFoodPhotos> }) {
   if (pages) {
     return (
       <View style={styles.photos}>
-        <PageList
-          isPhoto
-          pages={pages}
-          onChange={(update) => setPages((now) => update(now ?? []))}
-        />
+        <PageList pages={pages} onChange={(update) => setPages((now) => update(now ?? []))} />
         <View style={styles.actions}>
           <Button label={t('common.cancel')} onPress={() => setPages(null)} />
           <Button
@@ -300,7 +289,7 @@ function Photos({ photos }: { photos: ReturnType<typeof useFoodPhotos> }) {
       <Button
         icon="camera"
         label={t('pantry.fromPhotos')}
-        disabled={isReading}
+        busy={isReading}
         onPress={() => setPages([])}
       />
       {isReading || isEmpty || state === 'failed' ? (

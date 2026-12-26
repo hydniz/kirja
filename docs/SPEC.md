@@ -609,6 +609,7 @@ After cook mode (or manually via "I cooked this"):
 ### 5.11 Import
 
 - **Photo:** camera or library, multiple pages, crop/rotate. Upload (or queue when offline) -> AI job -> draft recipe. Review screen shows photo(s) and parsed recipe side by side (stacked on phones, swipe between), low-confidence fields highlighted, every field editable. A notification arrives when a queued import is ready.
+- **Several recipes at once:** all photos are chosen in one go and each becomes a recipe of its own. Photos of the same recipe are joined with a button, up to 8 per recipe. All are read together and checked one by one. *(Added by the owner on 2026-12-26.)*
 - **URL:** server fetches the page (SSRF-safe, see 8.4), first tries schema.org `Recipe` JSON-LD / microdata, falls back to AI extraction from page text. Keep source URL and attribution.
 - **Text:** paste any recipe text -> parser + AI structure.
 - **Kirja JSON export** files, and if cheap to implement, common formats (e.g. Mealie/Paprika/Tandoor exports). Non-essential importers are Could-tier.
@@ -620,6 +621,7 @@ After cook mode (or manually via "I cooked this"):
 - "Generate shopping list" for a date range.
 - **Leftover planning** (7.3): one central button in the week planner, "Plan a leftover meal", for any day and any meal. *(Corrected by the owner on 2026-12-22, was: only Sat and/or Sun, with a button on those days.)*
 - Copy a past week, repeat a meal.
+- Where a day is chosen, each day names what is planned together with its meal. *(Added by the owner on 2026-12-26.)*
 - **Cost of the week**: the sum of the used ingredients of the week, with "from" when prices are missing. Works without AI. *(Added by the owner on 2026-12-25.)*
 
 ### 5.13 Shopping list
@@ -642,18 +644,23 @@ After cook mode (or manually via "I cooked this"):
 - **Staples**: ingredients that should always be at home, with an amount from which more is bought. When one runs low it goes on the shopping list by itself, once. Removing it from the list counts until the next time. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **A look through the pantry**: entries that are probably gone or spoiled are shown one after the other to be kept or removed, with undo. Works without AI. *(Added by the owner on 2026-12-25.)*
 
+### 5.14a Feedback of AI features
+
+- A button that starts an AI task never only turns grey. It shows that the task runs, then what came of it, or why it failed with a way to try again. After 15 seconds it says that it takes longer and can be cancelled. *(Added by the owner on 2026-12-26.)*
+
 ### 5.15 Nutrition
 
 - Per-serving estimate (kcal, protein, carbs, fat, fiber) per recipe version, computed by AI from the ingredient list and cached on the version; recomputed when a new version is created. Always labeled as an estimate; user can override values.
 - Shown compactly in recipe detail; scales with servings. No goals, streaks or diet coaching.
 - **Price and energy from the ingredients**: the catalog entry of an ingredient holds what was last paid for which amount and its energy, from receipts, photos or typed in by hand (works without AI). A recipe shows the price per serving and in total and the energy per serving, a planned meal its price. Only the used amounts count, not whole packages. Often not everything is known: then the sum says "from", names the missing ingredients and offers to fill them in. *(Added by the owner on 2026-12-25.)*
+- **Currency**: every person chooses a currency in the settings. It is preselected for new prices, and sums are shown in it. A price keeps the currency it was paid in and is converted with the daily rates of the European Central Bank, which only the server asks for. Without a rate the price is named as missing. *(Added by the owner on 2026-12-26.)*
 - **Typical energy**: the built-in ingredients bring a typical energy per 100 g or 100 ml, so that recipes show an estimate without AI and without typing. It is always marked as an estimate and only counts while the household has no value of its own. Fat for frying counts only as far as it is eaten. *(Added by the owner on 2026-12-25.)*
 - **Photos of a food**: with AI, one or more photos of a package fill in energy, protein, fat, carbohydrates and the amount of a package. The person checks them before saving. *(Added by the owner on 2026-12-25.)*
 - **Missing energy**: with AI, own ingredients without energy get an estimate in the background, always marked as such. *(Added by the owner on 2026-12-25.)*
 
 ### 5.16 Settings
 
-Language (system/de/en), recipe languages (ordered list of content languages, see 3.5), units (metric/imperial), preferred oven mode, theme (system/light/dark), number of burners/ovens and cooks, timer sound, household management (members, invites, roles), tasters, stores and aisle order, AI features on/off per feature (only shown if the server has AI), data export/import, server address (native), account (change password, sign out everywhere, delete account).
+Language (system/de/en), recipe languages (ordered list of content languages, see 3.5), units (metric/imperial), currency, preferred oven mode, theme (system/light/dark), number of burners/ovens and cooks, timer sound, household management (members, invites, roles), tasters, stores and aisle order, AI features on/off per feature (only shown if the server has AI), data export/import, server address (native), account (change password, sign out everywhere, delete account).
 
 - **Explanations on first use**: a page explains itself when it is opened for the first time, in short steps, never the whole app at once. Everything except the part being explained is darkened. A step whose part is not on the page, or that needs AI while the server has none, waits and is shown once it is there. Steps can be skipped, what was read is remembered per person on all devices. Keyboard, screen readers and reduced motion are supported. *(Added by the owner on 2026-12-26.)*
 - **Help**: a page in the settings to turn the explanations off, see them again, and find answers to common questions. *(Added by the owner on 2026-12-26.)*

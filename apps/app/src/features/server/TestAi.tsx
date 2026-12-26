@@ -21,7 +21,7 @@ export function TestAi() {
     <View style={styles.row}>
       <Button
         label={t(busy ? 'serverAdmin.testing' : 'serverAdmin.testAi')}
-        disabled={busy}
+        busy={busy}
         onPress={() => {
           setResult(null);
           void run(async () =>

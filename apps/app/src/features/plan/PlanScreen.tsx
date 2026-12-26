@@ -25,6 +25,7 @@ import { Photo } from '@/features/photos/Photo';
 import { round } from '@/features/recipes/servings';
 import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
+import { useMoney } from '@/features/totals/use-money';
 import { addPlanToList, takePlanFromList } from '@/features/shopping/store';
 import { formatDayLong, formatMoney } from '@/lib/format';
 import { firstWeekday, useToday } from '@/lib/week';
@@ -87,6 +88,7 @@ export function PlanScreen() {
   const [sheet, setSheet] = useState<'copy' | 'list' | null>(null);
   const [notCounted, setNotCounted] = useState<string[]>([]);
   const [undo, setUndo] = useState<Undo | null>(null);
+  const money = useMoney();
   const clearUndo = useCallback(() => setUndo(null), []);
   const open = meals?.find(({ entry }) => entry.id === openId) ?? null;
 
@@ -101,7 +103,8 @@ export function PlanScreen() {
 
   function costOf({ entry, version }: PlannedMeal) {
     if (!version || !catalog || entry.isLeftoverMeal) return null;
-    return totalsOf(ingredientLines(version), entry.servings / version.servings, catalog).price;
+    const factor = entry.servings / version.servings;
+    return totalsOf(ingredientLines(version), factor, catalog, undefined, money).price;
   }
   function priceText(value: number, currency: string, isComplete: boolean) {
     const text = formatMoney(value, currency);

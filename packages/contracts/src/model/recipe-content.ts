@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { currencySchema } from '../money';
 
 /** Canonical unit codes. Display names and conversions live in packages/core. */
 export const unitCodes = [
@@ -53,10 +54,7 @@ export type Quantity = z.infer<typeof quantitySchema>;
 
 export const priceSchema = z.object({
   amount: z.number().nonnegative().max(1e6).describe('Paid for the quantity, in the currency'),
-  currency: z
-    .string()
-    .regex(/^[A-Z]{3}$/)
-    .describe('ISO 4217 code'),
+  currency: currencySchema,
   quantity: z.number().positive().describe('How much that bought'),
   unit: unitSchema.nullable(),
   paidOn: z.iso.date().describe('Day of the receipt, or when it was typed in'),

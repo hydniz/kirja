@@ -87,6 +87,10 @@ With an own build, get the new code and run `docker compose up -d --build`. The 
 
 Kirja never updates itself. Admins can turn on "Look for updates on GitHub" in the app. While someone looks at the settings, the server then asks GitHub for the latest release, at most twice a day, and shows what changed. GitHub sees the address of the server and nothing else. It is off by default. Own builds need `UPDATE_REPOSITORY` for it.
 
+## Requests to other servers
+
+Kirja contacts others only for these: the address of a recipe someone imports, the AI provider when one is set up, GitHub when an admin turned on the look for updates, and the European Central Bank for exchange rates when someone has prices in more than one currency. `EXCHANGE_RATES=false` turns the last one off.
+
 ## Podman
 
 `setup.sh` lets systemd run the containers when there is no Docker, see [Podman in detail](INSTALL.md#podman-in-detail). The templates are in `docker/podman`. To build by hand, use `podman build --format docker -f docker/Dockerfile .` so that the health check is kept.

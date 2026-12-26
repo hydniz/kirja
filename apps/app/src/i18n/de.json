@@ -64,7 +64,9 @@
     "archive": "Archivieren",
     "restore": "Zurückholen",
     "archived": "{{title}} archiviert",
-    "restored": "{{title}} zurückgeholt"
+    "restored": "{{title}} zurückgeholt",
+    "untimed_one": "{{count}} passendes Rezept ohne Zeitangabe ist nicht dabei.",
+    "untimed_other": "{{count}} passende Rezepte ohne Zeitangabe sind nicht dabei."
   },
   "plan": {
     "title": "Plan",
@@ -126,7 +128,8 @@
     "planLeftovers": "Reste verwerten",
     "taken": "{{meal}} schon geplant: {{titles}}",
     "alsoOnDay": "{{day}} auch geplant: {{titles}}",
-    "weekCost": "Zutaten dieser Woche: {{price}}"
+    "weekCost": "Zutaten dieser Woche: {{price}}",
+    "atMeal": "{{meal}}: {{dishes}}"
   },
   "shopping": {
     "title": "Einkauf",
@@ -242,7 +245,8 @@
     "expiredOn": "abgelaufen am {{date}}",
     "untouchedSince": "unverändert seit {{date}}",
     "removedMany_one": "{{count}} Sache entfernt",
-    "removedMany_other": "{{count}} Sachen entfernt"
+    "removedMany_other": "{{count}} Sachen entfernt",
+    "noUnit": "Keine"
   },
   "settings": {
     "title": "Einstellungen",
@@ -531,7 +535,9 @@
     "between": "{{from}} bis {{to}}",
     "inSeason": "Gerade Saison",
     "fromWords": "Filter daraus machen",
-    "reading": "Filter werden gesetzt"
+    "reading": "Filter werden gesetzt",
+    "set": "Gesetzt: {{what}}",
+    "nothingFound": "Daraus ließ sich kein Filter machen. Beschreib es anders, zum Beispiel mit Dauer oder Zutaten."
   },
   "sort": {
     "added": "Neu",
@@ -643,7 +649,6 @@
     "updateTranslation": "{{language}} bleibt Übersetzung",
     "makeOriginal": "{{language}} wird Original",
     "findStructure": "Ablauf erkennen",
-    "structureFound": "Ablauf erkannt",
     "groupExample": "Zum Beispiel Teig",
     "groupHint": "Überschrift für die Zutaten darunter",
     "groups": {
@@ -652,7 +657,12 @@
       "sauce": "Soße",
       "topping": "Belag",
       "glaze": "Glasur"
-    }
+    },
+    "findingStructure": "Ablauf wird erkannt",
+    "structureFound_one": "Ablauf für {{count}} Schritt eingetragen. Du siehst ihn in den Optionen des Schritts.",
+    "structureFound_other": "Ablauf für {{count}} Schritte eingetragen. Du siehst ihn in den Optionen jedes Schritts.",
+    "structureNothing": "Kein Ablauf gefunden. Die Schritte bleiben, wie sie sind.",
+    "structureNeedsSteps": "Schreib zuerst mindestens zwei Schritte."
   },
   "equipment": {
     "oven": "Ofen",
@@ -697,7 +707,9 @@
     "note": "Notiz",
     "delete": "Übersetzung löschen",
     "deleteText": "Das Original bleibt.",
-    "fill": "Fehlendes übersetzen"
+    "fill": "Fehlendes übersetzen",
+    "filling": "Wird übersetzt",
+    "filled": "Fehlende Texte sind ergänzt. Lies sie vor dem Speichern durch."
   },
   "languages": {
     "title": "Rezeptsprachen",
@@ -815,7 +827,9 @@
       "denied": "Kein Zugriff auf das Mikrofon",
       "nothing": "Nichts verstanden",
       "failed": "Spracherkennung geht gerade nicht"
-    }
+    },
+    "suggestingSwap": "Ersatz wird gesucht",
+    "noSwap": "Kein passender Ersatz gefunden."
   },
   "import": {
     "title": "Importieren",
@@ -872,7 +886,13 @@
     "fromPhoto": "Rezept aus Foto",
     "fromLink": "Rezept aus Link",
     "fromText": "Rezept aus Text",
-    "photo": "Foto {{number}}"
+    "photo": "Foto {{number}}",
+    "recipe": "Rezept {{number}}",
+    "join": "Gehört zum vorigen",
+    "split": "Ab hier neues Rezept",
+    "eachPhoto": "Jedes Foto wird ein eigenes Rezept. Geht eins über mehrere Seiten, fasst du sie danach zusammen.",
+    "readAll_one": "Rezept lesen",
+    "readAll_other": "{{count}} Rezepte lesen"
   },
   "ai": {
     "draft": "Entwurf",
@@ -903,7 +923,9 @@
     "usage": "Heute {{used}} von {{limit}} Aufgaben genutzt.",
     "tidy": "Lücken und Fehler suchen",
     "corrections": "Korrekturen",
-    "notStarted": "Nicht gestartet"
+    "soon": "Dauert meist nur ein paar Sekunden.",
+    "slow": "Dauert länger als sonst. Du kannst solange weitermachen.",
+    "waitsForServer": "Keine Verbindung. Es geht weiter, sobald der Server antwortet."
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",
@@ -913,7 +935,8 @@
     "proteinG": "Eiweiß",
     "fatG": "Fett",
     "carbsG": "Kohlenhydrate",
-    "fiberG": "Ballaststoffe"
+    "fiberG": "Ballaststoffe",
+    "estimating": "Nährwerte werden geschätzt"
   },
   "aisles": {
     "produce": "Obst und Gemüse",
@@ -1044,7 +1067,8 @@
     "searching": "Zutaten werden verglichen",
     "noDuplicates": "Nichts Doppeltes gefunden",
     "merged_one": "{{count}} Zutat zusammengelegt",
-    "merged_other": "{{count}} Zutaten zusammengelegt"
+    "merged_other": "{{count}} Zutaten zusammengelegt",
+    "filled": "Eigenschaften sind ausgefüllt. Prüf sie vor dem Speichern."
   },
   "history": {
     "title": "Verlauf",
@@ -1125,7 +1149,6 @@
     "title": "Preis und kcal",
     "price": "Preis",
     "currency": "Währung",
-    "badCurrency": "Kürzel wie EUR",
     "forAmount": "Für Menge",
     "kcal": "kcal",
     "per": "Pro",
@@ -1147,7 +1170,15 @@
     "proteinG": "Eiweiß g",
     "fatG": "Fett g",
     "carbsG": "Kohlenh. g",
-    "nothingRead": "Keine Nährwerte gefunden"
+    "nothingRead": "Keine Nährwerte gefunden",
+    "paid": "Bezahlt",
+    "energy": "Nährwerte",
+    "priceHint": "Was du bezahlt hast und wie viel du dafür bekommen hast, zum Beispiel 2,29 für 250 g.",
+    "priceMeans": "{{paid}} für {{amount}}, also {{price}} pro {{unit}}.",
+    "priceInOwn": "Umgerechnet {{price}}.",
+    "priceVague": "Gib besser g oder ml an, dann kennt Kirja auch den Preis für einen Teil davon.",
+    "converted": "Umgerechnet mit den Kursen vom {{day}}",
+    "priceIs": "{{paid}} pro {{unit}}."
   },
   "shareLink": {
     "title": "Öffentlicher Link",
@@ -1242,8 +1273,8 @@
         "text": "Wähl, was du hast. Du siehst das Ergebnis immer erst, bevor es gespeichert wird."
       },
       "photo": {
-        "title": "Gut lesbare Fotos",
-        "text": "Geht ein Rezept über mehrere Seiten, füg sie alle hinzu. Du kannst sie drehen und zuschneiden."
+        "title": "Mehrere auf einmal",
+        "text": "Wähl ruhig viele Fotos aus. Jedes wird ein Rezept, und Seiten, die zusammengehören, fasst du zusammen. Dreh oder schneid zu, was schlecht lesbar ist."
       }
     },
     "review": {

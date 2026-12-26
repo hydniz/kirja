@@ -1,4 +1,4 @@
-import { api, type AiResult, type RecipeVersion } from '@kirja/contracts';
+import type { AiResult, RecipeVersion } from '@kirja/contracts';
 import { eq } from 'drizzle-orm';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,8 +11,8 @@ import { space } from '@/theme/tokens';
 import { Button, Section, Spot, Tag, Text } from '@/ui';
 import { useServerFeatures } from './features';
 import { toRecipeText } from './recipe-text';
-import { aiErrorKey, startErrorCode } from './error-codes';
-import { useAiJob } from './use-ai-job';
+import { AiButton, AiStatus } from './AiProgress';
+import { useAiTask } from './use-ai-task';
 
 type Values = Pick<
   AiResult<'estimate_nutrition'>,
@@ -29,7 +29,7 @@ export function NutritionPanel({
   writable: boolean;
 }) {
   const { t } = useTranslation();
-  const { db, api: client } = useApp();
+  const { db } = useApp();
   const features = useServerFeatures();
   const saved = useLive(['nutrition', version.id], (orm) =>
     orm
@@ -37,25 +37,11 @@ export function NutritionPanel({
       .from(tables.versionNutrition)
       .where(eq(tables.versionNutrition.versionId, version.id)),
   );
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const task = useAiTask('estimate_nutrition');
   const [details, setDetails] = useState(false);
-  const state = useAiJob(jobId);
   const row = saved?.[0];
   if (saved === undefined) return null;
   if (!row && !(writable && features?.aiNutrition)) return null;
-
-  async function estimate() {
-    setProblem(null);
-    try {
-      const job = await client.call(api.startAiJob, {
-        body: { task: 'estimate_nutrition', input: { recipe: toRecipeText(version) } },
-      });
-      setJobId(job.id);
-    } catch (error) {
-      setProblem(startErrorCode(error));
-    }
-  }
 
   if (row) {
     return (
@@ -75,9 +61,7 @@ export function NutritionPanel({
     );
   }
 
-  const draft =
-    state?.status === 'done' ? (state.job.result as AiResult<'estimate_nutrition'>) : null;
-  const failed = state?.status === 'failed' ? state.error : problem;
+  const draft = task.result;
   return (
     <Section
       title={t('nutrition.title')}
@@ -92,7 +76,7 @@ export function NutritionPanel({
             </Text>
           ))}
           <View style={styles.row}>
-            <Button label={t('ai.discard')} onPress={() => setJobId(null)} />
+            <Button label={t('ai.discard')} onPress={task.stop} />
             <Button
               kind="primary"
               label={t('nutrition.keep')}
@@ -104,7 +88,7 @@ export function NutritionPanel({
                     ...pick(draft),
                     assumptions: draft.assumptions.map((line) => line.slice(0, 300)).slice(0, 20),
                     origin: 'ai',
-                    aiModel: state?.status === 'done' ? state.job.model : null,
+                    aiModel: task.model,
                   }),
                 )
               }
@@ -113,23 +97,15 @@ export function NutritionPanel({
         </>
       ) : (
         <Spot name="recipe.nutrition" style={styles.row}>
-          <Button
+          <AiButton
+            task={task}
             label={t('nutrition.estimate')}
-            disabled={jobId !== null && !failed}
-            onPress={() => void estimate()}
+            busyLabel={t('nutrition.estimating')}
+            onPress={() => void task.start({ recipe: toRecipeText(version) })}
           />
-          {jobId && !failed ? (
-            <Text variant="small" color="inkMuted">
-              {t('ai.writing')}
-            </Text>
-          ) : null}
+          <AiStatus task={task} />
         </Spot>
       )}
-      {failed ? (
-        <Text variant="small" color="accent" role="alert">
-          {t(aiErrorKey(failed))}
-        </Text>
-      ) : null}
     </Section>
   );
 }

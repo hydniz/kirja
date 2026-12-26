@@ -16,6 +16,8 @@ export interface QueuedJob {
   /** waiting: photos are not uploaded yet or the server was not reachable. */
   state: 'waiting' | 'reading' | 'ready' | 'failed';
   error: string | null;
+  /** Everything is on the server, but it still works on other tasks of this person. */
+  isQueued?: boolean;
 }
 
 const photoErrors: Record<string, string> = {
@@ -51,7 +53,8 @@ export function useJobQueue<T extends QueuedJob>({
   const update = (item: T, changes: Partial<QueuedJob>) =>
     store.update(item.id, changes as Partial<T>);
 
-  async function begin(item: T) {
+  /** Tells whether the server takes more tasks right now. */
+  async function begin(item: T): Promise<boolean> {
     const photos = photosOf(item);
     if (photos.length > 0) {
       const rows = await runtime.db.orm
@@ -61,23 +64,28 @@ export function useJobQueue<T extends QueuedJob>({
       const failed = rows.find((row) => row.state === 'failed');
       if (failed) {
         const error = photoErrors[failed.code ?? ''] ?? 'upload_failed';
-        return update(item, { state: 'failed', error });
+        update(item, { state: 'failed', error });
+        return true;
       }
       // Photos from another device are on the server already and have no local row.
-      if (rows.some((row) => row.state === 'pending')) return;
+      if (rows.some((row) => row.state === 'pending')) return true;
     }
     try {
       const job = await runtime.api.call(api.startAiJob, { body: requestOf(item) });
-      update(item, { state: 'reading', jobId: job.id });
+      update(item, { state: 'reading', jobId: job.id, isQueued: false });
+      return true;
     } catch (error) {
       const code = startErrorCode(error);
       // Not possible now: it stays waiting and is tried again.
-      if (code === 'offline' || code === 'ai_running' || code === 'session_expired') return;
+      if (code === 'ai_running' && !item.isQueued) update(item, { isQueued: true });
+      if (code === 'offline' || code === 'ai_running' || code === 'session_expired') return false;
       // The server has not seen the photo rows yet.
       if (code === 'ai_failed' && error instanceof RequestError && notYet.includes(error.code)) {
-        return void runtime.sync.run();
+        void runtime.sync.run();
+        return true;
       }
       update(item, { state: 'failed', error: code });
+      return true;
     }
   }
 
@@ -97,8 +105,9 @@ export function useJobQueue<T extends QueuedJob>({
   }
 
   const step = useEffectEvent(async () => {
+    let isFree = true;
     for (const item of store.list()) {
-      if (item.state === 'waiting') await begin(item);
+      if (item.state === 'waiting' && isFree) isFree = await begin(item);
       else if (item.state === 'reading') await check(item);
     }
   });

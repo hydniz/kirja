@@ -53,7 +53,7 @@ function List() {
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
   const { db } = useApp();
   const shopper = useShopper();
-  const { recipes, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
+  const { recipes, untimed, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
     useLibrary();
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
@@ -104,6 +104,13 @@ function List() {
                   : 'recipes.empty',
             )}
           </Text>
+        }
+        ListFooterComponent={
+          untimed > 0 ? (
+            <Text variant="small" color="inkMuted" style={styles.empty}>
+              {t('recipes.untimed', { count: untimed })}
+            </Text>
+          ) : undefined
         }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

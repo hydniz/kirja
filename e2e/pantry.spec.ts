@@ -97,8 +97,9 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
 
   await page.getByRole('button', { name: 'Fill in' }).click();
   await page.getByRole('dialog').getByRole('button', { name: /^Milk/ }).click();
-  await page.getByLabel('Price').fill('1.20');
-  await page.getByRole('dialog').getByRole('radio', { name: 'l', exact: true }).click();
+  await page.getByLabel('Paid').fill('1.20');
+  await page.getByRole('button', { name: /^Unit/ }).click();
+  await page.getByRole('option', { name: 'l', exact: true }).click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/screens/totals-fill.png' });
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
@@ -135,4 +136,53 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
   await expect(page.getByLabel('kcal')).toHaveValue('');
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/screens/finds-typical.png' });
+});
+
+test('prices are shown in the chosen currency', async ({ page }) => {
+  await page.route('**/api/exchange-rates', (route) =>
+    route.fulfill({ json: { day: '2026-12-23', rates: { CHF: 0.9, USD: 1.1 } } }),
+  );
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  const recipe = page.url();
+  await page.goto('/settings');
+  await page.getByRole('button', { name: /^Currency/ }).click();
+  await page.screenshot({ path: 'test-results/screens/currency.png', fullPage: true });
+  await page.getByRole('option', { name: 'Euro (EUR)' }).click();
+  await expect(page.getByRole('button', { name: 'Currency, Euro' })).toBeVisible();
+
+  const dialog = page.getByRole('dialog');
+  await page.goto('/settings/catalog?search=Milk');
+  await page.getByText('Milk', { exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'Fill in' }).click();
+  await expect(dialog.getByRole('button', { name: 'Currency, Euro' })).toBeVisible();
+  await dialog.getByLabel('Paid').fill('0.80');
+  await dialog.getByLabel('For amount').fill('500');
+  await dialog.getByRole('button', { name: /^Unit/ }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/unit-open.png' });
+  // Escape closes the list only.
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('option')).toHaveCount(0);
+  await expect(dialog.getByLabel('Paid')).toHaveValue('0.80');
+  await page.keyboard.press('Enter');
+  await dialog.getByRole('option', { name: 'l', exact: true }).focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Unit, ml' })).toBeFocused();
+  await expect(dialog.getByText('€0.80 for 500 ml is €1.60 per l.')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/price-form.png' });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeHidden();
+
+  await page.goto('/settings');
+  await page.getByRole('button', { name: /^Currency/ }).click();
+  await page.getByRole('option', { name: 'Swiss Franc (CHF)' }).click();
+  await expect(page.getByRole('button', { name: 'Currency, Swiss Franc' })).toBeVisible();
+  await page.goto(recipe);
+  await expect(page.getByText(/^from CHF/).first()).toBeVisible();
+  await expect(page.getByText('Converted with the rates of')).toBeVisible();
+  await page.getByText('Converted with the rates of').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/screens/price-converted.png' });
 });

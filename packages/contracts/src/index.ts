@@ -4,5 +4,6 @@ export * from './collection';
 export * from './errors';
 export * from './meta';
 export * from './model';
+export * from './money';
 export * from './sync';
 export * from './transfer';

@@ -10,7 +10,18 @@ import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Spot, BackButton, Chip, Button, Field, IconButton, Screen, Section, Text } from '@/ui';
+import {
+  Spot,
+  BackButton,
+  Chip,
+  Button,
+  Field,
+  IconButton,
+  Screen,
+  Section,
+  Spinner,
+  Text,
+} from '@/ui';
 import { subjectKey, useScans, useScanStore, type PendingScan, type ScanSubject } from './scans';
 import { locations, removeScanPhotos } from './store';
 
@@ -45,7 +56,7 @@ export function ScanScreen() {
         </Field>
       </Spot>
       <Spot name="scan.photos">
-        <PageList isPhoto pages={pages} onChange={setPages} />
+        <PageList pages={pages} onChange={setPages} />
       </Spot>
       <View style={styles.start}>
         <Button
@@ -95,6 +106,7 @@ function ScanList() {
     <Section title={t('pantry.check')}>
       {scans.map((scan) => (
         <View key={scan.id} style={[styles.item, { borderColor: colors.line }]}>
+          {scan.state === 'waiting' || scan.state === 'reading' ? <Spinner /> : null}
           <View style={styles.grow}>
             <Text variant="bodyBold">{t(subjectKey(scan.place))}</Text>
             <Text

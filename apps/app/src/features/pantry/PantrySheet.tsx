@@ -14,7 +14,7 @@ import { space } from '@/theme/tokens';
 import { Button, Chip, DateField, Field, Input, Sheet, Switch, Tabs } from '@/ui';
 import type { ScanSubject } from './scans';
 import { setStaple } from './staples';
-import { UnitChips } from './UnitChips';
+import { UnitField } from './UnitField';
 import {
   addToPantry,
   changePantryItem,
@@ -222,9 +222,7 @@ function Form({ target, onSaved, onNext, onPhotos, onRemove, onFinds }: FormProp
           />
         </View>
         <View style={styles.grow}>
-          <Field label={t('pantry.unit')}>
-            <UnitChips value={shownUnit} onChange={(code) => change({ unit: code })} />
-          </Field>
+          <UnitField value={shownUnit} onChange={(code) => change({ unit: code })} />
         </View>
       </View>
       <Field label={t('pantry.place')}>

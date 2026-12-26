@@ -1,19 +1,12 @@
-import {
-  api,
-  type AiResult,
-  type Deviation,
-  type IngredientLine,
-  type Step,
-} from '@kirja/contracts';
+import type { Deviation, IngredientLine, Step } from '@kirja/contracts';
 import { formatNumber, mapQuantity, parseNumber, type RecipeContent } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { toRecipeText } from '@/features/ai/recipe-text';
-import { aiErrorKey, startErrorCode } from '@/features/ai/error-codes';
-import { useAiJob } from '@/features/ai/use-ai-job';
-import { useApp } from '@/features/session/AppProvider';
+import { AiButton, AiStatus } from '@/features/ai/AiProgress';
+import { useAiTask } from '@/features/ai/use-ai-task';
 import { platform } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Input, Sheet, Text } from '@/ui';
@@ -55,29 +48,8 @@ function IngredientForm({
 }: IngredientSheetProps & { line: IngredientLine }) {
   const { t } = useTranslation();
   const features = useServerFeatures();
-  const { api: client } = useApp();
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const state = useAiJob(jobId);
-  const options =
-    state?.status === 'done' ? (state.job.result as AiResult<'substitution'>).options : [];
-  const failed = state?.status === 'failed' ? state.error : problem;
-
-  async function suggest() {
-    if (!recipe) return;
-    setProblem(null);
-    try {
-      const job = await client.call(api.startAiJob, {
-        body: {
-          task: 'substitution',
-          input: { recipe: toRecipeText(recipe), lineId: line.id, language },
-        },
-      });
-      setJobId(job.id);
-    } catch (error) {
-      setProblem(startErrorCode(error));
-    }
-  }
+  const task = useAiTask('substitution');
+  const options = task.result?.options ?? [];
   const shown = upper(line);
   const [amount, setAmount] = useState(
     shown === null ? '' : formatNumber(shown * factor, language, true),
@@ -131,11 +103,15 @@ function IngredientForm({
         />
         {recipe && features?.ai && options.length === 0 ? (
           <View style={styles.start}>
-            <Button
+            <AiButton
+              task={task}
               label={t('cook.suggestSwap')}
-              disabled={jobId !== null && !failed}
-              onPress={() => void suggest()}
+              busyLabel={t('cook.suggestingSwap')}
+              onPress={() =>
+                void task.start({ recipe: toRecipeText(recipe), lineId: line.id, language })
+              }
             />
+            <AiStatus task={task} done={task.isDone ? t('cook.noSwap') : null} />
           </View>
         ) : null}
         {options.map((option) => (
@@ -155,11 +131,6 @@ function IngredientForm({
             ) : null}
           </Pressable>
         ))}
-        {failed ? (
-          <Text variant="small" color="accent" role="alert">
-            {t(aiErrorKey(failed))}
-          </Text>
-        ) : null}
         <View style={styles.buttons}>
           <Button
             grow
@@ -291,7 +262,7 @@ function StepForm({ step, deviations, onClose, onChange }: StepSheetProps & { st
 }
 
 const styles = StyleSheet.create({
-  start: { flexDirection: 'row' },
+  start: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   option: { paddingVertical: space.sm, gap: 2 },
   form: { gap: space.lg },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

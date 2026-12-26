@@ -78,6 +78,7 @@ Settings of one user, the same on all devices. The id equals the user id.
 | `user_id`                | text    |      | The user. Links to [users](#users).                                           |
 | `recipe_languages`       | jsonb   |      | Languages the user reads, in order.                                           |
 | `units`                  | text    |      | Units amounts are shown in. One of `metric`, `imperial`.                      |
+| `currency`               | text    | yes  | Currency prices are entered and shown in, null for the one probably used.     |
 | `oven_mode`              | text    |      | Oven mode temperatures are converted to. One of `top_bottom`, `fan`, `grill`. |
 | `default_library_id`     | text    | yes  | Library new recipes go to. Links to [libraries](#libraries).                  |
 | `active_household_id`    | text    | yes  | Household shown at the moment. Links to [households](#households).            |

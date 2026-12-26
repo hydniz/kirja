@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Button, IconButton, Text } from '@/ui';
-import { useRecipeTasks, useRecipeTaskStore, type RecipeTask } from './recipe-tasks';
+import { Button, IconButton, Spinner, Text } from '@/ui';
+import { useIsSlow } from './AiProgress';
+import { jobIdOf, useRecipeTasks, useRecipeTaskStore, type RecipeTask } from './recipe-tasks';
+import { isStarting, useStartRecipeTask } from './start-recipe-task';
 import { aiErrorKey } from './error-codes';
 import { useAiJob } from './use-ai-job';
 
@@ -25,7 +27,15 @@ function TaskNotice({ task }: { task: RecipeTask }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const store = useRecipeTaskStore();
-  const state = useAiJob(task.id);
+  const jobId = jobIdOf(task);
+  const state = useAiJob(jobId);
+  const retry = useStartRecipeTask().retry(task);
+  // Closed or reloaded before the server had it: nobody is working on it.
+  const refused = jobId ? null : (task.error ?? (isStarting(task) ? null : 'ai_failed'));
+  const failed = state?.status === 'failed' ? state.error : refused;
+  const isBusy = !failed && state?.status !== 'done';
+  const isSlow = useIsSlow(isBusy);
+  const isOffline = state !== null && 'isOffline' in state && state.isOffline;
   const name = t(
     task.task === 'create_variant'
       ? 'ai.variantDraft'
@@ -36,14 +46,19 @@ function TaskNotice({ task }: { task: RecipeTask }) {
   const status =
     state?.status === 'done'
       ? t('import.states.ready')
-      : state?.status === 'failed'
-        ? t(aiErrorKey(state.error))
-        : t('ai.writing');
+      : failed
+        ? t(aiErrorKey(failed))
+        : t(isOffline ? 'ai.waitsForServer' : isSlow ? 'ai.slow' : 'ai.writing');
   return (
     <View style={[styles.notice, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+      {isBusy ? <Spinner /> : null}
       <View style={styles.grow}>
         <Text variant="bodyBold">{name}</Text>
-        <Text variant="small" color={state?.status === 'failed' ? 'accent' : 'inkMuted'}>
+        <Text
+          variant="small"
+          role={failed ? 'alert' : 'status'}
+          color={failed ? 'accent' : isBusy ? 'inkMuted' : 'positive'}
+        >
           {status}
         </Text>
       </View>
@@ -59,6 +74,7 @@ function TaskNotice({ task }: { task: RecipeTask }) {
           }
         />
       ) : null}
+      {failed && retry ? <Button label={t('common.retry')} onPress={retry} /> : null}
       <IconButton
         kind="quiet"
         icon="close"

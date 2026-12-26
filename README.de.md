@@ -71,6 +71,7 @@ Alle Einstellungen sind Umgebungsvariablen in `.env`. Jede ist in [.env.example]
 | `COLLECTIONS_ENABLED`              | `true`                  | Ob die Rezeptsammlung angezeigt wird                          |
 | `COLLECTION_PATHS`                 | `/app/collection`       | Ordner mit Sammlungen, durch Kommas getrennt                  |
 | `UPDATE_REPOSITORY`                | im Image gesetzt        | GitHub-Repository für den Update-Hinweis, als `owner/name`    |
+| `EXCHANGE_RATES`                   | `true`                  | Wechselkurse der Europäischen Zentralbank holen               |
 | `AI_PROVIDER`                      | `none`                  | `anthropic`, `openai`, `openai-compatible` oder `none`        |
 | `AI_API_KEY`                       | leer                    | Schlüssel des Anbieters. Er verlässt den Server nie           |
 | `AI_BASE_URL`                      | leer                    | Adresse eines lokalen oder kompatiblen Modellservers          |

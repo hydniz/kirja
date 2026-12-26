@@ -18,6 +18,15 @@ const byRegion: Record<string, string> = {
 
 export const isCurrency = (code: string) => /^[A-Z]{3}$/.test(code);
 
+/** For example "Euro", the code where names are not available. */
+export function currencyName(code: string, language: string): string {
+  try {
+    return new Intl.DisplayNames(language, { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** The currency someone probably pays in: as the last time, or that of the country. */
 export function usualCurrency(prices: readonly (Price | null)[]): string {
   const [last] = prices

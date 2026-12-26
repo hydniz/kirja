@@ -1,11 +1,11 @@
-import { api, type AiResult, type RecipeVersion } from '@kirja/contracts';
+import type { AiResult, RecipeVersion } from '@kirja/contracts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey, startErrorCode } from '@/features/ai/error-codes';
-import { useAiJob } from '@/features/ai/use-ai-job';
+import { AiButton, AiStatus } from '@/features/ai/AiProgress';
+import { useAiTask } from '@/features/ai/use-ai-task';
 import { LanguagePicker } from '@/features/recipes/LanguagePicker';
 import { languageName } from '@/features/recipes/languages';
 import { viewRecipe, type RecipeData, type RecipeView } from '@/features/recipes/queries';
@@ -20,7 +20,7 @@ import { useAuthor, useRecipe } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, Confirm, DiscardDialog, Screen, Tag, Text } from '@/ui';
+import { BackButton, Button, Confirm, DiscardDialog, Screen, Tag } from '@/ui';
 
 type Params = { id: string; version?: string; language?: string };
 
@@ -84,30 +84,15 @@ function Translate({
   const [draft, setDraft] = useState(initial);
   const [ai, setAi] = useState<{ model: string | null; edited: boolean } | null>(null);
   const features = useServerFeatures();
-  const { api: client } = useApp();
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const job = useAiJob(jobId);
-  const failed = job?.status === 'failed' ? job.error : problem;
+  const task = useAiTask('translate_recipe');
   const [filled, setFilled] = useState<string | null>(null);
-  if (job?.status === 'done' && filled !== job.job.id) {
+  if (task.result && filled !== task.jobId) {
     // Only empty fields are filled, what the person typed stays.
-    setFilled(job.job.id);
-    setDraft(fillMissing(draft, version, job.job.result as AiResult<'translate_recipe'>));
-    setAi({ model: job.job.model, edited: false });
+    setFilled(task.jobId);
+    setDraft(fillMissing(draft, version, task.result));
+    setAi({ model: task.model, edited: false });
   }
 
-  async function translate() {
-    setProblem(null);
-    try {
-      const started = await client.call(api.startAiJob, {
-        body: { task: 'translate_recipe', input: { source: sourceOf(version), target: language } },
-      });
-      setJobId(started.id);
-    } catch (error) {
-      setProblem(startErrorCode(error));
-    }
-  }
   const [deleting, setDeleting] = useState(false);
   const { leave, ...guard } = useLeaveGuard(draft !== initial);
 
@@ -140,17 +125,14 @@ function Translate({
     >
       {features?.ai ? (
         <View style={styles.known}>
-          <Button
+          <AiButton
+            task={task}
             label={t('translate.fill')}
-            disabled={jobId !== null && job?.status !== 'done' && !failed}
-            onPress={() => void translate()}
+            busyLabel={t('translate.filling')}
+            onPress={() => void task.start({ source: sourceOf(version), target: language })}
           />
           {ai ? <Tag kind="quiet" label={t('ai.draft')} /> : null}
-          {failed ? (
-            <Text variant="small" color="accent" role="alert">
-              {t(aiErrorKey(failed))}
-            </Text>
-          ) : null}
+          <AiStatus task={task} done={task.isDone ? t('translate.filled') : null} />
         </View>
       ) : null}
       <TranslationEditor

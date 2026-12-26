@@ -50,6 +50,9 @@ export const userSettings = defineEntity('user_settings', {
     userId: f.id('The user', 'users'),
     recipeLanguages: f.json(z.array(languageSchema), 'Languages the user reads, in order'),
     units: f.oneOf(['metric', 'imperial'], 'Units amounts are shown in'),
+    currency: f.nullable(
+      f.text('Currency prices are entered and shown in, null for the one probably used', 3),
+    ),
     ovenMode: f.oneOf(content.ovenModes, 'Oven mode temperatures are converted to'),
     defaultLibraryId: f.nullable(f.id('Library new recipes go to', 'libraries')),
     activeHouseholdId: f.nullable(f.id('Household shown at the moment', 'households')),

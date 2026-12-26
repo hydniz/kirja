@@ -120,8 +120,9 @@ function Question({
             size="large"
             grow
             kind="primary"
-            label={t('cook.send')}
-            disabled={!text || isAsking || isListening}
+            label={t(isAsking ? 'cook.thinking' : 'cook.send')}
+            busy={isAsking}
+            disabled={!text || isListening}
             onPress={submit}
           />
         </View>
@@ -137,7 +138,7 @@ function Question({
       ) : null}
       {reply?.status === 'asking' ? (
         <Text color="inkMuted" role="status">
-          {t('cook.thinking')}
+          {t('ai.soon')}
         </Text>
       ) : reply?.status === 'failed' ? (
         <Text color="accent" role="alert">

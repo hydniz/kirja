@@ -13,7 +13,8 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryPicker } from '@/features/library/CategoryPicker';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey } from '@/features/ai/error-codes';
+import { AiButton, AiStatus } from '@/features/ai/AiProgress';
+import { toRecipeText } from '@/features/ai/recipe-text';
 import { useLibrary } from '@/features/library/LibraryProvider';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { useCategories } from '@/features/library/use-libraries';
@@ -191,12 +192,16 @@ export function RecipeEditor(props: RecipeEditorProps) {
   }
 
   const features = useServerFeatures();
-  const structure = useStepStructure(content, (found) =>
+  const [tooFewSteps, setTooFewSteps] = useState(false);
+  const structure = useStepStructure((found) =>
     setDraft((current) => ({
       ...current,
       steps: current.steps.map((row) => applyStructure(row, found)),
     })),
   );
+  const structured = (structure.result?.steps ?? []).filter(({ id }) =>
+    draft.steps.some((row) => row.id === id),
+  ).length;
 
   const step = draft.steps.find(({ id }) => id === openStep) ?? null;
   return (
@@ -333,20 +338,36 @@ export function RecipeEditor(props: RecipeEditorProps) {
             action={
               features?.ai ? (
                 <Spot name="editor.structure">
-                  <Button
-                    label={t(structure.done ? 'edit.structureFound' : 'edit.findStructure')}
-                    disabled={structure.busy || content.steps.length < 2}
-                    onPress={() => void structure.find()}
+                  <AiButton
+                    task={structure}
+                    label={t('edit.findStructure')}
+                    busyLabel={t('edit.findingStructure')}
+                    onPress={() => {
+                      const isEnough = content.steps.length > 1;
+                      setTooFewSteps(!isEnough);
+                      if (isEnough) void structure.start({ recipe: toRecipeText(content) });
+                    }}
                   />
                 </Spot>
               ) : undefined
             }
           >
-            {structure.problem ? (
+            {tooFewSteps && content.steps.length < 2 ? (
               <Text variant="small" color="accent" role="alert">
-                {t(aiErrorKey(structure.problem))}
+                {t('edit.structureNeedsSteps')}
               </Text>
-            ) : null}
+            ) : (
+              <AiStatus
+                task={structure}
+                done={
+                  structure.isDone
+                    ? structured > 0
+                      ? t('edit.structureFound', { count: structured })
+                      : t('edit.structureNothing')
+                    : null
+                }
+              />
+            )}
             <Spot name="editor.steps">
               <LineEditor
                 rows={draft.steps}

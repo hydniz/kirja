@@ -9,7 +9,17 @@ import { isWeb } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button, IconButton, measure, Text, type Rect, type Spots } from '@/ui';
-import { lightPath, lit, placeCard, placePointer, shadePath, type Size } from './place';
+import { cleanHeight, type Box } from './cut';
+import {
+  AROUND,
+  lightPath,
+  lit,
+  mostLit,
+  placeCard,
+  placePointer,
+  shadePath,
+  type Size,
+} from './place';
 import type { PageTip } from './tours';
 import { useGlide } from './use-glide';
 
@@ -75,6 +85,14 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
         x: found.rect.x - (origin?.x ?? 0),
         y: found.rect.y - (origin?.y ?? 0),
       };
+      if (rect && screen) {
+        const most = mostLit(rect, screen);
+        if (rect.height > most) {
+          const height = cleanHeight(found.view as unknown as Box, most);
+          // The outline runs along the end of the row, without the space it has elsewhere.
+          if (height !== null) rect.height = height - AROUND;
+        }
+      }
       setPart((before) => (isSame(before, rect) ? before : rect));
     }
     void (spot ? spots.reveal(spot) : Promise.resolve()).then(look);
@@ -83,7 +101,7 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
       isGone = true;
       clearInterval(timer);
     };
-  }, [spots, spot]);
+  }, [spots, spot, screen]);
 
   // The card comes once the size of the screen is known.
   const isReady = screen !== null;

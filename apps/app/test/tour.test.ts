@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { cleanHeight, type Box } from '@/features/tour/cut';
 import { lit, placeCard, shadePath } from '@/features/tour/place';
 import { tipsOf, tours, type TourPage } from '@/features/tour/tours';
 import de from '@/i18n/de.json';
@@ -85,4 +86,36 @@ test('long lists are only lit at the beginning', () => {
 
 test('everything is dark without a lit part', () => {
   expect(shadePath(null, { width: 10, height: 20 })).toBe('M0 0H10V20H0Z');
+});
+
+describe('a part that is too high', () => {
+  const box = (top: number, bottom: number, children: Box[] = []): Box => ({
+    children,
+    getBoundingClientRect: () => ({ top, bottom, height: bottom - top }),
+  });
+  // A heading and dishes of 150, each with a photo next to a text.
+  const dish = (top: number) =>
+    box(top, top + 150, [box(top, top + 50), box(top + 60, top + 80), box(top + 90, top + 140)]);
+  const list = box(150, 900, [150, 300, 450, 600, 750].map(dish));
+
+  test('is framed up to the end of a row', () => {
+    const section = box(100, 900, [box(100, 130), list]);
+    expect(cleanHeight(section, 400)).toBe(350);
+    // Wrapped in as many views as you like.
+    expect(cleanHeight(box(100, 900, [box(100, 900, [section])]), 400)).toBe(350);
+  });
+
+  test('is framed inside the first row when that is higher than allowed', () => {
+    expect(cleanHeight(box(150, 900, [list]), 100)).toBe(80);
+  });
+
+  test('never cuts through something that stands beside a finished block', () => {
+    const beside = box(0, 500, [box(0, 40), box(50, 90), box(60, 500)]);
+    expect(cleanHeight(beside, 100)).toBe(40);
+  });
+
+  test('is left alone without any place to cut', () => {
+    expect(cleanHeight(box(0, 900, [box(0, 900)]), 400)).toBeNull();
+    expect(cleanHeight({}, 400)).toBeNull();
+  });
 });

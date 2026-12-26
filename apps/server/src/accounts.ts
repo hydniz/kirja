@@ -80,6 +80,7 @@ export async function createAccount(tx: Tx, account: NewAccount) {
     userId,
     recipeLanguages: [account.locale],
     units: 'metric',
+    currency: null,
     ovenMode: 'top_bottom',
     defaultLibraryId: library.id,
     activeHouseholdId: householdId,

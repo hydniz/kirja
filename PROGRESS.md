@@ -178,6 +178,14 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Installing on Mac, Linux and Windows: the setup offers to install Docker Desktop or Podman, `install.ps1` does the same on Windows and adds the command `kirja`. Nightly backups there use the task scheduler. Tested with imitated programs, not on a Mac or on Windows
 - AI with a real model for the first time. Found and fixed: ids with brackets made corrections disappear, a sentence stayed in the search field and hid every recipe, steps were counted twice, receipts listed the deposit and English names, frozen food went into the fridge
 - Vegetarian and vegan are found by the ingredients, also when nobody marked the recipe
+- Several recipes from photos at once: each photo is a recipe until pages are joined, all are read with one button
+- Buttons for AI show that they work, what came of it, or why it failed and how to try again
+- The outline of an explanation ends between two rows and no longer cuts through photos or texts. The browser test checks this on every explained page, on a phone and on a wide screen
+- Days in a calendar name the meal of each planned dish
+- Prices: the form says what a price refers to and what a kilo costs then. A currency for each person, prices in others are converted with the rates of the European Central Bank
+- The list counts waiting times like the recipe page, and says how many recipes a filter by time leaves out because they have none
+- Unit and currency are chosen in a dropdown instead of a block of buttons, also with the keyboard
+- Tested: unit and server tests of the changed parts, and the browser tests for explanations, AI buttons, import, pantry and prices. With a real model: three drawn recipe photos at once and the flow of a recipe. Not tested: phones, the complete browser round
 
 ## Next
 

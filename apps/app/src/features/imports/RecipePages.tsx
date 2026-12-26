@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { AddPhotos } from '@/features/photos/PhotoRows';
+import { useTheme } from '@/theme/theme';
+import { radius, space } from '@/theme/tokens';
+import { Button, Text } from '@/ui';
+import { CropSheet } from './CropSheet';
+import { PageRow } from './PageRow';
+import {
+  addRecipes,
+  canJoin,
+  changePage,
+  joinPrevious,
+  removePage,
+  splitBefore,
+  type Pages,
+} from './pages';
+
+interface RecipePagesProps {
+  recipes: Pages;
+  onChange: (update: (now: Pages) => Pages) => void;
+}
+
+/** Photos of one or more recipes. Each photo is a recipe until it is joined to the one before. */
+export function RecipePages({ recipes, onChange }: RecipePagesProps) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [cropping, setCropping] = useState<string | null>(null);
+  const open = recipes.flat().find((page) => page.mediaId === cropping) ?? null;
+  return (
+    <>
+      {recipes.map((pages, index) => {
+        const title = t('import.recipe', { number: index + 1 });
+        return (
+          <View
+            key={pages[0]!.mediaId}
+            role="group"
+            aria-label={title}
+            style={[styles.recipe, { borderColor: colors.line }]}
+          >
+            <View style={styles.head}>
+              <Text variant="bodyBold">{title}</Text>
+              {index > 0 ? (
+                <Button
+                  label={t('import.join')}
+                  aria-label={`${title}, ${t('import.join')}`}
+                  disabled={!canJoin(recipes, index)}
+                  onPress={() => onChange((now) => joinPrevious(now, index))}
+                />
+              ) : null}
+            </View>
+            {pages.map((page, at) => (
+              <View key={page.mediaId} style={styles.page}>
+                {at > 0 ? (
+                  <View style={[styles.split, { borderColor: colors.line }]}>
+                    <Button
+                      kind="quiet"
+                      label={t('import.split')}
+                      onPress={() => onChange((now) => splitBefore(now, page.mediaId))}
+                    />
+                  </View>
+                ) : null}
+                <PageRow
+                  page={page}
+                  number={at + 1}
+                  name={t('import.page', { number: at + 1 })}
+                  onChange={(changes) => onChange((now) => changePage(now, page.mediaId, changes))}
+                  onCrop={() => setCropping(page.mediaId)}
+                  onRemove={() => onChange((now) => removePage(now, page.mediaId))}
+                />
+              </View>
+            ))}
+          </View>
+        );
+      })}
+      <Text variant="small" color="inkMuted">
+        {t('import.eachPhoto')}
+      </Text>
+      <AddPhotos recipeId={null} onAdded={(ids) => onChange((now) => addRecipes(now, ids))} />
+      <CropSheet
+        key={cropping ?? ''}
+        page={open}
+        onClose={() => setCropping(null)}
+        onChange={(crop) => open && onChange((now) => changePage(now, open.mediaId, { crop }))}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  recipe: { borderWidth: 1, borderRadius: radius.sheet, padding: space.md, gap: space.md },
+  head: {
+    minHeight: 44,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  page: { gap: space.sm },
+  split: { flexDirection: 'row', borderTopWidth: 1, paddingTop: space.sm },
+});

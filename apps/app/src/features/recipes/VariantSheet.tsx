@@ -6,11 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
-import { aiErrorKey } from '@/features/ai/error-codes';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Confirm, Field, Input, Sheet, Switch, Text } from '@/ui';
+import { Button, Chip, Confirm, Field, Input, Sheet, Switch } from '@/ui';
 import { createVariant, deleteVariant, setDefaultVariant } from './store';
 import { useAuthor } from './use-recipe';
 
@@ -73,7 +72,6 @@ function VariantForm({
   const tasters = useTasters(household?.id ?? '') ?? [];
   const [wish, setWish] = useState('');
   const [presets, setPresets] = useState<Preset[]>([]);
-  const [problem, setProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const canAsk = !variant && (features?.aiVariants ?? false);
   const author = useAuthor();
@@ -99,10 +97,9 @@ function VariantForm({
   /** AI writes the changes, the person checks them before anything is saved. */
   async function ask() {
     setAsking(true);
-    setProblem(null);
     try {
       const copy = ownCopy ? await ownCopy() : null;
-      const code = await start.variant(
+      start.variant(
         { recipeId: copy?.recipeId ?? recipeId, versionId: copy?.versionId ?? versionId, content },
         {
           dietTags: diets,
@@ -113,7 +110,6 @@ function VariantForm({
             .slice(0, 500),
         },
       );
-      if (code) return setProblem(code);
       onClose();
       if (copy) router.replace(`/recipe/${copy.recipeId}`);
     } finally {
@@ -229,18 +225,13 @@ function VariantForm({
       {variant && !isDefault ? (
         <Switch label={t('recipe.isDefault')} value={makeDefault} onChange={setMakeDefault} />
       ) : null}
-      {problem ? (
-        <Text role="alert" color="accent">
-          {t(aiErrorKey(problem))}
-        </Text>
-      ) : null}
       {canAsk ? (
         <Button
           size="large"
           label={t('ai.adapt')}
+          busy={asking}
           disabled={
-            asking ||
-            (diets.length === 0 && excluded.length === 0 && presets.length === 0 && !wish.trim())
+            diets.length === 0 && excluded.length === 0 && presets.length === 0 && !wish.trim()
           }
           onPress={() => void ask()}
         />

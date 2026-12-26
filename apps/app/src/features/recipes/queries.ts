@@ -24,6 +24,7 @@ import {
   ProductCatalog,
   shownVersion,
   textLanguage,
+  timeSplit,
   totalMinutes,
   type RecipeSummary,
 } from '@kirja/core';
@@ -141,6 +142,20 @@ export async function loadSummaries(
         ),
     ),
   ]);
+  // Steps are long. They only matter for the time when the waiting in them comes on top of the work.
+  const mayWait = contents.filter(
+    ({ times }) =>
+      times.totalMin === null && times.passiveMin === null && totalMinutes(times) !== null,
+  );
+  const steps = await inChunks(
+    mayWait.map(({ id }) => id),
+    (ids) =>
+      orm
+        .select({ id: recipeVersions.id, steps: recipeVersions.steps })
+        .from(recipeVersions)
+        .where(inArray(recipeVersions.id, ids)),
+  );
+  const stepsOf = new Map(steps.map((row) => [row.id, row.steps]));
   const contentById = new Map(contents.map((row) => [row.id, row]));
   const translationsOf = groupBy(translations, (row) => row.versionId);
   const placedOf = groupBy(placed, (row) => row.recipeId);
@@ -180,7 +195,7 @@ export async function loadSummaries(
         sourceName: recipe.sourceName,
         origin: recipe.origin,
         difficulty: content.difficulty,
-        totalMin: totalMinutes(content.times),
+        totalMin: timeSplit({ times: content.times, steps: stepsOf.get(content.id) ?? [] }).total,
         variantCount: own.length,
         dietTags: [
           ...new Set([

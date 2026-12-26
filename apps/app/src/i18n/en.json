@@ -64,7 +64,9 @@
     "archive": "Archive",
     "restore": "Restore",
     "archived": "{{title}} archived",
-    "restored": "{{title}} restored"
+    "restored": "{{title}} restored",
+    "untimed_one": "{{count}} matching recipe without a time is left out.",
+    "untimed_other": "{{count}} matching recipes without a time are left out."
   },
   "plan": {
     "title": "Plan",
@@ -126,7 +128,8 @@
     "planLeftovers": "Use leftovers",
     "taken": "{{meal}} already planned: {{titles}}",
     "alsoOnDay": "Also planned on {{day}}: {{titles}}",
-    "weekCost": "Ingredients this week: {{price}}"
+    "weekCost": "Ingredients this week: {{price}}",
+    "atMeal": "{{meal}}: {{dishes}}"
   },
   "shopping": {
     "title": "Shopping",
@@ -242,7 +245,8 @@
     "expiredOn": "expired on {{date}}",
     "untouchedSince": "unchanged since {{date}}",
     "removedMany_one": "{{count}} thing removed",
-    "removedMany_other": "{{count}} things removed"
+    "removedMany_other": "{{count}} things removed",
+    "noUnit": "None"
   },
   "settings": {
     "title": "Settings",
@@ -531,7 +535,9 @@
     "between": "{{from}} to {{to}}",
     "inSeason": "In season now",
     "fromWords": "Turn into filters",
-    "reading": "Setting filters"
+    "reading": "Setting filters",
+    "set": "Set: {{what}}",
+    "nothingFound": "No filter could be made of this. Try other words, for example a time or ingredients."
   },
   "sort": {
     "added": "New",
@@ -643,7 +649,6 @@
     "updateTranslation": "{{language}} stays a translation",
     "makeOriginal": "{{language}} becomes the original",
     "findStructure": "Find the flow",
-    "structureFound": "Flow found",
     "groupExample": "For example dough",
     "groupHint": "Heading for the ingredients below",
     "groups": {
@@ -652,7 +657,12 @@
       "sauce": "Sauce",
       "topping": "Topping",
       "glaze": "Glaze"
-    }
+    },
+    "findingStructure": "Finding the flow",
+    "structureFound_one": "Flow entered for {{count}} step. You find it in the options of the step.",
+    "structureFound_other": "Flow entered for {{count}} steps. You find it in the options of each step.",
+    "structureNothing": "No flow found. The steps stay as they are.",
+    "structureNeedsSteps": "Write at least two steps first."
   },
   "equipment": {
     "oven": "Oven",
@@ -697,7 +707,9 @@
     "note": "Note",
     "delete": "Delete translation",
     "deleteText": "The original stays.",
-    "fill": "Translate the rest"
+    "fill": "Translate the rest",
+    "filling": "Translating",
+    "filled": "Missing texts are filled in. Read them before you save."
   },
   "languages": {
     "title": "Recipe languages",
@@ -815,7 +827,9 @@
       "denied": "No access to the microphone",
       "nothing": "Nothing understood",
       "failed": "Speech recognition does not work right now"
-    }
+    },
+    "suggestingSwap": "Looking for a replacement",
+    "noSwap": "No good replacement found."
   },
   "import": {
     "title": "Import",
@@ -872,7 +886,13 @@
     "fromPhoto": "Recipe from photo",
     "fromLink": "Recipe from link",
     "fromText": "Recipe from text",
-    "photo": "Photo {{number}}"
+    "photo": "Photo {{number}}",
+    "recipe": "Recipe {{number}}",
+    "join": "Belongs to the one before",
+    "split": "New recipe from here",
+    "eachPhoto": "Each photo becomes its own recipe. If one covers several pages, join them afterwards.",
+    "readAll_one": "Read recipe",
+    "readAll_other": "Read {{count}} recipes"
   },
   "ai": {
     "draft": "Draft",
@@ -903,7 +923,9 @@
     "usage": "{{used}} of {{limit}} tasks used today.",
     "tidy": "Find gaps and mistakes",
     "corrections": "Corrections",
-    "notStarted": "Not started"
+    "soon": "Usually takes a few seconds.",
+    "slow": "Takes longer than usual. You can go on meanwhile.",
+    "waitsForServer": "No connection. It goes on once the server answers."
   },
   "nutrition": {
     "title": "Nutrition per serving",
@@ -913,7 +935,8 @@
     "proteinG": "Protein",
     "fatG": "Fat",
     "carbsG": "Carbohydrates",
-    "fiberG": "Fiber"
+    "fiberG": "Fiber",
+    "estimating": "Estimating nutrition"
   },
   "aisles": {
     "produce": "Produce",
@@ -1044,7 +1067,8 @@
     "searching": "Comparing ingredients",
     "noDuplicates": "No duplicates found",
     "merged_one": "{{count}} ingredient merged",
-    "merged_other": "{{count}} ingredients merged"
+    "merged_other": "{{count}} ingredients merged",
+    "filled": "Properties are filled in. Check them before you save."
   },
   "history": {
     "title": "History",
@@ -1125,7 +1149,6 @@
     "title": "Price and kcal",
     "price": "Price",
     "currency": "Currency",
-    "badCurrency": "Code such as EUR",
     "forAmount": "For amount",
     "kcal": "kcal",
     "per": "Per",
@@ -1147,7 +1170,15 @@
     "proteinG": "Protein g",
     "fatG": "Fat g",
     "carbsG": "Carbs g",
-    "nothingRead": "No nutrition facts found"
+    "nothingRead": "No nutrition facts found",
+    "paid": "Paid",
+    "energy": "Nutrition",
+    "priceHint": "What you paid and how much you got for it, for example 2.29 for 250 g.",
+    "priceMeans": "{{paid}} for {{amount}} is {{price}} per {{unit}}.",
+    "priceInOwn": "Converted {{price}}.",
+    "priceVague": "Better enter g or ml, then Kirja also knows the price of a part of it.",
+    "converted": "Converted with the rates of {{day}}",
+    "priceIs": "{{paid}} per {{unit}}."
   },
   "shareLink": {
     "title": "Public link",
@@ -1242,8 +1273,8 @@
         "text": "Choose what you have. You always see the result before it is saved."
       },
       "photo": {
-        "title": "Photos that read well",
-        "text": "If a recipe covers several pages, add all of them. You can turn and crop them."
+        "title": "Several at once",
+        "text": "Choose as many photos as you like. Each becomes a recipe, and you join pages that belong together. Turn or crop what is hard to read."
       }
     },
     "review": {

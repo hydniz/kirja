@@ -1,5 +1,4 @@
 import {
-  api,
   ingredientFlags,
   type AiResult,
   type Ingredient,
@@ -19,16 +18,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
-import { aiErrorKey, startErrorCode } from '@/features/ai/error-codes';
-import { useAiJob } from '@/features/ai/use-ai-job';
+import { AiButton, AiStatus } from '@/features/ai/AiProgress';
+import { useAiTask } from '@/features/ai/use-ai-task';
 import { useActiveHousehold } from '@/features/household/use-household';
-import { UnitChips } from '@/features/pantry/UnitChips';
+import { OptionalUnitField } from '@/features/pantry/UnitField';
 import { useApp } from '@/features/session/AppProvider';
 import { useCatalog } from '@/features/plan/use-plan';
 import { formatAmountPrice } from './format-finds';
 import { readAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, ListRow, Sheet, Tabs, Tag, Text } from '@/ui';
+import { Button, Chip, Field, Input, ListRow, Sheet, Tabs, Tag } from '@/ui';
 import {
   addIngredient,
   changeIngredient,
@@ -237,21 +236,17 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   const isGerman = textLanguage(language) === 'de';
-  const { db, api: client } = useApp();
+  const { db } = useApp();
   const householdId = useActiveHousehold()?.id;
   const features = useServerFeatures();
   const [initial] = useState(() => valuesFor(target, isGerman));
   const [base, setBase] = useState(() => draftOf(initial, language));
   /** What was changed since the last answer of AI, it counts more. */
   const [edits, setEdits] = useState<Partial<Draft>>({});
-  const [jobId, setJobId] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [starting, setStarting] = useState(false);
+  const task = useAiTask('enrich_ingredient');
   const [busy, setBusy] = useState(false);
-  const state = useAiJob(jobId);
 
-  const found =
-    state?.status === 'done' ? (state.job.result as AiResult<'enrich_ingredient'>) : null;
+  const found = task.result;
   const drafted: Partial<Draft> = found ? draftFrom(found, base, language) : {};
   const draft: Draft = { ...base, ...drafted, ...edits };
   const change = (changes: Partial<Draft>) => setEdits((current) => ({ ...current, ...changes }));
@@ -262,28 +257,12 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
   const density = readNumber(draft.density);
   const pieceWeight = readNumber(draft.pieceWeight);
   const duplicate = findDuplicate(own, { de, en }, target.kind === 'own' ? target.entry.id : null);
-  const isFilling = starting || (jobId !== null && !found && state?.status !== 'failed');
-  const failed = state?.status === 'failed' ? state.error : problem;
 
-  async function fill() {
+  function fill() {
     if (!name) return;
     setBase(draft);
     setEdits({});
-    setJobId(null);
-    setProblem(null);
-    setStarting(true);
-    try {
-      const job = await client.call(api.startAiJob, {
-        body: {
-          task: 'enrich_ingredient',
-          input: { name: name.slice(0, 120), language: name === de ? 'de' : 'en' },
-        },
-      });
-      setJobId(job.id);
-    } catch (error) {
-      setProblem(startErrorCode(error));
-    }
-    setStarting(false);
+    void task.start({ name: name.slice(0, 120), language: name === de ? 'de' : 'en' });
   }
 
   async function save() {
@@ -347,10 +326,12 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
       />
       {features?.ai ? (
         <View style={styles.row}>
-          <Button
-            label={t(isFilling ? 'catalog.filling' : 'catalog.fill')}
-            disabled={!name || isFilling}
-            onPress={() => void fill()}
+          <AiButton
+            task={task}
+            label={t('catalog.fill')}
+            busyLabel={t('catalog.filling')}
+            disabled={!name}
+            onPress={fill}
           />
           {found ? (
             <>
@@ -360,11 +341,7 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
           ) : null}
         </View>
       ) : null}
-      {failed ? (
-        <Text variant="small" color="accent" role="alert">
-          {t(aiErrorKey(failed))}
-        </Text>
-      ) : null}
+      <AiStatus task={task} done={found ? t('catalog.filled') : null} />
       <Field label={t('shopping.aisle')}>
         <View role="radiogroup" aria-label={t('shopping.aisle')} style={styles.row}>
           {aisles.map((aisle) => (
@@ -407,12 +384,10 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
           onChange={(perishability) => change({ perishability })}
         />
       </Field>
-      <Field label={t('pantry.unit')}>
-        <UnitChips
-          value={draft.defaultUnit}
-          onChange={(unit) => change({ defaultUnit: unit === draft.defaultUnit ? null : unit })}
-        />
-      </Field>
+      <OptionalUnitField
+        value={draft.defaultUnit}
+        onChange={(defaultUnit) => change({ defaultUnit })}
+      />
       <View style={styles.numbers}>
         <View style={styles.number}>
           <Input
@@ -459,7 +434,7 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
           label={t('common.save')}
           disabled={
             busy ||
-            isFilling ||
+            task.isBusy ||
             !householdId ||
             !name ||
             duplicate !== undefined ||

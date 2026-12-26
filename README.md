@@ -71,6 +71,7 @@ All settings are environment variables in `.env`. [.env.example](.env.example) e
 | `COLLECTIONS_ENABLED`              | `true`                  | Whether the recipe collection is shown                        |
 | `COLLECTION_PATHS`                 | `/app/collection`       | Folders with collections, separated by commas                 |
 | `UPDATE_REPOSITORY`                | set in the image        | GitHub repository to look for updates in, as `owner/name`     |
+| `EXCHANGE_RATES`                   | `true`                  | Ask the European Central Bank for rates when prices need them |
 | `AI_PROVIDER`                      | `none`                  | `anthropic`, `openai`, `openai-compatible` or `none`          |
 | `AI_API_KEY`                       | empty                   | Key of the provider. It never leaves the server               |
 | `AI_BASE_URL`                      | empty                   | Address of a local or compatible model server                 |

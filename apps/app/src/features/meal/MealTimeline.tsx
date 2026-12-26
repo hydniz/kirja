@@ -33,6 +33,7 @@ import {
   Notice,
   Screen,
   Section,
+  Spinner,
   Sheet,
   SortableList,
   Text,
@@ -409,9 +410,11 @@ function MissingTimes({ meal, view }: { meal: Meal; view: MealView }) {
             : t('meal.noTimes', { count: open.length })
       }
     >
-      {busy ? null : (
+      {busy ? (
+        <Spinner color="warningSoftInk" />
+      ) : (
         <Button
-          label={t('meal.estimate')}
+          label={t(error ? 'common.retry' : 'meal.estimate')}
           onPress={() => void start(meal.dishes.filter(({ id }) => dishIds.has(id)))}
         />
       )}

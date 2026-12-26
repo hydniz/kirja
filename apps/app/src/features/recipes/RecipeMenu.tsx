@@ -6,7 +6,6 @@ import { LibraryPicker } from '@/features/library/LibrarySheets';
 import { isWritable } from '@/features/library/use-libraries';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
-import { aiErrorKey } from '@/features/ai/error-codes';
 import { describeDeviation } from '@/features/cook/describe';
 import { useApp } from '@/features/session/AppProvider';
 import { isWeb } from '@/lib/platform';
@@ -50,24 +49,21 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   const writable = isWritable(library);
   const features = useServerFeatures();
   const start = useStartRecipeTask();
-  const [problem, setProblem] = useState<string | null>(null);
   const cooked = data.sessions.filter((session) => session.variantId === variant.id);
 
-  async function suggest() {
+  function suggest() {
     onClose();
-    const code = await start.improvements(
+    start.improvements(
       { recipeId: recipe.id, versionId: version.id, content },
       [...cooked].sort((a, b) => b.finishedAt - a.finishedAt),
       (session) =>
         session.deviations.map((deviation) => describeDeviation(deviation, t, content.language)),
     );
-    setProblem(code);
   }
 
-  async function tidy() {
+  function tidy() {
     onClose();
-    const target = { recipeId: recipe.id, versionId: version.id, content };
-    setProblem(await start.tidy(target, data.categories));
+    start.tidy({ recipeId: recipe.id, versionId: version.id, content }, data.categories);
   }
 
   const next = (action: Follow) => {
@@ -91,11 +87,9 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
             <ListRow label={t('recipe.variant')} icon="filter" onPress={() => next('variant')} />
             <ListRow label={t('recipe.translate')} icon="edit" onPress={() => go('translate')} />
             {features?.ai && cooked.length > 0 ? (
-              <ListRow label={t('ai.suggest')} icon="document" onPress={() => void suggest()} />
+              <ListRow label={t('ai.suggest')} icon="document" onPress={suggest} />
             ) : null}
-            {features?.ai ? (
-              <ListRow label={t('ai.tidy')} icon="check" onPress={() => void tidy()} />
-            ) : null}
+            {features?.ai ? <ListRow label={t('ai.tidy')} icon="check" onPress={tidy} /> : null}
             <ListRow label={t('recipe.photos')} icon="image" onPress={() => go('photos')} />
           </>
         ) : null}
@@ -194,14 +188,6 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
         onClose={end}
         recipeId={recipe.id}
         variantId={variant.id}
-      />
-      <Confirm
-        open={problem !== null}
-        onClose={() => setProblem(null)}
-        title={t('ai.notStarted')}
-        text={problem ? t(aiErrorKey(problem)) : ''}
-        action={t('common.ok')}
-        onConfirm={() => setProblem(null)}
       />
       <Confirm
         open={follow === 'delete'}

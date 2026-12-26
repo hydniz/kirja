@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { aiJobSchema, startAiJobSchema } from './ai';
+import { exchangeRatesSchema } from './money';
 import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
 
@@ -363,6 +364,13 @@ export const api = define({
     access: 'user',
     body: startAiJobSchema,
     response: aiJobSchema,
+  },
+  exchangeRates: {
+    method: 'GET',
+    path: '/api/exchange-rates',
+    summary: 'Daily rates of the European Central Bank, for prices in several currencies',
+    access: 'user',
+    response: exchangeRatesSchema,
   },
   aiUsage: {
     method: 'GET',

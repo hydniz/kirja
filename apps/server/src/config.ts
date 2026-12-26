@@ -38,6 +38,7 @@ const envSchema = z.object({
           .filter(Boolean),
       ),
   ),
+  EXCHANGE_RATES: optional(flag.default(true)),
   UPDATE_REPOSITORY: optional(repository.optional()),
   /** Set by the published image. A variable of its own, because compose passes empty values. */
   IMAGE_REPOSITORY: optional(repository.optional()),

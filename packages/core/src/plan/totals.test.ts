@@ -97,6 +97,29 @@ describe('price and energy of a dish', () => {
     expect(energy.missing).toEqual(['Lupinenmehl']);
   });
 
+  test('converts prices with the rates of the euro', () => {
+    const mixed = new ProductCatalog(
+      [
+        entry('Weizenmehl', { price: euros(1, 1, 'kg') }),
+        entry('Milch', { price: euros(3, 1, 'l', 'CHF') }),
+        entry('Ei', { price: euros(5, 10, null, 'SEK') }),
+      ],
+      'de',
+    );
+    const lines = [line('Weizenmehl', 1, 'kg'), line('Milch', 1, 'l'), line('Ei', 1)];
+    const priceIn = (currency: string, rates: Record<string, number>) =>
+      totalsOf(lines, 1, mixed, undefined, { currency, rates }).price;
+    // Euros become francs, nothing is known about crowns.
+    const francs = priceIn('CHF', { CHF: 0.9 });
+    expect(francs).toMatchObject({ currency: 'CHF', isConverted: true, missing: ['Ei'] });
+    expect(francs.value).toBeCloseTo(3.9);
+    expect(priceIn('USD', { CHF: 0.9, USD: 1.2, SEK: 11 }).value).toBeCloseTo(
+      1.2 + (3 / 0.9) * 1.2 + (0.5 / 11) * 1.2,
+    );
+    // Without rates what was paid is still shown.
+    expect(priceIn('USD', {})).toMatchObject({ currency: 'EUR', isConverted: false, counted: 1 });
+  });
+
   test('does not add up currencies', () => {
     const mixed = new ProductCatalog(
       [
@@ -241,9 +264,11 @@ test('the costs of several dishes', () => {
     currency,
     counted: 1,
     missing,
+    isConverted: false,
   });
   expect(sumCosts([])).toBeNull();
-  expect(sumCosts([null, { value: 0, currency: null, counted: 0, missing: ['Ei'] }])).toBeNull();
+  const unknown = { ...cost(0, 'EUR', ['Ei']), currency: null, counted: 0 };
+  expect(sumCosts([null, unknown])).toBeNull();
   expect(sumCosts([cost(2), cost(3.5)])).toEqual({ value: 5.5, currency: 'EUR', isComplete: true });
   // Something is missing, a recipe cannot be read, or it was paid in another currency.
   for (const other of [cost(1, 'EUR', ['Ei']), null, cost(9, 'CHF')]) {

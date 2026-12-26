@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { FindsSheet } from '@/features/catalog/FindsSheet';
 import { useCatalog } from '@/features/plan/use-plan';
-import { formatMoney } from '@/lib/format';
+import { formatDateOnly, formatMoney } from '@/lib/format';
 import { space } from '@/theme/tokens';
 import { Button, ListRow, Section, Sheet, Text } from '@/ui';
+import { useMoney } from './use-money';
 
 interface TotalsPanelProps {
   content: RecipeContent;
@@ -18,10 +19,11 @@ interface TotalsPanelProps {
 export function TotalsPanel({ content, factor }: TotalsPanelProps) {
   const { t, i18n } = useTranslation();
   const catalog = useCatalog();
+  const rates = useMoney();
   const [filling, setFilling] = useState(false);
   const [name, setName] = useState<string | null>(null);
   if (!catalog) return null;
-  const { price, energy } = totalsOf(ingredientLines(content), factor, catalog, content);
+  const { price, energy } = totalsOf(ingredientLines(content), factor, catalog, content, rates);
   if (price.counted + price.missing.length === 0) return null;
 
   const servings = content.servings * factor;
@@ -70,6 +72,11 @@ export function TotalsPanel({ content, factor }: TotalsPanelProps) {
             </View>
           ))}
         </View>
+      ) : null}
+      {hasPrice && price.isConverted && rates.day ? (
+        <Text variant="small" color="inkMuted">
+          {t('totals.converted', { day: formatDateOnly(rates.day) })}
+        </Text>
       ) : null}
       {hasPrice && price.missing.length > 0 ? (
         <Text variant="small" color="inkMuted">

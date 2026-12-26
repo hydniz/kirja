@@ -588,4 +588,8 @@ ALTER TABLE \`pantry_items\` ADD \`checked_on\` text;`,
     name: '0007_seen_tips',
     sql: `ALTER TABLE \`user_settings\` ADD \`seen_tips\` text;`,
   },
+  {
+    name: '0008_currency',
+    sql: `ALTER TABLE \`user_settings\` ADD \`currency\` text;`,
+  },
 ];

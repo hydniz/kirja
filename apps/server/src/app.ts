@@ -11,6 +11,7 @@ import type { Config } from './config';
 import type { Db } from './db/database';
 import { users } from './db/schema';
 import { errorJson, handleError } from './errors';
+import { RateSource } from './exchange-rates';
 import { createRouter } from './http';
 import type { MediaStorage } from './media/storage';
 import { openApiDocument } from './openapi';
@@ -112,6 +113,8 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
     new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION),
     provider,
   );
+  const rates = new RateSource(config.EXCHANGE_RATES);
+  deps.handle(api.exchangeRates, () => rates.current());
   syncRoutes(deps);
   aiRoutes(deps, jobs);
   shareRoutes(app, deps);

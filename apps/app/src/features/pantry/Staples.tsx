@@ -8,10 +8,10 @@ import { useApp } from '@/features/session/AppProvider';
 import { readAmount } from '@/lib/amount';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Spot, Button, Field, IconButton, Input, Sheet, Text } from '@/ui';
+import { Spot, Button, IconButton, Input, Sheet, Text } from '@/ui';
 import { PlaceCard } from './PlaceCard';
 import { setStaple } from './staples';
-import { UnitChips } from './UnitChips';
+import { UnitField } from './UnitField';
 import { useStaples, type SuppliedStaple } from './use-pantry';
 
 /** What should always be at home. It goes on the shopping list by itself when it runs low. */
@@ -131,9 +131,7 @@ function Form({ entry, onDone }: { entry: SuppliedStaple | null; onDone: () => v
           />
         </View>
         <View style={styles.units}>
-          <Field label={t('pantry.unit')}>
-            <UnitChips value={unit} onChange={setUnit} />
-          </Field>
+          <UnitField value={unit} onChange={setUnit} />
         </View>
       </View>
       <View style={styles.buttons}>

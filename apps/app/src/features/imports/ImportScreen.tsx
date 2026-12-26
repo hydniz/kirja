@@ -13,19 +13,22 @@ import {
   Input,
   Screen,
   Section,
+  Spinner,
   Spot,
   Tabs,
   Text,
   type IconName,
 } from '@/ui';
-import { PageList } from './PageList';
+import { PageThumb } from './PageRow';
+import { RecipePages } from './RecipePages';
+import type { Pages } from './pages';
 import { aiErrorKey } from '@/features/ai/error-codes';
 import { useApp } from '@/features/session/AppProvider';
 import { splitRecipeText } from './draft';
 import { useImports, useImportStore, useStartImport } from './ImportWatcher';
-import type { ImportKind, Page, PendingImport } from './store';
+import type { ImportKind, PendingImport } from './store';
 
-/** Reads a recipe from photos of a book page, a web page or pasted text. */
+/** Reads recipes from photos of a book page, a web page or pasted text. */
 export function ImportScreen({ initial }: { initial: ImportKind }) {
   const { t } = useTranslation();
   const features = useServerFeatures();
@@ -61,18 +64,19 @@ export function ImportScreen({ initial }: { initial: ImportKind }) {
 function PhotoForm() {
   const { t } = useTranslation();
   const start = useStartImport();
-  const [pages, setPages] = useState<Page[]>([]);
+  const [recipes, setRecipes] = useState<Pages>([]);
   return (
     <View style={styles.form}>
-      <PageList pages={pages} onChange={setPages} />
+      <RecipePages recipes={recipes} onChange={setRecipes} />
       <View style={styles.start}>
         <Button
           kind="primary"
-          label={t('import.read')}
-          disabled={pages.length === 0}
+          label={t('import.readAll', { count: Math.max(1, recipes.length) })}
+          disabled={recipes.length === 0}
           onPress={() => {
-            start('photo', { pages });
-            setPages([]);
+            // The newest import is on top of the list, so the first recipe goes last.
+            for (const pages of [...recipes].reverse()) start('photo', { pages: [...pages] });
+            setRecipes([]);
           }}
         />
       </View>
@@ -177,7 +181,9 @@ function ImportList() {
   function stateText(item: PendingImport) {
     if (item.state === 'failed') return t(aiErrorKey(item.error));
     if (item.state === 'reading' && item.kind === 'leftovers') return t('ai.writing');
-    if (item.state === 'waiting' && item.kind === 'photo') return t('import.uploading');
+    if (item.state === 'waiting' && item.kind === 'photo' && !item.isQueued) {
+      return t('import.uploading');
+    }
     return t(`import.states.${item.state}`);
   }
 
@@ -201,7 +207,11 @@ function ImportList() {
         const ready = item.state === 'ready';
         const row = (
           <>
-            <Icon name={kindIcons[item.kind]} color="inkMuted" />
+            {item.pages[0] ? (
+              <PageThumb page={item.pages[0]} size={44} />
+            ) : (
+              <Icon name={kindIcons[item.kind]} color="inkMuted" />
+            )}
             <View style={styles.grow}>
               <Text variant="bodyBold" numberOfLines={1}>
                 {name(item)}
@@ -228,6 +238,7 @@ function ImportList() {
             ) : (
               <View style={styles.itemMain}>{row}</View>
             )}
+            {item.state === 'waiting' || item.state === 'reading' ? <Spinner /> : null}
             {ready ? (
               <Button
                 kind="strong"

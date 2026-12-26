@@ -92,6 +92,13 @@
       "when": 1798279410788,
       "tag": "0012_tips_and_backups",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798313754905,
+      "tag": "0013_currency",
+      "breakpoints": true
     }
   ]
 }

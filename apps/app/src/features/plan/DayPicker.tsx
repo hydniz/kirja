@@ -1,4 +1,4 @@
-import { addDays, daysFrom, daysUntil, startOfWeek } from '@kirja/core';
+import { addDays, daysFrom, daysUntil, mealSlots, startOfWeek } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -80,10 +80,15 @@ export function DayPicker({ label, value, multiple, start, onPick }: DayPickerPr
             const selected = value.includes(date);
             const isPast = date < today;
             const ink = selected ? 'bg' : 'ink';
-            const titles = (entries ?? [])
-              .filter((entry) => entry.date === date)
-              .map((entry) => entry.recipeTitle)
-              .join(', ');
+            const planned = (entries ?? []).filter((entry) => entry.date === date);
+            const titles = mealSlots
+              .flatMap((slot) => {
+                const dishes = planned.filter((entry) => entry.slot === slot);
+                if (dishes.length === 0) return [];
+                const names = dishes.map((entry) => entry.recipeTitle).join(', ');
+                return t('plan.atMeal', { meal: t(`plan.slots.${slot}`), dishes: names });
+              })
+              .join('; ');
             return (
               <Pressable
                 key={date}
@@ -108,7 +113,7 @@ export function DayPicker({ label, value, multiple, start, onPick }: DayPickerPr
                 <Text
                   variant="meta"
                   color={selected ? 'bg' : 'inkMuted'}
-                  numberOfLines={1}
+                  numberOfLines={2}
                   style={styles.titles}
                 >
                   {titles}
