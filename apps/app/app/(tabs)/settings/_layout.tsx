@@ -17,6 +17,7 @@ export default function SettingsLayout() {
       <Stack.Protected guard={user?.isAdmin ?? false}>
         <Stack.Screen name="users" />
         <Stack.Screen name="ai-usage" />
+        <Stack.Screen name="report" />
       </Stack.Protected>
     </Stack>
   );

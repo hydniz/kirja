@@ -1,5 +1,6 @@
 export * from './ai';
 export * from './ai-usage';
+export * from './server-report';
 export * from './api';
 export * from './collection';
 export * from './errors';

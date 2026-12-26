@@ -1,16 +1,22 @@
 import { execFileSync } from 'node:child_process';
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { api } from '@kirja/contracts';
+import { sql } from 'drizzle-orm';
 import { expect, test } from 'vitest';
+import { createTestServer } from '../apps/server/test/support';
 import { root } from './lib';
 
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -63,9 +69,23 @@ function sandbox() {
     'crontab',
     'if [ "$1" = -l ]; then cat "$TABLE"; else new=$(cat); echo "$new" > "$TABLE"; fi',
   );
-  program('podman', 'case "$*" in *psql*) cat >> "$SQL" ;; *pg_dump* | *tar*) echo data ;; esac');
+  // Knows an account and 132 recipes. $BROKEN names a step that fails.
+  program(
+    'podman',
+    `case "$*" in *"\${BROKEN:-nothing}"*) exit 1 ;; esac
+case "$*" in
+  *count*) echo 132 ;;
+  *email=mia@example.com*) cat >> "$SQL"; echo found ;;
+  *psql*) cat >> "$SQL" ;;
+  *pg_dump*) echo data ;;
+  *tar*) tar -C "$PHOTOS" -cf - . ;;
+esac`,
+  );
+  const photos = path.join(folder, 'photos');
+  mkdirSync(photos);
+  writeFileSync(path.join(photos, 'soup.jpg'), 'soup');
   const sql = path.join(folder, 'sql.txt');
-  const env = { PATH: `${bin}:/usr/bin:/bin`, TABLE: table, SQL: sql, LANG: 'C' };
+  const env = { PATH: `${bin}:/usr/bin:/bin`, TABLE: table, SQL: sql, PHOTOS: photos, LANG: 'C' };
   return {
     folder,
     program,
@@ -74,6 +94,13 @@ function sandbox() {
     sql: () => readFileSync(sql, 'utf8'),
     run: (...command: string[]) =>
       execFileSync('./kirja.sh', command, { cwd: folder, env, encoding: 'utf8' }),
+    runWith: (more: Record<string, string>, ...command: string[]) =>
+      execFileSync('./kirja.sh', command, {
+        cwd: folder,
+        env: { ...env, ...more },
+        encoding: 'utf8',
+        stdio: 'pipe',
+      }),
     shell: (command: string) => execFileSync('sh', ['-c', command], { cwd: '/', env }),
   };
 }
@@ -113,6 +140,98 @@ test('only old backups of the night are deleted', () => {
   expect([3, 4, 16].map(isKept)).toEqual([false, true, true]);
   expect(existsSync(byHand)).toBe(true);
   expect(existsSync(other)).toBe(true);
+});
+
+test('a nightly backup is restored as a test and copied to a second place', () => {
+  const kirja = sandbox();
+  const disk = path.join(path.dirname(kirja.folder), 'other disk');
+  expect(kirja.run('copy', disk)).toContain('no backup every night yet');
+  kirja.run('nightly');
+  const [made] = readdirSync(path.join(kirja.folder, 'backups/nightly'));
+  expect(readdirSync(path.join(disk, made!)).sort()).toEqual(['env', 'kirja.dump', 'media.tar']);
+  expect(kirja.sql()).toMatch(/"checkedAt":\d{13},"recipes":132,"photos":1/);
+  expect(kirja.sql()).toMatch(/"copiedAt":\d{13}/);
+  expect(kirja.sql()).toContain('"problem":null');
+  expect(kirja.run('check', `backups/nightly/${made}`)).toContain('Recipes: 132');
+
+  // Without the disk its folder is empty, and nothing may be written there.
+  rmSync(path.join(disk, '.kirja-backups'));
+  expect(() => kirja.runWith({}, 'nightly')).toThrow('second place');
+  expect(kirja.sql()).toContain('"problem":"copy"');
+  kirja.run('copy', 'off');
+  kirja.run('nightly');
+});
+
+test('a second place on another machine gets the same files', () => {
+  const kirja = sandbox();
+  const home = path.join(kirja.folder, 'nas');
+  mkdirSync(home);
+  // Runs what it is told on this machine, the last argument is the command.
+  kirja.program('ssh', `for last; do :; done; cd "${home}" && sh -c "$last"`);
+  expect(() => kirja.runWith({}, 'copy', 'me@nas:some folder')).toThrow('simple characters');
+  kirja.run('copy', 'me@nas:kirja');
+  kirja.run('nightly');
+  const [made] = readdirSync(path.join(kirja.folder, 'backups/nightly'));
+  expect(readdirSync(path.join(home, 'kirja')).sort()).toEqual(['.kirja-backups', made]);
+  expect(readFileSync(path.join(home, 'kirja', made!, 'media.tar'))).toEqual(
+    readFileSync(path.join(kirja.folder, 'backups/nightly', made!, 'media.tar')),
+  );
+});
+
+test.each([
+  ['pg_dump', 'backup', 'The backup of the night failed.'],
+  ['pg_restore', 'check', 'The backup of the night cannot be restored.'],
+])('when %s fails, old backups stay and a message is sent', (step, problem, message) => {
+  const kirja = sandbox();
+  const log = path.join(kirja.folder, 'sent.txt');
+  kirja.program('curl', `echo "$*" >> "${log}"; cat >> "${log}"`);
+  appendFileSync(
+    path.join(kirja.folder, '.env'),
+    "NOTIFY_URL='https://ntfy.example.com/kirja'\nNOTIFY_TOKEN='secret'\nNOTIFY_LANGUAGE='en'\n",
+  );
+  const nightly = path.join(kirja.folder, 'backups/nightly');
+  const old = Array.from({ length: 14 }, (_, day) => `2025-01-${10 + day}-030000`);
+  for (const name of old) mkdirSync(path.join(nightly, name), { recursive: true });
+  expect(() => kirja.runWith({ BROKEN: step }, 'nightly')).toThrow(message);
+  expect(readdirSync(nightly)).toEqual(expect.arrayContaining(old));
+  expect(readdirSync(nightly).some((name) => name.endsWith('.part'))).toBe(false);
+  expect(kirja.sql()).toContain(`"problem":"${problem}"`);
+  const [command, ...input] = readFileSync(log, 'utf8').split('\n');
+  expect(command).toContain(`-d ${message} https://ntfy.example.com/kirja`);
+  // Every user of the machine can read the list of processes.
+  expect(command).not.toContain('secret');
+  expect(input).toContain('Authorization: Bearer secret');
+});
+
+test('an admin who cannot sign in gets a link on the server', () => {
+  const kirja = sandbox();
+  appendFileSync(path.join(kirja.folder, '.env'), "PUBLIC_URL='https://kirja.example.com'\n");
+  const [link] = kirja.run('password', 'mia@example.com').trim().split('\n').slice(-1);
+  expect(link).toMatch(/^https:\/\/kirja\.example\.com\/password\/[A-Z2-9]{20}$/);
+  expect(kirja.sql()).toContain(`sha256('${link!.slice(-20)}')`);
+  expect(() => kirja.runWith({}, 'password', 'kim@example.com')).toThrow('No active account');
+});
+
+test('the database understands what the scripts write', async () => {
+  const kirja = sandbox();
+  const server = await createTestServer();
+  const mia = await server.signUp('Mia');
+  kirja.run('nightly');
+  kirja.run('nightly');
+  appendFileSync(path.join(kirja.folder, '.env'), "PUBLIC_URL='https://kirja.example.com'\n");
+  const code = kirja.run('password', 'mia@example.com').trim().slice(-20);
+  // psql puts variables in itself.
+  const statements = kirja.sql().replaceAll(":'email'", `'${mia.email}'`);
+  for (const statement of statements.split(/\n(?=INSERT)/)) {
+    await server.db.execute(sql.raw(statement));
+  }
+
+  const { health } = await mia.call(api.adminServer);
+  expect(health!.lastBackupAt).toBeGreaterThan(Date.now() - 60_000);
+  expect(health!.nightly).toMatchObject({ problem: null, recipes: 132, photos: 1, copiedAt: null });
+  expect(await mia.call(api.adminReport)).toMatchObject({ backups: 2, failedBackups: 0 });
+  const body = { code, newPassword: 'another long password' };
+  expect(await mia.call(api.redeemPasswordLink, { body })).toEqual({ email: mia.email });
 });
 
 test('on Windows its own task scheduler makes the nightly backup', () => {

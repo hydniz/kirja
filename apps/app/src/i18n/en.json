@@ -1190,15 +1190,25 @@
     "lastBackup": "Last backup: {{time}}",
     "backupNightly": "Back up every night automatically, on the server:",
     "backupNow": "Back up now:",
-    "backupElsewhere": "Keep a copy on another device. It also contains the keys from .env.",
+    "backupElsewhere": "A backup also holds the keys from .env. Only keep it in a safe place.",
     "hint": {
       "space": "Low disk space",
-      "backup": "Backup missing"
+      "backup": "Check the backup",
+      "aiLimit": "AI limit almost reached",
+      "report": "New monthly report"
     },
     "testAi": "Test AI",
     "testing": "Testing",
     "aiWorks_one": "Works, answered after {{count}} second.",
-    "aiWorks_other": "Works, answered after {{count}} seconds."
+    "aiWorks_other": "Works, answered after {{count}} seconds.",
+    "nightly": {
+      "backup": "The backup of last night failed. See whether the server still has room, and start it by hand.",
+      "check": "The backup of last night cannot be restored. Older ones were not deleted because of that.",
+      "copy": "The backup of last night did not reach the second place. See whether it can be reached and has room."
+    },
+    "backupChecked": "Restored as a test: {{time}}, {{recipes}} recipes and {{photos}} picture files.",
+    "backupCopied": "Second copy: {{time}}",
+    "backupSecond": "Copy every backup of the night to another disk or machine too, for example:"
   },
   "totals": {
     "title": "Price and kcal",
@@ -1693,7 +1703,9 @@
       "search_words": "Search in words",
       "cooking_question": "Questions while cooking",
       "test": "Testing AI"
-    }
+    },
+    "nearServer": "{{percent}} percent of the AI limit for everyone are used up.",
+    "nearPerson": "{{name}} has used {{percent}} percent of their AI limit."
   },
   "passwordLink": {
     "title": "New password",
@@ -1701,5 +1713,26 @@
     "hint": "Give the link only to this person. It works once and for one day. Afterwards they have to sign in again everywhere.",
     "done": "Your new password works from now on.",
     "open": "Open Kirja"
+  },
+  "messages": {
+    "title": "Messages",
+    "about": "Kirja writes to you when a backup fails, space runs out, AI does not work or an AI limit is almost reached, and sends a short report once a month.",
+    "on": "They go to {{host}}.",
+    "off": "No service is set up yet. ntfy, Gotify, Discord and Slack work:",
+    "test": "Send test message",
+    "sent": "Sent. See whether it arrived.",
+    "failed": "The service did not accept the message. Check address and token with ./setup.sh messages."
+  },
+  "report": {
+    "title": "Monthly report",
+    "running": "This month is not over yet.",
+    "backups": "Nightly backups",
+    "failed": "Nights that failed",
+    "aiRequests": "AI requests",
+    "aiCost": "AI cost, estimated",
+    "problems": "Errors",
+    "noProblems": "There were no errors this month.",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times"
   }
 }

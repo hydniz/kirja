@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  aiWarningsSchema,
+  nightlyBackupSchema,
+  reportMonthSchema,
+  serverProblemKindSchema,
+  serverReportQuerySchema,
+  serverReportSchema,
+} from './server-report';
 import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
 import { aiUsageChangeSchema, aiUsageOverviewSchema, aiUsageQuerySchema } from './ai-usage';
 import { exchangeRatesSchema } from './money';
@@ -78,7 +86,7 @@ const serverName = z.string().trim().min(1).max(60).describe('Shown when an app 
 const checkUpdates = z.boolean().describe('Whether GitHub may be asked for new releases');
 
 export const serverProblemSchema = z.object({
-  kind: z.enum(['database', 'request', 'ai_key', 'ai_unavailable', 'collection', 'cleanup']),
+  kind: serverProblemKindSchema,
   count: z.number().int().describe('How often it happened since the server started'),
   lastAt: z.number().int(),
 });
@@ -93,6 +101,10 @@ export const serverHealthSchema = z.object({
   totalBytes: z.number().int().nullable(),
   lastBackupAt: z.number().int().nullable().describe('Last backup made with kirja.sh'),
   problems: z.array(serverProblemSchema).describe('The newest first'),
+  nightly: nightlyBackupSchema
+    .nullish()
+    .describe('Null before the first backup of the night, missing on older servers'),
+  aiWarnings: aiWarningsSchema.optional().describe('Missing on older servers'),
 });
 export type ServerHealth = z.infer<typeof serverHealthSchema>;
 
@@ -106,6 +118,11 @@ export const serverInfoSchema = z.object({
   canCheckUpdates: z.boolean().describe('False for own builds, their releases are unknown'),
   update: releaseSchema.nullable().describe('A release newer than this server'),
   health: serverHealthSchema.optional().describe('Missing on older servers'),
+  messagesTo: z
+    .string()
+    .nullish()
+    .describe('Host that gets messages about problems, missing on older servers'),
+  newReport: reportMonthSchema.nullish().describe('Month whose report no admin has seen'),
 });
 export type ServerInfo = z.infer<typeof serverInfoSchema>;
 
@@ -391,6 +408,7 @@ export const api = define({
       name: serverName.optional(),
       registration: registrationModeSchema.optional(),
       checkUpdates: checkUpdates.optional(),
+      reportSeen: reportMonthSchema.optional().describe('Month whose report was read'),
     }),
     response: serverInfoSchema,
   },
@@ -403,6 +421,21 @@ export const api = define({
       error: z.string().nullable().describe('Code of the error, null when the model answered'),
       durationMs: z.number().int(),
     }),
+  },
+  adminTestMessage: {
+    method: 'POST',
+    path: '/api/admin/message-test',
+    summary: 'Send a message to the service that tells admins about problems',
+    access: 'admin',
+    response: z.object({ sent: z.boolean() }),
+  },
+  adminReport: {
+    method: 'GET',
+    path: '/api/admin/report',
+    summary: 'Backups, problems, space and cost of AI in a month',
+    access: 'admin',
+    query: serverReportQuerySchema,
+    response: serverReportSchema,
   },
   adminAiUsage: {
     method: 'GET',

@@ -2,6 +2,7 @@
 # Asks for the few values a Kirja server needs, writes .env and starts it with Docker or Podman.
 #   ./setup.sh               first setup, or change the answers later
 #   ./setup.sh ai            only the AI settings
+#   ./setup.sh messages      only where messages about problems go
 #   ./setup.sh --defaults    no questions, for http://localhost:3000 or what .env says
 #   ./setup.sh --with podman use docker, podman or compose (podman-compose) instead of the best fit
 #   ./setup.sh --no-start    only write .env
@@ -17,10 +18,11 @@ chosen=
 while [ $# -gt 0 ]; do
   case $1 in
     ai) only=ai ;;
+    messages) only=messages ;;
     --no-start) start=no ;;
     --defaults) questions=no ;;
     --with) chosen=${2:-}; [ $# -lt 2 ] || shift ;;
-    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;;
   esac
   shift
 done
@@ -195,6 +197,49 @@ ask_ai() {
   store AI_MODEL "$model"
 }
 
+ask_messages() {
+  while :; do
+    current=$(value NOTIFY_SERVICE)
+    [ -n "$(value NOTIFY_URL)" ] || current=none
+    ask "Meldungen bei Problemen: none, ntfy, gotify, discord oder slack" \
+      "Messages about problems: none, ntfy, gotify, discord or slack" "${current:-ntfy}"
+    case $answer in none | ntfy | gotify | discord | slack) break ;; esac
+  done
+  service=$answer
+  url=$(value NOTIFY_URL)
+  token=$(value NOTIFY_TOKEN)
+  if [ "$service" != "$current" ]; then url=; token=; fi
+  if [ "$service" = none ]; then
+    store NOTIFY_URL ''
+    store NOTIFY_TOKEN ''
+    return
+  fi
+  case $service in
+    ntfy)
+      # Whoever knows the name of a topic can read it.
+      url=${url:-https://ntfy.sh/kirja-$(random 8)}
+      say "Abonnier diese Adresse in der App ntfy. Ein eigener Server geht auch." \
+        "Subscribe to this address in the ntfy app. A server of your own works too." ;;
+    gotify) say "Zum Beispiel https://gotify.example.com/message, mit dem Token einer App." \
+      "For example https://gotify.example.com/message, with the token of an app." ;;
+    *) say "Die Adresse des Webhooks aus den Einstellungen des Kanals." \
+      "The address of the webhook from the settings of the channel." ;;
+  esac
+  while :; do
+    ask "Adresse" "Address" "$url"
+    case $answer in *' '*) ;; http://?* | https://?*) break ;; esac
+  done
+  url=$answer
+  case $service in ntfy | gotify)
+    ask_secret "Token, leer ohne" "Token, empty for none" "$token"
+    token=$answer ;;
+  *) token= ;; esac
+  store NOTIFY_SERVICE "$service"
+  store NOTIFY_URL "$url"
+  store NOTIFY_TOKEN "$token"
+  store NOTIFY_LANGUAGE "$(text de en)"
+}
+
 # Without this, Podman of a normal user stops with the last sign-out and does not start again.
 offer_linger() {
   if [ "$engine" = compose ]; then
@@ -217,8 +262,9 @@ offer_linger() {
 }
 
 if [ $questions = yes ]; then
-  [ $only = ai ] || ask_address
-  ask_ai
+  [ $only != all ] || ask_address
+  [ $only = messages ] || ask_ai
+  [ $only != messages ] || ask_messages
 fi
 
 say "Gespeichert in .env. Bewahr die Datei gut auf, sie enthält die Schlüssel." \
@@ -228,13 +274,13 @@ if [ $start = no ]; then
   exit 0
 fi
 
-# Changing the AI settings needs no other image.
-[ $only = ai ] && is_healthy || get_image
+# Changing only one part needs no other image.
+[ $only != all ] && is_healthy || get_image
 start_app
 wait_until_healthy
 [ "$engine" = docker ] || offer_linger
 
-if [ $questions = yes ] && [ $only != ai ] && can_schedule && ! is_scheduled &&
+if [ $questions = yes ] && [ $only = all ] && can_schedule && ! is_scheduled &&
   confirm "Soll jede Nacht ein Backup entstehen?" "Should a backup be made every night?" yes; then
   ./kirja.sh schedule
 fi

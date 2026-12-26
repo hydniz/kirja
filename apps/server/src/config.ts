@@ -42,6 +42,10 @@ const envSchema = z.object({
   UPDATE_REPOSITORY: optional(repository.optional()),
   /** Set by the published image. A variable of its own, because compose passes empty values. */
   IMAGE_REPOSITORY: optional(repository.optional()),
+  NOTIFY_URL: optional(z.url({ protocol: /^https?$/ }).optional()),
+  NOTIFY_SERVICE: optional(z.enum(['ntfy', 'gotify', 'discord', 'slack']).default('ntfy')),
+  NOTIFY_TOKEN: optional(z.string().optional()),
+  NOTIFY_LANGUAGE: optional(z.enum(['de', 'en']).default('en')),
   AI_PROVIDER: optional(
     z.enum(['anthropic', 'openai', 'openai-compatible', 'none']).default('none'),
   ),

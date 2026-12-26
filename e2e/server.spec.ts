@@ -1,7 +1,17 @@
-import type { AiUsageChange, AiUsageOverview, ServerInfo } from '@kirja/contracts';
+import type { AiUsageChange, AiUsageOverview, ServerInfo, ServerReport } from '@kirja/contracts';
+import type { Page } from '@playwright/test';
 import { expect, PASSWORD, register, test } from './support';
 
 test.use({ locale: 'de-DE', viewport: { width: 390, height: 844 } });
+
+async function signInAsAdmin(page: Page) {
+  await page.goto('/');
+  await page.getByLabel('E-Mail').fill('admin@example.com');
+  await page.getByLabel('Passwort').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Anmelden' }).click();
+  // The library got its name when the account was made, in English.
+  await page.getByRole('heading', { name: 'My recipes' }).waitFor();
+}
 
 test('the first admin is led through the server', async ({ page }) => {
   // Someone else is admin of the test server already, so both answers are adjusted on the way.
@@ -46,12 +56,7 @@ test('the first admin is led through the server', async ({ page }) => {
 });
 
 test('an admin finds the settings of the server', async ({ page }) => {
-  await page.goto('/');
-  await page.getByLabel('E-Mail').fill('admin@example.com');
-  await page.getByLabel('Passwort').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Anmelden' }).click();
-  // The library got its name when the account was made, in English.
-  await page.getByRole('heading', { name: 'My recipes' }).waitFor();
+  await signInAsAdmin(page);
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Serververwaltung' }).click();
   await expect(page.getByLabel('Name des Servers')).toHaveValue('Kirja');
@@ -142,4 +147,84 @@ test('an admin sees what AI costs and limits it', async ({ page }) => {
   await creator.scrollIntoViewIfNeeded();
   await expect(page.getByRole('button', { name: 'Quellcode ansehen' })).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/about.png' });
+});
+
+test('an admin helps someone who forgot the password', async ({ page, browser }) => {
+  const guest = await browser.newContext({ locale: 'de-DE' });
+  const mia = await guest.newPage();
+  await mia.goto('/');
+  const email = await register(mia, 'Vergesslich');
+
+  await signInAsAdmin(page);
+  await page.goto('/settings/users');
+  await page.getByRole('button', { name: 'Vergesslich' }).click();
+  await page.getByRole('button', { name: 'Link für neues Passwort' }).click();
+  const link = page.getByText(/\/password\//);
+  await page.screenshot({ path: 'test-results/screens/password-link.png' });
+  const address = new URL((await link.textContent())!);
+
+  const phone = await browser.newContext({
+    locale: 'de-DE',
+    viewport: { width: 390, height: 844 },
+  });
+  const other = await phone.newPage();
+  await other.goto(address.pathname);
+  await other.getByLabel('Neues Passwort').fill('ein ganz anderes');
+  await other.screenshot({ path: 'test-results/screens/password-new.png' });
+  await other.getByRole('button', { name: 'Speichern' }).click();
+  await expect(other.getByRole('heading', { name: 'Meine Rezepte' })).toBeVisible();
+
+  // The link worked once, the old password no longer does.
+  await other.goto(address.pathname);
+  await other.getByLabel('Neues Passwort').fill('noch ein anderes');
+  await other.getByRole('button', { name: 'Speichern' }).click();
+  await expect(other.getByRole('alert')).toContainText('gilt nicht mehr');
+  const answer = await page.request.post('/api/auth/login', {
+    data: { email, password: PASSWORD },
+  });
+  expect(answer.status()).toBe(401);
+  await guest.close();
+  await phone.close();
+});
+
+test('an admin sees how backups went and reads the report of a month', async ({ page }) => {
+  await signInAsAdmin(page);
+  const now = Date.now();
+  await page.route('**/api/admin/server', async (route) => {
+    const response = await route.fetch();
+    const info = (await response.json()) as ServerInfo;
+    const health = {
+      ...info.health,
+      lastBackupAt: now,
+      nightly: { problem: 'copy', checkedAt: now, recipes: 132, photos: 240, copiedAt: null },
+      aiWarnings: { server: 0.85, people: [{ name: 'Mia', share: 1.2 }] },
+    };
+    const json = { ...info, ai: 'example-large', health, newReport: '2026-11' };
+    await route.fulfill({ response, json });
+  });
+  const report: ServerReport = {
+    month: '2026-11',
+    months: ['2026-12', '2026-11'],
+    backups: 29,
+    failedBackups: 1,
+    problems: [{ kind: 'request', count: 2 }],
+    freeBytes: 42 * 1024 ** 3,
+    ai: { requests: 120, cost: 1.85, currency: 'EUR', isComplete: true },
+  };
+  await page.route('**/api/admin/report*', (route) => route.fulfill({ json: report }));
+  await page.goto('/settings');
+  await expect(page.getByRole('button', { name: 'Serververwaltung' })).toContainText('Backup');
+  await page.goto('/settings/server');
+  await expect(page.getByText('nicht am zweiten Ort')).toBeVisible();
+  await expect(page.getByText('132 Rezepte')).toBeVisible();
+  await expect(page.getByText('./setup.sh messages')).toBeVisible();
+  await expect(page.getByText('Mia hat 100 Prozent')).toBeVisible();
+  await page.getByText('nicht am zweiten Ort').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/screens/server-backup.png' });
+  await page.getByText('./setup.sh messages').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/screens/server-messages.png' });
+  await page.getByRole('button', { name: 'Monatsbericht' }).click();
+  await expect(page.getByText('November 2026')).toBeVisible();
+  await expect(page.getByText('1,85')).toBeVisible();
+  await page.screenshot({ path: 'test-results/screens/server-report.png' });
 });

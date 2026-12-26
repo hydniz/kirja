@@ -17,7 +17,7 @@ import { ApiError } from '../errors';
 import { every } from '../every';
 import { newId, sha256 } from '../ids';
 import { logEvent } from '../log';
-import { noteProblem } from '../problems';
+import { noteAi, noteProblem } from '../problems';
 import type { MediaStorage } from '../media/storage';
 import { canSee, loadAccess } from '../policy';
 import { fetchPage } from './fetch-page';
@@ -201,7 +201,7 @@ export class AiJobs {
     } catch (error) {
       const code = error instanceof AiError ? error.code : 'ai_failed';
       if (!(error instanceof AiError)) logEvent('ai_job_crashed', { task });
-      if (code === 'ai_key' || code === 'ai_unavailable') noteProblem(code);
+      noteAi(code);
       logEvent('ai_job_failed', { task, code });
       await db
         .update(aiJobs)
@@ -253,7 +253,10 @@ export class AiJobs {
     const recorded: Promise<void>[] = [];
     const onUse = (use: TokenUse) => void recorded.push(recordUsage(db, { userId, task }, use));
     try {
-      return await askChecked(provider, { ...promptFor(task, input as never, extra), onUse });
+      const prompt = promptFor(task, input as never, extra);
+      const answered = await askChecked(provider, { ...prompt, onUse });
+      noteAi(null);
+      return answered;
     } finally {
       // The next task has to see it when it asks for the limit.
       await Promise.all(recorded);

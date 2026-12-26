@@ -14,6 +14,7 @@ import { errorJson, handleError } from './errors';
 import { RateSource } from './exchange-rates';
 import { createRouter } from './http';
 import type { MediaStorage } from './media/storage';
+import { createMessenger } from './messenger';
 import { openApiDocument } from './openapi';
 import { aiRoutes } from './routes/ai';
 import { authRoutes } from './routes/auth';
@@ -113,6 +114,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
     SERVER_VERSION,
     new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION),
     provider,
+    createMessenger(config),
   );
   const rates = new RateSource(config.EXCHANGE_RATES);
   deps.handle(api.exchangeRates, () => rates.current());

@@ -1,4 +1,4 @@
-import type { AiLimits, AiPrices } from '@kirja/contracts';
+import type { AiLimits, AiPrices, NightlyBackup } from '@kirja/contracts';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -242,12 +242,32 @@ export const serverSettings = pgTable(
     checkUpdates: boolean('check_updates').notNull().default(false),
     /** Written by kirja.sh after a backup */
     lastBackupAt: millis('last_backup_at'),
+    /** What the last backup of the night reported, written by kirja.sh */
+    nightly: jsonb('nightly').$type<Partial<NightlyBackup>>(),
+    /** Newest month whose report an admin has read */
+    reportSeen: text('report_seen'),
+    /** What admins were told and that still holds, so that nothing is told twice */
+    told: jsonb('told').$type<{ alarms: string[]; month: string | null }>(),
     /** What a million tokens cost by model, entered by an admin */
     aiPrices: jsonb('ai_prices').$type<AiPrices>(),
     /** How much AI may be used in a month */
     aiLimits: jsonb('ai_limits').$type<AiLimits>(),
   },
   (t) => [check('server_settings_single_row', sql`${t.id} = 1`)],
+);
+
+/** Numbers for the report of a month. Rows are removed after 13 months. */
+export const serverMonths = pgTable(
+  'server_months',
+  {
+    /** Calendar month in UTC */
+    month: text('month').notNull(),
+    /** Kind of problem, "backup", "backup_failed" or "free_bytes" */
+    kind: text('kind').notNull(),
+    /** How often it happened, for "free_bytes" the last value */
+    value: bigint('value', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.month, t.kind] })],
 );
 
 /**

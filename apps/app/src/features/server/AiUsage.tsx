@@ -2,15 +2,20 @@ import { AI_TEST, aiTasks, type AiAmount, type AiUsageOverview } from '@kirja/co
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { formatCost, formatMonth, formatTokens } from '@/lib/format';
+import { formatCost, formatTokens } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { IconButton, Section, Text } from '@/ui';
+import { Section, Text } from '@/ui';
+import { MonthSwitch } from './MonthSwitch';
 
 const taskNames = [...aiTasks, AI_TEST] as const;
 
 /** What it cost as far as the prices are known. */
-function costText(t: TFunction, { cost, isComplete }: AiAmount, currency: string): string {
+export function costText(
+  t: TFunction,
+  { cost, isComplete }: Pick<AiAmount, 'cost' | 'isComplete'>,
+  currency: string,
+): string {
   if (cost === null) return t('aiUsage.noPrice');
   const text = formatCost(cost, currency);
   return isComplete ? text : t('aiUsage.atLeast', { cost: text });
@@ -25,32 +30,13 @@ interface AiUsageProps {
 export function AiUsage({ usage, onMonth }: AiUsageProps) {
   const { t } = useTranslation();
   const { month, months, total, currency, limits, tasks, people, models } = usage;
-  const position = months.indexOf(month);
-  const older = months[position + 1];
-  const newer = months[position - 1];
   const used = limits.unit === 'cost' ? (total.cost ?? 0) : total.inputTokens + total.outputTokens;
   const inUnit = (value: number) =>
     limits.unit === 'cost' ? formatCost(value, currency) : formatTokens(value);
-  const isCurrent = position === 0;
+  const isCurrent = month === months[0];
   return (
     <>
-      <View style={styles.month}>
-        <IconButton
-          icon="back"
-          label={t('aiUsage.older')}
-          disabled={!older}
-          onPress={() => older && onMonth(older)}
-        />
-        <Text variant="bodyBold" aria-live="polite" style={styles.monthName}>
-          {formatMonth(`${month}-01`)}
-        </Text>
-        <IconButton
-          icon="forward"
-          label={t('aiUsage.newer')}
-          disabled={!newer}
-          onPress={() => newer && onMonth(newer)}
-        />
-      </View>
+      <MonthSwitch month={month} months={months} onMonth={onMonth} />
       {total.requests === 0 ? (
         <Text color="inkMuted">{t('aiUsage.nothing')}</Text>
       ) : (
@@ -135,8 +121,6 @@ function Amount({ name, amount, currency }: { name: string; amount: AiAmount; cu
 }
 
 const styles = StyleSheet.create({
-  month: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  monthName: { flex: 1, textAlign: 'center' },
   total: { gap: space.xs },
   row: {
     flexDirection: 'row',

@@ -32,7 +32,8 @@ export async function readAiSettings(db: Db) {
 }
 
 type Changes = Partial<
-  ServerSettings & Pick<typeof serverSettings.$inferInsert, 'aiPrices' | 'aiLimits'>
+  ServerSettings &
+    Pick<typeof serverSettings.$inferInsert, 'aiPrices' | 'aiLimits' | 'told' | 'reportSeen'>
 >;
 
 export async function changeServerSettings(db: Db, changes: Changes) {

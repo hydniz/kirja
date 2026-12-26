@@ -1,4 +1,11 @@
-import type { AiAmount, AiLimits, AiPrice, AiPrices, AiUsageOverview } from '@kirja/contracts';
+import type {
+  AiAmount,
+  AiLimits,
+  AiPrice,
+  AiPrices,
+  AiUsageOverview,
+  AiWarnings,
+} from '@kirja/contracts';
 import { and, desc, eq, gte, inArray, lt, sql, sum } from 'drizzle-orm';
 import type { Config } from '../config';
 import type { Db, Tx } from '../db/database';
@@ -20,6 +27,8 @@ const LISTED: Record<string, AiPrice> = {
 const LISTED_IN = 'USD';
 const NO_LIMITS: AiLimits = { unit: 'cost', perPerson: null, server: null };
 const MILLION = 1_000_000;
+/** Part of a limit from which admins are warned. */
+const WARN_FROM = 0.8;
 /** The same month of the year before stays visible. */
 const KEEP_MONTHS = 13;
 /** Stands for everyone whose account was deleted. */
@@ -184,22 +193,59 @@ export async function describeUsage(
   };
 }
 
-/** Whose limit of this month is used up, null while there is room. */
-export async function reachedLimit(db: Db, userId: string): Promise<'person' | 'server' | null> {
+/** Which part of the monthly limits is used, null for limits that are not set. */
+async function limitShares(db: Db, now = Date.now()) {
   const { prices, limits } = await readSettings(db);
-  if (limits.perPerson === null && limits.server === null) return null;
+  const people = new Map<string, number>();
+  if (limits.perPerson === null && limits.server === null) return { server: null, people };
   const rows = await db
     .select({ userId: aiUsage.userId, model: aiUsage.model, ...sums })
     .from(aiUsage)
-    .where(inMonth(monthOf(Date.now())))
+    .where(inMonth(monthOf(now)))
     .groupBy(aiUsage.userId, aiUsage.model);
   const used = (part: typeof rows) => {
     const amount = addUp(part, prices);
     return limits.unit === 'cost' ? (amount.cost ?? 0) : amount.inputTokens + amount.outputTokens;
   };
-  if (limits.server !== null && used(rows) >= limits.server) return 'server';
-  const own = rows.filter((row) => row.userId === userId);
-  return limits.perPerson !== null && used(own) >= limits.perPerson ? 'person' : null;
+  // A limit of nothing is always used up.
+  const share = (part: typeof rows, limit: number) => (limit === 0 ? 1 : used(part) / limit);
+  if (limits.perPerson !== null) {
+    for (const userId of new Set(rows.map((row) => row.userId))) {
+      const own = rows.filter((row) => row.userId === userId);
+      people.set(userId, share(own, limits.perPerson));
+    }
+  }
+  return { server: limits.server === null ? null : share(rows, limits.server), people };
+}
+
+/** Whose limit of this month is used up, null while there is room. */
+export async function reachedLimit(db: Db, userId: string): Promise<'person' | 'server' | null> {
+  const { server, people } = await limitShares(db);
+  if (server !== null && server >= 1) return 'server';
+  return (people.get(userId) ?? 0) >= 1 ? 'person' : null;
+}
+
+/** Limits that will soon stop someone, so that an admin can raise them before. */
+export async function aiWarnings(db: Db, now = Date.now()): Promise<AiWarnings> {
+  const { server, people } = await limitShares(db, now);
+  const close = [...people].filter(([id, share]) => id !== NOBODY && share >= WARN_FROM);
+  const names = close.length
+    ? await db
+        .select({ id: users.id, name: users.displayName })
+        .from(users)
+        .where(
+          inArray(
+            users.id,
+            close.map(([id]) => id),
+          ),
+        )
+    : [];
+  return {
+    server: server !== null && server >= WARN_FROM ? server : null,
+    people: names
+      .map(({ id, name }) => ({ name, share: people.get(id)! }))
+      .sort((a, b) => b.share - a.share),
+  };
 }
 
 /** Keeps the sums of the server right without saying who it was. */

@@ -21,6 +21,10 @@ PodmanArgs=--env=MAX_UPLOAD_MB
 PodmanArgs=--env=MAX_IMPORT_MB
 PodmanArgs=--env=UPDATE_REPOSITORY
 PodmanArgs=--env=EXCHANGE_RATES
+PodmanArgs=--env=NOTIFY_SERVICE
+PodmanArgs=--env=NOTIFY_URL
+PodmanArgs=--env=NOTIFY_TOKEN
+PodmanArgs=--env=NOTIFY_LANGUAGE
 PodmanArgs=--env=AI_PROVIDER
 PodmanArgs=--env=AI_API_KEY
 PodmanArgs=--env=AI_BASE_URL

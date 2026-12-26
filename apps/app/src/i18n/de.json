@@ -1190,15 +1190,25 @@
     "lastBackup": "Letztes Backup: {{time}}",
     "backupNightly": "Jede Nacht von selbst sichern, auf dem Server:",
     "backupNow": "Jetzt sichern:",
-    "backupElsewhere": "Bewahr eine Kopie auf einem anderen Gerät auf. Sie enthält auch die Schlüssel aus .env.",
+    "backupElsewhere": "Ein Backup enthält auch die Schlüssel aus .env. Bewahr es nur an einem sicheren Ort auf.",
     "hint": {
       "space": "Wenig Speicherplatz",
-      "backup": "Backup fehlt"
+      "backup": "Backup prüfen",
+      "aiLimit": "KI-Limit fast erreicht",
+      "report": "Neuer Monatsbericht"
     },
     "testAi": "KI testen",
     "testing": "Wird getestet",
     "aiWorks_one": "Funktioniert, Antwort nach {{count}} Sekunde.",
-    "aiWorks_other": "Funktioniert, Antwort nach {{count}} Sekunden."
+    "aiWorks_other": "Funktioniert, Antwort nach {{count}} Sekunden.",
+    "nightly": {
+      "backup": "Das Backup der letzten Nacht ist fehlgeschlagen. Sieh nach, ob auf dem Server noch Platz ist, und starte es von Hand.",
+      "check": "Das Backup der letzten Nacht lässt sich nicht einspielen. Ältere wurden deshalb nicht gelöscht.",
+      "copy": "Das Backup der letzten Nacht kam nicht am zweiten Ort an. Sieh nach, ob er erreichbar ist und Platz hat."
+    },
+    "backupChecked": "Zur Probe eingespielt: {{time}}, {{recipes}} Rezepte und {{photos}} Bilddateien.",
+    "backupCopied": "Zweite Kopie: {{time}}",
+    "backupSecond": "Jedes nächtliche Backup auch auf eine andere Platte oder einen anderen Rechner kopieren, zum Beispiel:"
   },
   "totals": {
     "title": "Preis und kcal",
@@ -1693,7 +1703,9 @@
       "search_words": "Suche in Worten",
       "cooking_question": "Fragen beim Kochen",
       "test": "KI testen"
-    }
+    },
+    "nearServer": "{{percent}} Prozent des KI-Limits für alle sind verbraucht.",
+    "nearPerson": "{{name}} hat {{percent}} Prozent des eigenen KI-Limits verbraucht."
   },
   "passwordLink": {
     "title": "Neues Passwort",
@@ -1701,5 +1713,26 @@
     "hint": "Gib den Link nur dieser Person. Er gilt einmal und einen Tag lang. Danach muss sie sich überall neu anmelden.",
     "done": "Dein neues Passwort gilt ab jetzt.",
     "open": "Kirja öffnen"
+  },
+  "messages": {
+    "title": "Meldungen",
+    "about": "Kirja schreibt dir, wenn ein Backup ausfällt, der Speicher knapp wird, die KI nicht geht oder ein KI-Limit fast erreicht ist, und einmal im Monat einen kurzen Bericht.",
+    "on": "Sie gehen an {{host}}.",
+    "off": "Noch ist kein Dienst eingerichtet. Es gehen ntfy, Gotify, Discord und Slack:",
+    "test": "Testnachricht senden",
+    "sent": "Gesendet. Sieh nach, ob sie angekommen ist.",
+    "failed": "Der Dienst hat die Nachricht nicht angenommen. Prüf Adresse und Token mit ./setup.sh messages."
+  },
+  "report": {
+    "title": "Monatsbericht",
+    "running": "Dieser Monat läuft noch.",
+    "backups": "Nächtliche Backups",
+    "failed": "Fehlgeschlagene Nächte",
+    "aiRequests": "KI-Anfragen",
+    "aiCost": "KI-Kosten, geschätzt",
+    "problems": "Fehler",
+    "noProblems": "In diesem Monat gab es keine Fehler.",
+    "times_one": "{{count}}-mal",
+    "times_other": "{{count}}-mal"
   }
 }

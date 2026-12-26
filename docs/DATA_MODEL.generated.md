@@ -688,15 +688,28 @@ so revisions become visible in order and a pull can never skip one.
 
 What admins changed about the server in the app, a single row. Empty fields: see the environment.
 
-| Column           | Type    | Null | Description                                               |
-| ---------------- | ------- | ---- | --------------------------------------------------------- |
-| `id`             | integer |      | Always 1.                                                 |
-| `name`           | text    | yes  | Name shown when an app connects, instead of SERVER_NAME.  |
-| `registration`   | text    | yes  | Who may register, instead of REGISTRATION_MODE.           |
-| `check_updates`  | boolean |      | Whether GitHub may be asked for new releases.             |
-| `last_backup_at` | bigint  | yes  | Written by kirja.sh after a backup.                       |
-| `ai_prices`      | jsonb   | yes  | What a million tokens cost by model, entered by an admin. |
-| `ai_limits`      | jsonb   | yes  | How much AI may be used in a month.                       |
+| Column           | Type    | Null | Description                                                                |
+| ---------------- | ------- | ---- | -------------------------------------------------------------------------- |
+| `id`             | integer |      | Always 1.                                                                  |
+| `name`           | text    | yes  | Name shown when an app connects, instead of SERVER_NAME.                   |
+| `registration`   | text    | yes  | Who may register, instead of REGISTRATION_MODE.                            |
+| `check_updates`  | boolean |      | Whether GitHub may be asked for new releases.                              |
+| `last_backup_at` | bigint  | yes  | Written by kirja.sh after a backup.                                        |
+| `nightly`        | jsonb   | yes  | What the last backup of the night reported, written by kirja.sh.           |
+| `report_seen`    | text    | yes  | Newest month whose report an admin has read.                               |
+| `told`           | jsonb   | yes  | What admins were told and that still holds, so that nothing is told twice. |
+| `ai_prices`      | jsonb   | yes  | What a million tokens cost by model, entered by an admin.                  |
+| `ai_limits`      | jsonb   | yes  | How much AI may be used in a month.                                        |
+
+## server_months
+
+Numbers for the report of a month. Rows are removed after 13 months.
+
+| Column  | Type   | Null | Description                                                 |
+| ------- | ------ | ---- | ----------------------------------------------------------- |
+| `month` | text   |      | Calendar month in UTC.                                      |
+| `kind`  | text   |      | Kind of problem, "backup", "backup_failed" or "free_bytes". |
+| `value` | bigint |      | How often it happened, for "free_bytes" the last value.     |
 
 ## ai_usage
 

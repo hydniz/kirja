@@ -1,15 +1,16 @@
 import type { ServerHealth } from '@kirja/contracts';
+import { backupState, isDiskFull } from '@kirja/core';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { formatAgo, formatBytes, formatMoment } from '@/lib/format';
 import { space } from '@/theme/tokens';
 import { ListRow, Notice, Section, Spot, Text } from '@/ui';
 import { Command } from './Command';
-import { backupState, isDiskFull } from './server-health';
 
 const LOGS = './kirja.sh logs';
 const EVERY_NIGHT = './kirja.sh schedule';
 const NOW = './kirja.sh backup';
+const SECOND_PLACE = './kirja.sh copy /mnt/disk/kirja';
 
 /** Whether the server has room and what went wrong lately. */
 export function Health({ health, version }: { health: ServerHealth; version: string }) {
@@ -18,7 +19,7 @@ export function Health({ health, version }: { health: ServerHealth; version: str
   return (
     <Spot name="server.health">
       <Section title={t('serverAdmin.health')}>
-        {isDiskFull(health) ? <Notice text={t('serverAdmin.littleSpace')} /> : null}
+        {isDiskFull(freeBytes) ? <Notice text={t('serverAdmin.littleSpace')} /> : null}
         <View>
           <ListRow label={t('serverAdmin.runningSince')} value={formatAgo(startedAt)} />
           <ListRow label="Kirja" value={version} />
@@ -60,8 +61,8 @@ export function Health({ health, version }: { health: ServerHealth; version: str
 /** When the last backup was made, and how to have one every night. */
 export function Backup({ health }: { health: ServerHealth }) {
   const { t } = useTranslation();
-  const state = backupState(health);
-  const { lastBackupAt } = health;
+  const state = backupState(health.lastBackupAt);
+  const { lastBackupAt, nightly } = health;
   return (
     <Spot name="server.backup">
       <Section title={t('serverAdmin.backup')}>
@@ -72,6 +73,19 @@ export function Backup({ health }: { health: ServerHealth }) {
         ) : (
           <Text>{t('serverAdmin.lastBackup', { time: formatAgo(lastBackupAt) })}</Text>
         )}
+        {nightly?.problem ? <Notice text={t(`serverAdmin.nightly.${nightly.problem}`)} /> : null}
+        {nightly?.checkedAt ? (
+          <Text>
+            {t('serverAdmin.backupChecked', {
+              time: formatAgo(nightly.checkedAt),
+              recipes: nightly.recipes ?? 0,
+              photos: nightly.photos ?? 0,
+            })}
+          </Text>
+        ) : null}
+        {nightly?.copiedAt ? (
+          <Text>{t('serverAdmin.backupCopied', { time: formatAgo(nightly.copiedAt) })}</Text>
+        ) : null}
         {state === 'fine' ? null : (
           <>
             <Text>{t('serverAdmin.backupNightly')}</Text>
@@ -80,6 +94,12 @@ export function Backup({ health }: { health: ServerHealth }) {
         )}
         <Text>{t('serverAdmin.backupNow')}</Text>
         <Command text={NOW} />
+        {nightly?.copiedAt ? null : (
+          <>
+            <Text>{t('serverAdmin.backupSecond')}</Text>
+            <Command text={SECOND_PLACE} />
+          </>
+        )}
         <Text variant="small" color="inkMuted">
           {t('serverAdmin.backupElsewhere')}
         </Text>

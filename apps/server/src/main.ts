@@ -13,9 +13,13 @@ import { prepareDatabase } from './db/setup';
 import { every } from './every';
 import { logEvent } from './log';
 import { DiskStorage } from './media/storage';
+import { createMessenger } from './messenger';
 import { noteProblem } from './problems';
+import { countProblems } from './report';
+import { watchServer } from './watch';
 
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 
 async function start() {
   const config = loadConfig(process.env);
@@ -50,6 +54,14 @@ async function start() {
     await importCollections(db, storage, folders);
   }
 
+  const messenger = createMessenger(config);
+  const watch = () =>
+    watchServer({ db, config, storage, messenger }).catch(() =>
+      logEvent('cleanup_failed', { task: 'watch' }),
+    );
+  void watch();
+  every(HOUR, watch);
+
   const app = createApp({ config, db, storage });
   const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => {
     logEvent('started', { port });
@@ -58,7 +70,10 @@ async function start() {
   if ('requestTimeout' in server) server.requestTimeout = 60 * 60 * 1000;
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
-      server.close(() => void pool.end().then(() => process.exit(0)));
+      server.close(() => {
+        const counted = countProblems(db).catch(() => {});
+        void counted.then(() => pool.end()).then(() => process.exit(0));
+      });
       // Waiting pulls would keep the server open for up to half a minute.
       if ('closeAllConnections' in server) server.closeAllConnections();
     });
