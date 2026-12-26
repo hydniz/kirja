@@ -64,6 +64,14 @@ function mergedNames(into: Names, from: Names): Names {
   return { de, en, aliases };
 }
 
+const MAX_PACKAGES = 50;
+
+function mergedPackages(into: Ingredient['packages'], from: Ingredient['packages']) {
+  if (!into || !from) return into ?? from;
+  const codes = new Set(into.map(({ code }) => code));
+  return [...into, ...from.filter(({ code }) => !codes.has(code))].slice(-MAX_PACKAGES);
+}
+
 type Merged = Pick<
   Ingredient,
   | 'names'
@@ -76,6 +84,7 @@ type Merged = Pick<
   | 'price'
   | 'energy'
   | 'staple'
+  | 'packages'
   | 'origin'
 >;
 
@@ -103,5 +112,6 @@ export function mergeInto(into: Merged & Pick<Ingredient, 'baseKey'>, from: Merg
     price: isNewer ? from.price : into.price,
     energy: isBetter ? from.energy : into.energy,
     staple: into.staple ?? from.staple,
+    packages: mergedPackages(into.packages, from.packages),
   };
 }

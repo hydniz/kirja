@@ -180,6 +180,7 @@ test('an admin helps someone who forgot the password', async ({ page, browser })
   await other.getByRole('button', { name: 'Speichern' }).click();
   await expect(other.getByRole('alert')).toContainText('gilt nicht mehr');
   const answer = await page.request.post('/api/auth/login', {
+    headers: { 'X-Kirja-Client': 'native' },
     data: { email, password: PASSWORD },
   });
   expect(answer.status()).toBe(401);
@@ -224,7 +225,8 @@ test('an admin sees how backups went and reads the report of a month', async ({ 
   await page.getByText('./setup.sh messages').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/screens/server-messages.png' });
   await page.getByRole('button', { name: 'Monatsbericht' }).click();
-  await expect(page.getByText('November 2026')).toBeVisible();
+  await expect(page).toHaveURL(/report/);
+  await expect(page.getByText('November 2026').last()).toBeVisible();
   await expect(page.getByText('1,85')).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/server-report.png' });
 });

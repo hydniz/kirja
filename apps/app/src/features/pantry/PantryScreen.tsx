@@ -169,6 +169,13 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
   const { colors } = useTheme();
   const amountText = useAmountText();
   const { item, product, daysLeft } = entry;
+  function expiryText(date: string, days: number) {
+    const isGuess = Boolean(item.expiresIsGuess);
+    if (days < 0) return t(isGuess ? 'pantry.guessExpired' : 'pantry.expired');
+    if (days === 0) return t(isGuess ? 'pantry.guessToday' : 'pantry.today');
+    if (days <= 7) return t(isGuess ? 'pantry.guessDaysLeft' : 'pantry.daysLeft', { count: days });
+    return t(isGuess ? 'pantry.guessUntil' : 'pantry.until', { date: formatDateOnly(date) });
+  }
   return (
     <Pressable
       role="button"
@@ -185,13 +192,7 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
           <View style={styles.meta}>
             {daysLeft !== null && item.expiresOn ? (
               <Text variant="meta" color={daysLeft <= 3 ? 'accent' : 'inkMuted'}>
-                {daysLeft < 0
-                  ? t('pantry.expired')
-                  : daysLeft === 0
-                    ? t('pantry.today')
-                    : daysLeft <= 7
-                      ? t('pantry.daysLeft', { count: daysLeft })
-                      : t('pantry.until', { date: formatDateOnly(item.expiresOn) })}
+                {expiryText(item.expiresOn, daysLeft)}
               </Text>
             ) : null}
             {item.openedOn ? (

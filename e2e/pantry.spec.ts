@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { drawBarcode } from '../packages/core/src/plan/barcode-picture';
 import { answerWith, expect, photo, signUp, test, withAi, writePancakes } from './support';
 
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
@@ -76,7 +78,7 @@ test('a receipt and a photo tell what a recipe costs and how much energy it has'
     items: [
       { text: '1 l milk', kcalPer100: 64, kcalPer: 'ml', kcalFromLabel: true, confidence: 'high' },
       { text: '10 eggs', kcalPer100: 137, kcalPer: 'g', kcalFromLabel: false, confidence: 'high' },
-    ],
+    ].map((item) => ({ ...item, place: 'fridge', expiresOn: null })),
   });
   await photograph(page, 'Fridge');
   await page.getByText('kcal per 100 g, estimated').waitFor();
@@ -185,4 +187,119 @@ test('prices are shown in the chosen currency', async ({ page }) => {
   await expect(page.getByText('Converted with the rates of')).toBeVisible();
   await page.getByText('Converted with the rates of').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/screens/price-converted.png' });
+});
+
+test('photos of the groceries bring the dates from the packages', async ({ page }) => {
+  await withAi(page);
+  await signUp(page, 'Cook', 'en');
+  const year = new Date().getFullYear() + 1;
+  await answerWith(page, {
+    items: [
+      { text: '500 g yogurt', place: 'fridge', expiresOn: `${year}-06-14`, confidence: 'high' },
+      { text: '300 g salmon', place: 'fridge', expiresOn: null, confidence: 'high' },
+      { text: '1 kg flour', place: 'pantry', expiresOn: null, confidence: 'low' },
+    ].map((item) => ({ ...item, kcalPer100: null, kcalPer: 'g', kcalFromLabel: false })),
+  });
+  await photograph(page, 'Groceries');
+  await expect(page.getByRole('button', { name: /^Best before 500 g yogurt/ })).toContainText(
+    `${year}`,
+  );
+  await page.screenshot({ path: 'test-results/screens/purchase-review.png', fullPage: true });
+  await page.getByRole('button', { name: /^Place 300 g salmon/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Freezer' }).click();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page).toHaveURL(/\/pantry$/);
+  // Read from the package, expected for the freezer, and nothing for flour.
+  await expect(page.getByText(/^until (?!about)/)).toHaveCount(1);
+  await expect(page.getByText(/^until about/)).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/screens/pantry-dates.png' });
+});
+
+/** A film of a barcode, which Chrome shows instead of a camera. */
+function filmOf(code: string): string {
+  const picture = drawBarcode(code, { module: 4 });
+  const [width, height] = [640, 480];
+  const light = Buffer.alloc(width * height, 200);
+  const [left, top] = [(width - picture.width) >> 1, (height - picture.height) >> 1];
+  for (let y = 0; y < picture.height; y++) {
+    const row = picture.gray.subarray(y * picture.width, (y + 1) * picture.width);
+    light.set(row, (top + y) * width + left);
+  }
+  const color = Buffer.alloc((width * height) / 2, 128);
+  const file = 'test-results/barcode.y4m';
+  const frame = [Buffer.from('FRAME\n'), light, color];
+  writeFileSync(
+    file,
+    Buffer.concat([
+      Buffer.from(`YUV4MPEG2 W${width} H${height} F5:1 Ip A1:1 C420mpeg2\n`),
+      ...frame,
+      ...frame,
+    ]),
+  );
+  return file;
+}
+
+test('a package is scanned and known the next time', async ({ playwright, baseURL }) => {
+  const film = filmOf('4006381333931');
+  const browser = await playwright.chromium.launch({
+    channel: process.env.PLAYWRIGHT_CHANNEL,
+    args: [
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
+      `--use-file-for-fake-video-capture=${film}`,
+    ],
+  });
+  const context = await browser.newContext({
+    baseURL,
+    locale: 'en-GB',
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem('tips', 'off'));
+  let asked = 0;
+  await page.route('**/api/products/**', (route) => {
+    asked += 1;
+    const energy = { kcal: 610, per: 'g', isEstimate: false };
+    return route.fulfill({
+      json: { product: { name: 'Dark chocolate', quantity: 100, unit: 'g', energy }, reason: null },
+    });
+  });
+  await signUp(page, 'Cook', 'en');
+  await newItem(page);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Barcode' }).click();
+  await expect(dialog.getByLabel('Name')).toHaveValue('Dark chocolate');
+  await expect(dialog.getByText('Data from Open Food Facts. 610 kcal per 100 g.')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/barcode-form.png' });
+  await dialog.getByLabel('Name').fill('Chocolate from the corner shop');
+  await dialog.getByRole('button', { name: 'Another one' }).click();
+  // The camera goes on, and this time the household knows the package itself.
+  await expect(dialog.getByLabel('Name')).toHaveValue('Chocolate from the corner shop');
+  expect(asked).toBe(1);
+  await browser.close();
+});
+
+test('a barcode is typed in when there is no camera', async ({ page }) => {
+  await page.route('**/api/products/**', (route) =>
+    route.fulfill({ json: { product: null, reason: 'unknown' } }),
+  );
+  await signUp(page, 'Cook', 'en');
+  await newItem(page);
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Barcode' }).click();
+  await dialog.getByLabel('Number below the barcode').fill('4006381333932');
+  await expect(dialog.getByText('One digit is wrong')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/barcode-scan.png' });
+  await dialog.getByLabel('Number below the barcode').fill('4006381333931');
+  await dialog.getByRole('button', { name: 'Look up' }).click();
+  await expect(dialog.getByText('Nobody knows this package yet.')).toBeVisible();
+  await dialog.getByLabel('Name').fill('Milk');
+  await expect(dialog.getByText(/^Estimated/)).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/screens/barcode-unknown.png' });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('about 7 days left')).toBeVisible();
 });

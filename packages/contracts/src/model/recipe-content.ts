@@ -67,6 +67,17 @@ export const stapleSchema = z.object({
 });
 export type Staple = z.infer<typeof stapleSchema>;
 
+export const packageSchema = z.object({
+  code: z
+    .string()
+    .regex(/^(\d{8}|\d{13})$/)
+    .describe('Number under the barcode'),
+  text: z.string().min(1).max(200).describe('Name it got in the pantry'),
+  quantity: z.number().positive().nullable().describe('What is in one package'),
+  unit: unitSchema.nullable(),
+});
+export type Package = z.infer<typeof packageSchema>;
+
 export const nutrientsSchema = z.object({
   proteinG: z.number().nonnegative().max(100).nullable(),
   fatG: z.number().nonnegative().max(100).nullable(),

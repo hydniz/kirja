@@ -12,6 +12,7 @@ const icons = {
     </>
   ),
   back: <Path d="m15 6-6 6 6 6" />,
+  barcode: <Path d="M4 6v12M7.5 6v12M10 6v12M13.5 6v12M17 6v12M20 6v12" />,
   bookmark: <Path d="M6.5 4h11v16L12 16l-5.5 4z" />,
   camera: (
     <>

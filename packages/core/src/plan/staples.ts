@@ -38,14 +38,17 @@ export type Doubt = 'expired' | 'opened' | 'old';
  * day it came or its amount last changed. A look at it counts like new.
  */
 export function doubtAbout(
-  item: Pick<PantryItem, 'location' | 'expiresOn' | 'openedOn' | 'checkedOn'>,
+  item: Pick<PantryItem, 'location' | 'expiresOn' | 'openedOn' | 'checkedOn'> &
+    Partial<Pick<PantryItem, 'expiresIsGuess'>>,
   perishability: Product['perishability'],
   touchedOn: string,
   today: string,
 ): Doubt | null {
   const { location, expiresOn, openedOn, checkedOn } = item;
   const since = (day: string) => daysUntil(today, checkedOn && checkedOn > day ? checkedOn : day);
-  if (expiresOn && expiresOn < today && (!checkedOn || checkedOn <= expiresOn)) return 'expired';
+  if (expiresOn && expiresOn < today && (!checkedOn || checkedOn <= expiresOn)) {
+    return item.expiresIsGuess ? 'old' : 'expired';
+  }
   if (openedOn && location !== 'freezer' && since(openedOn) > OPENED[perishability]) {
     return 'opened';
   }

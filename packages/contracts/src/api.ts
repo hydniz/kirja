@@ -10,6 +10,7 @@ import {
 import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
 import { aiUsageChangeSchema, aiUsageOverviewSchema, aiUsageQuerySchema } from './ai-usage';
 import { exchangeRatesSchema } from './money';
+import { productAnswerSchema } from './product';
 import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
 
@@ -468,6 +469,23 @@ export const api = define({
     access: 'user',
     params: byId,
     response: z.object({ crop: pageCropSchema.nullable() }),
+  },
+  product: {
+    method: 'GET',
+    path: '/api/products/:code',
+    summary: 'What a barcode stands for, asked from Open Food Facts',
+    access: 'user',
+    params: z.object({ code: z.string().regex(/^(\d{8}|\d{13})$/) }),
+    query: z.object({ language: locale }),
+    response: productAnswerSchema,
+  },
+  readBarcode: {
+    method: 'POST',
+    path: '/api/barcode',
+    summary: 'Read the barcode in a photo, which is not stored',
+    access: 'user',
+    body: z.object({ photo: z.base64().max(7_000_000) }),
+    response: z.object({ code: z.string().nullable() }),
   },
   exchangeRates: {
     method: 'GET',

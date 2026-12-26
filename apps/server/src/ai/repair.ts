@@ -16,7 +16,21 @@ export function repair(task: AiTask, input: AiInput<AiTask>, value: unknown): un
     const receipt = answer as AiResult<'receipt_photo'>;
     return { ...receipt, items: receipt.items.filter(({ printed }) => !DEPOSIT.test(printed)) };
   }
+  if (task === 'pantry_photo') {
+    const { items } = answer as AiResult<'pantry_photo'>;
+    return { items: items.map((item) => ({ ...item, expiresOn: readDate(item.expiresOn) })) };
+  }
   return answer;
+}
+
+/** Canned food keeps for years, but not for decades. A date far off was misread. */
+const YEARS = 10;
+
+function readDate(text: string | null): string | null {
+  const day = /^\d{4}-\d\d-\d\d$/.test(text ?? '') ? Date.parse(text!) : NaN;
+  const distance = Math.abs(day - Date.now()) / (365 * 24 * 60 * 60 * 1000);
+  // "2027-02-31" would become a day in March.
+  return distance < YEARS && new Date(day).toISOString().startsWith(text!) ? text : null;
 }
 
 /** Models list the deposit for bottles as if it could be eaten. */

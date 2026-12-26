@@ -18,6 +18,7 @@ const entry = (de: string, over: Partial<Ingredient> = {}): Ingredient => ({
   price: null,
   energy: null,
   staple: null,
+  packages: null,
   origin: null,
   createdAt: 0,
   updatedAt: 0,

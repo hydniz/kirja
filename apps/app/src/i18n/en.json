@@ -271,7 +271,16 @@
     "untouchedSince": "unchanged since {{date}}",
     "removedMany_one": "{{count}} thing removed",
     "removedMany_other": "{{count}} things removed",
-    "noUnit": "None"
+    "noUnit": "None",
+    "guessed": "Estimated. Check the package if it has a date.",
+    "guessExpired": "probably past its date",
+    "guessToday": "until about today",
+    "guessDaysLeft_one": "about {{count}} day left",
+    "guessDaysLeft_other": "about {{count}} days left",
+    "guessUntil": "until about {{date}}",
+    "guessOver": "estimated to keep until {{date}}",
+    "bought": "Groceries",
+    "datesHint": "Dates on packages were taken over where they could be read. Without one, Kirja estimates how long it keeps."
   },
   "settings": {
     "title": "Settings",
@@ -1515,7 +1524,7 @@
     "scan": {
       "subject": {
         "title": "What is in the photo?",
-        "text": "First choose what you are taking a photo of, so Kirja knows where things belong. A receipt also brings the prices."
+        "text": "First choose what you photograph, so that Kirja knows where things belong. It also reads the dates on packages, and a receipt brings the prices."
       },
       "photos": {
         "title": "Several photos",
@@ -1734,5 +1743,21 @@
     "noProblems": "There were no errors this month.",
     "times_one": "{{count}} time",
     "times_other": "{{count}} times"
+  },
+  "barcode": {
+    "scan": "Barcode",
+    "aim": "Hold the barcode inside the frame.",
+    "looking": "Looking up the product",
+    "notFound": "No barcode could be read in the photo. Moving closer often helps.",
+    "number": "Number below the barcode",
+    "wrong": "One digit is wrong",
+    "lookUp": "Look up",
+    "photograph": "Take a photo",
+    "fromPhoto": "Choose a photo",
+    "byHand": "Enter by hand",
+    "unavailable": "No information right now. Enter what it is, and Kirja knows the package next time.",
+    "unknown": "Nobody knows this package yet. Enter what it is, and Kirja knows it next time.",
+    "source": "Data from Open Food Facts.",
+    "kcal": "{{count}} kcal per 100 {{unit}}."
   }
 }

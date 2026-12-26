@@ -51,7 +51,9 @@ export function ReviewSheet({ open, items, onClose }: ReviewSheetProps) {
       ? t('pantry.expiredOn', { date: formatDateOnly(item.expiresOn!) })
       : doubt === 'opened'
         ? t('pantry.openedSince', { date: formatDateOnly(item.openedOn!) })
-        : t('pantry.untouchedSince', { date: formatDateOnly(dayOf(item.updatedAt)) });
+        : item.expiresIsGuess && item.expiresOn && item.expiresOn < today
+          ? t('pantry.guessOver', { date: formatDateOnly(item.expiresOn) })
+          : t('pantry.untouchedSince', { date: formatDateOnly(dayOf(item.updatedAt)) });
   return (
     <Sheet open={open} onClose={close} title={t('pantry.stillThere')}>
       <View>

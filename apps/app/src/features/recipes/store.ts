@@ -957,6 +957,7 @@ export function newIngredient(
       price: null,
       energy: null,
       staple: null,
+      packages: null,
       origin: null,
     };
   }
@@ -974,6 +975,7 @@ export function newIngredient(
     price: null,
     energy: null,
     staple: null,
+    packages: null,
     origin: null,
   };
 }

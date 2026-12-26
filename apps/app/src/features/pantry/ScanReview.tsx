@@ -26,6 +26,8 @@ import {
 } from '@/ui';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useScanStore, type PendingScan } from './scans';
+import { ExpiryButton } from './ExpiryButton';
+import { PurchaseReview } from './PurchaseReview';
 import { ReceiptReview } from './ReceiptReview';
 import { applyScan, removeScanPhotos, type Location, type ScannedLine } from './store';
 import { usePantry } from './use-pantry';
@@ -39,6 +41,8 @@ interface Line {
   per: Energy['per'];
   /** Neither read from a label nor typed in. */
   isEstimate: boolean;
+  /** Printed on the package. */
+  expiresOn: string | null;
 }
 
 /** What was seen in the photos, checked by a person before anything changes. */
@@ -57,7 +61,15 @@ export function ScanReview({ id }: { id: string }) {
   if (place === 'receipt') {
     return <ReceiptReview scan={scan} receipt={result as AiResult<'receipt_photo'>} />;
   }
-  return <Review scan={scan} place={place} seen={(result as AiResult<'pantry_photo'>).items} />;
+  const { items } = result as AiResult<'pantry_photo'>;
+  // Answers from before an update have no dates and no places yet.
+  const seen = items.map((item) => ({
+    ...item,
+    place: item.place ?? 'pantry',
+    expiresOn: item.expiresOn ?? null,
+  }));
+  if (place === 'bought') return <PurchaseReview scan={scan} seen={seen} />;
+  return <Review scan={scan} place={place} seen={seen} />;
 }
 
 function Review({
@@ -89,6 +101,7 @@ function Review({
         kcal: item.kcalPer100 ? String(Math.round(item.kcalPer100)) : '',
         per: item.kcalPer,
         isEstimate: !item.kcalFromLabel,
+        expiresOn: item.expiresOn,
       })),
   );
   const [lines, setLines] = useState(first);
@@ -124,10 +137,11 @@ function Review({
       db,
       { householdId: scan.householdId, language: scan.language },
       place,
-      matched.map(({ text, existing, mode, energy, per, isEstimate }) => ({
+      matched.map(({ text, existing, mode, energy, per, isEstimate, expiresOn }) => ({
         text,
         existing,
         mode,
+        expiresOn,
         energy: typeof energy === 'number' ? { kcal: energy, per, isEstimate } : null,
       })),
       whole === 'replace',
@@ -215,6 +229,13 @@ function Review({
                 />
               </View>
             </View>
+            <View style={styles.row}>
+              <ExpiryButton
+                name={line.text}
+                value={line.expiresOn}
+                onChange={(expiresOn) => change(line.id, { expiresOn })}
+              />
+            </View>
             {line.existing ? (
               <View style={styles.existing}>
                 <Text variant="small" color="inkMuted">
@@ -251,6 +272,7 @@ function Review({
                 kcal: '',
                 per: 'g',
                 isEstimate: false,
+                expiresOn: null,
               },
             ])
           }

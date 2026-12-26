@@ -1,14 +1,10 @@
 import type { AiResult } from '@kirja/contracts';
-import { parseIngredient } from '@kirja/core';
-import { and, eq, gt, isNull } from 'drizzle-orm';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { tables } from '@/data/tables';
-import { useLive } from '@/data/use-live';
 import { readPlain } from '@/features/catalog/FindsSheet';
-import { useCatalog, useShopper } from '@/features/plan/use-plan';
+import { useShopper } from '@/features/plan/use-plan';
 import { ReadPages } from '@/features/imports/ReadPages';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
@@ -26,19 +22,15 @@ import {
   DiscardDialog,
   IconButton,
   Input,
-  ListRow,
   Screen,
-  Sheet,
   Tabs,
   Tag,
   Text,
 } from '@/ui';
+import { PlaceButton } from './PlaceButton';
 import { useScanStore, type PendingScan } from './scans';
-import { applyReceipt, locations, removeScanPhotos, type Location } from './store';
-import { usePantry } from './use-pantry';
-
-/** So long after it was checked off a list, something is probably on this receipt. */
-const RECENT_MS = 3 * 24 * 60 * 60 * 1000;
+import { applyPurchase, removeScanPhotos, type Location } from './store';
+import { useJustBought } from './use-just-bought';
 
 interface Line {
   id: string;
@@ -63,25 +55,10 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
   const { db } = useApp();
   const store = useScanStore();
   const shopper = useShopper();
-  const catalog = useCatalog();
   const amountText = useAmountText();
-  const pantry = usePantry();
   const today = useToday();
   const usualCurrency = useCurrency();
-  const [since] = useState(() => Date.now() - RECENT_MS);
-  const { shoppingItems } = tables;
-  const checkedOff = useLive(['checkedOff', scan.householdId], (orm) =>
-    orm
-      .select({ pantryItemId: shoppingItems.pantryItemId })
-      .from(shoppingItems)
-      .where(
-        and(
-          eq(shoppingItems.householdId, scan.householdId),
-          gt(shoppingItems.checkedAt, since),
-          isNull(shoppingItems.deletedAt),
-        ),
-      ),
-  );
+  const knownOf = useJustBought(scan.householdId, scan.language);
   const [first] = useState(() =>
     receipt.items
       .filter((item) => item.text.trim() !== '')
@@ -103,10 +80,9 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
       })),
   );
   const [lines, setLines] = useState(first);
-  const [placing, setPlacing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { leave, ...guard } = useLeaveGuard(lines !== first);
-  if (!pantry || !catalog || !checkedOff) return null;
+  if (!knownOf) return null;
 
   const read = receipt.currency?.trim().toUpperCase() ?? '';
   const currency = isCurrency(read) ? read : usualCurrency;
@@ -116,18 +92,9 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
       ? receipt.paidOn
       : today;
 
-  const bought = new Set(checkedOff.map((row) => row.pantryItemId));
   const matched = lines.map((line) => {
-    const { name } = parseIngredient(line.text, scan.language);
-    const { key } = catalog.find(name || line.text);
-    const same = pantry.filter(({ product }) => product.key === key).map(({ item }) => item);
-    const existing = same.find((item) => bought.has(item.id)) ?? same[0] ?? null;
-    return {
-      ...line,
-      existing,
-      isNew: line.isNew ?? !(existing && bought.has(existing.id)),
-      paid: readPlain(line.price),
-    };
+    const { existing, isThere } = knownOf(line.text);
+    return { ...line, existing, isNew: line.isNew ?? !isThere, paid: readPlain(line.price) };
   });
   const sum = matched.reduce((total, line) => total + (line.paid ?? 0), 0);
   const change = (id: string, changes: Partial<Line>) =>
@@ -135,10 +102,15 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
 
   async function apply() {
     setBusy(true);
-    await applyReceipt(
+    await applyPurchase(
       db,
       { householdId: scan.householdId, language: scan.language },
-      matched.map(({ text, place, isNew, paid }) => ({ text, place, isNew, price: paid ?? null })),
+      matched.map(({ text, place, isNew, existing, paid }) => ({
+        text,
+        place,
+        existing: isNew ? null : existing,
+        price: paid ?? null,
+      })),
       { currency, paidOn },
     );
     store.remove(scan.id);
@@ -215,10 +187,10 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
                 {line.printed}
               </Text>
               {line.isNew ? (
-                <Button
-                  label={t(`pantry.places.${line.place}`)}
-                  aria-label={`${t('pantry.place')} ${line.text}: ${t(`pantry.places.${line.place}`)}`}
-                  onPress={() => setPlacing(line.id)}
+                <PlaceButton
+                  name={line.text}
+                  value={line.place}
+                  onChange={(place) => change(line.id, { place })}
                 />
               ) : null}
             </View>
@@ -266,23 +238,6 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
         <Text color="inkMuted">{t('totals.sum')}</Text>
         <Text variant="bodyBold">{formatMoney(sum, currency)}</Text>
       </View>
-      <Sheet
-        open={placing !== null}
-        onClose={() => setPlacing(null)}
-        title={lines.find((line) => line.id === placing)?.text || t('pantry.place')}
-      >
-        {locations.map((place) => (
-          <ListRow
-            key={place}
-            label={t(`pantry.places.${place}`)}
-            selected={lines.find((line) => line.id === placing)?.place === place}
-            onPress={() => {
-              if (placing) change(placing, { place });
-              setPlacing(null);
-            }}
-          />
-        ))}
-      </Sheet>
       <DiscardDialog {...guard} />
     </Screen>
   );

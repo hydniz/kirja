@@ -34,6 +34,8 @@ test('what is probably no longer there', () => {
   expect(
     doubtAbout({ ...expired, checkedOn: '2026-12-25' }, 'low', '2026-12-19', today),
   ).toBeNull();
+  // A guess that is over says only that it is probably gone.
+  expect(doubtAbout({ ...expired, expiresIsGuess: true }, 'high', '2026-12-19', today)).toBe('old');
   const opened = { ...item, openedOn: '2026-12-01', expiresOn: '2027-02-01' };
   expect(doubtAbout(opened, 'medium', '2026-12-01', today)).toBe('opened');
   expect(doubtAbout({ ...opened, location: 'freezer' }, 'medium', '2026-12-01', today)).toBeNull();

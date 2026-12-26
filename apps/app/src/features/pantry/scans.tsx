@@ -1,4 +1,5 @@
 import type { AiResult } from '@kirja/contracts';
+import { dayOf } from '@kirja/core';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useJobQueue, type QueuedJob } from '@/features/ai/use-job-queue';
@@ -8,8 +9,8 @@ import { listStore } from '@/lib/list-store';
 import { notify } from '@/lib/notify';
 import type { Location } from './store';
 
-/** What is on the photos: a place food is kept in, or what was bought. */
-export type ScanSubject = Location | 'receipt';
+/** What is on the photos: a place food is kept in, or what was bought, as food or as a receipt. */
+export type ScanSubject = Location | 'bought' | 'receipt';
 
 /** Photos being read. Kept until someone checked what was found. */
 export interface PendingScan extends QueuedJob {
@@ -23,7 +24,9 @@ export interface PendingScan extends QueuedJob {
 }
 
 export const subjectKey = (subject: ScanSubject) =>
-  subject === 'receipt' ? 'pantry.receipt' : (`pantry.places.${subject}` as const);
+  subject === 'receipt' || subject === 'bought'
+    ? (`pantry.${subject}` as const)
+    : (`pantry.places.${subject}` as const);
 
 export function useScanStore() {
   return listStore<PendingScan>(`pantry-scans:${useUser().id}`);
@@ -41,10 +44,10 @@ export function ScanWatcher() {
   useJobQueue({
     store,
     photosOf: (item) => item.pages.map((page) => page.mediaId),
-    requestOf: ({ pages, place, language }) =>
+    requestOf: ({ pages, place, language, createdAt }) =>
       place === 'receipt'
         ? { task: 'receipt_photo', input: { pages, language } }
-        : { task: 'pantry_photo', input: { pages, place, language } },
+        : { task: 'pantry_photo', input: { pages, place, language, today: dayOf(createdAt) } },
     onAnswer: (item, job) => {
       const result = job.result as NonNullable<PendingScan['result']>;
       store.update(item.id, { state: 'ready', result, error: null });

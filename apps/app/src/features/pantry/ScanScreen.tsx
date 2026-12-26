@@ -25,7 +25,7 @@ import {
 import { subjectKey, useScans, useScanStore, type PendingScan, type ScanSubject } from './scans';
 import { locations, removeScanPhotos } from './store';
 
-const subjects = [...locations, 'receipt'] as const satisfies readonly ScanSubject[];
+const subjects = [...locations, 'bought', 'receipt'] as const satisfies readonly ScanSubject[];
 
 /** Takes photos of a place food is kept in, or of a receipt, and has them read. */
 export function ScanScreen() {

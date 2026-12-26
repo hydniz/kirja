@@ -17,7 +17,12 @@ const DATA_RULE =
 const LANGUAGES: Record<string, string> = { de: 'German', en: 'English' };
 const languageName = (code: string) => LANGUAGES[code] ?? code;
 
-const PLACES = { fridge: 'fridge', freezer: 'freezer', pantry: 'kitchen cupboard' } as const;
+const PLACES = {
+  fridge: 'a fridge',
+  freezer: 'a freezer',
+  pantry: 'a kitchen cupboard',
+  bought: 'groceries that someone just bought',
+} as const;
 
 const facets = [...new Set(builtInCategories.map((category) => category.facet))];
 const CATEGORY_RULE = `Propose up to four categories, one per group at most, as keys from this list (group: keys):
@@ -252,12 +257,14 @@ ${DATA_RULE}`,
     ],
   }),
   pantry_photo: (input, { images }) => ({
-    system: `You list the food in photos of a ${PLACES[input.place]}, so that a person can check the list and add it to their stock.
+    system: `You list the food in photos of ${PLACES[input.place]}, so that a person can check the list and add it to their stock.
 - One entry per product. Count the same product once, also when it is in several photos.
 - Write amount, unit and name the way a person would type it, for example "3 eggs", "500 g flour" or "2 cans chickpeas". Take weights from the package when they can be read. Leave the amount out when it cannot be told.
 - Name the product, not the brand. Write the names in ${languageName(input.language)}.
 - List only food and drinks you can see. Do not guess what is inside closed containers without a label. Leave out dishes, appliances and people.
 - Give the energy of each product. When a nutrition label can be read, copy the value per 100 g or 100 ml in kilocalories and say that it is from the label. Otherwise give the typical value of such a product. Leave it null when you do not know what the product is.
+- Copy the best before or use by date when it can be read on the package. Most are printed as day, month and year.${input.today ? ` Today is ${input.today}, which tells the year when only two digits or none are printed.` : ''} Without a day, take the last day of the month. Leave it null when no such date can be read. Never estimate it, and do not take a packing date.
+- Tell where the product is kept at home${input.place === 'bought' ? ', unopened' : ''}.
 - Set the confidence to low when the product or its amount is unclear.
 - When there is no food in the photos, answer with an empty list.
 ${DATA_RULE}`,

@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { tables } from '@/data/tables';
 import {
   addIngredient,
+  findPackage,
   loadOwnIngredients,
   mergeIngredients,
   saveFinds,
@@ -339,9 +340,9 @@ describe('pantry', () => {
       shopper,
       'fridge',
       [
-        { text: '2 eggs', existing: eggs, mode: 'replace', energy: null },
-        { text: '250 g butter', existing: butter, mode: 'add', energy: null },
-        { text: '1 cucumber', existing: null, mode: 'replace', energy: null },
+        { text: '2 eggs', existing: eggs, mode: 'replace', energy: null, expiresOn: null },
+        { text: '250 g butter', existing: butter, mode: 'add', energy: null, expiresOn: null },
+        { text: '1 cucumber', existing: null, mode: 'replace', energy: null, expiresOn: null },
       ],
       true,
     );
@@ -355,7 +356,9 @@ describe('pantry', () => {
   test('a photo without an amount keeps the known one', async () => {
     await keep(['200 g butter', '1 l milk'], 'fridge');
     const butter = (await stored('butter'))!;
-    const lines = [{ text: 'butter', existing: butter, mode: 'replace' as const, energy: null }];
+    const lines = [
+      { text: 'butter', existing: butter, mode: 'replace' as const, energy: null, expiresOn: null },
+    ];
     await pantry.applyScan(anna.db, shopper, 'fridge', lines, false);
     expect(await stored('butter')).toMatchObject({ quantity: 200, unit: 'g' });
     expect(await stored('milk')).toBeDefined();
@@ -363,13 +366,13 @@ describe('pantry', () => {
 
   test('a receipt fills the pantry and tells what a dish costs', async () => {
     await keep(['6 eggs'], 'fridge');
-    await pantry.applyReceipt(
+    await pantry.applyPurchase(
       anna.db,
       shopper,
       [
-        { text: '1 kg flour', place: 'pantry', isNew: true, price: 0.8 },
-        { text: '10 eggs', place: 'fridge', isNew: false, price: 3 },
-        { text: '1 dragon fruit', place: 'fridge', isNew: true, price: null },
+        { text: '1 kg flour', place: 'pantry', existing: null, price: 0.8 },
+        { text: '10 eggs', place: 'fridge', existing: (await stored('eggs'))!, price: 3 },
+        { text: '1 dragon fruit', place: 'fridge', existing: null, price: null },
       ],
       { currency: 'EUR', paidOn: '2030-05-06' },
     );
@@ -381,6 +384,67 @@ describe('pantry', () => {
     const lines = [line('flour', 500, 'g'), line('eggs', 2, null), line('dragon fruit', 1, null)];
     const { price } = totalsOf(lines, 1, catalog);
     expect(price).toMatchObject({ value: 1, currency: 'EUR', missing: ['dragon fruit'] });
+  });
+
+  test('what is bought gets a date, printed ones count more than expected ones', async () => {
+    const buy = (text: string, expiresOn: string | null = null) =>
+      pantry.applyPurchase(
+        anna.db,
+        shopper,
+        [{ text, place: 'fridge', existing: null, price: null, expiresOn }],
+        { currency: 'EUR', paidOn: '2030-05-06' },
+      );
+    const all = async (text: string) =>
+      (await staples.loadPantry(anna.db.orm, shopper.householdId)).filter(isNamed(text));
+
+    await buy('1 l milk');
+    await buy('1 l milk');
+    const [milk, ...others] = await all('milk');
+    expect(milk).toMatchObject({ quantity: 2, expiresIsGuess: true });
+    expect(milk!.expiresOn).not.toBeNull();
+    expect(others).toEqual([]);
+    // Another date is another package.
+    await buy('1 l milk', '2031-01-02');
+    expect(await all('milk')).toHaveLength(2);
+    expect(await all('milk')).toContainEqual(
+      expect.objectContaining({ quantity: 1, expiresOn: '2031-01-02', expiresIsGuess: false }),
+    );
+    await buy('1 kg flour');
+    expect(await stored('flour')).toMatchObject({ expiresOn: null, expiresIsGuess: null });
+
+    // A photo of what was checked off before only adds the date.
+    await buy('500 g yogurt');
+    const yogurt = (await stored('yogurt'))!;
+    const line = { text: '500 g yogurt', place: 'fridge' as const, existing: yogurt, price: null };
+    await pantry.applyPurchase(anna.db, shopper, [{ ...line, expiresOn: '2031-02-03' }], {
+      currency: 'EUR',
+      paidOn: '2030-05-06',
+    });
+    expect(await all('yogurt')).toMatchObject([
+      { quantity: 500, expiresOn: '2031-02-03', expiresIsGuess: false },
+    ]);
+  });
+
+  test('a scanned package is known the next time', async () => {
+    const code = '4006381333931';
+    const { householdId } = shopper;
+    const name = async () => (await findPackage(anna.db.orm, householdId, code))?.text;
+    expect(await name()).toBeUndefined();
+    const amount = { quantity: 1, unit: 'l' as const };
+    await saveFinds(anna.db, shopper, 'Milk', { package: { code, text: 'Milk', ...amount } });
+    expect(await findPackage(anna.db.orm, householdId, code)).toEqual({
+      code,
+      text: 'Milk',
+      ...amount,
+    });
+    // Corrected: the number belongs to one product only.
+    const text = 'Oat drink';
+    await saveFinds(anna.db, shopper, text, { package: { code, text, ...amount } });
+    expect(await name()).toBe(text);
+    await saveFinds(anna.db, shopper, 'Milk', {
+      package: { code: '96385074', text: 'Milk', quantity: null, unit: null },
+    });
+    expect(await name()).toBe(text);
   });
 
   test('typical values of the built-in catalog are never stored', async () => {
@@ -406,10 +470,10 @@ describe('pantry', () => {
     const productOf = async (name: string) =>
       (await loadCatalog(anna.db.orm, shopper.householdId, 'en')).find(name);
     const pay = (amount: number, paidOn: string) =>
-      pantry.applyReceipt(
+      pantry.applyPurchase(
         anna.db,
         shopper,
-        [{ text: '1 l milk', place: 'fridge', isNew: false, price: amount }],
+        [{ text: '1 l milk', place: 'fridge', existing: null, price: amount }],
         { currency: 'EUR', paidOn },
       );
     await pay(1.2, '2030-05-06');
@@ -429,6 +493,7 @@ describe('pantry', () => {
             existing: null,
             mode: 'replace',
             energy: { kcal, per: 'ml', isEstimate },
+            expiresOn: null,
           },
         ],
         false,

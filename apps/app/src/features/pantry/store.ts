@@ -3,6 +3,7 @@ import {
   cleanSum,
   convertMeasure,
   dayOf,
+  expectedExpiry,
   parseIngredient,
   toMeasure,
   upperEnd,
@@ -45,6 +46,15 @@ interface Keeper {
   language: string;
 }
 
+type Expiry = Pick<PantryItem, 'expiresOn' | 'expiresIsGuess'>;
+
+/** The date printed on the package, or what can be expected of something bought today. */
+function expiryOf(product: Product, location: Location, printed?: string | null): Expiry {
+  if (printed) return { expiresOn: printed, expiresIsGuess: false };
+  const expiresOn = expectedExpiry(product, location, dayOf(Date.now()));
+  return { expiresOn, expiresIsGuess: expiresOn === null ? null : true };
+}
+
 /** Adds a purchase to the pantry and returns the item it went to. */
 export async function putAway(
   tx: Writer,
@@ -52,6 +62,7 @@ export async function putAway(
   item: Pick<ShoppingItem, 'text' | 'ingredientId'>,
   bought: Amount,
   place?: Location,
+  printed?: string | null,
 ): Promise<string | null> {
   if (bought.quantity !== null && bought.quantity <= 0) return null;
   const catalog = await loadCatalog(tx.orm, householdId, language);
@@ -59,13 +70,22 @@ export async function putAway(
   const same = (await loadPantry(tx.orm, householdId)).filter(
     (row) => catalog.find(row.text, row.ingredientId).key === product.key,
   );
+  const location = place ?? usualLocation(product);
   const uncounted = same.find((row) => row.quantity === null);
   if (uncounted) {
-    await tx.update('pantryItems', uncounted.id, { checkedOn: dayOf(Date.now()) });
+    const expiry = expiryOf(product, place ?? uncounted.location, printed);
+    await tx.update('pantryItems', uncounted.id, {
+      checkedOn: dayOf(Date.now()),
+      // A date someone chose stays, a guess starts anew with the new package.
+      ...(printed || uncounted.expiresIsGuess ? expiry : {}),
+    });
     return uncounted.id;
   }
-  // Something with a date is an older package, the new one stands next to it.
-  for (const row of same.filter((other) => !other.expiresOn && !other.openedOn)) {
+  const expiry = expiryOf(product, location, printed);
+  // Something with another date is an older package, the new one stands next to it.
+  const isAlike = (row: PantryItem) =>
+    !row.openedOn && (row.expiresOn === null ? !printed : row.expiresOn === expiry.expiresOn);
+  for (const row of same.filter(isAlike)) {
     const added = inUnitOf(row, bought, product);
     if (added === null) continue;
     await tx.update('pantryItems', row.id, { quantity: cleanSum(row.quantity! + added) });
@@ -76,8 +96,8 @@ export async function putAway(
     ingredientId: product.ingredientId,
     text: item.text,
     ...bought,
-    location: place ?? usualLocation(product),
-    expiresOn: null,
+    location,
+    ...expiry,
     openedOn: null,
     checkedOn: null,
   });
@@ -112,7 +132,8 @@ async function reduce(tx: Writer, row: PantryItem, amount: number): Promise<void
 export type PantryValues = Pick<
   PantryItem,
   'text' | 'quantity' | 'unit' | 'location' | 'expiresOn' | 'openedOn'
->;
+> &
+  Partial<Pick<PantryItem, 'expiresIsGuess'>>;
 
 /** Writes something down that is at home. It stands next to older packages of the same thing. */
 export function addToPantry(
@@ -124,7 +145,13 @@ export function addToPantry(
     const catalog = await loadCatalog(tx.orm, householdId, language);
     const { ingredientId } = catalog.find(values.text);
     return (
-      await tx.insert('pantryItems', { householdId, ingredientId, checkedOn: null, ...values })
+      await tx.insert('pantryItems', {
+        householdId,
+        ingredientId,
+        checkedOn: null,
+        expiresIsGuess: null,
+        ...values,
+      })
     ).id;
   });
 }
@@ -197,6 +224,8 @@ export interface ScannedLine {
   /** For existing items: replace the amount, or add to it. */
   mode: 'replace' | 'add';
   energy: Energy | null;
+  /** The date printed on the package, null when nobody could read it. */
+  expiresOn: string | null;
 }
 
 /**
@@ -219,73 +248,78 @@ export async function applyScan(
         if (row.location === location && !seen.has(row.id)) await tx.remove('pantryItems', row.id);
       }
     }
-    for (const { text, existing, mode, energy } of lines) {
+    for (const { text, existing, mode, energy, expiresOn } of lines) {
       const { quantity, unit, name } = parseIngredient(text, language);
       const shown = (name || text).trim().slice(0, 200);
       if (!shown) continue;
       const amount: Amount = { quantity: quantity === null ? null : upperEnd(quantity), unit };
       if (energy) await keepFinds(tx, { householdId, language }, shown, { energy });
       const product = catalog.find(shown);
-      if (!existing) {
-        await tx.insert('pantryItems', {
+      const insert = () =>
+        tx.insert('pantryItems', {
           householdId,
           ingredientId: product.ingredientId,
           text: shown,
           ...amount,
           location,
-          expiresOn: null,
+          ...expiryOf(product, location, expiresOn),
           openedOn: null,
           checkedOn: null,
         });
+      const read = expiresOn ? { expiresOn, expiresIsGuess: false } : {};
+      if (!existing) {
+        await insert();
         continue;
       }
       if (mode === 'replace') {
-        // A photo that does not tell the amount says nothing about the one that is known.
-        if (amount.quantity !== null) await tx.update('pantryItems', existing.id, amount);
+        // A photo that does not tell the amount or the date says nothing about what is known.
+        const changes = { ...(amount.quantity === null ? {} : amount), ...read };
+        if (Object.keys(changes).length > 0) {
+          await tx.update('pantryItems', existing.id, changes);
+        }
         continue;
       }
-      const added = inUnitOf(existing, amount, product);
+      const isOtherPackage =
+        expiresOn && existing.expiresOn && !existing.expiresIsGuess
+          ? expiresOn !== existing.expiresOn
+          : false;
+      const added = isOtherPackage ? null : inUnitOf(existing, amount, product);
       if (added !== null) {
         await tx.update('pantryItems', existing.id, {
           quantity: cleanSum(existing.quantity! + added),
+          ...read,
         });
       } else if (existing.quantity !== null && amount.quantity !== null) {
         // "2 cans" cannot be added to "300 g", both stay visible.
-        await tx.insert('pantryItems', {
-          householdId,
-          ingredientId: product.ingredientId,
-          text: shown,
-          ...amount,
-          location,
-          expiresOn: null,
-          openedOn: null,
-          checkedOn: null,
-        });
+        await insert();
       }
     }
   };
   await db.write((tx) => watchStaples(tx, keeper, () => apply(tx)));
 }
 
-/** One line of a receipt after a person checked it. */
-export interface ReceiptLine {
+/** One line of a receipt, or of photos of a purchase, after a person checked it. */
+export interface BoughtLine {
   text: string;
   place: Location;
-  /** False when it is in the pantry already, for example checked off the shopping list. */
-  isNew: boolean;
+  /** The pantry item it is already, for example because it was checked off the shopping list. */
+  existing: PantryItem | null;
   /** Paid for the amount in the text. */
   price: number | null;
+  energy?: Energy | null;
+  /** The date printed on the package. */
+  expiresOn?: string | null;
 }
 
-/** Puts a checked receipt into the pantry and remembers what everything cost. */
-export function applyReceipt(
+/** Puts a checked purchase into the pantry and remembers what everything cost. */
+export function applyPurchase(
   db: LocalDatabase,
   keeper: Keeper,
-  lines: readonly ReceiptLine[],
+  lines: readonly BoughtLine[],
   { currency, paidOn }: Pick<Price, 'currency' | 'paidOn'>,
 ): Promise<void> {
   return db.write(async (tx) => {
-    for (const { text, place, isNew, price } of lines) {
+    for (const { text, place, existing, price, energy, expiresOn } of lines) {
       const { quantity: read, unit, name } = parseIngredient(text, keeper.language);
       const shown = (name || text).trim().slice(0, 200);
       if (!shown) continue;
@@ -295,8 +329,12 @@ export function applyReceipt(
           price: { amount: price, currency, quantity: quantity ?? 1, unit, paidOn },
         });
       }
-      if (isNew) {
-        await putAway(tx, keeper, { text: shown, ingredientId: null }, { quantity, unit }, place);
+      if (energy) await keepFinds(tx, keeper, shown, { energy });
+      if (!existing) {
+        const item = { text: shown, ingredientId: null };
+        await putAway(tx, keeper, item, { quantity, unit }, place, expiresOn);
+      } else if (expiresOn) {
+        await tx.update('pantryItems', existing.id, { expiresOn, expiresIsGuess: false });
       }
     }
   });

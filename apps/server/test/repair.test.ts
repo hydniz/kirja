@@ -43,3 +43,15 @@ test('a step that was split into work and waiting becomes one again', () => {
     ],
   });
 });
+
+test('a date on a package has to be possible', () => {
+  const year = new Date().getFullYear() + 1;
+  const dates = [`${year}-06-14`, `${year}-02-31`, `${year}-06`, `${year + 40}-01-01`, null];
+  const answer = { items: dates.map((expiresOn) => ({ text: 'Milk', expiresOn })) };
+  expect(repair('pantry_photo', {} as never, answer)).toEqual({
+    items: [`${year}-06-14`, null, null, null, null].map((expiresOn) => ({
+      text: 'Milk',
+      expiresOn,
+    })),
+  });
+});

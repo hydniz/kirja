@@ -21,6 +21,7 @@ PodmanArgs=--env=MAX_UPLOAD_MB
 PodmanArgs=--env=MAX_IMPORT_MB
 PodmanArgs=--env=UPDATE_REPOSITORY
 PodmanArgs=--env=EXCHANGE_RATES
+PodmanArgs=--env=BARCODE_LOOKUP
 PodmanArgs=--env=NOTIFY_SERVICE
 PodmanArgs=--env=NOTIFY_URL
 PodmanArgs=--env=NOTIFY_TOKEN

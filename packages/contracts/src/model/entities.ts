@@ -328,6 +328,9 @@ export const ingredients = defineEntity('ingredients', {
     staple: f.nullable(
       f.json(content.stapleSchema, 'Always wanted at home, goes on the list when it runs low'),
     ),
+    packages: f.nullable(
+      f.json(z.array(content.packageSchema).max(50), 'Packages it was recognized by a barcode'),
+    ),
     origin: f.nullable(
       f.oneOf(
         ['user', 'ai', 'ai_edited'],
@@ -533,6 +536,7 @@ export const pantryItems = defineEntity('pantry_items', {
     unit: f.nullable(f.oneOf(content.unitCodes, 'Unit of the amount')),
     location: f.oneOf(['fridge', 'freezer', 'pantry'], 'Where it is kept'),
     expiresOn: f.nullable(f.date('Best before')),
+    expiresIsGuess: f.nullable(f.boolean('The date is what Kirja expects, not from the package')),
     openedOn: f.nullable(f.date('Day it was opened')),
     checkedOn: f.nullable(f.date('Day someone last looked whether it is still there')),
   },

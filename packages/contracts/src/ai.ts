@@ -219,6 +219,13 @@ export const pantryAnswerSchema = z.object({
         .describe('Kilocalories per 100 g, or per 100 ml of a drink or oil, null when unknown'),
       kcalPer: z.enum(['g', 'ml']),
       kcalFromLabel: z.boolean().describe('Read from the label, not a typical value'),
+      expiresOn: z
+        .string()
+        .nullable()
+        .describe('Date printed on the package as YYYY-MM-DD, null when it cannot be read'),
+      place: z
+        .enum(['fridge', 'freezer', 'pantry'])
+        .describe('Where it is kept at home, pantry for everything without cooling'),
       confidence,
     }),
   ),
@@ -354,7 +361,10 @@ export const aiInputSchemas = {
   }),
   pantry_photo: z.object({
     pages: photoPages,
-    place: z.enum(['fridge', 'freezer', 'pantry']),
+    place: z
+      .enum(['fridge', 'freezer', 'pantry', 'bought'])
+      .describe('What the photos show, "bought" for groceries that are not put away yet'),
+    today: z.iso.date().optional().describe('To tell the year of a printed date'),
     language: z.string(),
   }),
   receipt_photo: z.object({ pages: photoPages, language: z.string() }),

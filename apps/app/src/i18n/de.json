@@ -271,7 +271,16 @@
     "untouchedSince": "unverändert seit {{date}}",
     "removedMany_one": "{{count}} Sache entfernt",
     "removedMany_other": "{{count}} Sachen entfernt",
-    "noUnit": "Keine"
+    "noUnit": "Keine",
+    "guessed": "Geschätzt. Schau auf die Packung, wenn ein Datum darauf steht.",
+    "guessExpired": "vermutlich abgelaufen",
+    "guessToday": "etwa bis heute",
+    "guessDaysLeft_one": "noch etwa {{count}} Tag",
+    "guessDaysLeft_other": "noch etwa {{count}} Tage",
+    "guessUntil": "etwa bis {{date}}",
+    "guessOver": "geschätzt haltbar bis {{date}}",
+    "bought": "Einkauf",
+    "datesHint": "Daten auf den Packungen sind übernommen, wo sie lesbar waren. Ohne Datum schätzt Kirja die Haltbarkeit."
   },
   "settings": {
     "title": "Einstellungen",
@@ -1515,7 +1524,7 @@
     "scan": {
       "subject": {
         "title": "Was ist auf dem Foto?",
-        "text": "Wähl zuerst, was du fotografierst. Kirja weiß dann, wohin die Sachen gehören. Ein Kassenbon bringt auch die Preise mit."
+        "text": "Wähl zuerst, was du fotografierst. Kirja weiß dann, wohin die Sachen gehören. Auf Packungen liest es auch das Haltbarkeitsdatum, ein Kassenbon bringt die Preise mit."
       },
       "photos": {
         "title": "Mehrere Fotos",
@@ -1734,5 +1743,21 @@
     "noProblems": "In diesem Monat gab es keine Fehler.",
     "times_one": "{{count}}-mal",
     "times_other": "{{count}}-mal"
+  },
+  "barcode": {
+    "scan": "Strichcode",
+    "aim": "Halte den Strichcode in den Rahmen.",
+    "looking": "Produkt wird gesucht",
+    "notFound": "Auf dem Foto war kein Strichcode zu erkennen. Näher heran hilft oft.",
+    "number": "Nummer unter dem Strichcode",
+    "wrong": "Eine Ziffer stimmt nicht",
+    "lookUp": "Suchen",
+    "photograph": "Fotografieren",
+    "fromPhoto": "Foto auswählen",
+    "byHand": "Von Hand eintragen",
+    "unavailable": "Gerade ist keine Auskunft möglich. Trag ein, was es ist, dann kennt Kirja die Packung beim nächsten Mal.",
+    "unknown": "Diese Packung kennt noch niemand. Trag ein, was es ist, dann kennt Kirja sie beim nächsten Mal.",
+    "source": "Angaben von Open Food Facts.",
+    "kcal": "{{count}} kcal je 100 {{unit}}."
   }
 }

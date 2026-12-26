@@ -71,6 +71,13 @@
       "when": 1798316828905,
       "tag": "0009_bookmarks",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798321287704,
+      "tag": "0010_packages",
+      "breakpoints": true
     }
   ]
 }

@@ -273,6 +273,7 @@ async function learn(tx: Writer, shopper: Shopper, name: string): Promise<string
     defaultUnit: product.defaultUnit,
     price: product.price,
     energy: product.energy,
+    packages: null,
     staple: product.staple,
     origin: null,
   };

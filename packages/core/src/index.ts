@@ -36,6 +36,8 @@ export * from './plan/nutrients';
 export * from './plan/products';
 export * from './plan/totals';
 export * from './plan/shopping';
+export * from './plan/barcode';
+export * from './plan/shelf-life';
 export * from './plan/staples';
 export * from './plan/week';
 export * from './server-health';

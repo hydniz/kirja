@@ -609,4 +609,9 @@ ALTER TABLE \`pantry_items\` ADD \`checked_on\` text;`,
 CREATE INDEX \`bookmarks_user_id\` ON \`bookmarks\` (\`user_id\`);
 ALTER TABLE \`user_settings\` ADD \`nutrient_hints\` integer;`,
   },
+  {
+    name: '0010_packages',
+    sql: `ALTER TABLE \`ingredients\` ADD \`packages\` text;
+ALTER TABLE \`pantry_items\` ADD \`expires_is_guess\` integer;`,
+  },
 ];
