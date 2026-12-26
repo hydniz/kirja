@@ -1,28 +1,22 @@
 # Self-hosting Kirja
 
-You need a machine with Docker and the compose plugin.
+[Installing Kirja](INSTALL.md) leads from an empty machine to a running server. This page is about what comes after.
 
-## Quick start
+The server refuses to start with a missing, short or example secret and prints what is wrong: `./kirja.sh logs`.
 
-1. Get the code and go into its folder.
-2. Run `./setup.sh`. It asks for the address, the port and AI, creates the secrets, writes `.env` and starts Kirja. German or English follows the language of the system.
-3. Open the address and create the first account. It becomes the admin, so do this right away. Kirja then leads through the name of the server, registration, the kitchen, phones, invites and AI.
-
-The script can run again: answers from last time are the defaults, secrets are never replaced. `./setup.sh ai` only asks about AI, `./setup.sh --no-start` only writes `.env`.
-
-By hand: copy `.env.example` to `.env`, set `AUTH_SECRET` (`openssl rand -hex 32`) and `POSTGRES_PASSWORD` (`openssl rand -hex 24`), then `docker compose up -d --build`.
-
-The server refuses to start with a missing, short or example secret and prints what is wrong: `docker compose logs app`.
+Commands here are written for Docker. With Podman and systemd the containers are called `kirja` and `kirja-postgres`, and `./kirja.sh` does the same for both.
 
 ## Finished image or own build
 
 `docker-compose.yml` does both. With `KIRJA_IMAGE=ghcr.io/example/kirja:latest` in `.env`, `docker compose pull app` downloads that image and `docker compose up -d` runs it without building anything. While it is empty, `docker compose up -d --build` makes the image from the folder. `setup.sh` fills it in when the code was cloned from GitHub, and falls back to building when there is no image to download. Images are made for 64-bit Intel and AMD machines. On ARM, such as a Raspberry Pi, build it.
 
-With a finished image, `docker-compose.yml`, `.env.example` and `setup.sh` are the only files the machine needs.
+With a finished image, the machine needs no source code: `docker-compose.yml` alone is enough by hand. The scripts need `setup.sh`, `kirja.sh`, `.env.example` and the folder `docker` next to it.
 
 ## Reverse proxy
 
-Put Kirja behind a proxy that terminates HTTPS. Set `PUBLIC_URL=https://kirja.example.com` and `TRUST_PROXY=true`. Examples for Caddy, nginx and Traefik are in `docker/examples`.
+Kirja can get a certificate itself: `COMPOSE_PROFILES=https` adds a container with Caddy for the address in `PUBLIC_URL`. `setup.sh` sets this when you want it, together with `PORT=127.0.0.1:3000`, so that nobody can go around https.
+
+With a proxy of your own, let it terminate HTTPS. Set `PUBLIC_URL=https://kirja.example.com` and `TRUST_PROXY=true`. Examples for Caddy, nginx and Traefik are in `docker/examples`.
 
 Set `TRUST_PROXY` only when a proxy is really in front. Otherwise clients can fake their address and get around rate limits.
 
@@ -54,17 +48,13 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 
 ## Backups
 
-Two things belong in a backup: the database and the photos.
+`./kirja.sh backup` writes the database, the photos and `.env` into a new folder below `backups`, while Kirja keeps running. `./kirja.sh backup /mnt/backups` puts it elsewhere. `./kirja.sh restore <folder>` first saves the current state, then loads the backup next to the current database and only switches when that worked. Photos that are newer than the backup stay on the disk.
+
+By hand, the two parts are:
 
 ```sh
 docker compose exec -T postgres pg_dump -U kirja -Fc kirja > kirja.dump
 docker compose cp app:/data/media ./media-backup
-```
-
-To restore the database into an empty installation:
-
-```sh
-docker compose exec -T postgres pg_restore -U kirja -d kirja --clean --if-exists < kirja.dump
 ```
 
 ## Public links
@@ -79,16 +69,16 @@ Imports can be large. `MAX_IMPORT_MB` limits them (2048 by default), and the pro
 
 ## Upgrades
 
-Back up first. With a finished image:
+`./kirja.sh update` makes a backup, gets the newest image or builds it, and starts it. By hand with a finished image:
 
 ```sh
 docker compose pull app && docker compose up -d
 ```
 
-With an own build, get the new code and run `docker compose up -d --build`. The database is brought up to date at the start.
+With an own build, get the new code and run `docker compose up -d --build`. The database is brought up to date at the start. There is no way back to an older version except through the backup.
 
 Kirja never updates itself. Admins can turn on "Look for updates on GitHub" in the app. While someone looks at the settings, the server then asks GitHub for the latest release, at most twice a day, and shows what changed. GitHub sees the address of the server and nothing else. It is off by default. Own builds need `UPDATE_REPOSITORY` for it.
 
 ## Podman
 
-Podman works as well, `setup.sh` uses it when there is no Docker. Build with `podman build --format docker -f docker/Dockerfile .` so that the health check is kept.
+`setup.sh` lets systemd run the containers when there is no Docker, see [Podman in detail](INSTALL.md#podman-in-detail). The templates are in `docker/podman`. To build by hand, use `podman build --format docker -f docker/Dockerfile .` so that the health check is kept.

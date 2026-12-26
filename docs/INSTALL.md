@@ -1,0 +1,146 @@
+# Installing Kirja
+
+[Deutsch](INSTALL.de.md)
+
+You need a machine that stays on, and either Docker or Podman. With a finished image Kirja runs after a minute or two. Building the image takes a few minutes longer and needs more memory.
+
+| Your machine                | Use                                                              |
+| --------------------------- | ---------------------------------------------------------------- |
+| Linux with Docker           | [The setup script](#the-setup-script)                            |
+| Linux with Podman           | [The setup script](#the-setup-script), it uses systemd           |
+| Mac                         | Docker Desktop, then the setup script in the Terminal            |
+| Windows                     | Docker Desktop with WSL, then the setup script in the WSL window |
+| Raspberry Pi and other ARM  | The setup script. There is no finished image, it builds one      |
+| NAS, Portainer and the like | [Only the compose file](#only-the-compose-file)                  |
+
+## Docker or Podman
+
+Skip this when one of them is there. Both work equally well.
+
+- Docker: follow <https://docs.docker.com/engine/install>. The compose plugin has to be included.
+- Podman: `sudo apt install podman` on Debian and Ubuntu, `sudo dnf install podman` on Fedora. From version 4.4 it needs nothing else, older ones also need `podman-compose`.
+
+## The setup script
+
+One command downloads Kirja into the folder `kirja` and starts the setup. Replace `example/kirja` with the repository on GitHub, both times:
+
+```sh
+KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+```
+
+With a clone of the code, run `./setup.sh` in its folder instead.
+
+The script asks for three things:
+
+1. **The address.** To try it, press Enter for `http://localhost:3000`. For phones and other computers see [Which address](#which-address).
+2. **The certificate**, for an address with https.
+3. **AI.** Press Enter for none. `./setup.sh ai` asks again later.
+
+Then it creates the secrets, gets the image, starts everything and waits until Kirja answers. Open the address and create the first account right away, because it becomes the admin.
+
+Nothing breaks when the script runs again. Your answers are the defaults, and secrets are never replaced.
+
+## Which address
+
+| Address                     | Works for                         | You need                                      |
+| --------------------------- | --------------------------------- | --------------------------------------------- |
+| `http://localhost:3000`     | Browser on this machine           | Nothing                                       |
+| `http://192.168.1.20:3000`  | Apps in the home network          | The address of the machine in the network     |
+| `https://kirja.example.com` | All browsers and apps, everywhere | A domain and a certificate, see the next part |
+
+Browsers only allow Kirja to keep recipes offline over https, or on `localhost`. That is a rule of the browsers.
+
+### Https with a domain
+
+Let the domain point to your internet connection, and forward ports 80 and 443 of the router to this machine. Answer yes when the script asks whether Kirja should get the certificate. It then runs Caddy, which gets the certificate from Let's Encrypt and renews it.
+
+### Https with a proxy you have
+
+Answer no, and point the proxy to the port. There are examples for Caddy, nginx and Traefik in `docker/examples`.
+
+### Without opening the router
+
+A VPN works well: only your own devices reach Kirja. [Tailscale](https://tailscale.com/kb/1312/serve) can also provide the https address. Run `tailscale serve --bg 3000`, enter the address it prints in `./setup.sh`, and answer no to the certificate.
+
+## Everyday commands
+
+They are the same for Docker and Podman.
+
+| Command                       | What it does                                    |
+| ----------------------------- | ----------------------------------------------- |
+| `./kirja.sh status`           | Says whether Kirja runs and can be reached      |
+| `./kirja.sh start`            | Starts it, also after a change in `.env`        |
+| `./kirja.sh stop`             | Stops it                                        |
+| `./kirja.sh logs`             | Shows the messages of the server                |
+| `./kirja.sh backup`           | Saves database, photos and `.env` in `backups`  |
+| `./kirja.sh restore <folder>` | Puts a backup back                              |
+| `./kirja.sh update`           | Backs up, gets the newest version and starts it |
+| `./kirja.sh remove`           | Removes the containers. Recipes and photos stay |
+
+A backup every night, with `crontab -e` and the right folder:
+
+```
+0 3 * * * /opt/kirja/kirja.sh backup /mnt/backups
+```
+
+Old backups are not deleted. They contain the keys from `.env`, so keep them private.
+
+When Kirja came through the installer and you build the image yourself, run the installer again before `./kirja.sh update`. It brings the new code and keeps `.env`.
+
+## Moving to another machine
+
+1. `./kirja.sh backup` on the old machine, then copy the new folder in `backups` to the new one.
+2. Get Kirja on the new machine without starting it. Copy the file `env` from the backup to `.env` in the folder of Kirja, so that everyone stays signed in.
+3. Remove the value of `KIRJA_ENGINE` in `.env` if the new machine uses the other container program.
+4. `./setup.sh --defaults`, then `./kirja.sh restore <folder>`.
+
+## Only the compose file
+
+For Portainer, a NAS or by hand. This needs a finished image, for example `ghcr.io/example/kirja:latest`.
+
+1. Take [docker-compose.yml](../docker-compose.yml) as it is.
+2. Set these variables, in `.env` next to it or in the form of your tool:
+
+```
+KIRJA_IMAGE=ghcr.io/example/kirja:latest
+AUTH_SECRET=        (openssl rand -hex 32)
+POSTGRES_PASSWORD=  (openssl rand -hex 24)
+PUBLIC_URL=https://kirja.example.com
+TRUST_PROXY=true
+```
+
+3. Start it, by hand with `docker compose up -d`.
+
+`TRUST_PROXY=true` is only right behind a proxy with https. All other variables are explained in [.env.example](../.env.example).
+
+## Podman in detail
+
+`setup.sh` writes units for systemd into `~/.config/containers/systemd`, or `/etc/containers/systemd` as root. Kirja then belongs to the system like any other service:
+
+```sh
+systemctl --user status kirja
+```
+
+- The script offers to keep Kirja running when you are not signed in (`loginctl enable-linger`).
+- Ports below 1024 need permission. The script says how when it needs 80 and 443.
+- `./setup.sh --with compose` uses `podman-compose` instead. After a restart of the machine you then start Kirja yourself with `./kirja.sh start`.
+- The data is in the same volumes both ways, `kirja_postgres` and `kirja_media`. To switch, run `./kirja.sh remove`, then `./setup.sh --with podman` or `--with compose`.
+
+## When something does not work
+
+| What you see                                            | What helps                                                                                |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Docker does not answer                                  | Start it with `sudo systemctl enable --now docker`, or add yourself to the group `docker` |
+| `port is already allocated` or `address already in use` | Choose another port in `./setup.sh`                                                       |
+| Kirja does not answer                                   | `./kirja.sh logs`. It names a wrong value in `.env`                                       |
+| The browser says that Kirja needs https                 | Use `localhost` or an address with https, see [Which address](#which-address)             |
+| The app on the phone finds no server                    | `localhost` is the phone itself there. Enter the address of the server                    |
+| No certificate                                          | The domain has to lead to your connection, and ports 80 and 443 to this machine           |
+| Building stops without a reason                         | Often too little memory. Use a finished image                                             |
+| `password authentication failed`                        | `POSTGRES_PASSWORD` was changed. Put the old value back, it is in every backup            |
+
+More about running a server is in [Self-hosting](SELF_HOSTING.md).
+
+## Removing it for good
+
+`./kirja.sh remove` keeps the data. To delete the recipes and photos of everyone as well, remove the volumes with `docker volume rm kirja_postgres kirja_media kirja_caddy`, or the same with `podman`. This cannot be undone.

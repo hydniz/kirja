@@ -169,6 +169,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - With AI: a sentence in the search field becomes filters, a question about the current step in cook mode, typed or spoken
 - Tested: all unit and server tests, and one browser run for each new part at phone size, with made-up answers instead of a model. Not tested: a real model, speech on a phone, the whole browser round
 - An expired session is shown on every page with a button to sign in. "Sign out everywhere" also removes the data from the other devices. Signing out now clears notes of dishes on the stove and lists of open AI tasks too, they used to stay. Tested with the server, the sync and two browser runs
+- Errors say what happened and what helps: how long to wait, what is wrong with AI, why a photo or a change was refused. Pages that need the server have a button to try again, a page that crashes explains itself. Repeating an import with a refused photo works now. Tested with the server, the sync and four browser runs
+- Installing: `install.sh`, `setup.sh` and `kirja.sh` for Docker and Podman, optional https, guides in German and English. Tested for real with Podman, through systemd and through compose: setup, backup, restore after losing the data, update, stop, start, remove and changing between the two. Not tested: Docker itself, a certificate for a real domain, macOS, Windows
 
 ## Next
 

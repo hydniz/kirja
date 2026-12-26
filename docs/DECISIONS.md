@@ -289,6 +289,16 @@ Name, registration and the update check can be changed by admins. They live in `
 
 `setup.sh` is plain shell, because a machine that only runs Docker has no Node. It changes single lines of `.env` and keeps comments and everything it does not ask about. Secrets are created once, since a new database password would lock Kirja out of its own database.
 
+Docker runs through compose. Podman runs through Quadlet, units for systemd that Podman brings along, because compose for Podman is an extra program and its containers do not come back after a restart of the machine. Both use the same volumes, so changing between them keeps the data. A test compares the settings both pass on. The setup never installs Docker or Podman and never uses `sudo`, it prints the command instead.
+
+Https is a Caddy container that only starts on request. It needs one command and no file, and most people who already have a domain at home also have a proxy.
+
+A backup is restored into a second database that then takes the name of the first. A broken file therefore changes nothing.
+
+## Errors say what to do
+
+An error text names what happened and what helps, in words of the person who cooks. The server sends codes and details, such as the seconds to wait, and the app makes the sentence. Codes of AI tasks tell a wrong key, a busy provider, a missing connection and the daily limit apart, because different people can fix them. Changes the server refused are listed with their name and the reason. When storing on the device or drawing a page fails, the app says so and does not stay silent.
+
 ## Codes for phones
 
 A code contains a normal https link to the server. A camera opens it without any app, and that page offers to continue in the app through the `kirja://` scheme with the address of the server filled in. Universal links would need a domain known when the app is built. The code is drawn by `uqr`, a package without dependencies, on white in both themes because some cameras do not read inverted codes.

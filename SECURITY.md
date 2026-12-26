@@ -15,7 +15,7 @@ Kirja is a self-hosted app for a few households and may be reachable from the in
 - Photos are checked by content, encoded anew without location data, stored under random names and only served to people who may see the recipe.
 - Invites are random, limited in uses and expire after seven days unless chosen otherwise.
 - Logs contain events and ids, no addresses, tokens or recipe content.
-- `setup.sh` creates the secrets on the machine and writes them to a file only its owner can read.
+- `setup.sh` creates the secrets on the machine and writes them to a file only its owner can read. Backups made with `kirja.sh` contain that file and are also only readable by their owner.
 - The server contacts nobody by itself. The check for updates is off until an admin turns it on, sends no data and never installs anything.
 - Links and codes that name a server only fill in its address, nobody is connected without confirming it.
 - Strict content security policy, no framing, no external resources.

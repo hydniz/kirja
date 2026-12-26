@@ -26,23 +26,19 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 
 ## Quick start
 
-You need a machine with Docker. Get the code, then run this in its folder:
+You need a machine with Docker or Podman. This downloads Kirja into the folder `kirja` and starts the setup (replace `example/kirja` with the repository on GitHub):
 
 ```sh
-./setup.sh
+KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
 ```
 
-The script asks for the address, the port and AI, creates the secrets, writes `.env` and starts Kirja. Open the address and create the first account. It becomes the admin, and Kirja leads you through the rest: name of the server, who may register, your kitchen, and codes to connect phones and invite others.
+With a clone of the code, run `./setup.sh` in its folder instead.
 
-By hand it is just as short:
+The script asks for the address, the certificate and AI, creates the secrets, writes `.env` and starts Kirja. Pressing Enter each time is enough to try it on `http://localhost:3000`. Create the first account right away. It becomes the admin, and Kirja leads you through the rest: name of the server, who may register, your kitchen, and codes to connect phones and invite others.
 
-```sh
-cp .env.example .env
-# set AUTH_SECRET and POSTGRES_PASSWORD in .env
-docker compose up -d --build
-```
+Afterwards `./kirja.sh` makes backups, restores them, updates and shows what is going on.
 
-[Self-hosting](docs/SELF_HOSTING.md) covers https, backups, updates and AI. In a browser Kirja needs https, or `localhost`.
+[Installing Kirja](docs/INSTALL.md) covers Mac, Windows, NAS, Podman, https with a certificate, moving to another machine and what to do when something does not work. [Self-hosting](docs/SELF_HOSTING.md) covers running a server. In a browser Kirja needs https, or `localhost`.
 
 ## Apps
 
@@ -59,6 +55,7 @@ All settings are environment variables in `.env`. [.env.example](.env.example) e
 | `PUBLIC_URL`                       | `http://localhost:3000` | Address people open Kirja with                                |
 | `PORT`                             | `3000`                  | Port on the host                                              |
 | `KIRJA_IMAGE`                      | empty                   | Finished image to run. Empty builds it from this folder       |
+| `COMPOSE_PROFILES`                 | empty                   | `https` lets Kirja get a certificate for `PUBLIC_URL`         |
 | `TRUST_PROXY`                      | `false`                 | `true` behind a reverse proxy, and only then                  |
 | `SERVER_NAME`                      | `Kirja`                 | Name of the server until an admin changes it in the app       |
 | `REGISTRATION_MODE`                | `invite`                | `invite`, `open` or `closed` until an admin changes it        |

@@ -15,3 +15,5 @@
 - Most of the typical energy values of the built-in ingredients were not compared with a source, only a sample.
 - The seasons of fruit and vegetables fit Central Europe only and were not compared with a source.
 - "Sign out everywhere" reaches a device only when Kirja is opened there with a connection, and within a year. A device whose session ran out by itself, after 90 days without use, is not reached. Removing the data was tested in the browser, not on a phone.
+- The installation was tried on Linux with Podman 4.9, through systemd and with docker-compose 1.29. Docker itself, macOS, Windows and getting a certificate for a real domain were not tried. The download in `install.sh` was tried with a local copy in place of GitHub.
+- With `./setup.sh --with compose` on Podman, Kirja does not start again after a restart of the machine. The program `podman-compose` itself was only checked to read the file. Starting by itself through systemd was not tried with a real restart.

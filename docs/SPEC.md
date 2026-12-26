@@ -785,6 +785,7 @@ Do not: build end-to-end encryption, custom cryptography, a role system beyond a
 - `docker-compose.yml`: `app` + `postgres` (named volumes for db and media), `.env` file, restart policy, healthchecks, migrations run automatically on start.
 - The app container serves the static web build and the API on one port (default 3000).
 - `docs/SELF_HOSTING.md`: quick start (copy `.env.example`, set secrets, `docker compose up -d`), reverse proxy examples, running only over a VPN, backups (`pg_dump` + media volume, and the built-in export), upgrades.
+- Installing has to be easy: one command (`install.sh`), a setup with few questions (`setup.sh`), everyday commands (`kirja.sh` for start, stop, logs, backup, restore, update), Docker and Podman, optional https with an own certificate, and guides in German and English (`docs/INSTALL.md`, `docs/INSTALL.de.md`). *(Added by the owner on 2026-12-26.)*
 - GitHub Actions: `ci.yml` (install, lint, typecheck, test, web export, docker build, secret scan) and `docker-publish.yml` (build and push to GHCR on tags; uses only `GITHUB_TOKEN`, no personal values).
 
 ---

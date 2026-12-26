@@ -26,23 +26,19 @@ Kirja (finnisch für „Buch“) ist ein Rezept- und Kochtagebuch, das du selbst
 
 ## Schnellstart
 
-Du brauchst einen Rechner mit Docker. Hol dir den Code und führ in seinem Ordner das hier aus:
+Du brauchst einen Rechner mit Docker oder Podman. Das hier lädt Kirja in den Ordner `kirja` und startet die Einrichtung (ersetz `example/kirja` durch das Repository auf GitHub):
 
 ```sh
-./setup.sh
+KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
 ```
 
-Das Skript fragt nach Adresse, Port und KI, erzeugt die Schlüssel, schreibt `.env` und startet Kirja. Öffne die Adresse und leg das erste Konto an. Es wird Admin, und Kirja führt dich durch den Rest: Name des Servers, wer sich registrieren darf, deine Küche, dazu Codes, um Handys zu verbinden und andere einzuladen.
+Hast du den Code schon geklont, führ stattdessen in seinem Ordner `./setup.sh` aus.
 
-Von Hand geht es genauso kurz:
+Das Skript fragt nach Adresse, Zertifikat und KI, erzeugt die Schlüssel, schreibt `.env` und startet Kirja. Zum Ausprobieren auf `http://localhost:3000` reicht jedes Mal Enter. Leg gleich das erste Konto an. Es wird Admin, und Kirja führt dich durch den Rest: Name des Servers, wer sich registrieren darf, deine Küche, dazu Codes, um Handys zu verbinden und andere einzuladen.
 
-```sh
-cp .env.example .env
-# AUTH_SECRET und POSTGRES_PASSWORD in .env setzen
-docker compose up -d --build
-```
+Danach macht `./kirja.sh` Backups, spielt sie ein, holt Updates und zeigt, was los ist.
 
-Https, Backups, Updates und KI beschreibt [Self-hosting](docs/SELF_HOSTING.md) (englisch). Im Browser braucht Kirja https oder `localhost`.
+[Kirja installieren](docs/INSTALL.de.md) beschreibt Mac, Windows, NAS, Podman, https mit Zertifikat, den Umzug auf einen anderen Rechner und was hilft, wenn etwas nicht geht. Den Betrieb beschreibt [Self-hosting](docs/SELF_HOSTING.md) (englisch). Im Browser braucht Kirja https oder `localhost`.
 
 ## Apps
 
@@ -59,6 +55,7 @@ Alle Einstellungen sind Umgebungsvariablen in `.env`. Jede ist in [.env.example]
 | `PUBLIC_URL`                       | `http://localhost:3000` | Adresse, unter der Kirja geöffnet wird                        |
 | `PORT`                             | `3000`                  | Port auf dem Rechner                                          |
 | `KIRJA_IMAGE`                      | leer                    | Fertiges Image. Leer wird es aus diesem Ordner gebaut         |
+| `COMPOSE_PROFILES`                 | leer                    | Mit `https` holt Kirja ein Zertifikat für `PUBLIC_URL`        |
 | `TRUST_PROXY`                      | `false`                 | `true` hinter einem Reverse Proxy, und nur dann               |
 | `SERVER_NAME`                      | `Kirja`                 | Name des Servers, bis ein Admin ihn in der App ändert         |
 | `REGISTRATION_MODE`                | `invite`                | `invite`, `open` oder `closed`, bis ein Admin es ändert       |
