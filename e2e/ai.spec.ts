@@ -136,3 +136,49 @@ test('several recipes are read from photos at once', async ({ page }) => {
   expect(read).toEqual([1, 2, 1]);
   await picture(page, 'import-several-read');
 });
+
+test('a page is shown large and cropped with a finger', async ({ page }) => {
+  await withAi(page);
+  await signUp(page, 'Cook', 'en');
+  const crops: ({ x: number; y: number; width: number; height: number } | null)[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/ai/jobs'))
+      crops.push(request.postDataJSON().input.pages[0].crop);
+  });
+  await page.goto('/recipe/import');
+  const chooser = page.waitForEvent('filechooser');
+  await button(page, 'Choose').click();
+  await (await chooser).setFiles([await photo()]);
+  await button(page, 'Enlarge Recipe 1, Page 1').click();
+  await expect(page.getByRole('img', { name: 'Recipe 1, Page 1' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await picture(page, 'page-large');
+  await button(page, 'Crop').click();
+  const frame = page.getByRole('slider', { name: 'Left side' });
+  await expect(frame).toBeVisible();
+  // From somewhere near the upper left corner, without hitting it.
+  await page.mouse.move(70, 180);
+  await page.mouse.down();
+  await page.mouse.move(130, 280, { steps: 6 });
+  await page.mouse.up();
+  await expect(frame).not.toHaveAttribute('aria-valuenow', '0');
+  await page.getByRole('slider', { name: 'Bottom side' }).focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('slider', { name: 'Bottom side' })).toHaveAttribute(
+    'aria-valuenow',
+    '90',
+  );
+  await picture(page, 'page-crop');
+  await button(page, 'Done').click();
+  // Back at the large photo, with the rest darkened.
+  await expect(page.getByRole('img', { name: 'Recipe 1, Page 1' })).toBeVisible();
+  await page.waitForTimeout(400);
+  await picture(page, 'page-cropped');
+  await button(page, 'Close').click();
+  await expect(page.getByText('Cropped')).toBeVisible();
+  await answerWith(page, {});
+  await button(page, 'Read recipe').click();
+  await expect.poll(() => crops.length).toBeGreaterThan(0);
+  expect(crops[0]!.x).toBeGreaterThan(0.1);
+  expect(crops[0]!.y + crops[0]!.height).toBeCloseTo(0.9);
+});

@@ -186,6 +186,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The list counts waiting times like the recipe page, and says how many recipes a filter by time leaves out because they have none
 - Unit and currency are chosen in a dropdown instead of a block of buttons, also with the keyboard
 - Tested: unit and server tests of the changed parts, and the browser tests for explanations, AI buttons, import, pantry and prices. With a real model: three drawn recipe photos at once and the flow of a recipe. Not tested: phones, the complete browser round
+- Pages of an import, a receipt or a pantry photo open on the whole screen. Cropping there replaces the old way of drawing a frame, which scrolled the dialog on phones. Tried with touch events in the browser, not on a phone
 
 ## Next
 

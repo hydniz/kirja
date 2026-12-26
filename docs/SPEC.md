@@ -610,6 +610,7 @@ After cook mode (or manually via "I cooked this"):
 
 - **Photo:** camera or library, multiple pages, crop/rotate. Upload (or queue when offline) -> AI job -> draft recipe. Review screen shows photo(s) and parsed recipe side by side (stacked on phones, swipe between), low-confidence fields highlighted, every field editable. A notification arrives when a queued import is ready.
 - **Several recipes at once:** all photos are chosen in one go and each becomes a recipe of its own. Photos of the same recipe are joined with a button, up to 8 per recipe. All are read together and checked one by one. *(Added by the owner on 2026-12-26.)*
+- A tap on a page shows it on the whole screen, where it can be turned and cropped. Cropping works with one finger: corners and sides can be taken anywhere near them, the middle moves the frame, and a chosen part can be adjusted later. *(Added by the owner on 2026-12-26.)*
 - **URL:** server fetches the page (SSRF-safe, see 8.4), first tries schema.org `Recipe` JSON-LD / microdata, falls back to AI extraction from page text. Keep source URL and attribution.
 - **Text:** paste any recipe text -> parser + AI structure.
 - **Kirja JSON export** files, and if cheap to implement, common formats (e.g. Mealie/Paprika/Tandoor exports). Non-essential importers are Could-tier.

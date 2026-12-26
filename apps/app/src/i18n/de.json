@@ -843,8 +843,8 @@
     "page": "Seite {{number}}",
     "pages_one": "{{count}} Foto",
     "pages_other": "{{count}} Fotos",
-    "turn": "Seite {{number}} drehen",
-    "cropPage": "Seite {{number}} zuschneiden",
+    "turn": "{{name}} drehen",
+    "cropPage": "{{name}} zuschneiden",
     "crop": "Zuschneiden",
     "wholePage": "Ganze Seite",
     "cropped": "Zugeschnitten",
@@ -892,7 +892,16 @@
     "split": "Ab hier neues Rezept",
     "eachPhoto": "Jedes Foto wird ein eigenes Rezept. Geht eins über mehrere Seiten, fasst du sie danach zusammen.",
     "readAll_one": "Rezept lesen",
-    "readAll_other": "{{count}} Rezepte lesen"
+    "readAll_other": "{{count}} Rezepte lesen",
+    "turnPhoto": "Drehen",
+    "enlarge": "{{name}} groß ansehen",
+    "cropHint": "Zieh an den Ecken oder Rändern. In der Mitte verschiebst du den Ausschnitt.",
+    "side": {
+      "left": "Linker Rand",
+      "top": "Oberer Rand",
+      "right": "Rechter Rand",
+      "bottom": "Unterer Rand"
+    }
   },
   "ai": {
     "draft": "Entwurf",

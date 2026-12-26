@@ -843,8 +843,8 @@
     "page": "Page {{number}}",
     "pages_one": "{{count}} photo",
     "pages_other": "{{count}} photos",
-    "turn": "Turn page {{number}}",
-    "cropPage": "Crop page {{number}}",
+    "turn": "Turn {{name}}",
+    "cropPage": "Crop {{name}}",
     "crop": "Crop",
     "wholePage": "Whole page",
     "cropped": "Cropped",
@@ -892,7 +892,16 @@
     "split": "New recipe from here",
     "eachPhoto": "Each photo becomes its own recipe. If one covers several pages, join them afterwards.",
     "readAll_one": "Read recipe",
-    "readAll_other": "Read {{count}} recipes"
+    "readAll_other": "Read {{count}} recipes",
+    "turnPhoto": "Turn",
+    "enlarge": "Enlarge {{name}}",
+    "cropHint": "Drag the corners or sides. The middle moves the frame.",
+    "side": {
+      "left": "Left side",
+      "top": "Top side",
+      "right": "Right side",
+      "bottom": "Bottom side"
+    }
   },
   "ai": {
     "draft": "Draft",

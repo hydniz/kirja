@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useLibrary } from '@/features/library/LibraryProvider';
 import { isWritable } from '@/features/library/use-libraries';
-import { Pager } from '@/features/photos/Pager';
-import { Photo } from '@/features/photos/Photo';
 import { RecipeEditor } from '@/features/recipes/editor/RecipeEditor';
 import { createRecipe } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
@@ -17,6 +15,7 @@ import { radius, space } from '@/theme/tokens';
 import { BackButton, Screen, Text } from '@/ui';
 import { fromImport, uncertainOf } from './draft';
 import { useImportStore } from './ImportWatcher';
+import { ReadPages } from './ReadPages';
 import type { PendingImport } from './store';
 
 const origins = {
@@ -115,33 +114,9 @@ function Review({
 }
 
 function Source({ item, url }: { item: PendingImport; url: string | null }) {
-  const { t } = useTranslation();
   const { colors } = useTheme();
   if (item.kind === 'photo') {
-    return (
-      <Pager
-        count={item.pages.length}
-        style={styles.pages}
-        renderPage={(index, width) => {
-          const page = item.pages[index]!;
-          return (
-            <View style={{ width, height: '100%' }}>
-              <Photo
-                mediaId={page.mediaId}
-                size="1920"
-                title=""
-                fit="contain"
-                label={t('import.page', { number: index + 1 })}
-                style={[
-                  StyleSheet.absoluteFill,
-                  { transform: [{ rotate: `${page.turns * 90}deg` }] },
-                ]}
-              />
-            </View>
-          );
-        }}
-      />
-    );
+    return <ReadPages pages={item.pages} style={styles.pages} />;
   }
   if (item.kind === 'url' && url) {
     return (

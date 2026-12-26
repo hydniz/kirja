@@ -9,6 +9,7 @@ import { tables } from '@/data/tables';
 import { useLive } from '@/data/use-live';
 import { readPlain } from '@/features/catalog/FindsSheet';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
+import { ReadPages } from '@/features/imports/ReadPages';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
 import { useCurrency } from '@/features/totals/use-money';
@@ -32,7 +33,6 @@ import {
   Tag,
   Text,
 } from '@/ui';
-import { ScanPhotos } from './ScanPhotos';
 import { useScanStore, type PendingScan } from './scans';
 import { applyReceipt, locations, removeScanPhotos, type Location } from './store';
 import { usePantry } from './use-pantry';
@@ -173,7 +173,7 @@ export function ReceiptReview({ scan, receipt }: ReceiptReviewProps) {
           {formatDateOnly(paidOn)}
         </Text>
       </View>
-      <ScanPhotos pages={scan.pages} height={320} />
+      <ReadPages pages={scan.pages} style={{ height: 320 }} />
       {receipt.items.length === 0 ? <Text color="inkMuted">{t('pantry.nothingSeen')}</Text> : null}
       <View>
         {matched.map((line) => (

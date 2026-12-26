@@ -22,19 +22,34 @@ interface PhotoViewerProps {
   onClose: () => void;
   /** Buttons for the photo that is shown. */
   actions?: (index: number) => ReactNode;
+  /** Draws a photo that needs more than its picture. */
+  renderPhoto?: (index: number) => ReactNode;
+  /** Takes the place of the photos, for a tool that needs the whole screen. */
+  instead?: ReactNode;
 }
 
 /** Photos on the whole screen. */
-export function PhotoViewer({ start, onClose, ...props }: PhotoViewerProps) {
+export function PhotoViewer({ start, onClose, instead, ...props }: PhotoViewerProps) {
   useOpenDialog(start !== null);
   return (
     <Modal visible={start !== null} transparent animationType="fade" onRequestClose={onClose}>
-      {start === null ? null : <Viewer start={start} onClose={onClose} {...props} />}
+      {start === null ? null : instead ? (
+        instead
+      ) : (
+        <Viewer start={start} onClose={onClose} {...props} />
+      )}
     </Modal>
   );
 }
 
-function Viewer({ photos, title, start, onClose, actions }: PhotoViewerProps & { start: number }) {
+function Viewer({
+  photos,
+  title,
+  start,
+  onClose,
+  actions,
+  renderPhoto,
+}: Omit<PhotoViewerProps, 'instead'> & { start: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -66,16 +81,20 @@ function Viewer({ photos, title, start, onClose, actions }: PhotoViewerProps & {
         initial={start}
         onChange={setIndex}
         style={styles.grow}
-        renderPage={(i) => (
-          <Photo
-            mediaId={photos[i]!.mediaId}
-            size="1920"
-            title={title}
-            label={photos[i]!.caption ?? t('recipe.photo', { number: i + 1, count: photos.length })}
-            fit="contain"
-            style={styles.photo}
-          />
-        )}
+        renderPage={(i) =>
+          renderPhoto?.(i) ?? (
+            <Photo
+              mediaId={photos[i]!.mediaId}
+              size="1920"
+              title={title}
+              label={
+                photos[i]!.caption ?? t('recipe.photo', { number: i + 1, count: photos.length })
+              }
+              fit="contain"
+              style={styles.photo}
+            />
+          )
+        }
       />
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
     </View>

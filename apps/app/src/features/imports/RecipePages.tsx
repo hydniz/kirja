@@ -5,8 +5,8 @@ import { AddPhotos } from '@/features/photos/PhotoRows';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { Button, Text } from '@/ui';
-import { CropSheet } from './CropSheet';
 import { PageRow } from './PageRow';
+import { PageViewer, type OpenPage } from './PageViewer';
 import {
   addRecipes,
   canJoin,
@@ -26,8 +26,9 @@ interface RecipePagesProps {
 export function RecipePages({ recipes, onChange }: RecipePagesProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [cropping, setCropping] = useState<string | null>(null);
-  const open = recipes.flat().find((page) => page.mediaId === cropping) ?? null;
+  const [open, setOpen] = useState<OpenPage | null>(null);
+  const nameOf = (index: number, at: number) =>
+    `${t('import.recipe', { number: index + 1 })}, ${t('import.page', { number: at + 1 })}`;
   return (
     <>
       {recipes.map((pages, index) => {
@@ -63,10 +64,11 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
                 ) : null}
                 <PageRow
                   page={page}
-                  number={at + 1}
                   name={t('import.page', { number: at + 1 })}
+                  fullName={nameOf(index, at)}
                   onChange={(changes) => onChange((now) => changePage(now, page.mediaId, changes))}
-                  onCrop={() => setCropping(page.mediaId)}
+                  onOpen={() => setOpen({ mediaId: page.mediaId, mode: 'view' })}
+                  onCrop={() => setOpen({ mediaId: page.mediaId, mode: 'crop' })}
                   onRemove={() => onChange((now) => removePage(now, page.mediaId))}
                 />
               </View>
@@ -78,11 +80,13 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
         {t('import.eachPhoto')}
       </Text>
       <AddPhotos recipeId={null} onAdded={(ids) => onChange((now) => addRecipes(now, ids))} />
-      <CropSheet
-        key={cropping ?? ''}
-        page={open}
-        onClose={() => setCropping(null)}
-        onChange={(crop) => open && onChange((now) => changePage(now, open.mediaId, { crop }))}
+      <PageViewer
+        pages={recipes.flatMap((pages, index) =>
+          pages.map((page, at) => ({ page, name: nameOf(index, at) })),
+        )}
+        open={open}
+        onOpen={setOpen}
+        onChange={(mediaId, changes) => onChange((now) => changePage(now, mediaId, changes))}
       />
     </>
   );

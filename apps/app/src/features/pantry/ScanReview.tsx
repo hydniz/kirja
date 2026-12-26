@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { readPlain } from '@/features/catalog/FindsSheet';
 import { useCatalog, useShopper } from '@/features/plan/use-plan';
+import { ReadPages } from '@/features/imports/ReadPages';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
 import { platform } from '@/lib/platform';
@@ -26,7 +27,6 @@ import {
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useScanStore, type PendingScan } from './scans';
 import { ReceiptReview } from './ReceiptReview';
-import { ScanPhotos } from './ScanPhotos';
 import { applyScan, removeScanPhotos, type Location, type ScannedLine } from './store';
 import { usePantry } from './use-pantry';
 
@@ -171,7 +171,7 @@ function Review({
           onChange={setWhole}
         />
       </Field>
-      <ScanPhotos pages={scan.pages} height={280} />
+      <ReadPages pages={scan.pages} style={{ height: 280 }} />
       {seen.length === 0 ? <Text color="inkMuted">{t('pantry.nothingSeen')}</Text> : null}
       <View>
         {matched.map((line) => (
