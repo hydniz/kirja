@@ -310,13 +310,14 @@
     "signOutAll": "Überall abmelden",
     "signOutText": "Die Daten werden von diesem Gerät entfernt und bleiben auf dem Server.",
     "signOutPending": "{{count}} Änderungen sind noch nicht gesendet und gehen ohne Verbindung verloren.",
-    "signOutAllText": "Alle Geräte müssen sich neu anmelden.",
+    "signOutAllText": "Alle Geräte müssen sich neu anmelden. Kirja löscht dort die Daten, auch Änderungen, die noch nicht gesendet sind.",
     "delete": "Konto löschen",
     "deleteText": "Deine privaten Rezepte, Fotos und Einstellungen werden endgültig gelöscht. Rezepte in geteilten Haushalten bleiben.",
     "currentPassword": "Aktuelles Passwort",
     "newPassword": "Neues Passwort",
     "wrongPassword": "Das Passwort stimmt nicht.",
-    "passwordChanged": "Gespeichert. Andere Geräte wurden abgemeldet."
+    "passwordChanged": "Gespeichert. Andere Geräte wurden abgemeldet.",
+    "endedElsewhere": "Dieses Gerät wurde von einem anderen aus abgemeldet. Die Daten hier sind gelöscht."
   },
   "setup": {
     "title": "Deine Küche",
@@ -398,7 +399,7 @@
     "pending_other": "{{count}} Änderungen warten",
     "rejected_one": "{{count}} Änderung wurde vom Server abgelehnt.",
     "rejected_other": "{{count}} Änderungen wurden vom Server abgelehnt.",
-    "signInAgain": "Die Sitzung ist abgelaufen.",
+    "signInAgain": "Sitzung abgelaufen. Neue Änderungen bleiben auf diesem Gerät.",
     "last": "Zuletzt {{time}}"
   },
   "errors": {

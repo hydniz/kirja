@@ -1,4 +1,4 @@
-import { api, type AuthResponse } from '@kirja/contracts';
+import { api, asksToForget, type AuthResponse } from '@kirja/contracts';
 import { count, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -52,6 +52,9 @@ export function authRoutes({ handle, db, config, sessions, storage, notifier }: 
     deleteCookie(c, ACCESS_COOKIE, { path: '/api' });
     deleteCookie(c, REFRESH_COOKIE, { path: '/api/auth' });
   }
+
+  /** Photos stay in the cache of a browser for long, they have to go with the rest. */
+  const emptyCache = (c: Context) => c.header('Clear-Site-Data', '"cache"');
 
   const clientName = (c: Context) => (isNativeClient(c) ? 'native' : 'web');
 
@@ -122,7 +125,11 @@ export function authRoutes({ handle, db, config, sessions, storage, notifier }: 
       }
       return respond(c, toUser(user), tokens);
     } catch (error) {
-      if (error instanceof ApiError) clearCookies(c);
+      // A browser that closes before its data is gone has to get the same answer again.
+      if (error instanceof ApiError) {
+        if (asksToForget(error.details)) emptyCache(c);
+        else clearCookies(c);
+      }
       throw error;
     }
   });
@@ -130,12 +137,14 @@ export function authRoutes({ handle, db, config, sessions, storage, notifier }: 
   handle(api.logout, async ({ c, sessionId }) => {
     await sessions.end(db, sessionId);
     clearCookies(c);
+    emptyCache(c);
     return OK;
   });
 
   handle(api.logoutAll, async ({ c, userId }) => {
-    await sessions.endAll(db, userId);
+    await sessions.endAllAndForget(db, userId);
     clearCookies(c);
+    emptyCache(c);
     logEvent('logout_all', { userId });
     return OK;
   });

@@ -181,11 +181,6 @@ function SyncSection() {
         </Text>
         {pending ? <Text color="inkMuted">{t('sync.pending', { count: pending })}</Text> : null}
       </View>
-      {failure === 'session_expired' || failure === 'unauthorized' ? (
-        <Notice text={t('sync.signInAgain')}>
-          <Button label={t('account.signIn')} onPress={() => router.push('/sign-in')} />
-        </Notice>
-      ) : null}
       {rejected && rejected.length > 0 ? (
         <Notice text={t('sync.rejected', { count: rejected.length })}>
           <Button

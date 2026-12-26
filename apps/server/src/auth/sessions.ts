@@ -1,4 +1,5 @@
-import { and, eq, gt, lt, ne, or } from 'drizzle-orm';
+import { FORGET_DETAILS } from '@kirja/contracts';
+import { and, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { sign, verify } from 'hono/jwt';
 import type { Db, Tx } from '../db/database';
 import { authSessions, users } from '../db/schema';
@@ -13,6 +14,11 @@ export const REFRESH_SECONDS = 90 * 24 * 60 * 60;
  * that is taken as a retry, later as a stolen token.
  */
 const RETRY_MS = 60 * 1000;
+/** Ended sessions stay this long, so that a lost phone learns that it has to remove its data. */
+const KEEP_ENDED_MS = 365 * 24 * 60 * 60 * 1000;
+
+const expired = (forget = false) =>
+  new ApiError('session_expired', 'Sign in again', forget ? FORGET_DETAILS : undefined);
 
 export interface SessionTokens {
   accessToken: string;
@@ -57,13 +63,17 @@ export class SessionService {
         .from(authSessions)
         .where(or(eq(authSessions.refreshHash, hash), eq(authSessions.previousHash, hash)))
         .for('update');
-      if (!session || session.expiresAt <= now) return null;
+      if (!session || session.expiresAt <= now) return { forget: false };
+      if (session.endedAt !== null) return { forget: session.forget };
 
       const reused = session.refreshHash !== hash;
       if (reused && now - session.rotatedAt > RETRY_MS) {
-        await tx.delete(authSessions).where(eq(authSessions.id, session.id));
+        await tx
+          .update(authSessions)
+          .set({ endedAt: now, expiresAt: now + KEEP_ENDED_MS })
+          .where(eq(authSessions.id, session.id));
         logEvent('refresh_token_reused', { userId: session.userId });
-        return null;
+        return { forget: false };
       }
       await tx
         .update(authSessions)
@@ -79,7 +89,7 @@ export class SessionService {
       return { userId: session.userId, sessionId: session.id };
     });
     // Thrown out here, because an error inside would undo the removal of the session.
-    if (!result) throw new ApiError('session_expired', 'Sign in again');
+    if ('forget' in result) throw expired(result.forget);
     return {
       accessToken: await this.accessToken(result),
       refreshToken: next,
@@ -96,11 +106,16 @@ export class SessionService {
       throw new ApiError('unauthorized', 'Missing or expired access token');
     }
     const [row] = await db
-      .select({ disabledAt: users.disabledAt })
+      .select({
+        disabledAt: users.disabledAt,
+        endedAt: authSessions.endedAt,
+        forget: authSessions.forget,
+      })
       .from(authSessions)
       .innerJoin(users, eq(users.id, authSessions.userId))
       .where(and(eq(authSessions.id, sessionId), eq(authSessions.userId, userId)));
-    if (!row || row.disabledAt !== null) throw new ApiError('session_expired', 'Sign in again');
+    if (!row || row.endedAt !== null) throw expired(row?.forget);
+    if (row.disabledAt !== null) throw expired();
     return { userId, sessionId };
   }
 
@@ -109,21 +124,46 @@ export class SessionService {
   }
 
   async endAll(db: Db | Tx, userId: string, exceptSessionId?: string): Promise<void> {
+    const now = this.now();
     await db
-      .delete(authSessions)
+      .update(authSessions)
+      .set({ endedAt: now, expiresAt: now + KEEP_ENDED_MS })
       .where(
         and(
           eq(authSessions.userId, userId),
+          isNull(authSessions.endedAt),
           exceptSessionId ? ne(authSessions.id, exceptSessionId) : undefined,
         ),
       );
+  }
+
+  /**
+   * Ends all sessions, and every device removes its data the next time it asks. That includes
+   * devices whose session was ended before, for example by a new password.
+   */
+  async endAllAndForget(db: Db | Tx, userId: string): Promise<void> {
+    const now = this.now();
+    await db
+      .update(authSessions)
+      .set({
+        endedAt: sql`coalesce(${authSessions.endedAt}, ${now})`,
+        forget: true,
+        expiresAt: now + KEEP_ENDED_MS,
+      })
+      .where(eq(authSessions.userId, userId));
   }
 
   async list(db: Db, userId: string) {
     return db
       .select()
       .from(authSessions)
-      .where(and(eq(authSessions.userId, userId), gt(authSessions.expiresAt, this.now())));
+      .where(
+        and(
+          eq(authSessions.userId, userId),
+          isNull(authSessions.endedAt),
+          gt(authSessions.expiresAt, this.now()),
+        ),
+      );
   }
 
   async removeExpired(db: Db): Promise<void> {

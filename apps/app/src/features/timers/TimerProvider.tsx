@@ -128,6 +128,15 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runningKey, sound, rows === undefined]);
 
+  // Gone with the person who signed out, also from the lock screen.
+  useEffect(
+    () => () => {
+      syncAlarms('timer', []);
+      showOngoing([]);
+    },
+    [],
+  );
+
   useEffect(() => {
     const add = (id: string, minutes: number) => void extendTimer(db, id, minutes);
     const stops = [listenToAlarms(add), listenToOngoing(add)];

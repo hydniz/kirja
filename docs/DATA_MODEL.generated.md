@@ -562,17 +562,19 @@ Accounts. Deleted ones stay as an empty shell, because cook logs of households r
 
 One row per signed-in device. The refresh token rotates within the row.
 
-| Column          | Type   | Null | Description                                         |
-| --------------- | ------ | ---- | --------------------------------------------------- |
-| `id`            | text   |      | UUIDv7, part of the access token.                   |
-| `user_id`       | text   |      | Who is signed in. Links to [users](#users).         |
-| `refresh_hash`  | text   |      | SHA-256 of the current refresh token.               |
-| `previous_hash` | text   | yes  | SHA-256 of the one before, to notice stolen tokens. |
-| `rotated_at`    | bigint |      | When the current token was issued.                  |
-| `client`        | text   |      | "native" or "web".                                  |
-| `created_at`    | bigint |      | Milliseconds since 1970.                            |
-| `last_used_at`  | bigint |      | Last refresh.                                       |
-| `expires_at`    | bigint |      | Moves forward with every refresh.                   |
+| Column          | Type    | Null | Description                                           |
+| --------------- | ------- | ---- | ----------------------------------------------------- |
+| `id`            | text    |      | UUIDv7, part of the access token.                     |
+| `user_id`       | text    |      | Who is signed in. Links to [users](#users).           |
+| `refresh_hash`  | text    |      | SHA-256 of the current refresh token.                 |
+| `previous_hash` | text    | yes  | SHA-256 of the one before, to notice stolen tokens.   |
+| `rotated_at`    | bigint  |      | When the current token was issued.                    |
+| `client`        | text    |      | "native" or "web".                                    |
+| `created_at`    | bigint  |      | Milliseconds since 1970.                              |
+| `last_used_at`  | bigint  |      | Last refresh.                                         |
+| `expires_at`    | bigint  |      | Moves forward with every refresh.                     |
+| `ended_at`      | bigint  | yes  | Set when it was ended from another device.            |
+| `forget`        | boolean |      | The device has to remove its data when it asks again. |
 
 ## invites
 

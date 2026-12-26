@@ -8,3 +8,9 @@ export function readPreference(key: string): string | null {
 export function writePreference(key: string, value: string): void {
   Storage.setItemSync(key, value);
 }
+
+export function clearPreferences(keep: readonly string[]): void {
+  for (const key of Storage.getAllKeysSync()) {
+    if (!keep.includes(key)) Storage.removeItemSync(key);
+  }
+}

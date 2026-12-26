@@ -208,7 +208,7 @@ describe('two devices', () => {
       made.push((await anna.db.write((tx) => tx.insert('shoppingItems', item(`Anna ${i}`)))).id);
     }
     await ben.sync.run();
-    expect(ben.sync.status()).toEqual({ running: false, failure: 'offline' });
+    expect(ben.sync.status()).toMatchObject({ running: false, failure: 'offline' });
     await anna.settle();
     ben.online = true;
     await ben.settle();
@@ -361,7 +361,7 @@ describe('access', () => {
     await other.settle();
     await anna.api.call(api.logoutAll);
     await other.sync.run();
-    expect(other.sync.status().failure).toBe('session_expired');
+    expect(other.sync.status()).toMatchObject({ failure: 'session_expired', mustForget: true });
     const { tokens } = await anna.api.call(api.login, {
       body: {
         email: (await anna.db.readMeta('user'))!.email,

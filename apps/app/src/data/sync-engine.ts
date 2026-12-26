@@ -1,5 +1,6 @@
 import {
   api,
+  asksToForget,
   entities,
   entityByKey,
   entityKeys,
@@ -22,6 +23,8 @@ export interface SyncStatus {
   running: boolean;
   /** Why the last attempt failed, null when it worked. */
   failure: FailureCode | null;
+  /** Someone signed out everywhere, so the data has to go from this device too. */
+  mustForget: boolean;
 }
 
 /** Keeps a request well below the limit of the server, even with very long recipes. */
@@ -40,7 +43,7 @@ const recipeTree = entityKeys.filter(
 );
 
 export class SyncEngine {
-  private state: SyncStatus = { running: false, failure: null };
+  private state: SyncStatus = { running: false, failure: null, mustForget: false };
   private readonly listeners = new Set<() => void>();
   private active: Promise<void> | null = null;
   private again = false;
@@ -89,7 +92,7 @@ export class SyncEngine {
   };
 
   private async runUntilDone(): Promise<void> {
-    this.setState({ ...this.state, running: true });
+    this.setState({ ...this.state, running: true, mustForget: false });
     try {
       do {
         this.again = false;
@@ -103,12 +106,16 @@ export class SyncEngine {
       } while (this.again && !this.stopped);
       // No waiting between the check above and here, or a call in that gap would be lost.
       this.active = null;
-      this.setState({ running: false, failure: null });
+      this.setState({ running: false, failure: null, mustForget: false });
     } catch (error) {
       this.active = null;
       const failure = error instanceof RequestError ? error.code : 'internal';
       if (!(error instanceof RequestError)) console.error('Sync failed', error);
-      this.setState({ running: false, failure });
+      const mustForget =
+        error instanceof RequestError &&
+        failure === 'session_expired' &&
+        asksToForget(error.details);
+      this.setState({ running: false, failure, mustForget });
     }
   }
 

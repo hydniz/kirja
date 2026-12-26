@@ -30,3 +30,8 @@ export const errorResponseSchema = z.object({
   details: z.unknown().optional().describe('Structured extra information, depends on the code'),
 });
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
+
+/** Details of `session_expired` after someone signed out everywhere: remove the data as well. */
+export const FORGET_DETAILS = { forget: true } as const;
+export const asksToForget = (details: unknown): boolean =>
+  typeof details === 'object' && details !== null && 'forget' in details && details.forget === true;

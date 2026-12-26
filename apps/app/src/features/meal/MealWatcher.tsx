@@ -21,5 +21,6 @@ export function MealWatcher() {
       : [];
   const known = JSON.stringify(alarms);
   useEffect(() => syncAlarms('meal', JSON.parse(known) as typeof alarms), [known]);
+  useEffect(() => () => syncAlarms('meal', []), []);
   return null;
 }

@@ -38,6 +38,12 @@ export class ListStore<T extends { id: string }> {
     this.save(this.items.filter((item) => item.id !== id));
   }
 
+  /** Empties what is in memory, the stored list is removed with the preferences. */
+  forget() {
+    this.items = [];
+    for (const listener of this.listeners) listener();
+  }
+
   private save(items: T[]) {
     this.items = items;
     writePreference(this.key, JSON.stringify(items));
@@ -46,6 +52,10 @@ export class ListStore<T extends { id: string }> {
 }
 
 const stores = new Map<string, ListStore<{ id: string }>>();
+
+export function forgetLists() {
+  for (const store of stores.values()) store.forget();
+}
 
 /** One store per key, shared by every screen. */
 export function listStore<T extends { id: string }>(key: string): ListStore<T> {

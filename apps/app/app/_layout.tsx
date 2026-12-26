@@ -17,6 +17,7 @@ import { ScanWatcher } from '@/features/pantry/scans';
 import { ImportWatcher } from '@/features/imports/ImportWatcher';
 import { MealWatcher } from '@/features/meal/MealWatcher';
 import { AppProvider, useSession } from '@/features/session/AppProvider';
+import { SessionBar } from '@/features/session/SessionBar';
 import { TimerProvider } from '@/features/timers/TimerProvider';
 import { TimerShortcut } from '@/features/timers/TimerShortcut';
 import { isWeb } from '@/lib/platform';
@@ -72,22 +73,24 @@ function Navigation() {
   const { colors } = useTheme();
   const { user, setupDone } = useSession();
   const stack = (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={user !== null && setupDone}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="cook/[id]" />
-        <Stack.Screen name="meal/index" />
-        <Stack.Screen name="timer" options={{ animation: 'none' }} />
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      <Stack.Protected guard={user !== null && !setupDone}>
-        <Stack.Screen name="setup" />
-      </Stack.Protected>
-      <Stack.Protected guard={user === null}>
-        <Stack.Screen name="welcome" />
-      </Stack.Protected>
-      <Stack.Screen name="invite/[code]" />
-    </Stack>
+    <SessionBar>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={user !== null && setupDone}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="cook/[id]" />
+          <Stack.Screen name="meal/index" />
+          <Stack.Screen name="timer" options={{ animation: 'none' }} />
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Protected guard={user !== null && !setupDone}>
+          <Stack.Screen name="setup" />
+        </Stack.Protected>
+        <Stack.Protected guard={user === null}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+        <Stack.Screen name="invite/[code]" />
+      </Stack>
+    </SessionBar>
   );
   // Timers ring on every screen once someone is signed in.
   return user !== null && setupDone ? (

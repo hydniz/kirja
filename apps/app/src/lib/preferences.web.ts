@@ -14,3 +14,13 @@ export function writePreference(key: string, value: string): void {
     // See above: the choice then lasts for this visit only.
   }
 }
+
+export function clearPreferences(keep: readonly string[]): void {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (!keep.includes(key)) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Nothing was stored then.
+  }
+}

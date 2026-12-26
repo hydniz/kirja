@@ -63,6 +63,10 @@ export const authSessions = pgTable(
     lastUsedAt: millis('last_used_at').notNull(),
     /** Moves forward with every refresh */
     expiresAt: millis('expires_at').notNull(),
+    /** Set when it was ended from another device */
+    endedAt: millis('ended_at'),
+    /** The device has to remove its data when it asks again */
+    forget: boolean('forget').notNull().default(false),
   },
   (t) => [
     index('auth_sessions_user').on(t.userId),

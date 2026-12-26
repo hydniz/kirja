@@ -310,13 +310,14 @@
     "signOutAll": "Sign out everywhere",
     "signOutText": "The data is removed from this device and stays on the server.",
     "signOutPending": "{{count}} changes were not sent yet and are lost without a connection.",
-    "signOutAllText": "All devices have to sign in again.",
+    "signOutAllText": "All devices have to sign in again. Kirja deletes the data on them, including changes that were not sent yet.",
     "delete": "Delete account",
     "deleteText": "Your private recipes, photos and settings are deleted for good. Recipes in shared households stay.",
     "currentPassword": "Current password",
     "newPassword": "New password",
     "wrongPassword": "The password is not correct.",
-    "passwordChanged": "Saved. Other devices were signed out."
+    "passwordChanged": "Saved. Other devices were signed out.",
+    "endedElsewhere": "This device was signed out from another one. The data on it is deleted."
   },
   "setup": {
     "title": "Your kitchen",
@@ -398,7 +399,7 @@
     "pending_other": "{{count}} changes waiting",
     "rejected_one": "The server refused {{count}} change.",
     "rejected_other": "The server refused {{count}} changes.",
-    "signInAgain": "The session has expired.",
+    "signInAgain": "Session expired. New changes stay on this device.",
     "last": "Last at {{time}}"
   },
   "errors": {

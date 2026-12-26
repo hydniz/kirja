@@ -1,4 +1,4 @@
-import { api, CLIENT_HEADER } from '@kirja/contracts';
+import { asksToForget, api, CLIENT_HEADER } from '@kirja/contracts';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { isWeakPassword } from '../src/auth/password';
@@ -152,6 +152,43 @@ describe('sessions', () => {
     expect((await phone.call(api.sessions)).sessions).toHaveLength(2);
     await phone.call(api.logoutAll);
     expect(await tablet.fails(api.sessions)).toBe('session_expired');
+  });
+
+  test('signing out everywhere tells the other devices to remove their data', async () => {
+    const user = await server.signUp('Lost');
+    const signIn = async (password: string) => {
+      const { tokens } = await user.call(api.login, { body: { email: user.email, password } });
+      return tokens!;
+    };
+    /** What a device gets that asks with an old token. */
+    const answer = async (refreshToken: string) => {
+      const response = await server.app.request('/api/auth/refresh', {
+        method: 'POST',
+        headers: { [CLIENT_HEADER]: 'native', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
+      return (await response.json()) as { code?: string; details?: unknown };
+    };
+    const phone = await signIn(PASSWORD);
+    const newPassword = 'another long password';
+    // A new password alone ends the session, the data stays.
+    await user.call(api.changePassword, { body: { currentPassword: PASSWORD, newPassword } });
+    const ended = await answer(phone.refreshToken);
+    expect(ended).toMatchObject({ code: 'session_expired' });
+    expect(asksToForget(ended.details)).toBe(false);
+
+    const tablet = await signIn(newPassword);
+    await user.call(api.logoutAll);
+    // Also the phone, whose session had ended before.
+    for (const { refreshToken } of [phone, tablet]) {
+      const told = await answer(refreshToken);
+      expect(told.code).toBe('session_expired');
+      expect(asksToForget(told.details)).toBe(true);
+    }
+    // Signing in again starts fresh and does not list the ended ones.
+    user.accessToken = (await signIn(newPassword)).accessToken;
+    expect((await user.call(api.sessions)).sessions).toHaveLength(1);
+    expect(asksToForget((await answer(tablet.refreshToken)).details)).toBe(true);
   });
 
   test('changing the password keeps this device and ends the others', async () => {

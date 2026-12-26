@@ -9,7 +9,7 @@ import { isWeb } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Notice, Tabs, Text } from '@/ui';
 import { AccountForm } from './AccountForm';
-import { useApp } from './AppProvider';
+import { useApp, useSession } from './AppProvider';
 import { OpenInApp } from './OpenInApp';
 import { ServerForm, versionProblem } from './ServerForm';
 
@@ -29,6 +29,7 @@ export function Welcome({ inviteCode, server }: WelcomeProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const runtime = useApp();
+  const { endedElsewhere } = useSession();
   const [address, setAddress] = useState(runtime.api.baseUrl);
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -70,6 +71,7 @@ export function Welcome({ inviteCode, server }: WelcomeProps) {
           />
         </View>
       </View>
+      {endedElsewhere ? <Notice text={t('account.endedElsewhere')} /> : null}
       <OpenInApp path={inviteCode ? `invite/${inviteCode}` : 'welcome'} />
       {needsServer ? (
         <ServerForm

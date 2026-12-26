@@ -5,20 +5,28 @@ import { openExpoDriver } from '@/data/expo-driver';
 import { mediaFiles } from '@/data/media-files';
 import { MediaQueue } from '@/data/media-queue';
 import { SyncEngine } from '@/data/sync-engine';
+import { clearImageCache } from '@/lib/image-cache';
 import { platform } from '@/lib/platform';
-import { readPreference, writePreference } from '@/lib/preferences';
+import { forgetLists } from '@/lib/list-store';
+import { clearPreferences, readPreference, writePreference } from '@/lib/preferences';
 import { tokenStore } from './token-store';
 
 type User = MetaValues['user'];
 export interface Session {
   user: User | null;
   setupDone: boolean;
+  /** Signed out from another device, which also removed the data here. */
+  endedElsewhere: boolean;
 }
+
+/** Belongs to the device. Everything else, such as notes of a dish on the stove, to the person. */
+const DEVICE_PREFERENCES = ['theme', 'language', 'server', 'server:features', 'speech:service'];
 
 /** Everything that lives as long as the app: database, connection and who is signed in. */
 export class Runtime {
   private session: Session;
   private readonly listeners = new Set<() => void>();
+  private leaving: Promise<void> | null = null;
 
   private constructor(
     readonly db: LocalDatabase,
@@ -28,6 +36,11 @@ export class Runtime {
     session: Session,
   ) {
     this.session = session;
+    sync.subscribe(() => {
+      if (!sync.status().mustForget || !this.session.user || this.leaving) return;
+      // What could not be removed now is tried again with the next sync.
+      this.leave(true).catch((error: unknown) => console.error('Could not remove data', error));
+    });
   }
 
   static async open(): Promise<Runtime> {
@@ -40,7 +53,7 @@ export class Runtime {
     const user = await db.readMeta('user');
     const setupDone = (await db.readMeta('setupDone')) ?? false;
     const sync = new SyncEngine(db, client, media);
-    return new Runtime(db, client, media, sync, { user, setupDone });
+    return new Runtime(db, client, media, sync, { user, setupDone, endedElsewhere: false });
   }
 
   readonly getSession = (): Session => this.session;
@@ -71,7 +84,7 @@ export class Runtime {
     });
     // The first screens need the household and settings. Without them the app would look empty.
     await this.sync.run();
-    this.setSession({ user, setupDone });
+    this.setSession({ user, setupDone, endedElsewhere: false });
   }
 
   async finishSetup(): Promise<void> {
@@ -80,15 +93,23 @@ export class Runtime {
   }
 
   /** Removes all data of the user from this device. */
-  async leave(): Promise<void> {
-    await this.forget();
-    await this.api.setTokens(null);
-    this.setSession({ user: null, setupDone: false });
+  leave(endedElsewhere = false): Promise<void> {
+    this.leaving ??= (async () => {
+      await this.forget();
+      await this.api.setTokens(null);
+      this.setSession({ user: null, setupDone: false, endedElsewhere });
+    })().finally(() => {
+      this.leaving = null;
+    });
+    return this.leaving;
   }
 
   private async forget(): Promise<void> {
     await this.db.wipe();
     await mediaFiles.clear();
+    await clearImageCache();
+    forgetLists();
+    clearPreferences(DEVICE_PREFERENCES);
   }
 
   private setSession(session: Session): void {
