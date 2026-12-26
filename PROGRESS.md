@@ -187,6 +187,12 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Unit and currency are chosen in a dropdown instead of a block of buttons, also with the keyboard
 - Tested: unit and server tests of the changed parts, and the browser tests for explanations, AI buttons, import, pantry and prices. With a real model: three drawn recipe photos at once and the flow of a recipe. Not tested: phones, the complete browser round
 - Pages of an import, a receipt or a pantry photo open on the whole screen. Cropping there replaces the old way of drawing a frame, which scrolled the dialog on phones. Tried with touch events in the browser, not on a phone
+- Photos open large and can be enlarged. The page in a photo is found by its edges. The search is emptied with one tap, a deleted recipe comes back with undo
+- Links, texts and photos can be shared to Kirja, several links are read at once, pictures can be pasted, and a recipe one already has is noticed
+- Recipes can be saved for later, organized several at once and sorted by time, price and calories
+- The shopping list can be sent or printed, the plan shows up in a calendar through a private link, and a device can remind of what expires
+- The plan shows the calories of a day per person. Whoever wants to is told when the planned dishes bring little omega 3, fiber, iron or calcium for weeks
+- Tested: unit and server tests of the new parts, their browser tests at phone size, and the browser tests for recipes, cooking and care of the catalog. Not tested: phones, the native apps, the complete browser round
 
 ## Next
 

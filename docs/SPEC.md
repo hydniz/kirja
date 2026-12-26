@@ -516,6 +516,10 @@ Each item gets its own module and a thorough test suite.
 - Phone: single list with photo thumbnails. Tablet/desktop: list + detail side by side.
 - **In season**: a filter for recipes whose fruit and vegetables have their season now, with months for Central Europe. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **Search in words**: with AI, a sentence of three words or more in the search field, such as "something quick with lentils, not spicy", can be turned into the normal filters. They stay visible and can be changed. *(Added by the owner on 2026-12-25.)*
+- **Saved for later**: every person can mark recipes, also of the collection and of other libraries. A chip shows them. Only the person sees the marks. *(Added by the owner on 2026-12-26.)*
+- **Sorting** also by time, price and calories of a serving. Recipes with too many unknown ingredients come last, and the list says how many. *(Added by the owner on 2026-12-26.)*
+- **Several at once**: chosen recipes get categories, meals and tags together, or are moved, marked, copied, archived or deleted. *(Added by the owner on 2026-12-26.)*
+- The search is emptied with one tap. A deleted recipe can be brought back with the undo bar. *(Added by the owner on 2026-12-26.)*
 
 ### 5.3 Recipe detail
 
@@ -530,6 +534,7 @@ Each item gets its own module and a thorough test suite.
 - Tabs or sections: Recipe, Log (cook sessions timeline with photos), Versions (list + compare), Notes.
 - Actions: **Cook**, Plan, Add to shopping list, Create variant, Edit, Share/Export.
 - Suggestion cards when relevant: repeated-deviation suggestion, diet consistency warning, "AI suggestions available".
+- A photo opens on the whole screen and can be enlarged with two fingers, a double tap, the wheel or the keyboard. *(Added by the owner on 2026-12-26.)*
 
 ### 5.4 Recipe editor
 
@@ -611,6 +616,9 @@ After cook mode (or manually via "I cooked this"):
 - **Photo:** camera or library, multiple pages, crop/rotate. Upload (or queue when offline) -> AI job -> draft recipe. Review screen shows photo(s) and parsed recipe side by side (stacked on phones, swipe between), low-confidence fields highlighted, every field editable. A notification arrives when a queued import is ready.
 - **Several recipes at once:** all photos are chosen in one go and each becomes a recipe of its own. Photos of the same recipe are joined with a button, up to 8 per recipe. All are read together and checked one by one. *(Added by the owner on 2026-12-26.)*
 - A tap on a page shows it on the whole screen, where it can be turned and cropped. Cropping works with one finger: corners and sides can be taken anywhere near them, the middle moves the frame, and a chosen part can be adjusted later. *(Added by the owner on 2026-12-26.)*
+- The frame for cropping starts at the edges of the page when they are found. This happens on the server and without AI. *(Added by the owner on 2026-12-26.)*
+- **From other apps**: links, texts and photos can be shared to Kirja and are only filled in, never sent to AI by themselves. Pictures can be pasted. Several links are read one after the other. *(Added by the owner on 2026-12-26.)*
+- **Recipes one already has**: a new recipe with a similar title and similar ingredients, or from the same address, names the old one before it is saved. *(Added by the owner on 2026-12-26.)*
 - **URL:** server fetches the page (SSRF-safe, see 8.4), first tries schema.org `Recipe` JSON-LD / microdata, falls back to AI extraction from page text. Keep source URL and attribution.
 - **Text:** paste any recipe text -> parser + AI structure.
 - **Kirja JSON export** files, and if cheap to implement, common formats (e.g. Mealie/Paprika/Tandoor exports). Non-essential importers are Could-tier.
@@ -624,6 +632,9 @@ After cook mode (or manually via "I cooked this"):
 - Copy a past week, repeat a meal.
 - Where a day is chosen, each day names what is planned together with its meal. *(Added by the owner on 2026-12-26.)*
 - **Cost of the week**: the sum of the used ingredients of the week, with "from" when prices are missing. Works without AI. *(Added by the owner on 2026-12-25.)*
+- **Calories of a day**: what one person gets with one serving of every dish of the day, for each person when they eat different dishes. A plain number without a goal, a limit or a judgement. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **Hint about nutrients**: off until a person turns it on, and only that person sees it. It looks at the planned dishes the person eats, three weeks back and six days ahead, and says when they bring little omega 3, fiber, iron or calcium for their calories. It needs ten days with dishes that are known well enough, names foods and recipes that fit the person, can be hidden for four weeks and says that it is no medical advice. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **Plan in a calendar**: every person can create a private link that shows the plan of the household in the calendar of a phone, with day, meal, dish, servings and note. It ends when the person ends it, leaves the household or is locked. *(Added by the owner on 2026-12-26.)*
 
 ### 5.13 Shopping list
 
@@ -633,6 +644,7 @@ After cook mode (or manually via "I cooked this"):
 - Manual items with the same parser ("2 Zitronen").
 - Checking an item off optionally adds it to the pantry (default on).
 - Large touch targets; checked items move to a collapsed "done" section.
+- **Send the list**: what is still to buy as text through the share dialog or the clipboard, or on paper from a browser. *(Added by the owner on 2026-12-26.)*
 
 ### 5.14 Pantry
 
@@ -644,6 +656,7 @@ After cook mode (or manually via "I cooked this"):
 - **Receipts**: with AI, photos of a receipt become a list of products with amount, price and place. What was just checked off the shopping list is recognized and not added twice. The photos are deleted after the check. *(Added by the owner on 2026-12-25.)*
 - **Staples**: ingredients that should always be at home, with an amount from which more is bought. When one runs low it goes on the shopping list by itself, once. Removing it from the list counts until the next time. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **A look through the pantry**: entries that are probably gone or spoiled are shown one after the other to be kept or removed, with undo. Works without AI. *(Added by the owner on 2026-12-25.)*
+- **Reminder before something expires**: off until a device turns it on, at a chosen time, two days before and on the last day. Calculated on the device. *(Added by the owner on 2026-12-26.)*
 
 ### 5.14a Feedback of AI features
 

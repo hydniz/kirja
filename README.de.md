@@ -16,6 +16,7 @@ Kirja (finnisch für „Buch“) ist ein Rezept- und Kochtagebuch, das du selbst
 - **Mehrere Gerichte gleichzeitig.** Du sagst, wann ihr essen wollt, und Kirja rechnet aus, wann was anfängt. Herdplatten und Öfen zählen mit.
 - **Wochenplan, Einkauf und Vorrat.** Aus dem Plan wird eine Einkaufsliste nach Regalen, ohne das, was schon da ist. Gekauftes landet im Vorrat.
 - **Was ein Gericht kostet.** Aus Preisen und Kalorien der Zutaten werden die des Rezepts. Was fehlt, wird genannt und nicht verschwiegen.
+- **Ein Plan, der mitdenkt.** Die Kalorien eines Tages ohne Wertung, der Plan im Kalender deines Handys, eine Erinnerung, bevor etwas abläuft, und auf Wunsch ein Hinweis, wenn in deinen Gerichten wochenlang wenig Omega 3 oder Ballaststoffe stecken.
 - **Links für andere.** Ein Rezept kann eine öffentliche Seite bekommen, die kein Konto braucht, bis du den Link beendest.
 - **Wer was isst.** Was jemand am Tisch nicht isst oder nicht mag, fällt beim Planen auf.
 - **Mehrere Sprachen.** Ein Rezept kann es in mehreren Sprachen geben, und alle lesen es in ihrer. Die App selbst spricht Deutsch und Englisch.

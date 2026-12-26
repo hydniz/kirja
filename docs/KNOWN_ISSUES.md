@@ -20,3 +20,9 @@
 - With `./setup.sh --with compose` on Podman, Kirja does not start again after a restart of the machine. The program `podman-compose` itself was only checked to read the file. Starting by itself through systemd was not tried with a real restart.
 - The explanations of the pages were tested in the browser, not in the iOS and Android apps. There the light is placed by the measured position of a part, which can be off by the height of the status bar on some Android devices.
 - The nightly backup was tried with an imitated crontab, not over a real night. The app does not know backups made in another way and says there are none.
+- Sharing to Kirja, sharing the shopping list, notifications and enlarging photos with two fingers were tried in the browser only, not on a phone and not in compiled iOS and Android apps.
+- Finding the page in a photo was tested with drawn pictures. On a bright table a white page may not be found, then the frame starts at the whole photo.
+- A reminder about food only knows what the device knew when Kirja was last open, and reaches two weeks ahead. In a browser it only appears while Kirja is open.
+- The shopping list can be printed from a browser only.
+- How often a calendar loads the plan again is up to the calendar, with Google often only a few times a day. Google Calendar can only read the link when the server is reachable from the internet.
+- The nutrient values of the built-in ingredients are rounded typical values and were not compared with a source. Losses while cooking are ignored. The hint is a rough estimate, and own ingredients without a match in the built-in catalog are not known to it.

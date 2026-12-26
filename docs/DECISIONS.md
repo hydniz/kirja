@@ -420,3 +420,35 @@ Most people photograph one page per recipe, so every chosen photo starts as a re
 ## The light of an explanation ends where a row ends
 
 A part higher than about half of the screen is only lit at its beginning. The cut used to be at a fixed height and went through photos and texts. Now it is at the end of the last block that fits, measured in the page itself, so no list has to say how high its rows are.
+
+## What other apps share is only filled in
+
+A shared link, text or photo opens the import with everything in place, and a person presses the button. Otherwise any app or page could start AI tasks that cost money. On iOS receiving needs an extension with an app group, which a free account can only sign in some cases, so it is only built with `KIRJA_IOS_SHARE=1`.
+
+## The page in a photo is found without AI
+
+The server compares brightness along the borders of a small copy of the photo. That costs nothing, needs no provider, and a wrong result is only a suggestion for the frame. Where the edges are not clear, the frame starts at the whole photo.
+
+## Saved recipes belong to a person
+
+A bookmark is a row of its own for person and recipe, not a flag on the recipe, because people share recipes but not what they want to try. It does not keep a recipe alive: when access ends, the bookmark shows nothing.
+
+## Sums are only compared when little is missing
+
+A recipe with half of its prices unknown would look cheap. For sorting, a sum counts only when at least three of four ingredients are known. The others come last and the list says so.
+
+## The calendar link is a secret address
+
+Calendar programs cannot sign in, so the address itself is the key: random, one for each person and household, and dead as soon as it is ended or the person leaves. It shows only what every member sees in the plan, without recipes or names of people. The events last the whole day, because a meal such as dinner has no time in Kirja.
+
+## Reminders about food are made on the device
+
+The device knows the pantry anyway. A push service would have to run somewhere and learn what is in the fridge. The price is that reminders are as fresh as the last time Kirja was open, so they are only planned two weeks ahead.
+
+## Nutrients are compared with calories
+
+A plan rarely holds everything a person eats, so a sum per day would always look too low. Kirja asks how much of a nutrient the dishes bring for their calories and compares that with what a day of 2000 kcal should bring: 30 g of fiber, 11 mg of iron, 1000 mg of calcium, and 1.1 g of plant omega 3 or 0.25 g from fish. It speaks only below half of that, for calcium below 40 percent, because milk and cheese are often eaten outside of the plan. For iron the lower value for adults counts, so that nobody is worried too early.
+
+Four nutrients are enough: they are what a plan of dinners can really lack and what other dishes can change. Vitamin D or iodine depend on sun and salt. Dishes with too many unknown ingredients do not count, and when there are many of them nothing is said.
+
+The hint is off by default, names no numbers and is not shown to others in the household. What someone lacks is nobody else's business.
