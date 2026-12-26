@@ -51,6 +51,16 @@ export class AnthropicProvider implements AiProvider {
           ),
         },
       });
+      const { usage } = response;
+      request.onUse?.({
+        model,
+        inputTokens:
+          usage.input_tokens +
+          (usage.cache_creation_input_tokens ?? 0) +
+          (usage.cache_read_input_tokens ?? 0),
+        outputTokens: usage.output_tokens,
+        isEstimate: false,
+      });
       if (response.stop_reason === 'refusal') {
         throw new AiError('ai_refused', 'The model declined the request');
       }

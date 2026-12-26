@@ -678,13 +678,31 @@ so revisions become visible in order and a pull can never skip one.
 
 What admins changed about the server in the app, a single row. Empty fields: see the environment.
 
-| Column           | Type    | Null | Description                                              |
-| ---------------- | ------- | ---- | -------------------------------------------------------- |
-| `id`             | integer |      | Always 1.                                                |
-| `name`           | text    | yes  | Name shown when an app connects, instead of SERVER_NAME. |
-| `registration`   | text    | yes  | Who may register, instead of REGISTRATION_MODE.          |
-| `check_updates`  | boolean |      | Whether GitHub may be asked for new releases.            |
-| `last_backup_at` | bigint  | yes  | Written by kirja.sh after a backup.                      |
+| Column           | Type    | Null | Description                                               |
+| ---------------- | ------- | ---- | --------------------------------------------------------- |
+| `id`             | integer |      | Always 1.                                                 |
+| `name`           | text    | yes  | Name shown when an app connects, instead of SERVER_NAME.  |
+| `registration`   | text    | yes  | Who may register, instead of REGISTRATION_MODE.           |
+| `check_updates`  | boolean |      | Whether GitHub may be asked for new releases.             |
+| `last_backup_at` | bigint  | yes  | Written by kirja.sh after a backup.                       |
+| `ai_prices`      | jsonb   | yes  | What a million tokens cost by model, entered by an admin. |
+| `ai_limits`      | jsonb   | yes  | How much AI may be used in a month.                       |
+
+## ai_usage
+
+Tokens of the AI model, added up for a day, person, task and model. Holds nothing of what was
+asked. Rows are removed after 13 months.
+
+| Column          | Type    | Null | Description                                                                    |
+| --------------- | ------- | ---- | ------------------------------------------------------------------------------ |
+| `day`           | text    |      | Date in UTC.                                                                   |
+| `user_id`       | text    |      | Who started the tasks, empty for deleted accounts.                             |
+| `task`          | text    |      | Name of the task, or "test" for the test on the server page.                   |
+| `model`         | text    |      | Model that was asked.                                                          |
+| `requests`      | integer |      | Answers of the model, also the ones that could not be used.                    |
+| `estimated`     | integer |      | Answers without a number of tokens from the provider, counted by their length. |
+| `input_tokens`  | bigint  |      | Tokens the model read.                                                         |
+| `output_tokens` | bigint  |      | Tokens the model wrote, thoughts included.                                     |
 
 ## ai_jobs
 

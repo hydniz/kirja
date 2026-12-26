@@ -515,6 +515,8 @@ These never reach a device. Their columns are in the reference.
 - **auth_sessions**: one row per signed-in device. The refresh token rotates inside the row, and reusing an old token ends the session. A session ended from another device stays for a year with `ended_at`, and with `forget` when that device has to remove its data.
 - **invites**: codes to join the server or a household, stored as hashes, with uses and expiry.
 - **share_links**: public pages of recipes, one per variant. Deleting the row ends the link.
+- **calendar_links**: private links to the plan, one per person and household. Deleting the row ends the link.
+- **ai_usage**: tokens of the AI model, added up by day, person, task and model, kept for 13 months. Deleted accounts share the empty person. The cost is not stored, it comes from `ai_prices` in **server_settings**, next to the monthly limits in `ai_limits`.
 - **media_files**: which stored files a media row uses. Copies share files.
 - **revocations**: access a user lost. Devices remove those rows on their next pull.
 - **sync_state**: the single revision counter. Locking it orders all writes, so a pull never skips a revision.

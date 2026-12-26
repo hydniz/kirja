@@ -23,8 +23,9 @@ import { canSee, loadAccess } from '../policy';
 import { fetchPage } from './fetch-page';
 import { pageText, recipeFromJsonLd } from './json-ld';
 import { PROMPT_VERSION, promptFor } from './prompts';
-import { AiError, askChecked, type AiProvider } from './provider';
+import { AiError, askChecked, type AiProvider, type TokenUse } from './provider';
 import { repair } from './repair';
+import { reachedLimit, recordUsage, removeOldUsage } from './usage';
 
 const DAY = 24 * 60 * 60 * 1000;
 const KEEP_FOR = 7 * DAY;
@@ -223,7 +224,7 @@ export class AiJobs {
       await this.requireQuota(job.userId, job.id);
       await this.deps.db.update(aiJobs).set({ counted: true }).where(eq(aiJobs.id, job.id));
       page = pageText(fetched.html);
-      const answered = await this.ask(task, input, { images, page });
+      const answered = await this.ask(job.userId, task, input, { images, page });
       return {
         result: { ...requireRecipe(answered.value), url: fetched.url },
         model: answered.model,
@@ -233,7 +234,7 @@ export class AiJobs {
     if (WITH_PHOTOS.has(task)) {
       images = await this.loadPhotos((input as AiInput<'import_photo'>).pages);
     }
-    const answered = await this.ask(task, input, { images, page });
+    const answered = await this.ask(job.userId, task, input, { images, page });
     const value = IMPORTS.has(task) ? requireRecipe(answered.value) : answered.value;
     return {
       result: aiResultSchemas[task].parse(repair(task, input, value)),
@@ -241,10 +242,22 @@ export class AiJobs {
     };
   }
 
-  private ask(task: AiTask, input: AiInput<AiTask>, extra: { images: Uint8Array[]; page: string }) {
-    const provider = this.deps.provider;
+  private async ask(
+    userId: string,
+    task: AiTask,
+    input: AiInput<AiTask>,
+    extra: { images: Uint8Array[]; page: string },
+  ) {
+    const { db, provider } = this.deps;
     if (!provider) throw new AiError('ai_unavailable', 'No AI provider is configured');
-    return askChecked(provider, promptFor(task, input as never, extra));
+    const recorded: Promise<void>[] = [];
+    const onUse = (use: TokenUse) => void recorded.push(recordUsage(db, { userId, task }, use));
+    try {
+      return await askChecked(provider, { ...promptFor(task, input as never, extra), onUse });
+    } finally {
+      // The next task has to see it when it asks for the limit.
+      await Promise.all(recorded);
+    }
   }
 
   async usage(userId: string) {
@@ -274,6 +287,10 @@ export class AiJobs {
       if (except) throw new AiError('ai_limit', 'Daily limit reached');
       throw new ApiError('rate_limited', 'Daily limit of AI tasks reached', { limit });
     }
+    const reached = await reachedLimit(this.deps.db, userId);
+    if (!reached) return;
+    if (except) throw new AiError(`ai_month_${reached}`, 'Monthly limit reached');
+    throw new ApiError('rate_limited', 'Monthly limit of AI reached', { limit: 0, month: reached });
   }
 
   /** Photos must be visible to the user and uploaded before the task starts. */
@@ -319,6 +336,7 @@ export class AiJobs {
         .set({ status: 'failed', error: 'ai_failed', finishedAt: now })
         .where(and(eq(aiJobs.status, 'running'), lt(aiJobs.startedAt, now - STALE_AFTER)));
       await db.delete(aiJobs).where(lt(aiJobs.createdAt, now - KEEP_FOR));
+      await removeOldUsage(db);
     } catch {
       noteProblem('cleanup');
       logEvent('cleanup_failed', { task: 'ai_jobs' });

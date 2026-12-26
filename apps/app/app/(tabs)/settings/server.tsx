@@ -1,4 +1,5 @@
 import { withTour } from '@/features/tour/Tour';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AiState } from '@/features/server/AiState';
 import { ConnectPhone } from '@/features/server/ConnectPhone';
@@ -8,7 +9,7 @@ import { TestAi } from '@/features/server/TestAi';
 import { UpdateNotice } from '@/features/server/UpdateNotice';
 import { useServerInfo } from '@/features/server/use-server-info';
 import { failureText } from '@/lib/failure-text';
-import { BackButton, LoadFailed, Screen, Section, Spot, Text } from '@/ui';
+import { BackButton, ListRow, LoadFailed, Screen, Section, Spot, Text } from '@/ui';
 
 /** What admins decide about the server. Only with a connection. */
 export default withTour('server', ServerScreen);
@@ -32,6 +33,12 @@ function ServerScreen() {
             <Section title={t('ai.title')}>
               <AiState model={info.ai} />
               {info.ai && info.health ? <TestAi /> : null}
+              {info.ai && info.health ? (
+                <ListRow
+                  label={t('aiUsage.title')}
+                  onPress={() => router.push('/settings/ai-usage')}
+                />
+              ) : null}
             </Section>
           </Spot>
           {info.health ? null : (

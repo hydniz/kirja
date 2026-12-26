@@ -22,7 +22,20 @@ export async function readServerSettings(db: Db, config: Config): Promise<Server
   };
 }
 
-export async function changeServerSettings(db: Db, changes: Partial<ServerSettings>) {
+/** What an admin entered about AI, null until then. */
+export async function readAiSettings(db: Db) {
+  const [row] = await db
+    .select({ prices: serverSettings.aiPrices, limits: serverSettings.aiLimits })
+    .from(serverSettings)
+    .where(eq(serverSettings.id, ONLY_ROW));
+  return row ?? { prices: null, limits: null };
+}
+
+type Changes = Partial<
+  ServerSettings & Pick<typeof serverSettings.$inferInsert, 'aiPrices' | 'aiLimits'>
+>;
+
+export async function changeServerSettings(db: Db, changes: Changes) {
   if (Object.keys(changes).length === 0) return;
   await db
     .insert(serverSettings)

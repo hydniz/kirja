@@ -1,3 +1,4 @@
+import type { AiLimits, AiPrices } from '@kirja/contracts';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -225,8 +226,39 @@ export const serverSettings = pgTable(
     checkUpdates: boolean('check_updates').notNull().default(false),
     /** Written by kirja.sh after a backup */
     lastBackupAt: millis('last_backup_at'),
+    /** What a million tokens cost by model, entered by an admin */
+    aiPrices: jsonb('ai_prices').$type<AiPrices>(),
+    /** How much AI may be used in a month */
+    aiLimits: jsonb('ai_limits').$type<AiLimits>(),
   },
   (t) => [check('server_settings_single_row', sql`${t.id} = 1`)],
+);
+
+/**
+ * Tokens of the AI model, added up for a day, person, task and model. Holds nothing of what was
+ * asked. Rows are removed after 13 months.
+ */
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    /** Date in UTC */
+    day: text('day').notNull(),
+    /** Who started the tasks, empty for deleted accounts */
+    userId: text('user_id').notNull(),
+    /** Name of the task, or "test" for the test on the server page */
+    task: text('task').notNull(),
+    /** Model that was asked */
+    model: text('model').notNull(),
+    /** Answers of the model, also the ones that could not be used */
+    requests: integer('requests').notNull(),
+    /** Answers without a number of tokens from the provider, counted by their length */
+    estimated: integer('estimated').notNull(),
+    /** Tokens the model read */
+    inputTokens: bigint('input_tokens', { mode: 'number' }).notNull(),
+    /** Tokens the model wrote, thoughts included */
+    outputTokens: bigint('output_tokens', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.userId, t.task, t.model] })],
 );
 
 /**

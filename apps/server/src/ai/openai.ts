@@ -11,6 +11,10 @@ interface Settings {
   strict: boolean;
 }
 
+/** Rough numbers for servers that do not count. */
+const guessTokens = (text: string) => Math.ceil(text.length / 4);
+const IMAGE_TOKENS = 1500;
+
 /** OpenAI and every server with the same chat completions API, such as Ollama or OpenRouter. */
 export class OpenAiProvider implements AiProvider {
   constructor(private readonly settings: Settings) {}
@@ -70,8 +74,23 @@ export class OpenAiProvider implements AiProvider {
     if (!response.ok) throw new AiError('ai_failed', `Provider answered ${response.status}`);
     const body = (await response.json().catch(() => null)) as {
       choices?: { message?: { content?: string; refusal?: string | null } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
     } | null;
     const message = body?.choices?.[0]?.message;
+    const { prompt_tokens: inputTokens, completion_tokens: outputTokens } = body?.usage ?? {};
+    request.onUse?.(
+      typeof inputTokens === 'number' && typeof outputTokens === 'number'
+        ? { model, inputTokens, outputTokens, isEstimate: false }
+        : {
+            model,
+            inputTokens: content.reduce(
+              (tokens, part) => tokens + (part.text ? guessTokens(part.text) : IMAGE_TOKENS),
+              guessTokens(system),
+            ),
+            outputTokens: guessTokens(message?.content ?? ''),
+            isEstimate: true,
+          },
+    );
     if (message?.refusal) throw new AiError('ai_refused', 'The model declined the request');
     return { value: parseJson(message?.content ?? ''), model };
   }

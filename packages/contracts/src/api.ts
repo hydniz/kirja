@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
+import { aiUsageChangeSchema, aiUsageOverviewSchema, aiUsageQuerySchema } from './ai-usage';
 import { exchangeRatesSchema } from './money';
 import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
@@ -386,6 +387,22 @@ export const api = define({
       error: z.string().nullable().describe('Code of the error, null when the model answered'),
       durationMs: z.number().int(),
     }),
+  },
+  adminAiUsage: {
+    method: 'GET',
+    path: '/api/admin/ai-usage',
+    summary: 'Tokens and estimated cost of AI in a month, by task, person and model',
+    access: 'admin',
+    query: aiUsageQuerySchema,
+    response: aiUsageOverviewSchema,
+  },
+  adminChangeAiUsage: {
+    method: 'PATCH',
+    path: '/api/admin/ai-usage',
+    summary: 'Change the prices of the models and the monthly limits',
+    access: 'admin',
+    body: aiUsageChangeSchema,
+    response: aiUsageOverviewSchema,
   },
   startAiJob: {
     method: 'POST',

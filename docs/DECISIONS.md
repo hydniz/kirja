@@ -452,3 +452,13 @@ A plan rarely holds everything a person eats, so a sum per day would always look
 Four nutrients are enough: they are what a plan of dinners can really lack and what other dishes can change. Vitamin D or iodine depend on sun and salt. Dishes with too many unknown ingredients do not count, and when there are many of them nothing is said.
 
 The hint is off by default, names no numbers and is not shown to others in the household. What someone lacks is nobody else's business.
+
+## Tokens are counted, cost is calculated
+
+Every answer of the model adds its tokens to a row for day, person, task and model, also when the answer was useless, because it costs the same. Cost is not stored but calculated from the prices of today: whoever enters a price later also sees what earlier months cost. The price of a provider can change, so older months are an estimate, and the bill of the provider counts.
+
+No provider tells its prices through the API that Kirja uses. For Claude models the listed prices in dollars are known until someone enters others. For everything else the page says that a price is missing and does not guess.
+
+Admins see how much each person used and which tasks used how much, but not which person used which task. A recipe or a question is never part of it. After an account is deleted its numbers stay in the sum without a name, otherwise the limit of the server would grow again.
+
+A limit is checked before a task starts. Up to three tasks of a person can already be waiting then, so it can be passed by a little. Stopping a task halfway would cost money and bring nothing. Months are counted in UTC.

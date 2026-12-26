@@ -193,6 +193,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The shopping list can be sent or printed, the plan shows up in a calendar through a private link, and a device can remind of what expires
 - The plan shows the calories of a day per person. Whoever wants to is told when the planned dishes bring little omega 3, fiber, iron or calcium for weeks
 - Tested: unit and server tests of the new parts, their browser tests at phone size, and the browser tests for recipes, cooking and care of the catalog. Not tested: phones, the native apps, the complete browser round
+- Admins see the tokens and the estimated cost of AI by task, person and model, enter the prices of their provider and set monthly limits for each person and the whole server. Tested with the server and one browser run, with made-up answers
+- The repository is hydniz/kirja on GitHub. The installers, the guides and the examples use it, the README and the help page name the creator
 
 ## Next
 

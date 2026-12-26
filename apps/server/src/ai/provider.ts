@@ -9,6 +9,16 @@ export interface AiRequest<T> {
   schema: z.ZodType<T>;
   /** The cheap model, for small tasks such as catalog entries. */
   fast?: boolean;
+  /** Told about every answer, also about one that cannot be used, because it costs the same. */
+  onUse?: (use: TokenUse) => void;
+}
+
+export interface TokenUse {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** The provider did not say, so it was guessed by the length. */
+  isEstimate: boolean;
 }
 
 export interface AiAnswer {
@@ -30,6 +40,8 @@ export type AiErrorCode =
   | 'ai_failed'
   | 'ai_refused'
   | 'ai_limit'
+  | 'ai_month_person'
+  | 'ai_month_server'
   | 'page_unreachable'
   | 'no_recipe_found';
 

@@ -679,6 +679,8 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 - **Explanations on first use**: a page explains itself when it is opened for the first time, in short steps, never the whole app at once. Everything except the part being explained is darkened. A step whose part is not on the page, or that needs AI while the server has none, waits and is shown once it is there. Steps can be skipped, what was read is remembered per person on all devices. Keyboard, screen readers and reduced motion are supported. *(Added by the owner on 2026-12-26.)*
 - **Help**: a page in the settings to turn the explanations off, see them again, and find answers to common questions. *(Added by the owner on 2026-12-26.)*
 - **Maintenance for admins**: the server page shows free space, size, recent problems without contents, and the last backup, says when something needs attention, tests the connection to the AI model without sending recipes, and gives the commands to copy. Kirja never runs them itself. *(Added by the owner on 2026-12-26.)*
+- **AI usage and limits**: admins see the tokens of a month by task, person and model, never what was asked. The cost is estimated from prices they enter. They can set a monthly limit for each person and one for the whole server, in money or tokens. When it is reached no new AI task starts, and the person is told which limit it was. *(Added by the owner on 2026-12-26.)*
+- **About Kirja**: the help page names the creator, hydniz, and links to the code at github.com/hydniz/kirja. *(Added by the owner on 2026-12-26.)*
 
 ### 5.17 Export, sharing, printing
 

@@ -33,6 +33,24 @@ export function formatAgo(millis: number, now = Date.now()): string {
 export const formatMoney = (value: number, currency: string): string =>
   new Intl.NumberFormat(i18next.language, { style: 'currency', currency }).format(value);
 
+/** Like money, but says so when it is less than the smallest coin. */
+export const formatCost = (value: number, currency: string): string =>
+  value > 0 && value < 0.01
+    ? i18next.t('aiUsage.below', { cost: formatMoney(0.01, currency) })
+    : formatMoney(value, currency);
+
+const MILLION = 1_000_000;
+
+/** For example "45.300" or "1,25 Mio.". */
+export const formatTokens = (count: number): string =>
+  count < MILLION
+    ? new Intl.NumberFormat(i18next.language).format(count)
+    : i18next.t('aiUsage.millions', {
+        number: new Intl.NumberFormat(i18next.language, { maximumFractionDigits: 2 }).format(
+          count / MILLION,
+        ),
+      });
+
 /** For example "4,5". */
 export const formatRating = (rating: number): string =>
   new Intl.NumberFormat(i18next.language, {

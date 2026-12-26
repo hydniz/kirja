@@ -13,6 +13,8 @@ export const aiErrorCodes = [
   'ai_failed',
   'ai_refused',
   'ai_limit',
+  'ai_month_person',
+  'ai_month_server',
   'page_unreachable',
   'no_recipe_found',
   'upload_failed',
@@ -25,12 +27,19 @@ export const aiErrorCodes = [
 export const aiErrorKey = (code: string | null) =>
   `import.errors.${aiErrorCodes.find((known) => known === code) ?? 'ai_failed'}` as const;
 
+/** Which of the limits it was. Without one, too many tasks are running. */
+function limitCode(details: unknown): string {
+  const month = (details as { month?: unknown } | null | undefined)?.month;
+  if (month === 'person' || month === 'server') return `ai_month_${month}`;
+  return detailOf(details, 'limit') === null ? 'ai_running' : 'ai_limit';
+}
+
 /** The code of a refused start, in the same terms as a failed task. */
 export function startErrorCode(error: unknown): string {
   if (!(error instanceof RequestError)) return 'ai_failed';
   switch (error.code) {
     case 'rate_limited':
-      return detailOf(error.details, 'limit') === null ? 'ai_running' : 'ai_limit';
+      return limitCode(error.details);
     case 'not_found':
       return isAiOff(error.details) ? 'ai_off' : 'ai_failed';
     case 'offline':

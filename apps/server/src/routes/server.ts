@@ -1,6 +1,7 @@
-import { AI_OFF_DETAILS, api } from '@kirja/contracts';
+import { AI_OFF_DETAILS, AI_TEST, api } from '@kirja/contracts';
 import type { AiProvider } from '../ai/provider';
 import { testProvider } from '../ai/test-provider';
+import { describeUsage, recordUsage } from '../ai/usage';
 import { RequestLimiter } from '../auth/rate-limit';
 import { ApiError } from '../errors';
 import { describeHealth } from '../health';
@@ -40,12 +41,26 @@ export function serverRoutes(
     return describe();
   });
 
-  handle(api.adminTestAi, async () => {
+  handle(api.adminAiUsage, ({ query }) => describeUsage(db, config, query.month));
+
+  handle(api.adminChangeAiUsage, async ({ body, userId }) => {
+    await changeServerSettings(db, {
+      ...(body.prices ? { aiPrices: body.prices } : {}),
+      ...(body.limits ? { aiLimits: body.limits } : {}),
+    });
+    logEvent('server_changed_by_admin', { userId });
+    return describeUsage(db, config);
+  });
+
+  handle(api.adminTestAi, async ({ userId }) => {
     if (!provider) throw new ApiError('not_found', 'No AI on this server', AI_OFF_DETAILS);
     // Two admins at the same time share one test.
     if (!testing) {
       tests.hit('ai');
-      testing = testProvider(provider).finally(() => {
+      testing = testProvider(
+        provider,
+        (use) => void recordUsage(db, { userId, task: AI_TEST }, use),
+      ).finally(() => {
         testing = null;
       });
     }

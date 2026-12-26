@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { AiError, askChecked, type AiErrorCode, type AiProvider } from './provider';
+import { AiError, askChecked, type AiErrorCode, type AiProvider, type TokenUse } from './provider';
 
 const answer = z.object({ sum: z.number() });
 
 /** One short question to the main and the fast model. Nothing of the recipes is sent. */
 export async function testProvider(
   provider: AiProvider,
+  onUse: (use: TokenUse) => void,
 ): Promise<{ error: AiErrorCode | null; durationMs: number }> {
   const begin = Date.now();
   const ask = (fast: boolean) =>
@@ -14,6 +15,7 @@ export async function testProvider(
       parts: [{ type: 'text', text: 'What is 2 plus 3? Put the number into "sum".' }],
       schema: answer,
       fast,
+      onUse,
     });
   let error: AiErrorCode | null = null;
   try {

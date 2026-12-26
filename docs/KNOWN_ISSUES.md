@@ -26,3 +26,4 @@
 - The shopping list can be printed from a browser only.
 - How often a calendar loads the plan again is up to the calendar, with Google often only a few times a day. Google Calendar can only read the link when the server is reachable from the internet.
 - The nutrient values of the built-in ingredients are rounded typical values and were not compared with a source. Losses while cooking are ignored. The hint is a rough estimate, and own ingredients without a match in the built-in catalog are not known to it.
+- The cost of AI is an estimate. Discounts, cached tokens, higher prices for very long requests and requests that the provider repeated on another model are not considered. Providers that do not tell the number of tokens are estimated by the length of the text.

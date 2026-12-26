@@ -8,7 +8,7 @@ Commands here are written for Docker. With Podman and systemd the containers are
 
 ## Finished image or own build
 
-`docker-compose.yml` does both. With `KIRJA_IMAGE=ghcr.io/example/kirja:latest` in `.env`, `docker compose pull app` downloads that image and `docker compose up -d` runs it without building anything. While it is empty, `docker compose up -d --build` makes the image from the folder. `setup.sh` fills it in when the code was cloned from GitHub, and falls back to building when there is no image to download. Images are made for 64-bit Intel and AMD machines. On ARM, such as a Raspberry Pi, build it.
+`docker-compose.yml` does both. With `KIRJA_IMAGE=ghcr.io/hydniz/kirja:latest` in `.env`, `docker compose pull app` downloads that image and `docker compose up -d` runs it without building anything. While it is empty, `docker compose up -d --build` makes the image from the folder. `setup.sh` fills it in when the code was cloned from GitHub, and falls back to building when there is no image to download. Images are made for 64-bit Intel and AMD machines. On ARM, such as a Raspberry Pi, build it.
 
 With a finished image, the machine needs no source code: `docker-compose.yml` alone is enough by hand. The scripts need `setup.sh`, `kirja.sh`, `.env.example` and the folder `docker` next to it.
 
@@ -44,7 +44,7 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 - OpenAI: `AI_PROVIDER=openai`, `AI_API_KEY` and `AI_MODEL`, a model that reads images for photo imports.
 - A local model, for example with Ollama: `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://ollama:11434/v1` and `AI_MODEL`. No key needed. Small local models read photos less reliably.
 
-`AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Answers that depend only on their input, such as nutrition, are reused and not counted. `./setup.sh ai` asks for these values and restarts Kirja. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
+`AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Limits per month, in money or tokens, for each person and for the whole server, are set in the app under Server, AI usage and limits. That page also shows which tasks, people and models used how many tokens and estimates the cost from the prices an admin enters. Answers that depend only on their input, such as nutrition, are reused and not counted. `./setup.sh ai` asks for these values and restarts Kirja. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
 
 Other providers with the same interface work with `openai-compatible` too, for example Scaleway: `AI_BASE_URL=https://api.scaleway.ai/v1` and `AI_MODEL=mistral-medium-3.5-128b`, which was used for testing. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
 
