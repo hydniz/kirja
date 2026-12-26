@@ -135,4 +135,27 @@ describe('photos', () => {
     const [result] = await eve.push(['media', mediaRow(eve, null, row.id)]);
     expect(result!.code).toBe('forbidden');
   });
+
+  test('where the page is in a photo is told only to those who see the photo', async () => {
+    const row = mediaRow(anna, null);
+    await anna.save(['media', row]);
+    const page = await sharp({
+      create: { width: 600, height: 800, channels: 3, background: '#332a22' },
+    })
+      .composite([
+        {
+          input: { create: { width: 300, height: 400, channels: 3, background: '#f5f2ea' } },
+          left: 150,
+          top: 200,
+        },
+      ])
+      .jpeg()
+      .toBuffer();
+    await upload(anna, { [row.id]: page });
+    const response = await load(anna, row.id, 'page');
+    const { crop } = (await response.json()) as { crop: { x: number; width: number } };
+    expect(crop.x).toBeCloseTo(0.24, 1);
+    expect(crop.width).toBeCloseTo(0.52, 1);
+    expect((await load(eve, row.id, 'page')).status).toBe(404);
+  });
 });

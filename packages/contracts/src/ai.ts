@@ -284,6 +284,15 @@ const sessionText = z.object({
   tasters: z.array(z.string().max(400)).max(20),
 });
 
+/** Part of a photo, as shares of its width and height. */
+export const pageCropSchema = z.object({
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  width: z.number().min(0.05).max(1),
+  height: z.number().min(0.05).max(1),
+});
+export type PageCrop = z.infer<typeof pageCropSchema>;
+
 /** Uploaded photos with what the person set for each of them. */
 const photoPages = z
   .array(
@@ -292,14 +301,7 @@ const photoPages = z
       /** Quarter turns clockwise. */
       turns: z.number().int().min(0).max(3),
       /** Part of the turned photo to read, as shares of its width and height. */
-      crop: z
-        .object({
-          x: z.number().min(0).max(1),
-          y: z.number().min(0).max(1),
-          width: z.number().min(0.05).max(1),
-          height: z.number().min(0.05).max(1),
-        })
-        .nullable(),
+      crop: pageCropSchema.nullable(),
     }),
   )
   .min(1)

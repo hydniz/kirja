@@ -15,6 +15,7 @@ import { loadSummaries } from '@/features/recipes/queries';
 import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useNow } from '@/lib/use-now';
+import type { Undo } from '@/ui';
 import { isWritable, useCategories, useLibraries, type CategoryList } from './use-libraries';
 
 export const ALL_LIBRARIES = 'all';
@@ -55,6 +56,9 @@ interface LibraryState {
   setSelection: (selection: ReadonlySet<string> | null) => void;
   /** Chooses a recipe or takes the choice back. Always the same function. */
   toggleSelected: (id: string) => void;
+  /** What just happened and can be taken back, also after leaving the page of a recipe. */
+  undo: Undo | null;
+  setUndo: (undo: Undo | null) => void;
 }
 
 const LibraryContext = createContext<LibraryState | null>(null);
@@ -80,6 +84,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [sort, setSort] = useState<RecipeSort>('added');
   const [showAllLanguages, setShowAllLanguages] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
 
   const toggleSelected = useCallback(
     (id: string) => setSelection((current) => toggled(current, id)),
@@ -160,6 +165,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       selection,
       setSelection,
       toggleSelected,
+      undo,
+      setUndo,
     };
   }, [
     needs,
@@ -174,6 +181,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     showAllLanguages,
     selection,
     toggleSelected,
+    undo,
     now,
     i18n.language,
   ]);

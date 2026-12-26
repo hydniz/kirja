@@ -25,7 +25,8 @@
     "optional": "optional",
     "check": "Check",
     "copy": "Copy",
-    "less": "Less"
+    "less": "Less",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "label": "Main navigation",
@@ -66,7 +67,9 @@
     "archived": "{{title}} archived",
     "restored": "{{title}} restored",
     "untimed_one": "{{count}} matching recipe without a time is left out.",
-    "untimed_other": "{{count}} matching recipes without a time are left out."
+    "untimed_other": "{{count}} matching recipes without a time are left out.",
+    "deleted_one": "{{count}} recipe deleted.",
+    "deleted_other": "{{count}} recipes deleted."
   },
   "plan": {
     "title": "Plan",
@@ -901,7 +904,8 @@
       "top": "Top side",
       "right": "Right side",
       "bottom": "Bottom side"
-    }
+    },
+    "cropFound": "Kirja looked for the page. Drag the corners or sides if something is missing."
   },
   "ai": {
     "draft": "Draft",

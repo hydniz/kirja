@@ -11,7 +11,13 @@ import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions'
 import { dishOf, PlanDishSheet, type DishToPlan } from '@/features/plan/PlanDishSheet';
 import { removeEntry } from '@/features/plan/store';
 import { useShopper } from '@/features/plan/use-plan';
-import { archiveRecipes, copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
+import {
+  archiveRecipes,
+  copyRecipe,
+  deleteRecipes,
+  moveRecipes,
+  restoreRecipes,
+} from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { withTour } from '@/features/tour/Tour';
 import { formatDayLong } from '@/lib/format';
@@ -32,7 +38,6 @@ import {
   useWideLayout,
   UndoBar,
   type InputHandle,
-  type Undo,
 } from '@/ui';
 import { FilterSheet } from './FilterSheet';
 import { useLibrary } from './LibraryProvider';
@@ -55,8 +60,8 @@ function List() {
   const shopper = useShopper();
   const { recipes, untimed, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
     useLibrary();
-  const [undo, setUndo] = useState<Undo | null>(null);
-  const clearUndo = useCallback(() => setUndo(null), []);
+  const { undo, setUndo } = useLibrary();
+  const clearUndo = useCallback(() => setUndo(null), [setUndo]);
   const [moving, setMoving] = useState<RecipeSummary | null>(null);
   const [planning, setPlanning] = useState<DishToPlan | null>(null);
   // Everything in the collection arrived at once, "new" would mark all of it.
@@ -70,7 +75,7 @@ function List() {
         undo: () => void archiveRecipes(db, [recipe.id], !value),
       });
     },
-    [db, t],
+    [db, t, setUndo],
   );
   return (
     <View style={styles.page}>
@@ -415,7 +420,7 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
   const { db } = useApp();
   const user = useUser();
   const household = useActiveHousehold();
-  const { library, setSelection, isArchive } = useLibrary();
+  const { library, setSelection, setUndo, isArchive } = useLibrary();
   const [action, setAction] = useState<'move' | 'copy' | 'delete' | null>(null);
   const ids = [...selection];
   const disabled = ids.length === 0;
@@ -487,6 +492,10 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
         action={t('common.delete')}
         onConfirm={async () => {
           await deleteRecipes(db, ids);
+          setUndo({
+            message: t('recipes.deleted', { count: ids.length }),
+            undo: () => void restoreRecipes(db, ids),
+          });
           finish();
         }}
       />

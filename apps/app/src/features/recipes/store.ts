@@ -545,6 +545,13 @@ export function deleteRecipes(db: LocalDatabase, ids: readonly string[]) {
   });
 }
 
+/** Everything that belongs to a deleted recipe is still there, only the recipe was hidden. */
+export function restoreRecipes(db: LocalDatabase, ids: readonly string[]) {
+  return db.write(async (tx) => {
+    for (const id of ids) await tx.update('recipes', id, { deletedAt: null });
+  });
+}
+
 /* Photos */
 
 export async function attachPhotos(tx: Writer, recipeId: string, photoIds: readonly string[]) {

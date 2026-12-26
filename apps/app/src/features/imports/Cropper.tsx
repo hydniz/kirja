@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { api } from '@kirja/contracts';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { usePhoto } from '@/features/photos/PhotoProvider';
+import { useApp } from '@/features/session/AppProvider';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, IconButton, Text } from '@/ui';
@@ -25,8 +28,37 @@ export function Cropper({ page, onCancel, onDone }: CropperProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(page);
+  const [isSuggested, setSuggested] = useState(false);
+  const isTouched = useRef(page.crop !== null);
   const crop = draft.crop ?? WHOLE;
-  const change = (next: Crop) => setDraft((now) => ({ ...now, crop: next }));
+  const change = (next: Crop | null) => {
+    isTouched.current = true;
+    setSuggested(false);
+    setDraft((now) => ({ ...now, crop: next }));
+  };
+
+  const suggest = useEffectEvent((found: Crop) => {
+    if (isTouched.current) return;
+    setSuggested(true);
+    // Found on the photo as it was taken, the person may have turned it since.
+    setDraft((now) => {
+      let next = { turns: 0, crop: found };
+      while (next.turns !== now.turns) next = turned(next);
+      return { ...now, ...next };
+    });
+  });
+  const { api: server } = useApp();
+  const isUploaded = usePhoto(page.mediaId)?.isUploaded ?? false;
+  useEffect(() => {
+    if (!isUploaded || isTouched.current) return;
+    const controller = new AbortController();
+    void server
+      .call(api.photoPage, { params: { id: page.mediaId }, signal: controller.signal })
+      .then(({ crop: found }) => found && suggest(found))
+      // Only a help. Without an answer the frame starts around the whole photo.
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [server, page.mediaId, isUploaded]);
   return (
     <View
       role="dialog"
@@ -61,14 +93,14 @@ export function Cropper({ page, onCancel, onDone }: CropperProps) {
         )}
       </PagePhoto>
       <Text variant="small" color="inkMuted" style={styles.hint}>
-        {t('import.cropHint')}
+        {t(isSuggested ? 'import.cropFound' : 'import.cropHint')}
       </Text>
       <View style={styles.actions}>
         <Button
           size="large"
           label={t('import.wholePage')}
           disabled={cropOrNull(crop) === null}
-          onPress={() => setDraft((now) => ({ ...now, crop: null }))}
+          onPress={() => change(null)}
         />
         <Button
           size="large"

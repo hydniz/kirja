@@ -25,7 +25,8 @@
     "optional": "optional",
     "check": "Prüfen",
     "copy": "Kopieren",
-    "less": "Weniger"
+    "less": "Weniger",
+    "clearSearch": "Suche leeren"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -66,7 +67,9 @@
     "archived": "{{title}} archiviert",
     "restored": "{{title}} zurückgeholt",
     "untimed_one": "{{count}} passendes Rezept ohne Zeitangabe ist nicht dabei.",
-    "untimed_other": "{{count}} passende Rezepte ohne Zeitangabe sind nicht dabei."
+    "untimed_other": "{{count}} passende Rezepte ohne Zeitangabe sind nicht dabei.",
+    "deleted_one": "{{count}} Rezept gelöscht.",
+    "deleted_other": "{{count}} Rezepte gelöscht."
   },
   "plan": {
     "title": "Plan",
@@ -901,7 +904,8 @@
       "top": "Oberer Rand",
       "right": "Rechter Rand",
       "bottom": "Unterer Rand"
-    }
+    },
+    "cropFound": "Kirja hat die Seite gesucht. Zieh an den Ecken oder Rändern, wenn etwas fehlt."
   },
   "ai": {
     "draft": "Entwurf",

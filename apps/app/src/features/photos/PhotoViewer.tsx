@@ -8,6 +8,7 @@ import { space } from '@/theme/tokens';
 import { IconButton, Text } from '@/ui';
 import { Pager } from './Pager';
 import { Photo } from './Photo';
+import { Zoom } from './Zoom';
 
 export interface ViewerPhoto {
   mediaId: string;
@@ -54,6 +55,7 @@ function Viewer({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(start);
+  const [isZoomed, setZoomed] = useState(false);
   const caption = photos[index]?.caption;
   return (
     <View
@@ -77,24 +79,27 @@ function Viewer({
       </View>
       <Pager
         keyboard
+        isLocked={isZoomed}
         count={photos.length}
         initial={start}
         onChange={setIndex}
         style={styles.grow}
-        renderPage={(i) =>
-          renderPhoto?.(i) ?? (
-            <Photo
-              mediaId={photos[i]!.mediaId}
-              size="1920"
-              title={title}
-              label={
-                photos[i]!.caption ?? t('recipe.photo', { number: i + 1, count: photos.length })
-              }
-              fit="contain"
-              style={styles.photo}
-            />
-          )
-        }
+        renderPage={(i) => (
+          <Zoom isActive={i === index} onZoomed={setZoomed}>
+            {renderPhoto?.(i) ?? (
+              <Photo
+                mediaId={photos[i]!.mediaId}
+                size="1920"
+                title={title}
+                label={
+                  photos[i]!.caption ?? t('recipe.photo', { number: i + 1, count: photos.length })
+                }
+                fit="contain"
+                style={styles.photo}
+              />
+            )}
+          </Zoom>
+        )}
       />
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
     </View>

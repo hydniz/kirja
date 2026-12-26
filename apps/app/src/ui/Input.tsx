@@ -1,5 +1,6 @@
-import { useState, type ComponentRef, type Ref } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type as typeScale } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
@@ -25,6 +26,7 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
 }
 
 export function Input({
+  ref,
   label,
   hideLabel,
   icon,
@@ -36,7 +38,10 @@ export function Input({
   alignEnd,
   ...props
 }: InputProps) {
+  const { t } = useTranslation();
   const { colors, scheme } = useTheme();
+  const input = useRef<InputHandle>(null);
+  useImperativeHandle(ref, () => input.current!);
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -60,6 +65,7 @@ export function Input({
       >
         {icon ? <Icon name={icon} size={18} color="inkMuted" /> : null}
         <TextInput
+          ref={input}
           aria-label={label}
           aria-required={need === 'required' || undefined}
           placeholder={hideLabel ? label : undefined}
@@ -83,6 +89,19 @@ export function Input({
             { color: colors.ink },
           ]}
         />
+        {icon === 'search' && props.value ? (
+          <Pressable
+            role="button"
+            aria-label={t('common.clearSearch')}
+            onPress={() => {
+              props.onChangeText?.('');
+              input.current?.focus();
+            }}
+            style={styles.clear}
+          >
+            <Icon name="close" size={16} color="inkMuted" />
+          </Pressable>
+        ) : null}
       </View>
       {error ? (
         <Text variant="meta" color="accent" role="alert">
@@ -107,6 +126,14 @@ const styles = StyleSheet.create({
   multiline: { alignItems: 'flex-start', paddingVertical: 10 },
   multilineInput: { alignSelf: 'stretch', minHeight: 69 },
   alignEnd: { textAlign: 'right' },
+  // As wide as a finger needs, up to the edge of the field.
+  clear: {
+    width: touch,
+    height: touch - 2,
+    marginRight: -14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   // The surrounding box shows the focus, the browser outline would double it.
   input: { flex: 1, minWidth: 0, paddingVertical: 0, outlineStyle: 'none' as 'solid' },
 });

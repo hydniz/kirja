@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LibraryPicker } from '@/features/library/LibrarySheets';
+import { useLibrary } from '@/features/library/LibraryProvider';
 import { isWritable } from '@/features/library/use-libraries';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
@@ -12,7 +13,7 @@ import { isWeb } from '@/lib/platform';
 import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
-import { copyRecipe, deleteRecipes, moveRecipes } from './store';
+import { copyRecipe, deleteRecipes, moveRecipes, restoreRecipes } from './store';
 import { useAuthor, useOwnCopy } from './use-recipe';
 import { ShareLinkSheet } from './ShareLinkSheet';
 import { VariantSheet } from './VariantSheet';
@@ -44,6 +45,7 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   const ownCopy = useOwnCopy();
   const [follow, setFollow] = useState<Follow | null>(null);
   const [copied, setCopied] = useState(false);
+  const { setUndo } = useLibrary();
   const { recipe, library } = data;
   const { variant, version, content } = view;
   const writable = isWritable(library);
@@ -197,6 +199,10 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
         action={t('common.delete')}
         onConfirm={async () => {
           await deleteRecipes(db, [recipe.id]);
+          setUndo({
+            message: t('recipes.deleted', { count: 1 }),
+            undo: () => void restoreRecipes(db, [recipe.id]),
+          });
           router.dismissTo('/');
         }}
       />

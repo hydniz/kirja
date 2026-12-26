@@ -12,11 +12,21 @@ interface PagerProps {
   renderPage: (index: number, width: number) => ReactNode;
   /** Arrow keys turn pages, for the full screen view. */
   keyboard?: boolean;
+  /** Swiping belongs to the page, for example while a photo is enlarged. */
+  isLocked?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Pages to swipe through, with buttons where people use a mouse. */
-export function Pager({ count, initial = 0, onChange, renderPage, keyboard, style }: PagerProps) {
+export function Pager({
+  count,
+  initial = 0,
+  onChange,
+  renderPage,
+  keyboard,
+  isLocked = false,
+  style,
+}: PagerProps) {
   const { t } = useTranslation();
   const wide = useWideLayout();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -53,6 +63,7 @@ export function Pager({ count, initial = 0, onChange, renderPage, keyboard, styl
         ref={scroll}
         horizontal
         pagingEnabled
+        scrollEnabled={!isLocked}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={32}
         onScroll={({ nativeEvent }) => {

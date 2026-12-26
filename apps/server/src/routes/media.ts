@@ -1,10 +1,11 @@
-import { mediaVariantSchema, type UploadResponse } from '@kirja/contracts';
+import { api, mediaVariantSchema, type UploadResponse } from '@kirja/contracts';
 import { eq } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { mediaFiles } from '../db/schema';
 import { ApiError, errorJson } from '../errors';
 import { identify, requireSameOrigin } from '../http';
+import { findPage } from '../media/page-edges';
 import { storePhoto } from '../media/store-photo';
 import { canSee, loadAccess } from '../policy';
 import type { RouteDeps } from './deps';
@@ -13,8 +14,13 @@ const MAX_FILES = 20;
 const MEGABYTE = 1024 * 1024;
 
 export function mediaRoutes(app: Hono, deps: RouteDeps) {
-  const { db, config, sessions, storage, notifier } = deps;
+  const { db, config, sessions, storage, notifier, handle } = deps;
   const maxFile = config.MAX_UPLOAD_MB * MEGABYTE;
+
+  async function loadPhoto(mediaId: string, name: string): Promise<Uint8Array | null> {
+    const [file] = await db.select().from(mediaFiles).where(eq(mediaFiles.mediaId, mediaId));
+    return file ? storage.get(file.fileKey, name) : null;
+  }
 
   app.post(
     '/api/media',
@@ -52,6 +58,15 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
     },
   );
 
+  // Before the photos themselves, whose addresses look alike.
+  handle(api.photoPage, async ({ userId, params }) => {
+    const photo =
+      (await canSee(db, await loadAccess(db, userId), 'media', params.id)) &&
+      (await loadPhoto(params.id, '960.jpg'));
+    if (!photo) throw new ApiError('not_found', 'No such photo');
+    return { crop: await findPage(photo) };
+  });
+
   app.get('/api/media/:id/:variant', async (c) => {
     const { userId } = await identify(c, db, sessions);
     const id = c.req.param('id');
@@ -59,10 +74,8 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
     if (!variant.success || !(await canSee(db, await loadAccess(db, userId), 'media', id))) {
       throw new ApiError('not_found', 'No such photo');
     }
-    const [file] = await db.select().from(mediaFiles).where(eq(mediaFiles.mediaId, id));
     const webp = c.req.header('Accept')?.includes('image/webp') ?? false;
-    const data =
-      file && (await storage.get(file.fileKey, `${variant.data}.${webp ? 'webp' : 'jpg'}`));
+    const data = await loadPhoto(id, `${variant.data}.${webp ? 'webp' : 'jpg'}`);
     if (!data) throw new ApiError('not_found', 'No such photo');
     return c.body(new Uint8Array(data), 200, {
       'Content-Type': webp ? 'image/webp' : 'image/jpeg',

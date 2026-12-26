@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { aiJobSchema, startAiJobSchema } from './ai';
+import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
 import { exchangeRatesSchema } from './money';
 import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
 import { pullQuerySchema, pullResponseSchema, pushRequestSchema, pushResponseSchema } from './sync';
@@ -364,6 +364,14 @@ export const api = define({
     access: 'user',
     body: startAiJobSchema,
     response: aiJobSchema,
+  },
+  photoPage: {
+    method: 'GET',
+    path: '/api/media/:id/page',
+    summary: 'Where the page of a book or a card is in a photo, null when it cannot be told',
+    access: 'user',
+    params: byId,
+    response: z.object({ crop: pageCropSchema.nullable() }),
   },
   exchangeRates: {
     method: 'GET',
