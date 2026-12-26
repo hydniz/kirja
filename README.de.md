@@ -22,22 +22,21 @@ Kirja (finnisch für „Buch“) ist ein Rezept- und Kochtagebuch, das du selbst
 - **Mehrere Sprachen.** Ein Rezept kann es in mehreren Sprachen geben, und alle lesen es in ihrer. Die App selbst spricht Deutsch und Englisch.
 - **Auch ohne Netz.** Alles liegt auf deinem Gerät und wird abgeglichen, sobald eine Verbindung da ist. Zwei Leute können dieselbe Einkaufsliste gleichzeitig benutzen.
 - **Eine Sammlung zum Anfangen.** Der Server bringt rund 100 offene Rezepte und einige Menüs mit. Sie sind von KI geschrieben und so gekennzeichnet.
-- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt, schätzt Nährwerte, liest, was im Kühlschrank liegt oder auf dem Kassenbon steht, findet Lücken in einem Rezept und beantwortet beim Kochen eine Frage. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf.
+- **KI nur, wenn du willst.** Mit eigenem Schlüssel oder einem lokalen Modell liest Kirja Rezepte aus Fotos, entwirft Varianten, übersetzt, schätzt Nährwerte, liest, was im Kühlschrank liegt oder auf dem Kassenbon steht, findet Lücken in einem Rezept und beantwortet beim Kochen eine Frage. Jeden Entwurf prüft ein Mensch, bevor er gespeichert wird. Ohne KI tauchen diese Knöpfe nicht auf. Admins sehen, was sie kostet, und können Limits setzen.
 - **Deine Daten bleiben deine.** Keine Telemetrie, keine fremden Konten. Alle können ihre Rezepte und Fotos als eine Datei exportieren.
 
 ## Schnellstart
 
-Du brauchst einen Rechner mit Docker oder Podman. Das hier lädt Kirja in den Ordner `kirja` und startet die Einrichtung (ersetz `example/kirja` durch das Repository auf GitHub):
+Du brauchst einen Rechner mit Docker oder Podman. Das hier lädt Kirja in den Ordner `kirja` und startet die Einrichtung:
 
 ```sh
-KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"
 ```
 
 Das ist für Mac und Linux. Unter Windows geht es in PowerShell:
 
 ```powershell
-$env:KIRJA_REPOSITORY = 'example/kirja'
-irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex
 ```
 
 Hast du den Code schon geklont, führ stattdessen in seinem Ordner `./setup.sh` aus.
@@ -104,6 +103,10 @@ pnpm lint && pnpm typecheck && pnpm test
 
 Wie es innen funktioniert, erklären [Datenmodell](docs/DATA_MODEL.md), [Synchronisierung](docs/SYNC.md), [Entscheidungen](docs/DECISIONS.md) und [bekannte Probleme](docs/KNOWN_ISSUES.md) (englisch). In [CONTRIBUTING.md](CONTRIBUTING.md) steht auch, wie du Rezepte zur Sammlung beiträgst.
 
+## Credits
+
+Kirja wurde von [hydniz](https://github.com/hydniz) erstellt. Der Code liegt auf [github.com/hydniz/kirja](https://github.com/hydniz/kirja).
+
 ## Lizenz
 
-Code: AGPL-3.0. Rezeptsammlung: CC BY 4.0.
+Copyright (C) 2026 hydniz. Code: AGPL-3.0. Rezeptsammlung: CC BY 4.0.

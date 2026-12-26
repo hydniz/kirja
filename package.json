@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
+  "author": "hydniz (https://github.com/hydniz)",
+  "homepage": "https://github.com/hydniz/kirja",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hydniz/kirja.git"
+  },
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "engines": {

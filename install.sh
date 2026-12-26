@@ -1,6 +1,6 @@
 #!/bin/sh
 # Gets Kirja from GitHub into the folder kirja and starts the setup:
-#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+#   sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"
 # Started again later it brings the scripts up to date. .env and the data stay.
 #   KIRJA_REPOSITORY  owner/name on GitHub
 #   KIRJA_VERSION     a tag such as v1.0.0, or main
@@ -8,7 +8,7 @@
 # What comes after the command goes to setup.sh, for example: sh -c "$(curl ...)" kirja --defaults
 set -eu
 
-KIRJA_REPOSITORY=${KIRJA_REPOSITORY:-example/kirja}
+KIRJA_REPOSITORY=${KIRJA_REPOSITORY:-hydniz/kirja}
 version=${KIRJA_VERSION:-main}
 folder=${KIRJA_FOLDER:-kirja}
 export KIRJA_REPOSITORY

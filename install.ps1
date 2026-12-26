@@ -1,6 +1,5 @@
 # Installs Kirja on Windows, or brings an installed one up to date. In PowerShell:
-#   $env:KIRJA_REPOSITORY = 'example/kirja'
-#   irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex
 #
 # The containers run in Docker Desktop. The scripts of Kirja are the same as on Mac and Linux and
 # run in WSL, the Linux inside Windows. Missing parts are installed after a question. Afterwards
@@ -35,7 +34,7 @@ function Install-Kirja {
         return $true
     }
 
-    $repository = if ($env:KIRJA_REPOSITORY) { $env:KIRJA_REPOSITORY } else { 'example/kirja' }
+    $repository = if ($env:KIRJA_REPOSITORY) { $env:KIRJA_REPOSITORY } else { 'hydniz/kirja' }
     $version = if ($env:KIRJA_VERSION) { $env:KIRJA_VERSION } else { 'main' }
     # Both become part of a command.
     if ($repository -notmatch '^[\w.-]+/[\w.-]+$' -or $version -notmatch '^[\w./-]+$') {

@@ -22,10 +22,10 @@ Du brauchst einen Rechner, der an bleibt, und entweder Docker oder Podman. Mit e
 
 ## Das Skript
 
-Ein Befehl lädt Kirja in den Ordner `kirja` und startet die Einrichtung. Ersetz `example/kirja` beide Male durch das Repository auf GitHub:
+Ein Befehl lädt Kirja in den Ordner `kirja` und startet die Einrichtung:
 
 ```sh
-KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"
 ```
 
 Hast du den Code schon geklont, führ stattdessen in seinem Ordner `./setup.sh` aus.
@@ -42,11 +42,10 @@ Du kannst das Skript jederzeit noch einmal starten. Deine Antworten sind dann di
 
 ## Windows
 
-In PowerShell. Ersetz `example/kirja` beide Male durch das Repository auf GitHub:
+In PowerShell:
 
 ```powershell
-$env:KIRJA_REPOSITORY = 'example/kirja'
-irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex
 ```
 
 Das Skript braucht WSL mit einem Linux wie Ubuntu und Docker Desktop. Was fehlt, installiert es nach einer Rückfrage. Will Windows dazwischen neu starten, führ danach denselben Befehl noch einmal aus, es geht dort weiter. Dann kommen dieselben Fragen wie überall.
@@ -111,13 +110,13 @@ Kam Kirja über den Installationsbefehl und baust du das Image selbst, starte vo
 
 ## Nur die Compose-Datei
 
-Für Portainer, ein NAS oder von Hand. Dafür brauchst du ein fertiges Image, zum Beispiel `ghcr.io/example/kirja:latest`.
+Für Portainer, ein NAS oder von Hand. Dafür brauchst du ein fertiges Image, zum Beispiel `ghcr.io/hydniz/kirja:latest`.
 
 1. Nimm [docker-compose.yml](../docker-compose.yml), wie sie ist.
 2. Setz diese Variablen, in `.env` daneben oder im Formular deines Programms:
 
 ```
-KIRJA_IMAGE=ghcr.io/example/kirja:latest
+KIRJA_IMAGE=ghcr.io/hydniz/kirja:latest
 AUTH_SECRET=        (openssl rand -hex 32)
 POSTGRES_PASSWORD=  (openssl rand -hex 24)
 PUBLIC_URL=https://kirja.example.com

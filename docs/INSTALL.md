@@ -22,10 +22,10 @@ Skip this when one of them is there. Both work equally well. When neither is, th
 
 ## The setup script
 
-One command downloads Kirja into the folder `kirja` and starts the setup. Replace `example/kirja` with the repository on GitHub, both times:
+One command downloads Kirja into the folder `kirja` and starts the setup:
 
 ```sh
-KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"
 ```
 
 With a clone of the code, run `./setup.sh` in its folder instead.
@@ -42,11 +42,10 @@ Nothing breaks when the script runs again. Your answers are the defaults, and se
 
 ## Windows
 
-In PowerShell. Replace `example/kirja` with the repository on GitHub, both times:
+In PowerShell:
 
 ```powershell
-$env:KIRJA_REPOSITORY = 'example/kirja'
-irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex
 ```
 
 The script needs WSL with a Linux such as Ubuntu, and Docker Desktop. It installs what is missing after asking you. Windows may want a restart in between, then run the same command again, it goes on where it stopped. After that come the same questions as everywhere else.
@@ -111,13 +110,13 @@ When Kirja came through the installer and you build the image yourself, run the 
 
 ## Only the compose file
 
-For Portainer, a NAS or by hand. This needs a finished image, for example `ghcr.io/example/kirja:latest`.
+For Portainer, a NAS or by hand. This needs a finished image, for example `ghcr.io/hydniz/kirja:latest`.
 
 1. Take [docker-compose.yml](../docker-compose.yml) as it is.
 2. Set these variables, in `.env` next to it or in the form of your tool:
 
 ```
-KIRJA_IMAGE=ghcr.io/example/kirja:latest
+KIRJA_IMAGE=ghcr.io/hydniz/kirja:latest
 AUTH_SECRET=        (openssl rand -hex 32)
 POSTGRES_PASSWORD=  (openssl rand -hex 24)
 PUBLIC_URL=https://kirja.example.com

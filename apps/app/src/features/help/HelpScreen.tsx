@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { ConnectPhone } from '@/features/server/ConnectPhone';
 import { useUser } from '@/features/session/AppProvider';
@@ -22,6 +22,9 @@ import {
   useWideLayout,
   type IconName,
 } from '@/ui';
+
+const CREATOR = { name: 'hydniz', url: 'https://github.com/hydniz' };
+const CODE_URL = 'https://github.com/hydniz/kirja';
 
 /** Pages with a tour that is worth a second look. A recipe has to be chosen first. */
 const pages = [
@@ -129,6 +132,17 @@ export function HelpScreen() {
           </View>
         </Section>
       ) : null}
+
+      <Section title={t('help.about')}>
+        <Text>{t('help.createdBy', { name: CREATOR.name })}</Text>
+        <View style={styles.links}>
+          <Button
+            label={t('help.creator', { name: CREATOR.name })}
+            onPress={() => void Linking.openURL(CREATOR.url)}
+          />
+          <Button label={t('help.code')} onPress={() => void Linking.openURL(CODE_URL)} />
+        </View>
+      </Section>
     </Screen>
   );
 }
@@ -156,6 +170,7 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   grow: { flex: 1 },
   question: { borderBottomWidth: 1 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },

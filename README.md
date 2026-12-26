@@ -22,22 +22,21 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 - **Several languages.** A recipe can exist in more than one language, and everyone reads it in theirs. The app itself speaks German and English.
 - **Works offline.** Everything is on your device and syncs when there is a connection. Two people can use the same shopping list at once.
 - **A collection to start with.** About 100 open recipes and some menus come with the server. They were written by AI and say so.
-- **AI only if you want it.** With a key of your own, or a local model, Kirja reads recipes from photos, drafts variants, translates, estimates nutrition, lists what is in the fridge or on a receipt, finds gaps in a recipe and answers a question while you cook. Every draft is checked by a person before it is saved. Without AI these buttons do not appear.
+- **AI only if you want it.** With a key of your own, or a local model, Kirja reads recipes from photos, drafts variants, translates, estimates nutrition, lists what is in the fridge or on a receipt, finds gaps in a recipe and answers a question while you cook. Every draft is checked by a person before it is saved. Without AI these buttons do not appear. Admins see what it costs and can set limits.
 - **Your data stays yours.** No telemetry, no accounts elsewhere. Everyone can export all their recipes and photos as one file.
 
 ## Quick start
 
-You need a machine with Docker or Podman. This downloads Kirja into the folder `kirja` and starts the setup (replace `example/kirja` with the repository on GitHub):
+You need a machine with Docker or Podman. This downloads Kirja into the folder `kirja` and starts the setup:
 
 ```sh
-KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"
 ```
 
 This is for Mac and Linux. On Windows, use PowerShell:
 
 ```powershell
-$env:KIRJA_REPOSITORY = 'example/kirja'
-irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex
 ```
 
 With a clone of the code, run `./setup.sh` in its folder instead.
@@ -104,8 +103,12 @@ pnpm lint && pnpm typecheck && pnpm test
 
 [Data model](docs/DATA_MODEL.md), [sync](docs/SYNC.md), [decisions](docs/DECISIONS.md) and [known issues](docs/KNOWN_ISSUES.md) explain how it works inside. [Contributing](CONTRIBUTING.md) also covers recipes for the collection.
 
+## Credits
+
+Kirja was created by [hydniz](https://github.com/hydniz). The code lives at [github.com/hydniz/kirja](https://github.com/hydniz/kirja).
+
 ## License
 
-Code: AGPL-3.0. Recipe collection: CC BY 4.0.
+Copyright (C) 2026 hydniz. Code: AGPL-3.0. Recipe collection: CC BY 4.0.
 
 Deutsche Fassung: [README.de.md](README.de.md)
