@@ -17,6 +17,7 @@ import type { MediaStorage } from './media/storage';
 import { openApiDocument } from './openapi';
 import { aiRoutes } from './routes/ai';
 import { authRoutes } from './routes/auth';
+import { calendarRoutes } from './routes/calendar';
 import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
@@ -118,6 +119,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   syncRoutes(deps);
   aiRoutes(deps, jobs);
   shareRoutes(app, deps);
+  calendarRoutes(app, deps);
 
   const document = openApiDocument(SERVER_VERSION);
   app.get('/api/openapi.json', (c) => c.json(document));

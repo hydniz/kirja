@@ -3,6 +3,14 @@ export async function shareText(text: string): Promise<boolean> {
   return true;
 }
 
+/** Phones can hand texts to other apps from the browser too, most computers cannot. */
+export const canSendText = () => typeof navigator !== 'undefined' && 'share' in navigator;
+
+export async function sendText(text: string): Promise<void> {
+  // Closing the choice counts as an error.
+  await navigator.share({ text }).catch(() => undefined);
+}
+
 /** Downloads a text file. */
 export async function shareFile(name: string, text: string, mimeType: string): Promise<void> {
   const address = URL.createObjectURL(new Blob([text], { type: mimeType }));

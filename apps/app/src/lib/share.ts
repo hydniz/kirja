@@ -8,6 +8,13 @@ export async function shareText(text: string): Promise<boolean> {
   return false;
 }
 
+export const canSendText = () => true;
+
+/** Hands a text to another app the person picks. */
+export async function sendText(text: string): Promise<void> {
+  await Share.share({ message: text });
+}
+
 /** Hands a text file to another app. */
 export async function shareFile(name: string, text: string, mimeType: string): Promise<void> {
   const file = new File(Paths.cache, name);

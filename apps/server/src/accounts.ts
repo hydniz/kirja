@@ -195,6 +195,10 @@ export async function removeMember(tx: Tx, householdId: string, userId: string):
   if (member.role === 'owner') await requireAnotherOwner(tx, householdId, userId);
   await updateRow(tx, 'householdMembers', String(member.id), { deletedAt: Date.now() });
   await revoke(tx, [userId], 'household', householdId);
+  // Whoever comes back later starts without the old address.
+  await tx
+    .delete(calendarLinks)
+    .where(and(eq(calendarLinks.userId, userId), eq(calendarLinks.householdId, householdId)));
 }
 
 /** Uses an invite up once. Throws when it is unknown, expired, withdrawn or used up. */

@@ -4,10 +4,11 @@ const baseTitle = typeof document === 'undefined' ? 'Kirja' : document.title;
 /** Browsers cannot wait longer in one go. */
 const MAX_WAIT = 2 ** 31 - 1;
 
-export async function askForNotifications() {
-  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-    await Notification.requestPermission();
-  }
+/** Returns whether notifications can be shown. */
+export async function askForNotifications(): Promise<boolean> {
+  if (typeof Notification === 'undefined') return false;
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  return Notification.permission === 'granted';
 }
 
 const waiting = new Map<string, { at: number; timer: ReturnType<typeof setTimeout> }>();

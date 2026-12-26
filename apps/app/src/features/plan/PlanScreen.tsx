@@ -44,6 +44,7 @@ import {
   useSplitLayout,
   type Undo,
 } from '@/ui';
+import { CalendarSheet } from './CalendarSheet';
 import { Conflicts } from './Conflicts';
 import { CopyWeekSheet } from './CopyWeekSheet';
 import { WeekTitle } from './DayPicker';
@@ -85,7 +86,7 @@ export function PlanScreen() {
   const catalog = useCatalog();
   const [adding, setAdding] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'copy' | 'list' | null>(null);
+  const [sheet, setSheet] = useState<'copy' | 'list' | 'calendar' | null>(null);
   const [notCounted, setNotCounted] = useState<string[]>([]);
   const [undo, setUndo] = useState<Undo | null>(null);
   const money = useMoney();
@@ -275,6 +276,12 @@ export function PlanScreen() {
                 onPress={() => router.push('/plan/history')}
               />
               <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
+              <Button
+                icon="link"
+                label={t('calendar.button')}
+                aria-haspopup="dialog"
+                onPress={() => setSheet('calendar')}
+              />
             </Spot>
             {cost ? (
               <Text variant="small" color="inkMuted">
@@ -372,6 +379,7 @@ export function PlanScreen() {
           if (open) void repeat(open, dates, slot);
         }}
       />
+      <CalendarSheet open={sheet === 'calendar'} onClose={() => setSheet(null)} />
       <CopyWeekSheet open={sheet === 'copy'} onClose={() => setSheet(null)} week={week} />
       <ListSheet
         open={sheet === 'list'}

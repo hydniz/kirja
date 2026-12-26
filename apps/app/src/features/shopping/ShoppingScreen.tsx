@@ -25,6 +25,7 @@ import {
 } from '@/ui';
 import { ItemSheet } from './ItemSheet';
 import { ListsSheet } from './ListsSheet';
+import { SendSheet } from './SendSheet';
 import {
   addTyped,
   boughtOf,
@@ -57,6 +58,7 @@ export function ShoppingScreen() {
   const [text, setText] = useState('');
   const input = useRef<InputHandle>(null);
   const [choosing, setChoosing] = useState(false);
+  const [sending, setSending] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
@@ -138,13 +140,22 @@ export function ShoppingScreen() {
         <Screen
           title={shopping?.list?.name || t('shopping.title')}
           actions={
-            <Spot name="shopping.lists">
+            <>
               <IconButton
-                icon="more"
-                label={t('shopping.lists')}
-                onPress={() => setChoosing(true)}
+                icon="share"
+                label={t('shopping.send')}
+                disabled={!shopping || shopping.groups.length === 0}
+                aria-haspopup="dialog"
+                onPress={() => setSending(true)}
               />
-            </Spot>
+              <Spot name="shopping.lists">
+                <IconButton
+                  icon="more"
+                  label={t('shopping.lists')}
+                  onPress={() => setChoosing(true)}
+                />
+              </Spot>
+            </>
           }
         >
           {shopping && all.length === 0 ? (
@@ -220,6 +231,9 @@ export function ShoppingScreen() {
         onClose={() => setOpenId(null)}
         onRemove={() => open && remove([open], t('plan.removed', { title: open.item.text }))}
       />
+      {shopping ? (
+        <SendSheet open={sending} onClose={() => setSending(false)} shopping={shopping} />
+      ) : null}
       <ListsSheet
         open={choosing}
         onClose={() => setChoosing(false)}

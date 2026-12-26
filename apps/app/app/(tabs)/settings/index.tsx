@@ -15,6 +15,7 @@ import { useServerInfo } from '@/features/server/use-server-info';
 import { RejectedChanges } from '@/features/session/RejectedChanges';
 import { ServerForm } from '@/features/session/ServerForm';
 import { CookingPreferences } from '@/features/settings/CookingPreferences';
+import { Reminders } from '@/features/reminders/Reminders';
 import { RecipeLanguages } from '@/features/settings/RecipeLanguages';
 import { useChangeSettings, useSettings } from '@/features/settings/use-settings';
 import { DataSection } from '@/features/transfer/DataSection';
@@ -140,6 +141,7 @@ function SettingsScreen() {
           <CookingPreferences />
         </Spot>
       </View>
+      <Reminders />
       <RecipeLanguages />
       <AiSection />
       <SyncSection />

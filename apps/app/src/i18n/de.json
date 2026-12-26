@@ -175,7 +175,12 @@
     "newStore": "Neuer Laden",
     "anyStore": "Übliche Reihenfolge",
     "order": "Reihenfolge",
-    "deleteStore": "Laden löschen"
+    "deleteStore": "Laden löschen",
+    "send": "Liste verschicken",
+    "sendHint": "Nur was noch zu kaufen ist, nach Regalen sortiert. Geht auch an Leute ohne Kirja.",
+    "sendText": "Als Text teilen",
+    "copyText": "Als Text kopieren",
+    "print": "Drucken"
   },
   "pantry": {
     "title": "Vorrat",
@@ -1578,5 +1583,26 @@
     "arrowKeys": "Pfeiltasten",
     "server": "Server",
     "serverAnswer": "Zustand, Backups, Updates und ein Test für die KI stehen in der Serververwaltung."
+  },
+  "calendar": {
+    "button": "Im Kalender",
+    "title": "Plan im Kalender",
+    "off": "Mit einem privaten Link zeigt dein Kalender die geplanten Gerichte und hält sie aktuell. Der Link gilt nur für dich und lässt sich jederzeit beenden.",
+    "on": "Dieser Link ist privat. Wer ihn hat, sieht Tage, Gerichte, Portionen und Notizen, aber keine Rezepte.",
+    "subscribe": "Im Kalender öffnen",
+    "google": "Für Google Kalender: Link kopieren und am Computer unter Weitere Kalender, Per URL hinzufügen eintragen. Dafür muss der Server aus dem Internet erreichbar sein. Wie oft neu geladen wird, bestimmt der Kalender."
+  },
+  "reminders": {
+    "title": "Hinweise",
+    "expiry": "Erinnern, bevor etwas abläuft",
+    "expiryHint": "Morgens auf diesem Gerät, zwei Tage vorher und am letzten Tag. Nur für Vorräte mit Datum.",
+    "expiryWeb": "Morgens, zwei Tage vorher und am letzten Tag. Im Browser klappt das nur, solange Kirja offen ist. In den Apps kommt die Erinnerung auch, wenn Kirja zu ist.",
+    "blocked": "Dieses Gerät erlaubt Kirja keine Benachrichtigungen. Du kannst das in seinen Einstellungen ändern.",
+    "time": "Uhrzeit",
+    "earlier": "Früher",
+    "later": "Später",
+    "expiryTitle": "Bald aufbrauchen",
+    "expiryToday": "Heute zuletzt: {{names}}.",
+    "expirySoon": "Noch zwei Tage: {{names}}."
   }
 }

@@ -175,7 +175,12 @@
     "newStore": "New store",
     "anyStore": "Usual order",
     "order": "Order",
-    "deleteStore": "Delete store"
+    "deleteStore": "Delete store",
+    "send": "Send list",
+    "sendHint": "Only what is still to buy, sorted by aisle. Also works for people without Kirja.",
+    "sendText": "Share as text",
+    "copyText": "Copy as text",
+    "print": "Print"
   },
   "pantry": {
     "title": "Pantry",
@@ -1578,5 +1583,26 @@
     "arrowKeys": "Arrow keys",
     "server": "Server",
     "serverAnswer": "Health, backups, updates and a test for AI are in the server administration."
+  },
+  "calendar": {
+    "button": "In calendar",
+    "title": "Plan in your calendar",
+    "off": "With a private link your calendar shows the planned dishes and keeps them up to date. The link is only for you and can be ended at any time.",
+    "on": "This link is private. Whoever has it sees days, dishes, servings and notes, but no recipes.",
+    "subscribe": "Open in calendar",
+    "google": "For Google Calendar: copy the link and add it on a computer under Other calendars, From URL. The server has to be reachable from the internet for this. The calendar decides how often it reloads."
+  },
+  "reminders": {
+    "title": "Reminders",
+    "expiry": "Remind me before something expires",
+    "expiryHint": "In the morning on this device, two days before and on the last day. Only for things in the pantry with a date.",
+    "expiryWeb": "In the morning, two days before and on the last day. In the browser this only works while Kirja is open. The apps remind you even when Kirja is closed.",
+    "blocked": "This device does not allow notifications from Kirja. You can change that in its settings.",
+    "time": "Time",
+    "earlier": "Earlier",
+    "later": "Later",
+    "expiryTitle": "Use up soon",
+    "expiryToday": "Last day today: {{names}}.",
+    "expirySoon": "Two days left: {{names}}."
   }
 }

@@ -47,6 +47,11 @@ export const inviteSchema = z.object({
 });
 export type Invite = z.infer<typeof inviteSchema>;
 
+export const calendarLinkSchema = z.object({
+  token: z.string().describe('The calendar is at /calendar/ followed by this and .ics'),
+});
+export type CalendarLink = z.infer<typeof calendarLinkSchema>;
+
 export const shareLinkSchema = z.object({
   id: z.uuid(),
   variantId: z.uuid(),
@@ -267,6 +272,31 @@ export const api = define({
     method: 'DELETE',
     path: '/api/links/:id',
     summary: 'End a public page',
+    access: 'user',
+    params: byId,
+    response: ok,
+  },
+  calendarLink: {
+    method: 'GET',
+    path: '/api/households/:id/calendar',
+    summary: 'Private address of the plan for a calendar app, null when the user has none',
+    access: 'user',
+    params: byId,
+    response: z.object({ link: calendarLinkSchema.nullable() }),
+  },
+  createCalendarLink: {
+    method: 'POST',
+    path: '/api/households/:id/calendar',
+    summary: 'Make the plan readable for calendar apps. Returns the existing address',
+    access: 'user',
+    params: byId,
+    body: z.object({ language: locale }),
+    response: calendarLinkSchema,
+  },
+  removeCalendarLink: {
+    method: 'DELETE',
+    path: '/api/households/:id/calendar',
+    summary: 'End the address, calendars that use it stop getting the plan',
     access: 'user',
     params: byId,
     response: ok,

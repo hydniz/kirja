@@ -27,11 +27,14 @@ export interface Alarm {
   at: number;
   /** Rings with this sound and offers to add minutes. Without it the device decides. */
   sound?: TimerSound;
+  /** May come a few minutes late and does not count as an alarm of the device. */
+  isRelaxed?: boolean;
 }
 
-export async function askForNotifications() {
+/** Returns whether notifications can be shown. */
+export async function askForNotifications(): Promise<boolean> {
   const { granted } = await Notifications.getPermissionsAsync();
-  if (!granted) await Notifications.requestPermissionsAsync();
+  return granted || (await Notifications.requestPermissionsAsync()).granted;
 }
 
 const channelOf = (sound: TimerSound) => `alarm-${sound}`;
@@ -83,7 +86,7 @@ async function apply(kind: string, alarms: readonly Alarm[]) {
     await Notifications.cancelScheduledNotificationAsync(identifier);
   }
   if (missing.size > 0) await prepare();
-  for (const [identifier, { title, body, at, sound }] of missing) {
+  for (const [identifier, { title, body, at, sound, isRelaxed }] of missing) {
     await Notifications.scheduleNotificationAsync({
       identifier,
       content: {
@@ -96,7 +99,7 @@ async function apply(kind: string, alarms: readonly Alarm[]) {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: at,
         // Battery savers may delay everything else by minutes.
-        delivery: 'alarmClock',
+        delivery: isRelaxed ? 'bestEffort' : 'alarmClock',
         channelId: sound ? channelOf(sound) : undefined,
       },
     });

@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/share/')) return;
+  if (['/api/', '/share/', '/calendar/'].some((path) => url.pathname.startsWith(path))) return;
   if (request.mode === 'navigate') event.respondWith(openPage(request));
   else if (FILES.includes(url.pathname)) event.respondWith(openFile(request, url.pathname));
 });
