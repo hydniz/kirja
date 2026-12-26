@@ -743,7 +743,8 @@ When an item is checked off, the user may enter the amount actually bought (defa
 ### 8.2 Auth
 
 - Email + password, argon2id. Short-lived access token + rotating refresh token. Native: tokens in `expo-secure-store`. Web: httpOnly, Secure, SameSite cookies.
-- Sessions list with "sign out everywhere".
+- Sessions list with "sign out everywhere". It also removes the data from the other devices, including changes that were not sent yet, as soon as they reach the server. *(Added by the owner on 2026-12-26.)*
+- An expired session does not sign anyone out. Every page says so and offers to sign in, the data and unsent changes stay on the device. *(Added by the owner on 2026-12-26.)*
 - Optional (Could): OIDC login for self-hosters with an identity provider (Authentik, Keycloak), configured via env.
 
 ### 8.3 Media

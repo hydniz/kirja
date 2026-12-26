@@ -168,6 +168,7 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - With AI, always checked by a person: gaps and mistakes in a recipe, duplicate ingredients, energy and nutrients from photos of a package. Missing energy of own ingredients is estimated in the background and marked
 - With AI: a sentence in the search field becomes filters, a question about the current step in cook mode, typed or spoken
 - Tested: all unit and server tests, and one browser run for each new part at phone size, with made-up answers instead of a model. Not tested: a real model, speech on a phone, the whole browser round
+- An expired session is shown on every page with a button to sign in. "Sign out everywhere" also removes the data from the other devices. Signing out now clears notes of dishes on the stove and lists of open AI tasks too, they used to stay. Tested with the server, the sync and two browser runs
 
 ## Next
 

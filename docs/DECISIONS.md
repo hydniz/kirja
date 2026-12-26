@@ -366,3 +366,9 @@ The model gets the recipe, the step and the question, and nothing from earlier q
 The question can be spoken. Kirja uses the recognition of the phone (`expo-speech-recognition`, MIT) or of the browser (Web Speech API) and never sends audio to its own server. It prefers recognition on the device. Where the device cannot do it, the maker of the browser or system processes the audio, so the app asks once before the first time. The button is missing where there is no recognition, for example in Firefox, and on pages without https. Alternative: a speech model on the server, which would need much more memory than Kirja itself.
 
 The microphone is only opened by the button. The iOS app now asks for microphone and speech recognition, the Android app for the microphone, both on first use.
+
+## An ended session keeps the data, signing out everywhere removes it
+
+Signing out removes everything from a device, also changes that were never sent. An expired session therefore only shows a notice above every page. "Sign out everywhere" is meant for a lost device: the server keeps the ended sessions for a year and answers them with `session_expired` and the detail `forget`. The app then removes the database, photos, notes of dishes on the stove and lists. Only theme, language, server address and the consent for speech recognition stay. A new password or a blocked account end the sessions without removing data, but a later "sign out everywhere" still reaches those devices.
+
+This works when the app is opened and reaches the server. It does not replace locking or erasing a phone.

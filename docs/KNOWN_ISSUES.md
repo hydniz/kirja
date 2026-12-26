@@ -14,3 +14,4 @@
 - The energy of a recipe counts everything in the list except most of the fat for frying. Meat that only flavors a broth counts in full, so a ramen shows far too much. How much fat food takes up while frying is a rough guess. The words for frying are known in German and English only, in other languages the burner of the step decides.
 - Most of the typical energy values of the built-in ingredients were not compared with a source, only a sample.
 - The seasons of fruit and vegetables fit Central Europe only and were not compared with a source.
+- "Sign out everywhere" reaches a device only when Kirja is opened there with a connection, and within a year. A device whose session ran out by itself, after 90 days without use, is not reached. Removing the data was tested in the browser, not on a phone.

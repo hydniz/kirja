@@ -512,7 +512,7 @@ A store with its own walking order. Scope household, merged by row. Fields: `hou
 These never reach a device. Their columns are in the reference.
 
 - **users**: accounts. A deleted account keeps an empty row without email and password, because logs of a household still name it. `syncEpoch` goes up when the user gains access to older rows, so the next pull starts over.
-- **auth_sessions**: one row per signed-in device. The refresh token rotates inside the row, and reusing an old token ends the session.
+- **auth_sessions**: one row per signed-in device. The refresh token rotates inside the row, and reusing an old token ends the session. A session ended from another device stays for a year with `ended_at`, and with `forget` when that device has to remove its data.
 - **invites**: codes to join the server or a household, stored as hashes, with uses and expiry.
 - **share_links**: public pages of recipes, one per variant. Deleting the row ends the link.
 - **media_files**: which stored files a media row uses. Copies share files.
