@@ -16,6 +16,7 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   registration_closed: 403,
   invite_required: 403,
   invite_invalid: 403,
+  link_invalid: 403,
   last_owner: 409,
   forbidden: 403,
   not_found: 404,

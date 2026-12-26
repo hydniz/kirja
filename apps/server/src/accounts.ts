@@ -7,6 +7,7 @@ import {
   householdMembers,
   invites,
   calendarLinks,
+  passwordLinks,
   shareLinks,
   libraries,
   media,
@@ -296,6 +297,7 @@ export async function deleteAccount(db: Db, userId: string): Promise<string[]> {
     await tx.delete(invites).where(eq(invites.createdByUserId, userId));
     await tx.delete(shareLinks).where(eq(shareLinks.createdByUserId, userId));
     await tx.delete(calendarLinks).where(eq(calendarLinks.userId, userId));
+    await tx.delete(passwordLinks).where(eq(passwordLinks.userId, userId));
     await forgetUserInUsage(tx, userId);
     if (alone.length > 0) {
       await tx.delete(invites).where(inArray(invites.householdId, alone));

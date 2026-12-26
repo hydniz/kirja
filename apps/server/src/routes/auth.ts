@@ -17,6 +17,7 @@ import {
   REFRESH_COOKIE,
 } from '../http';
 import { logEvent } from '../log';
+import { createPasswordLink, readPasswordLink, redeemPasswordLink } from '../password-links';
 import { readServerSettings } from '../server-settings';
 import type { RouteDeps } from './deps';
 
@@ -180,6 +181,31 @@ export function authRoutes({ handle, db, config, sessions, storage, notifier }: 
     await sessions.endAll(db, userId, sessionId);
     logEvent('password_changed', { userId });
     return OK;
+  });
+
+  handle(api.redeemPasswordLink, async ({ c, body }) => {
+    const address = clientAddress(c, config);
+    perAddress.check(address);
+    try {
+      const { email } = await readPasswordLink(db, body.code);
+      if (isWeakPassword(body.newPassword, email!)) {
+        throw new ApiError('weak_password', 'This password is very common');
+      }
+      const user = await redeemPasswordLink(db, body.code, await hashPassword(body.newPassword));
+      await sessions.endAll(db, user.id);
+      perAccount.succeed(email!);
+      logEvent('password_changed', { userId: user.id });
+      return { email: email! };
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'link_invalid') perAddress.fail(address);
+      throw error;
+    }
+  });
+
+  handle(api.adminPasswordLink, async ({ params }) => {
+    const link = await createPasswordLink(db, params.id);
+    logEvent('password_link_created', { userId: params.id });
+    return link;
   });
 
   handle(api.deleteAccount, async ({ c, body, userId }) => {

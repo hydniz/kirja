@@ -349,7 +349,8 @@
     "newPassword": "Neues Passwort",
     "wrongPassword": "Das Passwort stimmt nicht.",
     "passwordChanged": "Gespeichert. Andere Geräte wurden abgemeldet.",
-    "endedElsewhere": "Dieses Gerät wurde von einem anderen aus abgemeldet. Die Daten hier sind gelöscht."
+    "endedElsewhere": "Dieses Gerät wurde von einem anderen aus abgemeldet. Die Daten hier sind gelöscht.",
+    "forgotten": "Passwort vergessen? Wer euren Server verwaltet, kann dir einen Link für ein neues geben."
   },
   "setup": {
     "title": "Deine Küche",
@@ -478,7 +479,8 @@
     "rate_limited": "Zu viele Versuche. Bitte warte etwas.",
     "internal": "Da ist etwas schiefgelaufen. Versuch es noch einmal.",
     "wait_one": "Zu viele Versuche. In einer Minute geht es weiter.",
-    "wait_other": "Zu viele Versuche. In {{count}} Minuten geht es weiter."
+    "wait_other": "Zu viele Versuche. In {{count}} Minuten geht es weiter.",
+    "link_invalid": "Dieser Link gilt nicht mehr. Lass dir einen neuen geben."
   },
   "time": {
     "today": "heute",
@@ -1692,5 +1694,12 @@
       "cooking_question": "Fragen beim Kochen",
       "test": "KI testen"
     }
+  },
+  "passwordLink": {
+    "title": "Neues Passwort",
+    "create": "Link für neues Passwort",
+    "hint": "Gib den Link nur dieser Person. Er gilt einmal und einen Tag lang. Danach muss sie sich überall neu anmelden.",
+    "done": "Dein neues Passwort gilt ab jetzt.",
+    "open": "Kirja öffnen"
   }
 }

@@ -7,13 +7,14 @@
 #   ./kirja.sh backup [folder]  database, photos and .env, into backups/ by default
 #   ./kirja.sh restore <folder> puts such a backup back
 #   ./kirja.sh schedule [folder|off]  a backup every night, the last 14 are kept
+#   ./kirja.sh password you@example.com  a link to choose a new password
 #   ./kirja.sh update           backs up, gets the newest version and starts it
 #   ./kirja.sh remove           removes the containers, recipes and photos stay
 set -eu
 cd "$(dirname "$0")"
 . docker/common.sh
 
-usage() { sed -n '2,11s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,12s/^# \{0,1\}//p' "$0"; }
 command=${1:-}
 [ -n "$command" ] || { usage; exit 0; }
 [ -f "$FILE" ] || fail "Erst ./setup.sh ausführen." "Run ./setup.sh first."
@@ -133,6 +134,26 @@ update() {
   say "Kirja läuft in der neuesten Version." "Kirja runs in the newest version."
 }
 
+# For admins who cannot sign in any more. Everyone else gets such a link from an admin in the app.
+password() {
+  [ -n "${1:-}" ] || fail "Nenn die E-Mail-Adresse: ./kirja.sh password you@example.com" \
+    "Name the e-mail address: ./kirja.sh password you@example.com"
+  code=$(LC_ALL=C tr -dc 'ABCDEFGHJKMNPQRSTVWXYZ23456789' < /dev/urandom | head -c 20)
+  found=$(in_postgres psql -U kirja -d kirja -qtA -v ON_ERROR_STOP=1 -v email="$1" <<SQL
+INSERT INTO password_links (user_id, code_hash, expires_at)
+SELECT id, encode(sha256('$code'), 'hex'), $(($(date +%s) + 86400))000
+FROM users WHERE email = lower(:'email') AND disabled_at IS NULL
+ON CONFLICT (user_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at
+RETURNING 'found'
+SQL
+)
+  [ "$found" = found ] || fail "Kein aktives Konto mit dieser Adresse: $1" \
+    "No active account with this address: $1"
+  say "Mit diesem Link wählst du ein neues Passwort. Er gilt einmal und einen Tag lang:" \
+    "Choose a new password with this link. It works once and for one day:"
+  echo "$(value PUBLIC_URL)/password/$code"
+}
+
 status() {
   if is_healthy; then say "Der Server läuft." "The server is running."
   else fail "Der Server antwortet nicht. Mehr dazu: ./kirja.sh logs" \
@@ -160,6 +181,7 @@ case $command in
   restore) restore "${2:-}" ;;
   schedule) schedule "${2:-}" ;;
   nightly) nightly "${2:-}" ;;
+  password) password "${2:-}" ;;
   update) update ;;
   remove)
     if [ "$engine" = podman ]; then

@@ -104,6 +104,22 @@ export const invites = pgTable(
   (t) => [uniqueIndex('invites_code').on(t.codeHash)],
 );
 
+/** Links to choose a new password, one per person. Kirja sends no mail, admins hand them over. */
+export const passwordLinks = pgTable(
+  'password_links',
+  {
+    /** Who gets the new password */
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => users.id),
+    /** SHA-256 of the code */
+    codeHash: text('code_hash').notNull(),
+    /** After this it no longer works */
+    expiresAt: millis('expires_at').notNull(),
+  },
+  (t) => [uniqueIndex('password_links_code').on(t.codeHash)],
+);
+
 /** Public pages of recipes. Whoever has the address can read one, until the row is gone. */
 export const shareLinks = pgTable(
   'share_links',

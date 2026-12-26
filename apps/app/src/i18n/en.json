@@ -349,7 +349,8 @@
     "newPassword": "New password",
     "wrongPassword": "The password is not correct.",
     "passwordChanged": "Saved. Other devices were signed out.",
-    "endedElsewhere": "This device was signed out from another one. The data on it is deleted."
+    "endedElsewhere": "This device was signed out from another one. The data on it is deleted.",
+    "forgotten": "Forgot your password? Whoever runs your server can give you a link to choose a new one."
   },
   "setup": {
     "title": "Your kitchen",
@@ -478,7 +479,8 @@
     "rate_limited": "Too many attempts. Please wait a moment.",
     "internal": "Something went wrong. Please try again.",
     "wait_one": "Too many attempts. Try again in a minute.",
-    "wait_other": "Too many attempts. Try again in {{count}} minutes."
+    "wait_other": "Too many attempts. Try again in {{count}} minutes.",
+    "link_invalid": "This link is no longer valid. Ask for a new one."
   },
   "time": {
     "today": "today",
@@ -1692,5 +1694,12 @@
       "cooking_question": "Questions while cooking",
       "test": "Testing AI"
     }
+  },
+  "passwordLink": {
+    "title": "New password",
+    "create": "Link for a new password",
+    "hint": "Give the link only to this person. It works once and for one day. Afterwards they have to sign in again everywhere.",
+    "done": "Your new password works from now on.",
+    "open": "Open Kirja"
   }
 }

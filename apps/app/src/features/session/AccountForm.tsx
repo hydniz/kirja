@@ -129,6 +129,11 @@ export function AccountForm({
         disabled={busy || !complete}
         onPress={() => void submit()}
       />
+      {registering ? null : (
+        <Text variant="small" color="inkMuted">
+          {t('account.forgotten')}
+        </Text>
+      )}
     </View>
   );
 }

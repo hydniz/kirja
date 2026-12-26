@@ -12,6 +12,7 @@ export const errorCodes = [
   'registration_closed',
   'invite_required',
   'invite_invalid',
+  'link_invalid',
   'last_owner',
   'forbidden',
   'not_found',

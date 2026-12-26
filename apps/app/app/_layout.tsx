@@ -93,6 +93,7 @@ function Navigation() {
           <Stack.Screen name="welcome" />
         </Stack.Protected>
         <Stack.Screen name="invite/[code]" />
+        <Stack.Screen name="password/[code]" />
       </Stack>
     </SessionBar>
   );

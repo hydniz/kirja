@@ -209,6 +209,14 @@ export const api = define({
     body: z.object({ currentPassword: z.string().max(200), newPassword }),
     response: ok,
   },
+  redeemPasswordLink: {
+    method: 'POST',
+    path: '/api/auth/password-link',
+    summary: 'Choose a new password with a link from an admin, and end all sessions',
+    access: 'public',
+    body: z.object({ code: inviteCode, newPassword }),
+    response: z.object({ email: z.string() }),
+  },
   deleteAccount: {
     method: 'POST',
     path: '/api/auth/delete-account',
@@ -358,6 +366,14 @@ export const api = define({
     params: byId,
     body: z.object({ disabled: z.boolean().optional(), isAdmin: z.boolean().optional() }),
     response: ok,
+  },
+  adminPasswordLink: {
+    method: 'POST',
+    path: '/api/admin/users/:id/password-link',
+    summary: 'A link with which someone chooses a new password, valid once and for a day',
+    access: 'admin',
+    params: byId,
+    response: z.object({ code: z.string(), expiresAt: z.number() }),
   },
   adminServer: {
     method: 'GET',

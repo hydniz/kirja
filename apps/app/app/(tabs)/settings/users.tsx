@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { InviteSheet } from '@/features/household/InviteSheet';
+import { PasswordLink } from '@/features/household/PasswordLink';
 import { useApp, useUser } from '@/features/session/AppProvider';
 import { failureText, toFailure, type Failure } from '@/lib/failure-text';
 import { useAction } from '@/lib/use-action';
@@ -76,6 +77,7 @@ export default function UsersScreen() {
               {error}
             </Text>
           ) : null}
+          {selected && selected.disabledAt === null ? <PasswordLink userId={selected.id} /> : null}
           <Button
             size="large"
             label={t(selected?.isAdmin ? 'users.removeAdmin' : 'users.makeAdmin')}

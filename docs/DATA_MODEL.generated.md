@@ -608,6 +608,16 @@ Invites to the server or to a household.
 | `expires_at`         | bigint  |      | After this it no longer works.                                                                  |
 | `revoked_at`         | bigint  | yes  | Set when it was withdrawn.                                                                      |
 
+## password_links
+
+Links to choose a new password, one per person. Kirja sends no mail, admins hand them over.
+
+| Column       | Type   | Null | Description                                          |
+| ------------ | ------ | ---- | ---------------------------------------------------- |
+| `user_id`    | text   |      | Who gets the new password. Links to [users](#users). |
+| `code_hash`  | text   |      | SHA-256 of the code.                                 |
+| `expires_at` | bigint |      | After this it no longer works.                       |
+
 ## share_links
 
 Public pages of recipes. Whoever has the address can read one, until the row is gone.
