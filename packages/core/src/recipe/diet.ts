@@ -10,6 +10,10 @@ const conflicts: Record<DietTag, readonly IngredientFlag[]> = {
   low_carb: ['high_carb'],
 };
 
+/** Whether something with these flags may be on the plate of someone with these diets. */
+export const suitsDiet = (diets: readonly DietTag[], flags: readonly IngredientFlag[]): boolean =>
+  !diets.some((diet) => conflicts[diet].some((flag) => flags.includes(flag)));
+
 export interface DietWarning {
   lineId: string;
   name: string;

@@ -52,6 +52,8 @@ import { DishPicker } from './DishPicker';
 import { DragBoard, DragHandle, DropZone } from './drag';
 import { EntrySheet } from './EntrySheet';
 import { ListSheet } from './ListSheet';
+import { energyOfDay, type DayEnergy } from './day-energy';
+import { NutrientHint } from './NutrientHint';
 import { SlotField } from './PlanDishSheet';
 import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
@@ -118,6 +120,16 @@ export function PlanScreen() {
     if (!price || price.counted === 0 || price.currency === null) return null;
     return priceText(price.value, price.currency, price.missing.length === 0);
   }
+
+  /** Of one serving of everything on that day, leftovers included, because they are eaten too. */
+  const energyFor = (date: string) =>
+    catalog
+      ? energyOfDay(
+          (meals ?? []).filter(({ entry }) => entry.date === date),
+          tasters,
+          catalog,
+        )
+      : null;
 
   /** Of everything that is cooked this week. Leftovers were paid for with their dish. */
   const cooked = (meals ?? []).filter(({ entry }) => !entry.isLeftoverMeal);
@@ -290,6 +302,7 @@ export function PlanScreen() {
                 })}
               </Text>
             ) : null}
+            <NutrientHint />
             {cooking ? (
               <Notice text={t('meal.running', { time: clockOf(cooking.readyAt) })}>
                 <Button label={t('meal.open')} onPress={() => router.push('/meal')} />
@@ -311,6 +324,7 @@ export function PlanScreen() {
                   tasters={tasters}
                   conflictsFor={conflictsFor}
                   priceFor={priceFor}
+                  energy={energyFor(date)}
                   canDrag={split}
                   onAdd={() => setAdding(date)}
                   onOpen={(meal) => setOpenId(meal.entry.id)}
@@ -423,6 +437,7 @@ interface DayProps {
   tasters: readonly Taster[];
   conflictsFor: (meal: PlannedMeal) => Conflict[];
   priceFor: (meal: PlannedMeal) => string | null;
+  energy: DayEnergy | null;
   canDrag: boolean;
   onAdd: () => void;
   onOpen: (meal: PlannedMeal) => void;
@@ -438,6 +453,7 @@ function Day({
   tasters,
   conflictsFor,
   priceFor,
+  energy,
   canDrag,
   ...on
 }: DayProps) {
@@ -474,6 +490,7 @@ function Day({
         ) : null}
         {isFirst ? <Spot name="plan.add">{add}</Spot> : add}
       </View>
+      {energy ? <Energy {...energy} /> : null}
       {[...meals]
         .sort((a, b) => bySlot(a.entry, b.entry))
         .map((meal) => (
@@ -502,6 +519,23 @@ function Day({
           </SwipeRow>
         ))}
     </DropZone>
+  );
+}
+
+/** A plain number without a goal next to it. */
+function Energy({ people, isComplete }: DayEnergy) {
+  const { t, i18n } = useTranslation();
+  const amount = (kcal: number) => {
+    const text = formatNumber(Math.round(kcal / 10) * 10, i18n.language, false);
+    return t(isComplete ? 'plan.kcal' : 'plan.kcalAtLeast', { kcal: text });
+  };
+  const [first] = people;
+  return (
+    <Text variant="meta" color="inkMuted" style={styles.energy}>
+      {people.length === 1 && first
+        ? t('plan.kcalPerPerson', { amount: amount(first.kcal) })
+        : people.map(({ name, kcal }) => `${name} ${amount(kcal)}`).join(', ')}
+    </Text>
   );
 }
 
@@ -601,6 +635,7 @@ const styles = StyleSheet.create({
   adding: { gap: space.lg },
   day: { borderTopWidth: 1, paddingBottom: space.sm, minHeight: 60 },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
+  energy: { paddingBottom: space.xs },
   mealRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   meal: {
     flex: 1,

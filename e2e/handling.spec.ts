@@ -44,7 +44,7 @@ test('a deleted recipe comes back and the search is emptied with one tap', async
   await page.reload();
   await expect(page.getByText('Pancakes')).toBeVisible();
 
-  await page.getByLabel('Search').fill('soup');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('soup');
   await expect(page.getByText('Pancakes')).toBeHidden();
   await picture(page, 'search-clear');
   await button(page, 'Clear search').click();

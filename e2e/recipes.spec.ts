@@ -164,11 +164,11 @@ test('sorts recipes into libraries and categories, finds and deletes them', asyn
   await expect(sheet(page)).toBeHidden();
   await expect(page.getByText('Pancakes')).toBeVisible();
 
-  await page.getByLabel('Search').fill('milk');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('milk');
   await expect(page.getByText('Pancakes')).toBeVisible();
-  await page.getByLabel('Search').fill('salmon');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('salmon');
   await expect(page.getByText('Nothing found.')).toBeVisible();
-  await page.getByLabel('Search').fill('');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('');
 
   await page.getByText('Pancakes').click();
   await button(page, 'More').click();
@@ -241,7 +241,7 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await button(page, 'My recipes').click();
   await sheet(page).getByText('Kirja').click();
   // The list is long, a tap while it still scrolls only stops it.
-  await page.getByLabel('Search').fill('Shakshuka');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('Shakshuka');
   await expect(page.getByText('1 result')).toBeVisible();
   await page.getByText('Shakshuka').click();
   await expect(page.getByRole('heading', { name: 'Shakshuka' })).toBeVisible();
@@ -264,7 +264,7 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await expect(page.getByText('Shakshuka')).toBeVisible();
   await page.getByRole('button', { name: 'My recipes', exact: true }).click();
   await sheet(page).getByText('Kirja').click();
-  await page.getByLabel('Search').fill('Shakshuka');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('Shakshuka');
   await expect(page.getByText('1 result')).toBeVisible();
   await page.getByText('Shakshuka').click();
   await expect(shown(page, '4 servings')).toBeVisible();
@@ -275,7 +275,7 @@ test('a new variant is written in the language the recipe was read in', async ({
   await button(page, 'My recipes').click();
   await sheet(page).getByText('Kirja').click();
   // Written in Finnish, with translations into German and English.
-  await page.getByLabel('Search').fill('Korvapuusti');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('Korvapuusti');
   await page.getByText('Korvapuusti').click();
   await button(page, 'More').click();
   await sheet(page).getByText('New variant').click();
@@ -356,13 +356,13 @@ test.describe('with a keyboard', () => {
   }) => {
     await signUp(page, 'Cook', 'en');
     await writePancakes(page);
-    await expect(page.getByLabel('Search')).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toBeVisible();
     await page.keyboard.press('/');
-    await expect(page.getByLabel('Search')).toBeFocused();
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toBeFocused();
     await page.keyboard.type('nn');
-    await expect(page.getByLabel('Search')).toHaveValue('nn');
-    await page.getByLabel('Search').fill('');
-    await page.getByLabel('Search').blur();
+    await expect(page.getByRole('searchbox', { name: 'Search' })).toHaveValue('nn');
+    await page.getByRole('searchbox', { name: 'Search' }).fill('');
+    await page.getByRole('searchbox', { name: 'Search' }).blur();
     await page.keyboard.press('n');
     await expect(page.getByLabel('Title')).toBeFocused();
     await expect(page.getByLabel('Title')).toHaveValue('');

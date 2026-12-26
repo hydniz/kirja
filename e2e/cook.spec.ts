@@ -11,7 +11,7 @@ const dialog = (page: Page) => page.getByRole('dialog');
 async function openFromCollection(page: Page, title: string) {
   await button(page, 'My recipes').click();
   await dialog(page).getByText('Kirja').click();
-  await page.getByLabel('Search').fill(title);
+  await page.getByRole('searchbox', { name: 'Search' }).fill(title);
   await page.getByRole('link', { name: title }).first().click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 }

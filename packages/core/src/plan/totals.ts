@@ -46,22 +46,7 @@ export function totalsOf(
   recipe?: Frying,
   money?: Money,
 ): DishTotals {
-  const dish = { planEntryId: null, recipeId: '', versionId: '', title: '', factor };
-  const needs = lines
-    .flatMap((line) =>
-      needsOf({ ...dish, lines: [line] }, catalog).map((need) => ({ ...need, line })),
-    )
-    .filter(
-      ({ source }) => source.quantity !== null && source.quantity > 0 && !tiny.has(source.unit),
-    );
-  const energies = new Map(
-    needs.map((need) => {
-      const used = energyUsed(need);
-      if (!used || !recipe) return [need, used];
-      const share = eatenShare(need.line, { ...used, factor }, recipe);
-      return [need, share < 1 ? { kcal: used.kcal * share, isEstimate: true } : used];
-    }),
-  );
+  const { needs, energies } = eaten(lines, factor, catalog, recipe);
   const to = targetOf(needs, money);
   return {
     price: {
@@ -77,6 +62,58 @@ export function totalsOf(
       isEstimate: [...energies.values()].some((energy) => energy?.isEstimate === true),
     },
   };
+}
+
+export interface Eaten {
+  line: IngredientLine;
+  product: Product;
+  /** Null when it is not known how much energy it has. */
+  used: EnergyUsed | null;
+}
+
+/** What of a dish ends up on the plates, with everything that has an amount worth counting. */
+export const eatenOf = (
+  lines: readonly IngredientLine[],
+  factor: number,
+  catalog: ProductCatalog,
+  recipe?: Frying,
+): Eaten[] => {
+  const { needs, energies } = eaten(lines, factor, catalog, recipe);
+  return needs.map((need) => ({
+    line: need.line,
+    product: need.product,
+    used: energies.get(need) ?? null,
+  }));
+};
+
+function eaten(
+  lines: readonly IngredientLine[],
+  factor: number,
+  catalog: ProductCatalog,
+  recipe: Frying | undefined,
+) {
+  const dish = { planEntryId: null, recipeId: '', versionId: '', title: '', factor };
+  const needs = lines
+    .flatMap((line) =>
+      needsOf({ ...dish, lines: [line] }, catalog).map((need) => ({ ...need, line })),
+    )
+    .filter(
+      ({ source }) => source.quantity !== null && source.quantity > 0 && !tiny.has(source.unit),
+    );
+  const energies = new Map(
+    needs.map((need) => {
+      const used = energyUsed(need);
+      if (!used || !recipe) return [need, used];
+      const share = eatenShare(need.line, { ...used, factor }, recipe);
+      return [
+        need,
+        share < 1
+          ? { ...used, kcal: used.kcal * share, grams: used.grams * share, isEstimate: true }
+          : used,
+      ];
+    }),
+  );
+  return { needs, energies };
 }
 
 function addUp<T extends Need>(needs: readonly T[], valueOf: (need: T) => number | null): Total {
@@ -130,7 +167,7 @@ function roughWeight(unit: Unit | null, product: Product): number | null {
   return weight === null || usual === null ? (weight ?? usual) : Math.max(weight, usual);
 }
 
-interface EnergyUsed {
+export interface EnergyUsed {
   kcal: number;
   isEstimate: boolean;
   grams: number;

@@ -75,3 +75,53 @@ test('shows the plan in a calendar and reminds of what expires', async ({ page, 
   await page.reload();
   await expect(reminder).toBeChecked();
 });
+
+test('counts the kcal of a day and says what the plan lacks, only when asked', async ({ page }) => {
+  test.setTimeout(120_000);
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await page.goto('/plan');
+  await button(page, 'Previous week').click();
+  const plus = button(page, /^Dish for /);
+  await expect(plus).toHaveCount(7);
+  for (let day = 0; day < 7; day += 1) {
+    await plus.nth(day).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('searchbox').fill('Pancakes');
+    await dialog.getByText('Pancakes', { exact: true }).first().click();
+    await expect(dialog.getByRole('heading', { name: 'Pancakes' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
+  await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
+  await button(page, 'Next week').click();
+  await button(page, 'Copy week').click();
+  await page
+    .getByRole('dialog')
+    .getByText(/Pancakes, Pancakes/)
+    .click();
+  await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
+  await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
+
+  await page.goto('/settings');
+  const hints = page.getByRole('switch', { name: 'Tell me when nutrients are lacking' });
+  await hints.click();
+  await expect(hints).toBeChecked();
+  await hints.scrollIntoViewIfNeeded();
+  await picture(page, 'nutrients-setting');
+
+  await page.goto('/plan');
+  await expect(page.getByText(/^Your planned dishes have had little .*fiber/)).toBeVisible();
+  await page.waitForTimeout(500);
+  await picture(page, 'nutrients-plan');
+  await button(page, 'What helps').click();
+  await expect(page.getByText(/^Good sources: Lentils/)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await picture(page, 'nutrients-help');
+  await page.keyboard.press('Escape');
+  await button(page, 'Hide').click();
+  await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
+  await page.reload();
+  await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
+  await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
+});

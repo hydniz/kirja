@@ -94,7 +94,7 @@ test('a search in words tells which filters it has set', async ({ page }) => {
     ...{ minRating: null, cooked: 'all', inSeason: false },
   });
   await page.goto('/');
-  await page.getByLabel('Search').fill('something quick without meat');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('something quick without meat');
   await button(page, /filter/i)
     .last()
     .click();

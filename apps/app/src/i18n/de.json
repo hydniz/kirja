@@ -146,7 +146,10 @@
     "taken": "{{meal}} schon geplant: {{titles}}",
     "alsoOnDay": "{{day}} auch geplant: {{titles}}",
     "weekCost": "Zutaten dieser Woche: {{price}}",
-    "atMeal": "{{meal}}: {{dishes}}"
+    "atMeal": "{{meal}}: {{dishes}}",
+    "kcal": "ca. {{kcal}} kcal",
+    "kcalAtLeast": "ab {{kcal}} kcal",
+    "kcalPerPerson": "{{amount}} pro Person"
   },
   "shopping": {
     "title": "Einkauf",
@@ -1603,6 +1606,29 @@
     "later": "Später",
     "expiryTitle": "Bald aufbrauchen",
     "expiryToday": "Heute zuletzt: {{names}}.",
-    "expirySoon": "Noch zwei Tage: {{names}}."
+    "expirySoon": "Noch zwei Tage: {{names}}.",
+    "nutrients": "Hinweis, wenn Nährstoffe fehlen",
+    "nutrientsHint": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es."
+  },
+  "nutrients": {
+    "names": {
+      "omega3": "Omega 3",
+      "fiber": "Ballaststoffe",
+      "iron": "Eisen",
+      "calcium": "Calcium"
+    },
+    "little": "In deinen geplanten Gerichten steckt seit Wochen wenig {{names}}.",
+    "show": "Was hilft",
+    "dismiss": "Ausblenden",
+    "title": "Wenig im Plan",
+    "explained": "Geschätzt aus den Zutaten der Gerichte, bei denen du mitisst, im Verhältnis zu ihren Kalorien. Was du sonst isst, kennt Kirja nicht.",
+    "sources": "Gute Quellen: {{names}}",
+    "noAdvice": "Das ist ein grober Hinweis und kein ärztlicher Rat. Ausschalten kannst du ihn in den Einstellungen unter Hinweise.",
+    "titles": {
+      "omega3": "Omega 3",
+      "fiber": "Ballaststoffe",
+      "iron": "Eisen",
+      "calcium": "Calcium"
+    }
   }
 }

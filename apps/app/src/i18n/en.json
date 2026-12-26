@@ -146,7 +146,10 @@
     "taken": "{{meal}} already planned: {{titles}}",
     "alsoOnDay": "Also planned on {{day}}: {{titles}}",
     "weekCost": "Ingredients this week: {{price}}",
-    "atMeal": "{{meal}}: {{dishes}}"
+    "atMeal": "{{meal}}: {{dishes}}",
+    "kcal": "about {{kcal}} kcal",
+    "kcalAtLeast": "from {{kcal}} kcal",
+    "kcalPerPerson": "{{amount}} per person"
   },
   "shopping": {
     "title": "Shopping",
@@ -1603,6 +1606,29 @@
     "later": "Later",
     "expiryTitle": "Use up soon",
     "expiryToday": "Last day today: {{names}}.",
-    "expirySoon": "Two days left: {{names}}."
+    "expirySoon": "Two days left: {{names}}.",
+    "nutrients": "Tell me when nutrients are lacking",
+    "nutrientsHint": "Kirja looks at your planned dishes of the last three weeks and the next days. If they bring little omega 3, fiber, iron or calcium, the plan says so. Only you see it."
+  },
+  "nutrients": {
+    "names": {
+      "omega3": "omega 3",
+      "fiber": "fiber",
+      "iron": "iron",
+      "calcium": "calcium"
+    },
+    "little": "Your planned dishes have had little {{names}} for weeks.",
+    "show": "What helps",
+    "dismiss": "Hide",
+    "title": "Little in the plan",
+    "explained": "Estimated from the ingredients of the dishes you eat, in relation to their calories. Kirja does not know what else you eat.",
+    "sources": "Good sources: {{names}}",
+    "noAdvice": "This is a rough hint and not medical advice. You can switch it off in the settings under Reminders.",
+    "titles": {
+      "omega3": "Omega 3",
+      "fiber": "Fiber",
+      "iron": "Iron",
+      "calcium": "Calcium"
+    }
   }
 }

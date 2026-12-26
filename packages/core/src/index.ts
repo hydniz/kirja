@@ -32,6 +32,7 @@ export * from './cook/timers';
 export * from './cook/deviations';
 export * from './plan/leftovers';
 export * from './plan/money';
+export * from './plan/nutrients';
 export * from './plan/products';
 export * from './plan/totals';
 export * from './plan/shopping';
