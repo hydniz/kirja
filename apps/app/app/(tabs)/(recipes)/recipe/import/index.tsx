@@ -5,6 +5,11 @@ import { ImportScreen } from '@/features/imports/ImportScreen';
 export default withTour('import', ImportRoute);
 
 function ImportRoute() {
-  const { kind } = useLocalSearchParams<{ kind?: string }>();
-  return <ImportScreen initial={kind === 'url' || kind === 'text' ? kind : 'photo'} />;
+  const { kind, shared } = useLocalSearchParams<{ kind?: string; shared?: string }>();
+  return (
+    <ImportScreen
+      initial={kind === 'url' || kind === 'text' ? kind : 'photo'}
+      shared={shared ?? null}
+    />
+  );
 }

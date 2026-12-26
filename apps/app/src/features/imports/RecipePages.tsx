@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { isWeb } from '@/lib/platform';
 import { AddPhotos } from '@/features/photos/PhotoRows';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Button, Text } from '@/ui';
+import { Button, Text, useWideLayout } from '@/ui';
 import { PageRow } from './PageRow';
 import { PageViewer, type OpenPage } from './PageViewer';
 import {
@@ -26,6 +27,7 @@ interface RecipePagesProps {
 export function RecipePages({ recipes, onChange }: RecipePagesProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const wide = useWideLayout();
   const [open, setOpen] = useState<OpenPage | null>(null);
   const nameOf = (index: number, at: number) =>
     `${t('import.recipe', { number: index + 1 })}, ${t('import.page', { number: at + 1 })}`;
@@ -78,6 +80,7 @@ export function RecipePages({ recipes, onChange }: RecipePagesProps) {
       })}
       <Text variant="small" color="inkMuted">
         {t('import.eachPhoto')}
+        {isWeb && wide ? ` ${t('import.dropOrPaste')}` : null}
       </Text>
       <AddPhotos recipeId={null} onAdded={(ids) => onChange((now) => addRecipes(now, ids))} />
       <PageViewer

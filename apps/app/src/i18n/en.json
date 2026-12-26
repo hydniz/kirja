@@ -665,7 +665,13 @@
     "structureFound_one": "Flow entered for {{count}} step. You find it in the options of the step.",
     "structureFound_other": "Flow entered for {{count}} steps. You find it in the options of each step.",
     "structureNothing": "No flow found. The steps stay as they are.",
-    "structureNeedsSteps": "Write at least two steps first."
+    "structureNeedsSteps": "Write at least two steps first.",
+    "similar": "You may have this already: “{{title}}” in {{library}}.",
+    "similarText": "“{{title}}” is very similar.",
+    "openSimilar": "View",
+    "notSimilar": "It is different",
+    "saveTwice": "Save the recipe twice?",
+    "saveAnyway": "Save anyway"
   },
   "equipment": {
     "oven": "Oven",
@@ -839,9 +845,8 @@
     "checkTitle": "Check import",
     "list": "Imports",
     "read": "Read recipe",
-    "load": "Load recipe",
-    "address": "Address",
-    "wrongAddress": "That is not a web address.",
+    "address": "Links",
+    "wrongAddress": "There is no web address in it.",
     "text": "Recipe text",
     "page": "Page {{number}}",
     "pages_one": "{{count}} photo",
@@ -905,7 +910,12 @@
       "right": "Right side",
       "bottom": "Bottom side"
     },
-    "cropFound": "Kirja looked for the page. Drag the corners or sides if something is missing."
+    "cropFound": "Kirja looked for the page. Drag the corners or sides if something is missing.",
+    "eachLink": "Each link becomes a recipe. Put every one on its own line.",
+    "loadAll_one": "Load recipe",
+    "loadAll_other": "Load {{count}} recipes",
+    "dropOrPaste": "You can also drop or paste pictures here.",
+    "notTaken": "What you shared could not be taken over. Try again."
   },
   "ai": {
     "draft": "Draft",

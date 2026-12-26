@@ -13,6 +13,7 @@ export * from './recipe/markdown';
 export * from './recipe/numbers';
 export * from './recipe/parse-ingredient';
 export * from './recipe/scale';
+export * from './recipe/similar';
 export * from './recipe/steps';
 export * from './recipe/translation';
 export * from './recipe/units';

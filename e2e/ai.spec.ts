@@ -110,7 +110,11 @@ test('several recipes are read from photos at once', async ({ page }) => {
   const draft = (title: string) => ({
     ...{ language: 'en', title, description: '', servings: 4, yieldText: '', notes: '' },
     ...{ prepMin: null, activeMin: null, passiveMin: null, totalMin: null, difficulty: null },
-    ...{ groups: [{ name: '', ingredients: ['200 g flour'] }], steps: ['Mix.'], categories: [] },
+    ...{
+      ingredientGroups: [{ name: '', lines: ['200 g flour'] }],
+      steps: ['Mix.'],
+      categories: [],
+    },
     ...{ attribution: '', confidence: {} },
   });
   const read: number[] = [];

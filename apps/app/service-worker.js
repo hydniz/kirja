@@ -3,6 +3,9 @@
 const CACHE = `kirja-${'__VERSION__'}`;
 const FILES = ['__FILES__'];
 const WAIT_MS = 4000;
+/** Holds what other apps share until the import reads it, see src/features/imports/shared.web.ts. */
+const SHARED = 'shared-with-kirja';
+const MAX_PHOTOS = 20;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -31,11 +34,34 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+  if (request.method === 'POST' && url.pathname === '/share-in') {
+    event.respondWith(takeShared(request));
+    return;
+  }
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/share/')) return;
   if (request.mode === 'navigate') event.respondWith(openPage(request));
   else if (FILES.includes(url.pathname)) event.respondWith(openFile(request, url.pathname));
 });
+
+/** Keeps a shared link, text or photo on this device and opens the import with it. */
+async function takeShared(request) {
+  const form = await request.formData();
+  await caches.delete(SHARED);
+  const cache = await caches.open(SHARED);
+  const photos = form.getAll('photos').filter((file) => typeof file !== 'string');
+  await Promise.all(
+    photos
+      .slice(0, MAX_PHOTOS)
+      .map((photo, index) =>
+        cache.put(`/shared/photo-${String(index).padStart(2, '0')}`, new Response(photo)),
+      ),
+  );
+  const parts = ['title', 'text', 'url'].map((name) => form.get(name));
+  const text = parts.filter((part) => typeof part === 'string' && part).join('\n');
+  await cache.put('/shared/note', Response.json({ text, at: Date.now() }));
+  return Response.redirect(`/recipe/import?shared=${Date.now()}`, 303);
+}
 
 /** The current page from the server, or the kept one when the server does not answer in time. */
 async function openPage(request) {

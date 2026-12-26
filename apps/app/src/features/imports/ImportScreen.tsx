@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
@@ -21,7 +21,9 @@ import {
 } from '@/ui';
 import { PageThumb } from './PageRow';
 import { RecipePages } from './RecipePages';
-import type { Pages } from './pages';
+import { linksIn, MAX_LINKS } from './links';
+import { addRecipes, type Pages } from './pages';
+import { forgetShared, loadShared, type Shared } from './shared';
 import { aiErrorKey } from '@/features/ai/error-codes';
 import { useApp } from '@/features/session/AppProvider';
 import { splitRecipeText } from './draft';
@@ -29,7 +31,7 @@ import { useImports, useImportStore, useStartImport } from './ImportWatcher';
 import type { ImportKind, PendingImport } from './store';
 
 /** Reads recipes from photos of a book page, a web page or pasted text. */
-export function ImportScreen({ initial }: { initial: ImportKind }) {
+export function ImportScreen({ initial, shared }: { initial: ImportKind; shared: string | null }) {
   const { t } = useTranslation();
   const features = useServerFeatures();
   const kinds = (['photo', 'url', 'text'] as const).filter(
@@ -38,6 +40,37 @@ export function ImportScreen({ initial }: { initial: ImportKind }) {
       (kind === 'photo' ? features?.aiPhotoImport : (features?.urlImport ?? true)),
   );
   const [kind, setKind] = useState<ImportKind>(initial);
+  const { media } = useApp();
+  // Kept here, so that switching between the kinds does not lose what was entered.
+  const [recipes, setRecipes] = useState<Pages>([]);
+  const [links, setLinks] = useState('');
+  const [text, setText] = useState('');
+  const [notTaken, setNotTaken] = useState(false);
+
+  const take = useEffectEvent(async ({ text: words, photos }: Shared) => {
+    const ids: string[] = [];
+    for (const photo of photos) ids.push(await media.add(photo, null));
+    if (ids.length > 0) {
+      setKind('photo');
+      setRecipes((now) => addRecipes(now, ids));
+    } else if (linksIn(words).length > 0) {
+      setKind('url');
+      setLinks(linksIn(words).join('\n'));
+    } else if (words.trim()) {
+      setKind('text');
+      setText(words.trim());
+    }
+  });
+  useEffect(() => {
+    if (!shared) return;
+    loadShared()
+      .then((received) => take(received))
+      .then(forgetShared)
+      .catch((error: unknown) => {
+        console.error('Could not take what was shared', error);
+        setNotTaken(true);
+      });
+  }, [shared]);
   const shown = kinds.includes(kind as never) ? kind : 'text';
   return (
     <Screen title={t('import.title')} before={<BackButton />}>
@@ -49,25 +82,37 @@ export function ImportScreen({ initial }: { initial: ImportKind }) {
           onChange={setKind}
         />
       </Spot>
+      {notTaken ? (
+        <Text color="accent" role="alert">
+          {t('import.notTaken')}
+        </Text>
+      ) : null}
       {shown === 'photo' ? (
         <Spot name="import.photo">
-          <PhotoForm />
+          <PhotoForm recipes={recipes} onChange={setRecipes} />
         </Spot>
       ) : null}
-      {shown === 'url' ? <UrlForm /> : null}
-      {shown === 'text' ? <TextForm ai={features?.ai ?? false} /> : null}
+      {shown === 'url' ? <UrlForm text={links} onChange={setLinks} /> : null}
+      {shown === 'text' ? (
+        <TextForm ai={features?.ai ?? false} text={text} onChange={setText} />
+      ) : null}
       <ImportList />
     </Screen>
   );
 }
 
-function PhotoForm() {
+function PhotoForm({
+  recipes,
+  onChange,
+}: {
+  recipes: Pages;
+  onChange: Dispatch<SetStateAction<Pages>>;
+}) {
   const { t } = useTranslation();
   const start = useStartImport();
-  const [recipes, setRecipes] = useState<Pages>([]);
   return (
     <View style={styles.form}>
-      <RecipePages recipes={recipes} onChange={setRecipes} />
+      <RecipePages recipes={recipes} onChange={onChange} />
       <View style={styles.start}>
         <Button
           kind="primary"
@@ -76,7 +121,7 @@ function PhotoForm() {
           onPress={() => {
             // The newest import is on top of the list, so the first recipe goes last.
             for (const pages of [...recipes].reverse()) start('photo', { pages: [...pages] });
-            setRecipes([]);
+            onChange([]);
           }}
         />
       </View>
@@ -84,48 +129,56 @@ function PhotoForm() {
   );
 }
 
-function UrlForm() {
+function UrlForm({ text, onChange }: TextFormProps) {
   const { t } = useTranslation();
   const start = useStartImport();
-  const [url, setUrl] = useState('');
   const [wrong, setWrong] = useState(false);
+  const links = linksIn(text);
   function submit() {
-    const address = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
-    try {
-      const parsed = new URL(address);
-      if (!parsed.hostname.includes('.')) throw new Error('no host');
-    } catch {
-      return setWrong(true);
-    }
-    start('url', { url: address });
-    setUrl('');
+    if (links.length === 0) return setWrong(true);
+    // The newest import is on top of the list, so the first link goes last.
+    for (const url of links.slice(0, MAX_LINKS).reverse()) start('url', { url });
+    // What did not fit waits for the next round.
+    onChange(links.slice(MAX_LINKS).join('\n'));
   }
   return (
     <View style={styles.form}>
       <Input
         label={t('import.address')}
-        value={url}
+        value={text}
+        multiline
         inputMode="url"
         autoCapitalize="none"
         autoCorrect={false}
         error={wrong ? t('import.wrongAddress') : undefined}
-        onChangeText={(text) => {
+        onChangeText={(next) => {
           setWrong(false);
-          setUrl(text);
+          onChange(next);
         }}
-        onSubmitEditing={submit}
       />
+      <Text variant="small" color="inkMuted">
+        {t('import.eachLink')}
+      </Text>
       <View style={styles.start}>
-        <Button kind="primary" label={t('import.load')} disabled={!url.trim()} onPress={submit} />
+        <Button
+          kind="primary"
+          label={t('import.loadAll', { count: Math.min(MAX_LINKS, Math.max(1, links.length)) })}
+          disabled={!text.trim()}
+          onPress={submit}
+        />
       </View>
     </View>
   );
 }
 
-function TextForm({ ai }: { ai: boolean }) {
+interface TextFormProps {
+  text: string;
+  onChange: (text: string) => void;
+}
+
+function TextForm({ ai, text, onChange }: TextFormProps & { ai: boolean }) {
   const { t, i18n } = useTranslation();
   const start = useStartImport();
-  const [text, setText] = useState('');
   const enough = text.trim().length >= 20;
   return (
     <View style={styles.form}>
@@ -135,7 +188,7 @@ function TextForm({ ai }: { ai: boolean }) {
         multiline
         minHeight={240}
         maxLength={40000}
-        onChangeText={setText}
+        onChangeText={onChange}
       />
       <View style={styles.start}>
         <Button
@@ -145,7 +198,7 @@ function TextForm({ ai }: { ai: boolean }) {
           onPress={() => {
             if (ai) {
               start('text', { text: text.trim() });
-              setText('');
+              onChange('');
               return;
             }
             // Without AI the text is split here and goes straight to checking.
@@ -154,7 +207,7 @@ function TextForm({ ai }: { ai: boolean }) {
               state: 'ready',
               result: splitRecipeText(text, i18n.language),
             });
-            setText('');
+            onChange('');
             router.push(`/recipe/import/${item.id}`);
           }}
         />

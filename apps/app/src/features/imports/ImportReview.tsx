@@ -82,6 +82,7 @@ function Review({
       heading={t('import.checkTitle')}
       initial={draft}
       place={place}
+      sourceUrl={url}
       review={{
         uncertain,
         categoryKeys: result.categories ?? [],

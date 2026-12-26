@@ -125,7 +125,7 @@ export function AddPhotos({
     if (ids.length > 0) onAdded(ids);
     setBusy(false);
   }
-  usePhotoDrop((uris) => void add(uris));
+  useDroppedPhotos((uris) => void add(uris));
   return (
     <View style={styles.add}>
       <Button
@@ -162,27 +162,35 @@ export function AddPhotos({
   );
 }
 
-/** Browsers: pictures can be dropped anywhere on the page. */
-function usePhotoDrop(onDrop: (uris: string[]) => void) {
+/** Browsers: pictures can be dropped anywhere on the page or pasted. */
+function useDroppedPhotos(onDrop: (uris: string[]) => void) {
   const drop = useEffectEvent(onDrop);
   useEffect(() => {
     if (!isWeb) return;
     const allow = (event: DragEvent) => {
       if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
     };
-    const take = (event: DragEvent) => {
-      const files = [...(event.dataTransfer?.files ?? [])].filter((file) =>
-        file.type.startsWith('image/'),
-      );
+    const take = (event: DragEvent | ClipboardEvent, data: DataTransfer | null) => {
+      const files = [...(data?.files ?? [])].filter((file) => file.type.startsWith('image/'));
       if (files.length === 0) return;
       event.preventDefault();
       drop(files.slice(0, MAX_PHOTOS).map((file) => URL.createObjectURL(file)));
     };
+    const onDropped = (event: DragEvent) => take(event, event.dataTransfer);
+    const onPaste = (event: ClipboardEvent) => {
+      const data = event.clipboardData;
+      const isTyping = (event.target as Element | null)?.closest?.('input, textarea');
+      // Office programs copy a picture of the text along with it.
+      if (isTyping && data?.types.includes('text/plain')) return;
+      take(event, data);
+    };
     window.addEventListener('dragover', allow);
-    window.addEventListener('drop', take);
+    window.addEventListener('drop', onDropped);
+    window.addEventListener('paste', onPaste);
     return () => {
       window.removeEventListener('dragover', allow);
-      window.removeEventListener('drop', take);
+      window.removeEventListener('drop', onDropped);
+      window.removeEventListener('paste', onPaste);
     };
   }, []);
 }

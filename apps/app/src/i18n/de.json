@@ -665,7 +665,13 @@
     "structureFound_one": "Ablauf für {{count}} Schritt eingetragen. Du siehst ihn in den Optionen des Schritts.",
     "structureFound_other": "Ablauf für {{count}} Schritte eingetragen. Du siehst ihn in den Optionen jedes Schritts.",
     "structureNothing": "Kein Ablauf gefunden. Die Schritte bleiben, wie sie sind.",
-    "structureNeedsSteps": "Schreib zuerst mindestens zwei Schritte."
+    "structureNeedsSteps": "Schreib zuerst mindestens zwei Schritte.",
+    "similar": "Das gibt es vielleicht schon: „{{title}}“ in {{library}}.",
+    "similarText": "„{{title}}“ ist sehr ähnlich.",
+    "openSimilar": "Ansehen",
+    "notSimilar": "Ist ein anderes",
+    "saveTwice": "Rezept doppelt speichern?",
+    "saveAnyway": "Trotzdem speichern"
   },
   "equipment": {
     "oven": "Ofen",
@@ -839,9 +845,8 @@
     "checkTitle": "Import prüfen",
     "list": "Importe",
     "read": "Rezept lesen",
-    "load": "Rezept laden",
-    "address": "Adresse",
-    "wrongAddress": "Das ist keine Webadresse.",
+    "address": "Links",
+    "wrongAddress": "Darin steckt keine Webadresse.",
     "text": "Rezepttext",
     "page": "Seite {{number}}",
     "pages_one": "{{count}} Foto",
@@ -905,7 +910,12 @@
       "right": "Rechter Rand",
       "bottom": "Unterer Rand"
     },
-    "cropFound": "Kirja hat die Seite gesucht. Zieh an den Ecken oder Rändern, wenn etwas fehlt."
+    "cropFound": "Kirja hat die Seite gesucht. Zieh an den Ecken oder Rändern, wenn etwas fehlt.",
+    "eachLink": "Aus jedem Link wird ein Rezept. Schreib jeden in eine eigene Zeile.",
+    "loadAll_one": "Rezept laden",
+    "loadAll_other": "{{count}} Rezepte laden",
+    "dropOrPaste": "Du kannst Bilder auch hierher ziehen oder einfügen.",
+    "notTaken": "Das Geteilte ließ sich nicht übernehmen. Versuch es noch einmal."
   },
   "ai": {
     "draft": "Entwurf",

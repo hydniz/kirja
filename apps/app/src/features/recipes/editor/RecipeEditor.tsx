@@ -26,6 +26,7 @@ import {
   BackButton,
   Button,
   Chip,
+  Confirm,
   DiscardDialog,
   Field,
   IconButton,
@@ -55,6 +56,7 @@ import { highlightIngredient, highlightStep } from './highlight';
 import { applyStructure, useStepStructure } from './step-structure';
 import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { LineEditor } from './LineEditor';
+import { SimilarNotice, useSimilar } from './Similar';
 import { StepSheet } from './StepSheet';
 
 const { newId } = platform;
@@ -80,6 +82,8 @@ interface RecipeEditorProps {
   photos?: ReactNode;
   /** A draft that was read or written for the person, to be checked before it is saved. */
   review?: Review;
+  /** The web page a new recipe was read from. */
+  sourceUrl?: string | null;
   /** Saves and leaves the page. `leave` lifts the guard against losing changes. */
   onSave: (content: RecipeContent, place: Place, leave: (go: () => void) => void) => Promise<void>;
 }
@@ -103,7 +107,7 @@ const timeFields = [
 ] as const;
 
 export function RecipeEditor(props: RecipeEditorProps) {
-  const { heading, initial, isNew, libraryName, photos, review, onSave } = props;
+  const { heading, initial, isNew, libraryName, photos, review, sourceUrl = null, onSave } = props;
   // The editor may sit next to the recipe list, so it measures its own room.
   const [room, setRoom] = useState(0);
   const split = room >= 960;
@@ -139,6 +143,20 @@ export function RecipeEditor(props: RecipeEditorProps) {
   const { language } = draft;
   const content = useMemo(() => toContent(draft, newId), [draft]);
   const lines = content.ingredientGroups.flatMap((group) => group.items);
+  const asNew = useMemo(
+    () => ({
+      title: content.title,
+      ingredients: content.ingredientGroups.flatMap((group) =>
+        group.items.map((line) => line.displayName),
+      ),
+      url: sourceUrl,
+    }),
+    [content, sourceUrl],
+  );
+  const similar = useSimilar(asNew, isNew);
+  const [ignored, setIgnored] = useState<string | null>(null);
+  const [isAsking, setAsking] = useState(false);
+  const doubled = similar && similar.id !== ignored ? similar : null;
   // What the waiting timers in the steps add up to, shown until the author writes a time.
   const waiting = waitingMinutes(content.steps);
   const calculated: Partial<Record<keyof Draft['times'], string>> = {
@@ -169,8 +187,10 @@ export function RecipeEditor(props: RecipeEditorProps) {
       )
     : [];
 
-  async function save() {
+  async function save(isWanted = false) {
     if (content.title === '') return setTitleMissing(true);
+    if (doubled && !isWanted) return setAsking(true);
+    setAsking(false);
     setSaving(true);
     try {
       const list = tags.split(',').map((tag) => tag.trim().slice(0, 60));
@@ -244,6 +264,9 @@ export function RecipeEditor(props: RecipeEditorProps) {
               change({ title });
             }}
           />
+          {doubled ? (
+            <SimilarNotice recipe={doubled} onIgnore={() => setIgnored(doubled.id)} />
+          ) : null}
           <View style={styles.row}>
             <View style={styles.small}>
               <Input
@@ -608,6 +631,14 @@ export function RecipeEditor(props: RecipeEditorProps) {
           const rest = draft.steps.filter(({ id }) => id !== openStep);
           change({ steps: rest.length > 0 ? rest : [setStep(emptyStep(newId()), {})] });
         }}
+      />
+      <Confirm
+        open={isAsking}
+        onClose={() => setAsking(false)}
+        title={t('edit.saveTwice')}
+        text={doubled ? t('edit.similarText', { title: doubled.title }) : undefined}
+        action={t('edit.saveAnyway')}
+        onConfirm={() => save(true)}
       />
       <DiscardDialog {...guard} />
     </KeyboardAvoidingView>

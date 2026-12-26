@@ -77,7 +77,6 @@
           "microphonePermission": "Kirja listens while you ask a question in cook mode."
         }
       ],
-      "expo-sharing",
       [
         "expo-audio",
         {
