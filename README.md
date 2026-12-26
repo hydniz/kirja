@@ -14,7 +14,7 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 - **Cook mode.** One step at a time in large type, with timers that ring on the lock screen. Change an amount while cooking and Kirja remembers it.
 - **Cooking journal.** Rate a dish, note who ate it and what you would do differently. The history shows what was on the table on which day.
 - **Several dishes at once.** Say when you want to eat, and Kirja works out when to start what, with your burners and ovens in mind.
-- **Week plan, shopping and pantry.** A plan turns into a shopping list by aisle, without what is already at home. What you buy goes into the pantry.
+- **Week plan, shopping and pantry.** A plan turns into a shopping list by aisle, without what is already at home. What you buy goes into the pantry, with a date you can expect. Scan a barcode or take a photo instead of typing.
 - **What a dish costs.** Prices and calories of ingredients add up to those of a recipe. What is unknown is named, not hidden.
 - **A plan that helps along.** Calories of a day without judgement, the plan in the calendar of your phone, a reminder before food expires, and, if you ask for it, a hint when your dishes bring little omega 3 or fiber for weeks.
 - **Links for others.** A recipe can get a public page that needs no account, until you end the link.
@@ -43,7 +43,7 @@ With a clone of the code, run `./setup.sh` in its folder instead.
 
 The script asks for the address, the certificate and AI, creates the secrets, writes `.env` and starts Kirja. Pressing Enter each time is enough to try it on `http://localhost:3000`. Create the first account right away. It becomes the admin, and Kirja leads you through the rest: name of the server, who may register, your kitchen, and codes to connect phones and invite others.
 
-Afterwards `./kirja.sh` makes backups, by itself every night if you like, restores them, updates and shows what is going on.
+Afterwards `./kirja.sh` makes backups, by itself every night if you like, checks and copies them, restores them, updates and shows what is going on.
 
 [Installing Kirja](docs/INSTALL.md) covers Mac, Windows, NAS, Podman, https with a certificate, moving to another machine and what to do when something does not work. [Self-hosting](docs/SELF_HOSTING.md) covers running a server. In a browser Kirja needs https, or `localhost`.
 
@@ -55,29 +55,35 @@ There are no apps in the stores yet, you build them yourself. [Building the apps
 
 All settings are environment variables in `.env`. [.env.example](.env.example) explains each of them.
 
-| Variable                           | Default                 | Meaning                                                       |
-| ---------------------------------- | ----------------------- | ------------------------------------------------------------- |
-| `AUTH_SECRET`                      | none, required          | Signs sessions, at least 32 characters                        |
-| `POSTGRES_PASSWORD`                | none, required          | Password of the bundled database                              |
-| `PUBLIC_URL`                       | `http://localhost:3000` | Address people open Kirja with                                |
-| `PORT`                             | `3000`                  | Port on the host                                              |
-| `KIRJA_IMAGE`                      | empty                   | Finished image to run. Empty builds it from this folder       |
-| `COMPOSE_PROFILES`                 | empty                   | `https` lets Kirja get a certificate for `PUBLIC_URL`         |
-| `TRUST_PROXY`                      | `false`                 | `true` behind a reverse proxy, and only then                  |
-| `SERVER_NAME`                      | `Kirja`                 | Name of the server until an admin changes it in the app       |
-| `REGISTRATION_MODE`                | `invite`                | `invite`, `open` or `closed` until an admin changes it        |
-| `MAX_UPLOAD_MB`                    | `15`                    | Largest photo                                                 |
-| `MAX_IMPORT_MB`                    | `2048`                  | Largest file with exported data                               |
-| `COLLECTIONS_ENABLED`              | `true`                  | Whether the recipe collection is shown                        |
-| `COLLECTION_PATHS`                 | `/app/collection`       | Folders with collections, separated by commas                 |
-| `UPDATE_REPOSITORY`                | set in the image        | GitHub repository to look for updates in, as `owner/name`     |
-| `EXCHANGE_RATES`                   | `true`                  | Ask the European Central Bank for rates when prices need them |
-| `AI_PROVIDER`                      | `none`                  | `anthropic`, `openai`, `openai-compatible` or `none`          |
-| `AI_API_KEY`                       | empty                   | Key of the provider. It never leaves the server               |
-| `AI_BASE_URL`                      | empty                   | Address of a local or compatible model server                 |
-| `AI_MODEL`                         | `claude-sonnet-5-5`     | Model for recipes, required for all providers but `anthropic` |
-| `AI_MODEL_FAST`                    | `claude-haiku-5-5`      | Model for small tasks, otherwise `AI_MODEL`                   |
-| `AI_MAX_REQUESTS_PER_USER_PER_DAY` | `100`                   | AI tasks per person and day                                   |
+| Variable                           | Default                 | Meaning                                                        |
+| ---------------------------------- | ----------------------- | -------------------------------------------------------------- |
+| `AUTH_SECRET`                      | none, required          | Signs sessions, at least 32 characters                         |
+| `POSTGRES_PASSWORD`                | none, required          | Password of the bundled database                               |
+| `PUBLIC_URL`                       | `http://localhost:3000` | Address people open Kirja with                                 |
+| `PORT`                             | `3000`                  | Port on the host                                               |
+| `KIRJA_IMAGE`                      | empty                   | Finished image to run. Empty builds it from this folder        |
+| `COMPOSE_PROFILES`                 | empty                   | `https` lets Kirja get a certificate for `PUBLIC_URL`          |
+| `TRUST_PROXY`                      | `false`                 | `true` behind a reverse proxy, and only then                   |
+| `SERVER_NAME`                      | `Kirja`                 | Name of the server until an admin changes it in the app        |
+| `REGISTRATION_MODE`                | `invite`                | `invite`, `open` or `closed` until an admin changes it         |
+| `MAX_UPLOAD_MB`                    | `15`                    | Largest photo                                                  |
+| `MAX_IMPORT_MB`                    | `2048`                  | Largest file with exported data                                |
+| `COLLECTIONS_ENABLED`              | `true`                  | Whether the recipe collection is shown                         |
+| `COLLECTION_PATHS`                 | `/app/collection`       | Folders with collections, separated by commas                  |
+| `UPDATE_REPOSITORY`                | set in the image        | GitHub repository to look for updates in, as `owner/name`      |
+| `EXCHANGE_RATES`                   | `true`                  | Ask the European Central Bank for rates when prices need them  |
+| `BARCODE_LOOKUP`                   | `true`                  | Ask Open Food Facts what a scanned barcode is                  |
+| `NOTIFY_SERVICE`                   | empty                   | `ntfy`, `gotify`, `discord` or `slack`, for messages to admins |
+| `NOTIFY_URL`                       | empty                   | Address of the topic or webhook                                |
+| `NOTIFY_TOKEN`                     | empty                   | Key for ntfy or Gotify, where they need one                    |
+| `NOTIFY_LANGUAGE`                  | `en`                    | `de` or `en`                                                   |
+| `BACKUP_COPY_TO`                   | empty                   | Second place for backups, set by `./kirja.sh copy`             |
+| `AI_PROVIDER`                      | `none`                  | `anthropic`, `openai`, `openai-compatible` or `none`           |
+| `AI_API_KEY`                       | empty                   | Key of the provider. It never leaves the server                |
+| `AI_BASE_URL`                      | empty                   | Address of a local or compatible model server                  |
+| `AI_MODEL`                         | `claude-sonnet-5-5`     | Model for recipes, required for all providers but `anthropic`  |
+| `AI_MODEL_FAST`                    | `claude-haiku-5-5`      | Model for small tasks, otherwise `AI_MODEL`                    |
+| `AI_MAX_REQUESTS_PER_USER_PER_DAY` | `100`                   | AI tasks per person and day                                    |
 
 Without Docker Compose the server also needs `DATABASE_URL` (Postgres), `MEDIA_ROOT` for photos and `WEB_ROOT` with the built web app.
 

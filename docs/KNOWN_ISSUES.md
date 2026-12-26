@@ -27,3 +27,10 @@
 - How often a calendar loads the plan again is up to the calendar, with Google often only a few times a day. Google Calendar can only read the link when the server is reachable from the internet.
 - The nutrient values of the built-in ingredients are rounded typical values and were not compared with a source. Losses while cooking are ignored. The hint is a rough estimate, and own ingredients without a match in the built-in catalog are not known to it.
 - The cost of AI is an estimate. Discounts, cached tokens, higher prices for very long requests and requests that the provider repeated on another model are not considered. Providers that do not tell the number of tokens are estimated by the length of the text.
+- Messages were tried with an imitated service, not with a real ntfy, Gotify, Discord or Slack. Copying backups over ssh and restoring them for a test was tried with imitated programs, not with a running Postgres container.
+- When the machine itself is off, nobody gets a message, because Kirja sends them itself.
+- The image with the programs for PDF files was not built here. Reading PDF files was tested with the same programs on Linux.
+- Scanning needs a sharp picture, bars of about three pixels are the limit. The live view works in browsers with https or on the computer itself, tried with a filmed barcode in Chrome only. The apps take a photo instead.
+- Open Food Facts is written by volunteers. Names can be odd, amounts and energy wrong or missing.
+- How long food keeps is a rough estimate by kind and place. It does not know the package, and no source was used for the periods. Smell and look count more.
+- The hint about the evening before depends on the waiting times and words in a recipe, known in German and English. It names the first long wait, so work before it, such as making the dough, is not mentioned.

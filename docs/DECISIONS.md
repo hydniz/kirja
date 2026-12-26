@@ -462,3 +462,35 @@ No provider tells its prices through the API that Kirja uses. For Claude models 
 Admins see how much each person used and which tasks used how much, but not which person used which task. A recipe or a question is never part of it. After an account is deleted its numbers stay in the sum without a name, otherwise the limit of the server would grow again.
 
 A limit is checked before a task starts. Up to three tasks of a person can already be waiting then, so it can be passed by a little. Stopping a task halfway would cost money and bring nothing. Months are counted in UTC.
+
+## A forgotten password needs an admin
+
+Kirja sends no mail, because a mail server is one more thing to run and to break. An admin gives the link to the person directly. It is stored as a hash, works once and for a day, and a new one replaces the old one. An admin never sees or chooses the password of someone else.
+
+## A backup only counts after it was restored
+
+A file that exists says little. Every night the new backup is loaded into a database of its own next to the real one, recipes are counted, and the copy is dropped again. Old backups are only removed after that worked, so a series of broken nights cannot push out the last good one.
+
+The second place gets a small mark file when it is set up. When the mark is missing, the disk is probably not mounted, and the copy fails with a message instead of filling the folder below it.
+
+## Messages go through services people already have
+
+Four simple web requests cover ntfy, Gotify, Discord, Slack and what understands them. The address and its key stay in the environment like those of the AI provider: a stolen admin session must not be able to read them or send messages elsewhere. A message says what is wrong, never anything about people or recipes. Each problem is told once until it is over, otherwise nobody reads them any more.
+
+## An expected date is a field of its own
+
+Whether a date was guessed is stored next to it, not only shown. A guess can so be replaced by a date from a photo, moves along when something goes to the freezer, and asks "still there?" instead of saying that food has expired. The periods are short on purpose: an early look costs less than spoiled food. Flour or rice get no date, because a guess of a year helps nobody.
+
+## Barcodes are read without a library
+
+The usual libraries for barcodes are large and read dozens of formats. Food uses EAN-13, EAN-8 and UPC-A, which are simple enough for a small reader of our own with tests. Two lines of a picture have to agree on a number, because one digit in ten passes the check digit by chance. Browsers that can read barcodes themselves do it. The apps have no live camera view, so they take a photo, and the server reads it without storing it.
+
+The server asks Open Food Facts, not the device: the service sees one address for everybody and only the number of the product. What a household entered itself is asked first, and a correction counts from then on.
+
+## PDF files are drawn, not parsed
+
+Many PDF files of recipes are scans without any text, and in the others columns and boxes come out in the wrong order. Pictures of the pages work for both, and turning, cropping and joining are there already. Poppler draws them on the server. It is a separate program, gets a file from anywhere and therefore little memory, limited time and none of the settings of the server. Without Poppler the app does not offer PDF files.
+
+## The evening before is a matter of hours
+
+A dish needs the evening before when its waiting times add up to more than fits between getting up and the meal: one hour for breakfast, three for lunch, six for dinner. Words such as "am Vortag" or "the day before" count as well. Only meat, fish, dairy and bread have to thaw, peas and spinach go into the pan frozen. The rule was tried on the collection: 12 of 99 recipes are found, from soaked beans to sourdough.

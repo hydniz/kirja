@@ -618,6 +618,7 @@ After cook mode (or manually via "I cooked this"):
 - A tap on a page shows it on the whole screen, where it can be turned and cropped. Cropping works with one finger: corners and sides can be taken anywhere near them, the middle moves the frame, and a chosen part can be adjusted later. *(Added by the owner on 2026-12-26.)*
 - The frame for cropping starts at the edges of the page when they are found. This happens on the server and without AI. *(Added by the owner on 2026-12-26.)*
 - **From other apps**: links, texts and photos can be shared to Kirja and are only filled in, never sent to AI by themselves. Pictures can be pasted. Several links are read one after the other. *(Added by the owner on 2026-12-26.)*
+- **PDF files**: with AI, one or more PDF files are turned into pictures of their pages, which are then turned, cropped, joined and read like photos. The pages of one file are one recipe as long as they fit into it, and can be split with one tap. At most 24 pages of a file are read, and the app says when there are more. The file is not stored. *(Added by the owner on 2026-12-26.)*
 - **Recipes one already has**: a new recipe with a similar title and similar ingredients, or from the same address, names the old one before it is saved. *(Added by the owner on 2026-12-26.)*
 - **URL:** server fetches the page (SSRF-safe, see 8.4), first tries schema.org `Recipe` JSON-LD / microdata, falls back to AI extraction from page text. Keep source URL and attribution.
 - **Text:** paste any recipe text -> parser + AI structure.
@@ -635,6 +636,7 @@ After cook mode (or manually via "I cooked this"):
 - **Calories of a day**: what one person gets with one serving of every dish of the day, for each person when they eat different dishes. A plain number without a goal, a limit or a judgement. Works without AI. *(Added by the owner on 2026-12-26.)*
 - **Hint about nutrients**: off until a person turns it on, and only that person sees it. It looks at the planned dishes the person eats, three weeks back and six days ahead, and says when they bring little omega 3, fiber, iron or calcium for their calories. It needs ten days with dishes that are known well enough, names foods and recipes that fit the person, can be hidden for four weeks and says that it is no medical advice. Works without AI. *(Added by the owner on 2026-12-26.)*
 - **Plan in a calendar**: every person can create a private link that shows the plan of the household in the calendar of a phone, with day, meal, dish, servings and note. It ends when the person ends it, leaves the household or is locked. *(Added by the owner on 2026-12-26.)*
+- **The evening before**: the plan says what has to begin today for the dishes of tomorrow, because it soaks, rises or rests for longer than the day allows, or lies only in the freezer. A device can also remind of it at a chosen time, off until someone turns it on. Works without AI. *(Added by the owner on 2026-12-26.)*
 
 ### 5.13 Shopping list
 
@@ -648,7 +650,7 @@ After cook mode (or manually via "I cooked this"):
 
 ### 5.14 Pantry
 
-- Items with quantity, location, optional expiry/opened date. Quick add with parser and barcode-free (no barcode scanning in v1).
+- Items with quantity, location, optional expiry/opened date. Quick add with parser.
 - After a cook session: "Deduct used ingredients from pantry?" (shows list, one tap).
 - **"What can I cook?"**: ranks own recipes by how much of the needed ingredients are available and how many perishable items they use; then (if AI enabled) offers to draft a new recipe from what is there.
 - Expiring soon hints (high perishability, near expiry) feed into the leftover ranking.
@@ -657,6 +659,9 @@ After cook mode (or manually via "I cooked this"):
 - **Staples**: ingredients that should always be at home, with an amount from which more is bought. When one runs low it goes on the shopping list by itself, once. Removing it from the list counts until the next time. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **A look through the pantry**: entries that are probably gone or spoiled are shown one after the other to be kept or removed, with undo. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **Reminder before something expires**: off until a device turns it on, at a chosen time, two days before and on the last day. Calculated on the device. *(Added by the owner on 2026-12-26.)*
+- **How long things keep**: whatever goes into the pantry without a date gets the one that can be expected for its kind and place. It is always marked as an estimate, changes with the place and with opening, and gives way to any date a person enters. Long-lasting things get none. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **Dates from photos**: with AI, photos of groceries and of the pantry bring the best before dates printed on the packages, to be checked before anything is saved. Groceries that were just checked off the shopping list are recognized and only get their date. *(Added by the owner on 2026-12-26.)*
+- **Barcodes**: a package is scanned in the browser, photographed in the apps or its number typed in. Open Food Facts gives name, amount and energy, asked by the server with nothing but the number, and the admin can turn that off. The household remembers every package it has entered, also without a connection and for products nobody else knows. Works without AI. *(Added by the owner on 2026-12-26.)*
 
 ### 5.14a Feedback of AI features
 
@@ -680,6 +685,9 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 - **Help**: a page in the settings to turn the explanations off, see them again, and find answers to common questions. *(Added by the owner on 2026-12-26.)*
 - **Maintenance for admins**: the server page shows free space, size, recent problems without contents, and the last backup, says when something needs attention, tests the connection to the AI model without sending recipes, and gives the commands to copy. Kirja never runs them itself. *(Added by the owner on 2026-12-26.)*
 - **AI usage and limits**: admins see the tokens of a month by task, person and model, never what was asked. The cost is estimated from prices they enter. They can set a monthly limit for each person and one for the whole server, in money or tokens. When it is reached no new AI task starts, and the person is told which limit it was. *(Added by the owner on 2026-12-26.)*
+- **Backups that are checked and copied**: every backup of the night is restored into a separate database for a test, and can be copied to a second place. Old backups are only removed after a good one. *(Added by the owner on 2026-12-26.)*
+- **Messages to admins**: a failed or missing backup, little space, AI that does not answer and an AI limit of which 80 percent are used are reported once through ntfy, Gotify, Discord or Slack, and shown in the app. Messages contain no recipes and no names of people. *(Added by the owner on 2026-12-26.)*
+- **Monthly report**: a short page with the backups, problems, free space and AI use of a month. It is a list, not a dashboard. *(Added by the owner on 2026-12-26.)*
 - **About Kirja**: the help page names the creator, hydniz, and links to the code at github.com/hydniz/kirja. *(Added by the owner on 2026-12-26.)*
 
 ### 5.17 Export, sharing, printing
@@ -772,6 +780,7 @@ When an item is checked off, the user may enter the amount actually bought (defa
 - Email + password, argon2id. Short-lived access token + rotating refresh token. Native: tokens in `expo-secure-store`. Web: httpOnly, Secure, SameSite cookies.
 - Sessions list with "sign out everywhere". It also removes the data from the other devices, including changes that were not sent yet, as soon as they reach the server. *(Added by the owner on 2026-12-26.)*
 - An expired session does not sign anyone out. Every page says so and offers to sign in, the data and unsent changes stay on the device. *(Added by the owner on 2026-12-26.)*
+- **Forgotten password**: an admin hands out a link that is valid once and for one day. When no admin can sign in, `./kirja.sh password` creates one on the machine. Choosing a new password ends all sessions. *(Added by the owner on 2026-12-26.)*
 - Optional (Could): OIDC login for self-hosters with an identity provider (Authentik, Keycloak), configured via env.
 
 ### 8.3 Media

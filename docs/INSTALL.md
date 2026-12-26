@@ -81,21 +81,29 @@ A VPN works well: only your own devices reach Kirja. [Tailscale](https://tailsca
 
 They are the same for Docker and Podman.
 
-| Command                       | What it does                                    |
-| ----------------------------- | ----------------------------------------------- |
-| `./kirja.sh status`           | Says whether Kirja runs and can be reached      |
-| `./kirja.sh start`            | Starts it, also after a change in `.env`        |
-| `./kirja.sh stop`             | Stops it                                        |
-| `./kirja.sh logs`             | Shows the messages of the server                |
-| `./kirja.sh backup`           | Saves database, photos and `.env` in `backups`  |
-| `./kirja.sh restore <folder>` | Puts a backup back                              |
-| `./kirja.sh schedule`         | Makes a backup every night                      |
-| `./kirja.sh update`           | Backs up, gets the newest version and starts it |
-| `./kirja.sh remove`           | Removes the containers. Recipes and photos stay |
+| Command                       | What it does                                      |
+| ----------------------------- | ------------------------------------------------- |
+| `./kirja.sh status`           | Says whether Kirja runs and can be reached        |
+| `./kirja.sh start`            | Starts it, also after a change in `.env`          |
+| `./kirja.sh stop`             | Stops it                                          |
+| `./kirja.sh logs`             | Shows the messages of the server                  |
+| `./kirja.sh backup`           | Saves database, photos and `.env` in `backups`    |
+| `./kirja.sh restore <folder>` | Puts a backup back                                |
+| `./kirja.sh schedule`         | Makes a backup every night                        |
+| `./kirja.sh copy <place>`     | Copies the backups of the night to a second place |
+| `./kirja.sh check <folder>`   | Says whether a backup can be restored             |
+| `./kirja.sh password <email>` | Makes a link to choose a new password             |
+| `./setup.sh messages`         | Sets up messages about problems                   |
+| `./kirja.sh update`           | Backs up, gets the newest version and starts it   |
+| `./kirja.sh remove`           | Removes the containers. Recipes and photos stay   |
 
 `./kirja.sh schedule /mnt/backups` makes a backup every night at 3, in the folder `nightly` below the one you name (without a name, below `backups`). The last 14 are kept, backups made by hand are never deleted. `./kirja.sh schedule off` ends it. This uses `cron` and only works while the machine is on. On a Mac, do not keep Kirja in Documents, Desktop or Downloads, macOS does not let `cron` in there. Without `cron`, let another scheduler run `./kirja.sh nightly`.
 
-Backups contain the keys from `.env`, so keep them private. Copy them to another device from time to time: a broken disk takes the backups on it along.
+Every backup of the night is restored into a separate database for a test. `./kirja.sh copy /mnt/usb` or `./kirja.sh copy you@nas.example.com:backups` also copies it to another disk or another machine, `./kirja.sh copy off` ends that. For ssh, the user who runs `cron` needs a key without a password.
+
+`./setup.sh messages` asks for ntfy, Gotify, Discord or Slack. You then get a message when a backup fails, space runs out, AI does not work or an AI limit is close, and once a month a short report.
+
+Backups contain the keys from `.env`, so keep them private. A broken disk takes the backups on it along, so use a second place.
 
 Admins see in the app, under Settings, Server admin, when the last backup was made, how much space is left, whether something went wrong and whether AI works.
 

@@ -195,6 +195,10 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Tested: unit and server tests of the new parts, their browser tests at phone size, and the browser tests for recipes, cooking and care of the catalog. Not tested: phones, the native apps, the complete browser round
 - Admins see the tokens and the estimated cost of AI by task, person and model, enter the prices of their provider and set monthly limits for each person and the whole server. Tested with the server and one browser run, with made-up answers
 - The repository is hydniz/kirja on GitHub. The installers, the guides and the examples use it, the README and the help page name the creator
+- Admins hand out a link for a forgotten password, backups are restored for a test every night and copied to a second place, and problems are reported through ntfy, Gotify, Discord or Slack. A report sums up each month
+- Things in the pantry get an expected date. Photos of groceries and of the pantry bring the dates printed on packages, and packages can be scanned
+- The plan says what has to begin the evening before, a device can remind of it. Recipes are read from PDF files
+- Tested: unit, server and script tests of the new parts, their browser tests at phone size, scanning with a filmed barcode in Chrome. Not tested: a real ntfy, Gotify, Discord or Slack, a second place over ssh, the scripts with a running Postgres container, the image with the PDF programs, phones, the native apps, the complete browser round
 
 ## Next
 

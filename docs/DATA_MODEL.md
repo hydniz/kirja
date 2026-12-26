@@ -388,6 +388,7 @@ The ingredient catalog of a household: names it is recognized by, aisle, convers
 | `defaultUnit`   | enum  | yes  | null       | Unit it is bought in                                           | `"g"`                                                                              |
 | `price`         | json  | yes  | null       | Last price: amount, currency, for how much, day                | `{"amount":2.29,"currency":"EUR","quantity":250,"unit":"g","paidOn":"2026-12-24"}` |
 | `energy`        | json  | yes  | null       | Kilocalories per 100 g or ml, and whether AI guessed them      | `{"kcal":741,"per":"g","isEstimate":false}`                                        |
+| `packages`      | json  | yes  | null       | Packages with a barcode: number, name, amount                  | `[{"code":"4006381333931","text":"Butter","quantity":250,"unit":"g"}]`             |
 | `origin`        | enum  | yes  | null       | `user`, `ai`, `ai_edited`, null when built in or not described | `"ai"`                                                                             |
 
 Entries without a `baseKey` belong to the household alone and count before built-in ones of the same name.
@@ -501,7 +502,7 @@ Something to buy. Scope household, merged by field, so simultaneous check offs n
 
 ### pantry_items
 
-Something the household has at home. Scope household, merged by field. Fields: `householdId`, `ingredientId`, `text` (`"Mehl"`), `quantity` and `unit` (null when nobody counted), `location` (`fridge`, `freezer`, `pantry`), `expiresOn` (`"2027-01-10"`), `openedOn`.
+Something the household has at home. Scope household, merged by field. Fields: `householdId`, `ingredientId`, `text` (`"Mehl"`), `quantity` and `unit` (null when nobody counted), `location` (`fridge`, `freezer`, `pantry`), `expiresOn` (`"2027-01-10"`), `expiresIsGuess` (true when nobody read or chose the date), `openedOn`, `checkedOn`.
 
 ### stores
 
@@ -517,6 +518,8 @@ These never reach a device. Their columns are in the reference.
 - **share_links**: public pages of recipes, one per variant. Deleting the row ends the link.
 - **calendar_links**: private links to the plan, one per person and household. Deleting the row ends the link.
 - **ai_usage**: tokens of the AI model, added up by day, person, task and model, kept for 13 months. Deleted accounts share the empty person. The cost is not stored, it comes from `ai_prices` in **server_settings**, next to the monthly limits in `ai_limits`.
+- **server_months**: numbers of a month for the report, such as good and failed backups, kept without names. What was reported already is in `told` of **server_settings**.
+- **password_links**: links to choose a new password, stored as hashes, one per person, valid once and for a day.
 - **media_files**: which stored files a media row uses. Copies share files.
 - **revocations**: access a user lost. Devices remove those rows on their next pull.
 - **sync_state**: the single revision counter. Locking it orders all writes, so a pull never skips a revision.

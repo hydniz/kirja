@@ -52,7 +52,9 @@ Other providers with the same interface work with `openai-compatible` too, for e
 
 `./kirja.sh backup` writes the database, the photos and `.env` into a new folder below `backups`, while Kirja keeps running. `./kirja.sh backup /mnt/backups` puts it elsewhere. `./kirja.sh restore <folder>` first saves the current state, then loads the backup next to the current database and only switches when that worked. Photos that are newer than the backup stay on the disk.
 
-`./kirja.sh schedule` makes a backup every night and keeps the last 14, `./kirja.sh schedule off` ends it. The app reminds admins when the last backup is more than three days old. It only knows backups made with `kirja.sh`.
+`./kirja.sh schedule` makes a backup every night and keeps the last 14, `./kirja.sh schedule off` ends it. Each one is restored into the database `kirja_check` for a test, which needs as much free space as the real one for a moment. Only after a good one are older ones removed. `./kirja.sh check <folder>` does the same by hand.
+
+`./kirja.sh copy <folder>` or `./kirja.sh copy user@host:folder` sets a second place, which also keeps 14. The file `.kirja-backups` marks it: when it is missing, for example because a disk is not mounted, nothing is copied and you are told. The app reminds admins when the last backup is more than three days old. It only knows backups made with `kirja.sh`.
 
 By hand, the two parts are:
 
@@ -75,6 +77,18 @@ Imports can be large. `MAX_IMPORT_MB` limits them (2048 by default), and the pro
 
 The page for admins in the settings shows free space, the size of the database, the number of photos, the last backup, and what went wrong since the last start: kind, number and time, never contents. The rest is in `./kirja.sh logs`. A button asks the AI model one short question to check key and model. It counts at the provider like any other request and contains no recipes.
 
+## Messages
+
+`./setup.sh messages` sets up ntfy, Gotify, Discord or Slack, also Mattermost and others that take the webhooks of Slack. Kirja looks once an hour and writes when less than 2 GB of the disk are free, the last backup is more than three days old, AI does not answer, or 80 percent of an AI limit are used. `kirja.sh` writes when the backup of a night failed. Each problem is told once. On the first days of a month a short report follows, which admins also find in the app. Nobody writes when the machine itself is off, for that let another machine ask `/api/health`.
+
+## Forgotten passwords
+
+Admins open the person under Settings, Accounts and hand over the link. When no admin can sign in, `./kirja.sh password you@example.com` prints one on the machine, for any account. A link works once and for one day, and all devices of the person have to sign in again.
+
+## PDF files
+
+Recipes are read from PDF files with `pdftoppm` and `pdfinfo` of Poppler, which are part of the image. A server without Docker needs the package `poppler-utils`, otherwise the app does not offer PDF files.
+
 ## Upgrades
 
 `./kirja.sh update` makes a backup, gets the newest image or builds it, and starts it. By hand with a finished image:
@@ -89,7 +103,7 @@ Kirja never updates itself. Admins can turn on "Look for updates on GitHub" in t
 
 ## Requests to other servers
 
-Kirja contacts others only for these: the address of a recipe someone imports, the AI provider when one is set up, GitHub when an admin turned on the look for updates, and the European Central Bank for exchange rates when someone has prices in more than one currency. `EXCHANGE_RATES=false` turns the last one off.
+Kirja contacts others only for these: the address of a recipe someone imports, the AI provider when one is set up, GitHub when an admin turned on the look for updates, the European Central Bank for exchange rates when someone has prices in more than one currency, Open Food Facts when someone scans a package the household does not know, and the service for messages when one is set up. `EXCHANGE_RATES=false` and `BARCODE_LOOKUP=false` turn off the bank and Open Food Facts.
 
 ## Podman
 

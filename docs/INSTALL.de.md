@@ -81,21 +81,29 @@ Gut geht das mit einem VPN: Dann erreichen nur deine eigenen Geräte Kirja. [Tai
 
 Sie sind für Docker und Podman gleich.
 
-| Befehl                        | Was er tut                                        |
-| ----------------------------- | ------------------------------------------------- |
-| `./kirja.sh status`           | Sagt, ob Kirja läuft und erreichbar ist           |
-| `./kirja.sh start`            | Startet, auch nach einer Änderung in `.env`       |
-| `./kirja.sh stop`             | Hält an                                           |
-| `./kirja.sh logs`             | Zeigt die Meldungen des Servers                   |
-| `./kirja.sh backup`           | Sichert Datenbank, Fotos und `.env` in `backups`  |
-| `./kirja.sh restore <Ordner>` | Spielt ein Backup ein                             |
-| `./kirja.sh schedule`         | Sichert jede Nacht von selbst                     |
-| `./kirja.sh update`           | Sichert, holt die neueste Version und startet sie |
-| `./kirja.sh remove`           | Entfernt die Container. Rezepte und Fotos bleiben |
+| Befehl                         | Was er tut                                           |
+| ------------------------------ | ---------------------------------------------------- |
+| `./kirja.sh status`            | Sagt, ob Kirja läuft und erreichbar ist              |
+| `./kirja.sh start`             | Startet, auch nach einer Änderung in `.env`          |
+| `./kirja.sh stop`              | Hält an                                              |
+| `./kirja.sh logs`              | Zeigt die Meldungen des Servers                      |
+| `./kirja.sh backup`            | Sichert Datenbank, Fotos und `.env` in `backups`     |
+| `./kirja.sh restore <Ordner>`  | Spielt ein Backup ein                                |
+| `./kirja.sh schedule`          | Sichert jede Nacht von selbst                        |
+| `./kirja.sh copy <Ort>`        | Kopiert die nächtlichen Backups an einen zweiten Ort |
+| `./kirja.sh check <Ordner>`    | Sagt, ob sich ein Backup einspielen lässt            |
+| `./kirja.sh password <E-Mail>` | Macht einen Link für ein neues Passwort              |
+| `./setup.sh messages`          | Richtet Meldungen bei Problemen ein                  |
+| `./kirja.sh update`            | Sichert, holt die neueste Version und startet sie    |
+| `./kirja.sh remove`            | Entfernt die Container. Rezepte und Fotos bleiben    |
 
 `./kirja.sh schedule /mnt/backups` macht jede Nacht um 3 Uhr ein Backup, im Ordner `nightly` unter dem genannten (ohne Angabe unter `backups`). Die letzten 14 bleiben, von Hand gemachte werden nie gelöscht. `./kirja.sh schedule off` beendet das. Es nutzt `cron` und geht nur, solange der Rechner an ist. Auf dem Mac gehört Kirja nicht in Dokumente, Schreibtisch oder Downloads, dort lässt macOS `cron` nicht hinein. Ohne `cron` kann ein anderer Zeitplaner `./kirja.sh nightly` aufrufen.
 
-Backups enthalten die Schlüssel aus `.env`, gib sie also nicht weiter. Kopier sie ab und zu auf ein anderes Gerät: Geht die Festplatte kaputt, sind die Backups darauf mit weg.
+Jedes nächtliche Backup wird zur Probe in eine eigene Datenbank eingespielt. `./kirja.sh copy /mnt/usb` oder `./kirja.sh copy you@nas.example.com:backups` kopiert es außerdem auf eine andere Festplatte oder einen anderen Rechner, `./kirja.sh copy off` beendet das. Für ssh braucht der Benutzer, unter dem `cron` läuft, einen Schlüssel ohne Passwort.
+
+`./setup.sh messages` fragt nach ntfy, Gotify, Discord oder Slack. Du bekommst dann Bescheid, wenn ein Backup fehlschlägt, der Speicher knapp wird, die KI nicht geht oder ein KI-Limit fast erreicht ist, und einmal im Monat einen kurzen Bericht.
+
+Backups enthalten die Schlüssel aus `.env`, gib sie also nicht weiter. Geht die Festplatte kaputt, sind die Backups darauf mit weg, nimm also einen zweiten Ort.
 
 Admins sehen in der App unter Einstellungen, Serververwaltung, wann das letzte Backup entstand, wie viel Platz noch ist, ob etwas schiefging und ob die KI funktioniert.
 
