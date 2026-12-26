@@ -510,7 +510,7 @@ Each item gets its own module and a thorough test suite.
 - **Categories** directly below the search: a horizontal row of category chips (Nachtisch, Herzhaft, Süß, Hauptgericht, Backen, ...), multi-select, combined with AND across facets and OR within a facet. A "Kategorien" entry opens a full browse view grouped by facet, each category with its recipe count.
 - Manage libraries: create, rename, reorder, archive, move or copy recipes between libraries (also multi-select in the list).
 - Search across titles, ingredients, notes, tags ("feta", "zimt"). Ingredient filter: "contains X", "without Y".
-- Filters: categories, libraries, difficulty, language (defaults to the user's recipe languages, 3.5), origin ("KI ausblenden", "nur von Menschen"), tags, diet tags of variants, total time, rating, "not cooked in a while", "never cooked", "liked by <taster>", "avoid what <taster> disliked".
+- Filters: categories, libraries, difficulty, language (defaults to the user's recipe languages, 3.5), origin ("KI ausblenden", "nur von Menschen"), tags, diet tags of variants (vegetarian and vegan are also told from the ingredients when all of them are known), total time, rating, "not cooked in a while", "never cooked", "liked by <taster>", "avoid what <taster> disliked".
 - Sort: recently cooked, rating, name, recently added.
 - A "Cook again" row of recent favorites; no statistics dashboard, no stat cards.
 - Phone: single list with photo thumbnails. Tablet/desktop: list + detail side by side.
@@ -789,7 +789,7 @@ Do not: build end-to-end encryption, custom cryptography, a role system beyond a
 - `docker-compose.yml`: `app` + `postgres` (named volumes for db and media), `.env` file, restart policy, healthchecks, migrations run automatically on start.
 - The app container serves the static web build and the API on one port (default 3000).
 - `docs/SELF_HOSTING.md`: quick start (copy `.env.example`, set secrets, `docker compose up -d`), reverse proxy examples, running only over a VPN, backups (`pg_dump` + media volume, and the built-in export), upgrades.
-- Installing has to be easy: one command (`install.sh`), a setup with few questions (`setup.sh`), everyday commands (`kirja.sh` for start, stop, logs, backup, nightly backups, restore, update), Docker and Podman, optional https with an own certificate, and guides in German and English (`docs/INSTALL.md`, `docs/INSTALL.de.md`). *(Added by the owner on 2026-12-26.)*
+- Installing has to be easy: one command (`install.sh` for Mac and Linux, `install.ps1` for Windows, both offer to install what is missing), a setup with few questions (`setup.sh`), everyday commands (`kirja.sh` for start, stop, logs, backup, nightly backups, restore, update), Docker and Podman, optional https with an own certificate, and guides in German and English (`docs/INSTALL.md`, `docs/INSTALL.de.md`). *(Added by the owner on 2026-12-26.)*
 - GitHub Actions: `ci.yml` (install, lint, typecheck, test, web export, docker build, secret scan) and `docker-publish.yml` (build and push to GHCR on tags; uses only `GITHUB_TOKEN`, no personal values).
 
 ---

@@ -60,7 +60,11 @@ test('can be used with the keyboard and be skipped', async ({ page }) => {
   await expect(card(page)).toBeVisible();
   const title = card(page).getByRole('heading');
   const first = await title.innerText();
-  await expect(next(page)).toBeFocused();
+  await expect(card(page).locator('[tabindex="-1"][aria-describedby]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(title).not.toHaveText(first);
+  await page.keyboard.press('ArrowLeft');
+  await expect(title).toHaveText(first);
   await page.keyboard.press('ArrowRight');
   await expect(title).not.toHaveText(first);
   await page.keyboard.press('ArrowLeft');
@@ -138,7 +142,7 @@ test('an admin sees the health of the server and how to back it up', async ({ pa
   await page.getByLabel('E-Mail').fill('admin@example.com');
   await page.getByLabel('Passwort').fill(PASSWORD);
   await page.getByRole('button', { name: 'Anmelden' }).click();
-  await page.getByRole('button', { name: 'Überspringen' }).click();
+  await readTour(page, 'tour-wide');
   await page.goto('/settings/server');
   await expect(page.getByText('./kirja.sh schedule')).toBeAttached();
   await readTour(page, 'tour-server');

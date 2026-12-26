@@ -56,6 +56,9 @@ confirm() {
 # compose  Podman with a compose command, where Quadlet is missing
 
 is_root() { [ "$(id -u)" = 0 ]; }
+is_mac() { [ "$(uname)" = Darwin ]; }
+# Windows runs these scripts in WSL and the containers in Docker Desktop.
+is_windows() { [ -n "${WSL_DISTRO_NAME:-}" ]; }
 
 # Missing under cron, and systemctl --user does not work without it.
 if [ -z "${XDG_RUNTIME_DIR:-}" ] && [ -d "/run/user/$(id -u)" ]; then
@@ -84,6 +87,50 @@ has_podman_compose() {
   podman compose version > /dev/null 2>&1 || command -v podman-compose > /dev/null
 }
 
+has_engine() { { has_docker && has_docker_compose; } || has_quadlet || has_podman_compose; }
+
+# Docker Desktop takes a while, and asks something at its first start.
+start_docker_desktop() {
+  is_mac && [ -d /Applications/Docker.app ] || return 1
+  say "Docker Desktop startet. Bestätige dort, was es beim ersten Mal fragt." \
+    "Docker Desktop is starting. Confirm there what it asks the first time."
+  open -a Docker || return 1
+  tries=150
+  until docker info > /dev/null 2>&1; do
+    tries=$((tries - 1))
+    [ $tries -gt 0 ] || return 1
+    sleep 2
+  done
+}
+
+# Offers to install what runs the containers, with the package manager of the machine.
+offer_engine() {
+  if is_mac; then
+    command -v brew > /dev/null || return 0
+    confirm "Docker Desktop fehlt. Mit Homebrew installieren?" \
+      "Docker Desktop is missing. Install it with Homebrew?" yes || return 0
+    brew install --cask docker-desktop || return 0
+    start_docker_desktop || true
+    return 0
+  fi
+  # Podman in WSL would stop whenever Windows puts WSL to sleep.
+  ! is_windows || return 0
+  if command -v apt-get > /dev/null; then install="apt-get install"
+  elif command -v dnf > /dev/null; then install="dnf install"
+  elif command -v zypper > /dev/null; then install="zypper install"
+  elif command -v pacman > /dev/null; then install="pacman -S"
+  else return 0; fi
+  if ! is_root; then
+    command -v sudo > /dev/null || return 0
+    install="sudo $install"
+  fi
+  confirm "Weder Docker noch Podman ist da. Podman installieren? ($install podman)" \
+    "Neither Docker nor Podman is there. Install Podman? ($install podman)" yes || return 0
+  $install podman || return 0
+  # Podman before version 4.4 cannot start containers through systemd.
+  has_quadlet || has_podman_compose || $install podman-compose || true
+}
+
 # Sets $engine: the one given, the one used before, or what this machine has.
 find_engine() {
   engine=${1:-$(value KIRJA_ENGINE)}
@@ -109,6 +156,11 @@ find_engine() {
         fail "Docker fehlt das Compose-Plugin: https://docs.docker.com/compose/install" \
           "Docker lacks the compose plugin: https://docs.docker.com/compose/install"
       docker info > /dev/null 2>&1 || {
+        if start_docker_desktop; then return 0; fi
+        if is_mac || is_windows; then
+          fail "Docker antwortet nicht. Öffne Docker Desktop, warte, bis es läuft, und versuch es noch einmal. Unter Windows muss dort bei Resources, WSL integration deine Distribution eingeschaltet sein." \
+            "Docker does not answer. Open Docker Desktop, wait until it runs, and try again. On Windows, your distribution has to be turned on there under Resources, WSL integration."
+        fi
         say "Docker antwortet nicht. Entweder läuft es nicht, oder du darfst es nicht benutzen:" \
           "Docker does not answer. Either it is not running, or you may not use it:" >&2
         echo "  sudo systemctl enable --now docker" >&2
@@ -142,6 +194,25 @@ compose() {
   else
     podman-compose "$@"
   fi
+}
+
+# --- Every night -------------------------------------------------------------------------------
+
+# On Windows its own task scheduler, cron in WSL sleeps along with WSL.
+TASK="Kirja backup"
+has_task_scheduler() { is_windows && command -v powershell.exe > /dev/null; }
+# Encoded, so that no quote gets lost on the way.
+windows() {
+  powershell.exe -NoProfile -NonInteractive -EncodedCommand \
+    "$(printf '%s' "\$ErrorActionPreference = 'Stop'; $1" | iconv -t UTF-16LE | base64 | tr -d '\n')" \
+    > /dev/null 2>&1 < /dev/null
+}
+can_schedule() { has_task_scheduler || command -v crontab > /dev/null; }
+# Marks the line of this folder in the crontab.
+cron_mark() { echo "# kirja $PWD #"; }
+is_scheduled() {
+  if has_task_scheduler; then windows "Get-ScheduledTask -TaskName '$TASK'"
+  else crontab -l 2> /dev/null | grep -qF "$(cron_mark)"; fi
 }
 
 # --- Podman with systemd --------------------------------------------------------------------------

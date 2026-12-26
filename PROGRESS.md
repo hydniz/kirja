@@ -174,6 +174,10 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Explanations: every page explains itself when it is opened for the first time and darkens the rest. Steps about AI wait until the server offers it. A help page shows them again, turns them off and answers common questions
 - Maintenance: the server page shows space, size, problems and the last backup, and tests the AI model. `./kirja.sh schedule` makes a backup every night. The hint for updates now names `./kirja.sh update`
 - Tested: tour, help and server page in the browser, the browser tests for accounts, sessions and the server again, the server settings, and the backup commands with an imitated crontab and Podman. Not tested: the complete browser round, phones, a real model, a real night with cron
+- The explanations look calmer: an outline around the part, a card with a pointer next to it, dots and fewer buttons
+- Installing on Mac, Linux and Windows: the setup offers to install Docker Desktop or Podman, `install.ps1` does the same on Windows and adds the command `kirja`. Nightly backups there use the task scheduler. Tested with imitated programs, not on a Mac or on Windows
+- AI with a real model for the first time. Found and fixed: ids with brackets made corrections disappear, a sentence stayed in the search field and hid every recipe, steps were counted twice, receipts listed the deposit and English names, frozen food went into the fridge
+- Vegetarian and vegan are found by the ingredients, also when nobody marked the recipe
 
 ## Next
 

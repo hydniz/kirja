@@ -1,6 +1,8 @@
 import type {
   Category,
   CookSession,
+  IngredientFlag,
+  IngredientLine,
   Library,
   Media,
   Recipe,
@@ -14,10 +16,14 @@ import type {
 import {
   applyTranslation,
   countMissing,
+  flagsOf,
   ingredientLines,
+  meatlessTags,
   normalize,
   pickLanguage,
+  ProductCatalog,
   shownVersion,
+  textLanguage,
   totalMinutes,
   type RecipeSummary,
 } from '@kirja/core';
@@ -36,7 +42,7 @@ export async function loadSummaries(
   orm: Orm,
   languages: readonly string[],
 ): Promise<RecipeSummary[]> {
-  const [rows, variants, numbers, placed, cooked, verdicts] = await Promise.all([
+  const [rows, variants, numbers, placed, cooked, verdicts, products] = await Promise.all([
     orm.select().from(recipes).where(isNull(recipes.deletedAt)),
     orm
       .select({
@@ -78,7 +84,22 @@ export async function loadSummaries(
       })
       .from(tasterFeedback)
       .where(isNull(tasterFeedback.deletedAt)),
+    orm.select().from(tables.ingredients).where(isNull(tables.ingredients.deletedAt)),
   ]);
+
+  const catalog = new ProductCatalog(products, textLanguage(languages[0] ?? 'en'));
+  const known = new Map<string, readonly IngredientFlag[] | null>();
+  const flagsOfLine = ({ displayName, ingredientId }: IngredientLine) => {
+    const key = `${ingredientId ?? ''} ${displayName}`;
+    let flags = known.get(key);
+    if (flags === undefined) {
+      const { own, base } = catalog.lookup(displayName, ingredientId);
+      const entry = own ?? base;
+      flags = entry && flagsOf(displayName, entry.flags);
+      known.set(key, flags);
+    }
+    return flags;
+  };
 
   const variantsOf = groupBy(variants, (row) => row.recipeId);
   const numbersOf = groupBy(numbers, (row) => row.variantId);
@@ -161,7 +182,12 @@ export async function loadSummaries(
         difficulty: content.difficulty,
         totalMin: totalMinutes(content.times),
         variantCount: own.length,
-        dietTags: [...new Set(own.flatMap((variant) => variant.dietTags))],
+        dietTags: [
+          ...new Set([
+            ...own.flatMap((variant) => variant.dietTags),
+            ...meatlessTags(lines.map(flagsOfLine)),
+          ]),
+        ],
         ingredients: names,
         searchText: [
           content.title,

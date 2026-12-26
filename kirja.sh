@@ -53,27 +53,45 @@ nightly() {
 
 # In a crontab, \% is a percent sign. For the shell the path stands in quotes.
 cron_quote() { printf '%s' "$1" | sed "s/'/'\\\\''/g; s/%/\\\\%/g; s/^/'/; s/\$/'/"; }
-is_scheduled() { crontab -l 2> /dev/null | grep -qF "# kirja $PWD #"; }
 schedule() {
-  command -v crontab > /dev/null ||
+  can_schedule ||
     fail "Hier gibt es kein cron. Ruf jede Nacht selbst auf: $PWD/kirja.sh nightly" \
       "There is no cron here. Run this every night yourself: $PWD/kirja.sh nightly"
-  mark="# kirja $PWD #"
-  others=$(crontab -l 2> /dev/null | grep -vF "$mark" || true)
   if [ "${1:-}" = off ]; then
-    printf '%s\n' "$others" | crontab -
+    if is_scheduled; then unschedule; fi
     say "Es gibt kein nächtliches Backup mehr." "There is no nightly backup any more."
     return
   fi
   target=${1:-$PWD/backups}
   case $target in /*) ;; *) target=$PWD/$target ;; esac
   mkdir -p "$target"
-  {
-    [ -z "$others" ] || printf '%s\n' "$others"
-    echo "0 3 * * * $(cron_quote "$PWD/kirja.sh") nightly $(cron_quote "$target") > /dev/null $mark"
-  } | crontab -
+  if has_task_scheduler; then
+    case $PWD$target in *[\"\']*) fail "Der Ordner darf keine Anführungszeichen enthalten." \
+      "The folder must not contain quotes." ;; esac
+    # A computer that is off at night catches up later.
+    windows "Register-ScheduledTask -Force -TaskName '$TASK' \
+      -Trigger (New-ScheduledTaskTrigger -Daily -At '03:00') \
+      -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries) \
+      -Action (New-ScheduledTaskAction -Execute 'wsl.exe' \
+        -Argument '-d \"$WSL_DISTRO_NAME\" --exec \"$PWD/kirja.sh\" nightly \"$target\"')" ||
+      fail "Windows hat die Aufgabe nicht angenommen." "Windows did not accept the task."
+  else
+    others=$(crontab -l 2> /dev/null | grep -vF "$(cron_mark)" || true)
+    {
+      [ -z "$others" ] || printf '%s\n' "$others"
+      echo "0 3 * * * $(cron_quote "$PWD/kirja.sh") nightly $(cron_quote "$target") > /dev/null $(cron_mark)"
+    } | crontab -
+  fi
   say "Jede Nacht um 3 Uhr entsteht ein Backup in $target/nightly. Die letzten $KEEP bleiben." \
     "Every night at 3 a backup is made in $target/nightly. The last $KEEP are kept."
+}
+unschedule() {
+  if has_task_scheduler; then
+    windows "Unregister-ScheduledTask -TaskName '$TASK' -Confirm:\$false"
+  else
+    others=$(crontab -l 2> /dev/null | grep -vF "$(cron_mark)" || true)
+    printf '%s\n' "$others" | crontab -
+  fi
 }
 
 restore() {

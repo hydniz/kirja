@@ -74,8 +74,6 @@ function Sidebar({ active, onSelect }: NavBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
-      ref={useSpot('nav')}
-      collapsable={false}
       role="navigation"
       aria-label={t('nav.label')}
       style={[styles.sidebar, { borderRightColor: colors.line, paddingTop: insets.top + space.xl }]}
@@ -83,15 +81,17 @@ function Sidebar({ active, onSelect }: NavBarProps) {
       <Text variant="title" role="none" style={styles.wordmark}>
         Kirja
       </Text>
-      {items.map((item) => (
-        <SidebarItem
-          key={item.name}
-          icon={item.icon}
-          label={t(item.label)}
-          selected={item.name === active}
-          onPress={() => onSelect(item.name)}
-        />
-      ))}
+      <View ref={useSpot('nav')} collapsable={false} style={styles.sidebarItems}>
+        {items.map((item) => (
+          <SidebarItem
+            key={item.name}
+            icon={item.icon}
+            label={t(item.label)}
+            selected={item.name === active}
+            onPress={() => onSelect(item.name)}
+          />
+        ))}
+      </View>
       <View style={styles.spacer} />
       <TimerDock wide />
       <SidebarItem
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   wordmark: { paddingHorizontal: space.md, paddingBottom: space.lg },
+  sidebarItems: { gap: space.xs },
   sidebarItem: {
     flexDirection: 'row',
     alignItems: 'center',

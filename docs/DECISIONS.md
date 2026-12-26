@@ -394,3 +394,15 @@ What someone has read is in their settings, so it follows them to other devices,
 Backups and updates run on the machine through `kirja.sh`, never through the app, so a stolen admin session cannot start programs. The script writes the time of a backup into the database, and the app only reads it. Problems are counted in memory by kind and start over with the server. The log has the details.
 
 Nightly backups go into a folder of their own. Only there are old ones deleted, so a backup made by hand is safe.
+
+## Windows runs the same scripts in WSL
+
+`install.ps1` only prepares: WSL, Docker Desktop, then `install.sh` inside WSL. A second set of commands in PowerShell would have to repeat backup, restore and update, and would soon differ. Docker Desktop and not Podman in WSL, because Windows puts WSL to sleep when nobody uses it.
+
+## Answers of models are repaired where the mistake is known
+
+`repair.ts` corrects mistakes that real models made although their answer had the right form, such as ids with the brackets of the prompt. Each has a test with the answer that caused it. Anything else stays as it is, a person checks the result anyway.
+
+## Meatless recipes are found by their ingredients
+
+The filters for vegetarian and vegan used to see only what someone had marked, so most own recipes were missing. Now they count when every ingredient is known and none has meat or fish. This does not apply to gluten, lactose and nuts: whoever filters for those may get ill from a gap in the catalog.

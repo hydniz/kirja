@@ -4,18 +4,18 @@
 
 You need a machine that stays on, and either Docker or Podman. With a finished image Kirja runs after a minute or two. Building the image takes a few minutes longer and needs more memory.
 
-| Your machine                | Use                                                              |
-| --------------------------- | ---------------------------------------------------------------- |
-| Linux with Docker           | [The setup script](#the-setup-script)                            |
-| Linux with Podman           | [The setup script](#the-setup-script), it uses systemd           |
-| Mac                         | Docker Desktop, then the setup script in the Terminal            |
-| Windows                     | Docker Desktop with WSL, then the setup script in the WSL window |
-| Raspberry Pi and other ARM  | The setup script. There is no finished image, it builds one      |
-| NAS, Portainer and the like | [Only the compose file](#only-the-compose-file)                  |
+| Your machine                | Use                                                         |
+| --------------------------- | ----------------------------------------------------------- |
+| Linux with Docker           | [The setup script](#the-setup-script)                       |
+| Linux with Podman           | [The setup script](#the-setup-script), it uses systemd      |
+| Mac                         | [The setup script](#the-setup-script) in the Terminal       |
+| Windows                     | [The script for Windows](#windows) in PowerShell            |
+| Raspberry Pi and other ARM  | The setup script. There is no finished image, it builds one |
+| NAS, Portainer and the like | [Only the compose file](#only-the-compose-file)             |
 
 ## Docker or Podman
 
-Skip this when one of them is there. Both work equally well.
+Skip this when one of them is there. Both work equally well. When neither is, the setup script offers to install one: Docker Desktop with Homebrew on a Mac, Podman with the package manager on Linux. By hand:
 
 - Docker: follow <https://docs.docker.com/engine/install>. The compose plugin has to be included.
 - Podman: `sudo apt install podman` on Debian and Ubuntu, `sudo dnf install podman` on Fedora. From version 4.4 it needs nothing else, older ones also need `podman-compose`.
@@ -39,6 +39,22 @@ The script asks for three things:
 Then it creates the secrets, gets the image, starts everything and waits until Kirja answers. Open the address and create the first account right away, because it becomes the admin.
 
 Nothing breaks when the script runs again. Your answers are the defaults, and secrets are never replaced.
+
+## Windows
+
+In PowerShell. Replace `example/kirja` with the repository on GitHub, both times:
+
+```powershell
+$env:KIRJA_REPOSITORY = 'example/kirja'
+irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+```
+
+The script needs WSL with a Linux such as Ubuntu, and Docker Desktop. It installs what is missing after asking you. Windows may want a restart in between, then run the same command again, it goes on where it stopped. After that come the same questions as everywhere else.
+
+- The [everyday commands](#everyday-commands) work in every terminal, without `./` and `.sh`: `kirja status`, `kirja backup`, `kirja update`.
+- `kirja schedule` uses the task scheduler of Windows. A computer that is off at night catches up later. You have to be signed in.
+- Kirja lives in the folder `kirja` of the Linux user. The Explorer shows it under `\\wsl$`. Folders of Windows are below `/mnt/c`, for example `kirja backup /mnt/c/Backups`.
+- Let Docker Desktop start when you sign in (Settings, General), then Kirja is back after a restart.
 
 ## Which address
 
@@ -78,7 +94,7 @@ They are the same for Docker and Podman.
 | `./kirja.sh update`           | Backs up, gets the newest version and starts it |
 | `./kirja.sh remove`           | Removes the containers. Recipes and photos stay |
 
-`./kirja.sh schedule /mnt/backups` makes a backup every night at 3, in the folder `nightly` below the one you name (without a name, below `backups`). The last 14 are kept, backups made by hand are never deleted. `./kirja.sh schedule off` ends it. This uses `cron` and only works while the machine is on. Without `cron`, let another scheduler run `./kirja.sh nightly`.
+`./kirja.sh schedule /mnt/backups` makes a backup every night at 3, in the folder `nightly` below the one you name (without a name, below `backups`). The last 14 are kept, backups made by hand are never deleted. `./kirja.sh schedule off` ends it. This uses `cron` and only works while the machine is on. On a Mac, do not keep Kirja in Documents, Desktop or Downloads, macOS does not let `cron` in there. Without `cron`, let another scheduler run `./kirja.sh nightly`.
 
 Backups contain the keys from `.env`, so keep them private. Copy them to another device from time to time: a broken disk takes the backups on it along.
 
@@ -127,16 +143,16 @@ systemctl --user status kirja
 
 ## When something does not work
 
-| What you see                                            | What helps                                                                                |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Docker does not answer                                  | Start it with `sudo systemctl enable --now docker`, or add yourself to the group `docker` |
-| `port is already allocated` or `address already in use` | Choose another port in `./setup.sh`                                                       |
-| Kirja does not answer                                   | `./kirja.sh logs`. It names a wrong value in `.env`                                       |
-| The browser says that Kirja needs https                 | Use `localhost` or an address with https, see [Which address](#which-address)             |
-| The app on the phone finds no server                    | `localhost` is the phone itself there. Enter the address of the server                    |
-| No certificate                                          | The domain has to lead to your connection, and ports 80 and 443 to this machine           |
-| Building stops without a reason                         | Often too little memory. Use a finished image                                             |
-| `password authentication failed`                        | `POSTGRES_PASSWORD` was changed. Put the old value back, it is in every backup            |
+| What you see                                            | What helps                                                                                                                                                                                                            |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker does not answer                                  | On Linux start it with `sudo systemctl enable --now docker`, or add yourself to the group `docker`. On Mac and Windows open Docker Desktop. On Windows also turn on your Linux there under Resources, WSL integration |
+| `port is already allocated` or `address already in use` | Choose another port in `./setup.sh`                                                                                                                                                                                   |
+| Kirja does not answer                                   | `./kirja.sh logs`. It names a wrong value in `.env`                                                                                                                                                                   |
+| The browser says that Kirja needs https                 | Use `localhost` or an address with https, see [Which address](#which-address)                                                                                                                                         |
+| The app on the phone finds no server                    | `localhost` is the phone itself there. Enter the address of the server                                                                                                                                                |
+| No certificate                                          | The domain has to lead to your connection, and ports 80 and 443 to this machine                                                                                                                                       |
+| Building stops without a reason                         | Often too little memory. Use a finished image                                                                                                                                                                         |
+| `password authentication failed`                        | `POSTGRES_PASSWORD` was changed. Put the old value back, it is in every backup                                                                                                                                        |
 
 More about running a server is in [Self-hosting](SELF_HOSTING.md).
 

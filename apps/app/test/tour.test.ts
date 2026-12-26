@@ -69,17 +69,17 @@ describe('the card', () => {
   });
 
   test('is in the middle without a part', () => {
-    expect(placeCard(null, card, screen, insets)).toEqual({ left: 30, top: 300 });
+    expect(placeCard(null, card, screen, insets)).toEqual({ left: 30, top: 300, side: null });
   });
 });
 
 test('long lists are only lit at the beginning', () => {
   const screen = { width: 400, height: 800 };
   expect(lit({ x: 0, y: 100, width: 400, height: 5000 }, screen)).toEqual({
-    x: 0,
+    x: 3,
     y: 94,
-    width: 400,
-    height: 400,
+    width: 394,
+    height: 352,
   });
 });
 

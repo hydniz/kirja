@@ -17,6 +17,7 @@ export interface RecipeSummary {
   difficulty: 'easy' | 'medium' | 'hard' | null;
   totalMin: number | null;
   variantCount: number;
+  /** What a variant promises, and meatless as far as the ingredients tell. */
   dietTags: readonly DietTag[];
   /** Normalized ingredient names. */
   ingredients: readonly string[];
@@ -95,6 +96,10 @@ const NOT_RECENTLY = 60 * 24 * 60 * 60 * 1000;
 const primary = (language: string) => language.split('-')[0];
 const isAi = (origin: Origin) => origin === 'ai' || origin === 'ai_edited';
 
+/** Vegan includes vegetarian. */
+const keeps = ({ dietTags }: RecipeSummary, tag: DietTag) =>
+  dietTags.includes(tag) || (tag === 'vegetarian' && dietTags.includes('vegan'));
+
 /** Categories are combined with "or" within a facet and with "and" across facets. */
 export function matchesFilter(
   recipe: RecipeSummary,
@@ -121,7 +126,7 @@ export function matchesFilter(
   if (filter.origin === 'humans' && !['user', 'community'].includes(recipe.origin)) return false;
   if (!filter.tags.every((tag) => recipe.tags.includes(tag))) return false;
   if (filter.sources.length > 0 && !filter.sources.includes(recipe.sourceName ?? '')) return false;
-  if (!filter.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
+  if (!filter.dietTags.every((tag) => keeps(recipe, tag))) return false;
   if (filter.minMinutes !== null && (recipe.totalMin ?? -1) < filter.minMinutes) return false;
   if (filter.maxMinutes !== null && (recipe.totalMin ?? Infinity) > filter.maxMinutes) return false;
   if (filter.minRating !== null && (recipe.rating ?? 0) < filter.minRating) return false;
@@ -145,7 +150,7 @@ export function matchesFilter(
     if (recipe.dislikedBy.includes(tasterId)) return false;
     const needs = needsOf(tasterId);
     if (!needs) continue;
-    if (!needs.dietTags.every((tag) => recipe.dietTags.includes(tag))) return false;
+    if (!needs.dietTags.every((tag) => keeps(recipe, tag))) return false;
     if (needs.avoidIngredients.some(has)) return false;
   }
   if (filter.inSeason && !isInSeason(recipe.ingredients, new Date(now).getMonth() + 1))

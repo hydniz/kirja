@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   switcher: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
   libraryName: { flexShrink: 1, paddingTop: 4, fontSize: 27 },
-  searchRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl },
+  searchRow: { flexDirection: 'row', gap: space.sm, marginHorizontal: space.xl },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.sm, paddingHorizontal: space.xl },
   favorites: { gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xs },

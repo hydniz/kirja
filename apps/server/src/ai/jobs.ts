@@ -24,6 +24,7 @@ import { fetchPage } from './fetch-page';
 import { pageText, recipeFromJsonLd } from './json-ld';
 import { PROMPT_VERSION, promptFor } from './prompts';
 import { AiError, askChecked, type AiProvider } from './provider';
+import { repair } from './repair';
 
 const DAY = 24 * 60 * 60 * 1000;
 const KEEP_FOR = 7 * DAY;
@@ -234,7 +235,10 @@ export class AiJobs {
     }
     const answered = await this.ask(task, input, { images, page });
     const value = IMPORTS.has(task) ? requireRecipe(answered.value) : answered.value;
-    return { result: aiResultSchemas[task].parse(value), model: answered.model };
+    return {
+      result: aiResultSchemas[task].parse(repair(task, input, value)),
+      model: answered.model,
+    };
   }
 
   private ask(task: AiTask, input: AiInput<AiTask>, extra: { images: Uint8Array[]; page: string }) {

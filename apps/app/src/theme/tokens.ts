@@ -28,8 +28,10 @@ export interface Palette {
   dockTrack: string;
   dockUrgent: string;
   backdrop: string;
-  /** Around the part of a page that is explained, darker than behind a dialog. */
+  /** Around the part of a page that is explained. The page fades, only that part stays clear. */
   shade: string;
+  /** Card of an explanation, stands out from the faded page. */
+  tip: string;
   /** Behind buttons that float on photos. */
   onPhoto: string;
 }
@@ -70,6 +72,7 @@ export const light: Palette = {
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(31,27,22,0.36)',
   shade: 'rgba(31,27,22,0.64)',
+  tip: '#FFFDF9',
   onPhoto: '#FFFDF9',
 };
 
@@ -99,7 +102,8 @@ export const dark: Palette = {
   dockTrack: '#453C35',
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(0,0,0,0.56)',
-  shade: 'rgba(0,0,0,0.74)',
+  shade: 'rgba(14,12,11,0.8)',
+  tip: '#2F2823',
   onPhoto: '#1E1A17',
 };
 

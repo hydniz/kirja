@@ -3,7 +3,7 @@ import { baseIngredients, builtInCategories, textLanguage } from '@kirja/core';
 import type { AiRequest, Part } from '../provider';
 
 /** Raised with every change of a prompt, stored with cached answers so old ones are not reused. */
-export const PROMPT_VERSION = 6;
+export const PROMPT_VERSION = 7;
 
 /**
  * The prompts, in English. Answers are written in the language of the recipe or of the user,
@@ -61,7 +61,7 @@ function recipeTag(recipe: RecipeText): string {
 const CHANGE_RULES = `Each change has:
 - target: ingredient, step, title or notes.
 - action: change, add or remove.
-- targetId: the id in brackets of the line that is changed or removed. For an added line, the id of the line it follows, or empty to add it at the end. Empty for title and notes.
+- targetId: the id of the line, without the brackets, that is changed or removed. For an added line, the id of the line it follows, or empty to add it at the end. Empty for title and notes.
 - text: the new line as a person would type it, with amount and unit for ingredients. Empty when removing.
 - reason: one short sentence, in the language of the recipe.
 Write every text in the language of the recipe.`;
@@ -174,9 +174,10 @@ ${DATA_RULE}`,
 - Times are whole minutes for the whole dish: "quick" is at most 30, "very quick" at most 15.
 - Ingredients are single words in ${languageName(input.language)}, in the singular, the way a recipe names them.
 - There is no filter for taste or for "not": say it with ingredients to leave out, for example "not spicy" without chili.
+- "Without meat" and "vegetarian" are the diet tag vegetarian, "without animal products" is vegan. Neither is an ingredient.
 - Use a category only when the words mean it, never one that merely fits. Keys come from <categories>.
 - "Not cooked for a long time" is not_recently, "never tried" is never. "In season" or "seasonal" sets inSeason.
-- Words of a dish name, such as "lasagne", go into search. Do not repeat them as ingredients.
+- Words of a dish name, such as "lasagne", go into search. Do not repeat them as ingredients. Never copy the whole sentence there. Without the name of a dish, search stays empty.
 ${DATA_RULE}`,
     parts: [
       text(
@@ -228,7 +229,7 @@ ${DATA_RULE}`,
     };
   },
   infer_step_structure: (input) => ({
-    system: `You read the steps of a recipe the way a cook plans them. For every step tell whether the cook is busy (active) or only waits (passive), how many minutes it takes, which steps must be done before it, how long its result can wait before the next step without getting worse, and which equipment it occupies. Use the ids in brackets. Leave a value null when the text gives no clue.
+    system: `You read the steps of a recipe the way a cook plans them. For every step tell whether the cook is busy (active) or only waits (passive), how many minutes it takes, which steps must be done before it, how long its result can wait before the next step without getting worse, and which equipment it occupies. Give exactly one entry per step. Resting, rising, marinating, chilling and baking are passive: a step with two minutes of mixing and twenty minutes of resting is passive with 22 minutes. Use the ids in brackets, without the brackets. Leave a value null when the text gives no clue.
 ${DATA_RULE}`,
     parts: [text(recipeTag(input.recipe)), text('Describe the structure of the steps.')],
     fast: true,
@@ -262,16 +263,17 @@ ${DATA_RULE}`,
 ${DATA_RULE}`,
     parts: [
       ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
-      text('List the food in these photos.'),
+      text(`List the food in these photos, with names in ${languageName(input.language)}.`),
     ],
   }),
   receipt_photo: (input, { images }) => ({
     system: `You list the food on a receipt from a store, so that a person can check the list and add it to their stock.
 - One entry per product, in the order of the receipt. Several photos show parts of the same receipt and may overlap: list a line only once.
-- Write out abbreviations and name the product, not the brand. Write the names in ${languageName(input.language)}, for example "10 eggs" for "FREE RANGE EGGS 10PK".
+- Write out abbreviations and name the product, not the brand. Write the names in ${languageName(input.language)}.
 - Write the whole bought amount in front, in grams, milliliters, liters, kilograms or pieces: two packs of 500 g are "1 kg pasta". Take sizes and weights from the receipt. When the size is not printed, write the number of packs, cans, jars or bottles, such as "2 packs butter". Do not guess sizes.
 - The price is what was paid for this whole amount. Subtract a discount printed for the product. Leave it null when it cannot be read.
 - Leave out everything that is not food or drink: deposits, bags, household goods, totals, taxes, payment and card details.
+- Frozen food goes into the freezer, for example what is marked with "TK" or "frozen".
 - Copy the printed words of the line, without the price.
 - The date and the currency are those of the receipt. Leave them null when they cannot be told.
 - Set the confidence to low when the product, its amount or its price is unclear.
@@ -279,7 +281,9 @@ ${DATA_RULE}`,
 ${DATA_RULE}`,
     parts: [
       ...images.map((jpeg): Part => ({ type: 'image', jpeg })),
-      text('List the food on this receipt.'),
+      text(
+        `List the food on this receipt, with names in ${languageName(input.language)}. No deposit, no household goods.`,
+      ),
     ],
   }),
   food_photo: (input, { images }) => ({

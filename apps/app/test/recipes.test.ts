@@ -416,3 +416,8 @@ test('categories are added and removed without duplicates', async () => {
   expect(rows.map(({ categoryId }) => categoryId).sort()).toEqual([b, c].sort());
   expect(await summary(anna, recipeId)).toMatchObject({ tags: ['schnell'], sourceName: 'Oma' });
 });
+
+test('a recipe nobody marked is found as vegetarian by its ingredients', async () => {
+  const { recipeId } = await create(anna, author);
+  expect((await summary(anna, recipeId))!.dietTags).toEqual(['vegetarian']);
+});

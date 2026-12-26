@@ -8,14 +8,14 @@ Du brauchst einen Rechner, der an bleibt, und entweder Docker oder Podman. Mit e
 | ---------------------------- | ----------------------------------------------------------------- |
 | Linux mit Docker             | [Das Skript](#das-skript)                                         |
 | Linux mit Podman             | [Das Skript](#das-skript), es benutzt systemd                     |
-| Mac                          | Docker Desktop, dann das Skript im Terminal                       |
-| Windows                      | Docker Desktop mit WSL, dann das Skript im Fenster von WSL        |
+| Mac                          | [Das Skript](#das-skript) im Terminal                             |
+| Windows                      | [Das Skript für Windows](#windows) in PowerShell                  |
 | Raspberry Pi und anderes ARM | Das Skript. Ein fertiges Image gibt es nicht, es wird dort gebaut |
 | NAS, Portainer und Ähnliches | [Nur die Compose-Datei](#nur-die-compose-datei)                   |
 
 ## Docker oder Podman
 
-Überspring das, wenn eins davon schon da ist. Beide sind gleich gut.
+Überspring das, wenn eins davon schon da ist. Beide sind gleich gut. Fehlt beides, bietet das Skript an, eins zu installieren: Docker Desktop mit Homebrew auf dem Mac, Podman mit der Paketverwaltung unter Linux. Von Hand:
 
 - Docker: Anleitung unter <https://docs.docker.com/engine/install>. Das Compose-Plugin muss dabei sein.
 - Podman: `sudo apt install podman` auf Debian und Ubuntu, `sudo dnf install podman` auf Fedora. Ab Version 4.4 reicht das, ältere brauchen dazu `podman-compose`.
@@ -39,6 +39,22 @@ Das Skript fragt nach drei Dingen:
 Danach erzeugt es die Schlüssel, holt das Image, startet alles und wartet, bis Kirja antwortet. Öffne die Adresse und leg gleich das erste Konto an, denn es wird Admin.
 
 Du kannst das Skript jederzeit noch einmal starten. Deine Antworten sind dann die Vorgaben, und Schlüssel werden nie ersetzt.
+
+## Windows
+
+In PowerShell. Ersetz `example/kirja` beide Male durch das Repository auf GitHub:
+
+```powershell
+$env:KIRJA_REPOSITORY = 'example/kirja'
+irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+```
+
+Das Skript braucht WSL mit einem Linux wie Ubuntu und Docker Desktop. Was fehlt, installiert es nach einer Rückfrage. Will Windows dazwischen neu starten, führ danach denselben Befehl noch einmal aus, es geht dort weiter. Dann kommen dieselben Fragen wie überall.
+
+- Die [Befehle für den Alltag](#befehle-für-den-alltag) gehen in jedem Terminal, ohne `./` und `.sh`: `kirja status`, `kirja backup`, `kirja update`.
+- `kirja schedule` nutzt die Aufgabenplanung von Windows. War der Rechner nachts aus, wird das Backup nachgeholt. Du musst dafür angemeldet sein.
+- Kirja liegt im Ordner `kirja` des Benutzers in Linux. Der Explorer zeigt ihn unter `\\wsl$`. Ordner von Windows stehen unter `/mnt/c`, zum Beispiel `kirja backup /mnt/c/Backups`.
+- Lass Docker Desktop beim Anmelden starten (Settings, General), dann ist Kirja nach einem Neustart wieder da.
 
 ## Welche Adresse
 
@@ -78,7 +94,7 @@ Sie sind für Docker und Podman gleich.
 | `./kirja.sh update`           | Sichert, holt die neueste Version und startet sie |
 | `./kirja.sh remove`           | Entfernt die Container. Rezepte und Fotos bleiben |
 
-`./kirja.sh schedule /mnt/backups` macht jede Nacht um 3 Uhr ein Backup, im Ordner `nightly` unter dem genannten (ohne Angabe unter `backups`). Die letzten 14 bleiben, von Hand gemachte werden nie gelöscht. `./kirja.sh schedule off` beendet das. Es nutzt `cron` und geht nur, solange der Rechner an ist. Ohne `cron` kann ein anderer Zeitplaner `./kirja.sh nightly` aufrufen.
+`./kirja.sh schedule /mnt/backups` macht jede Nacht um 3 Uhr ein Backup, im Ordner `nightly` unter dem genannten (ohne Angabe unter `backups`). Die letzten 14 bleiben, von Hand gemachte werden nie gelöscht. `./kirja.sh schedule off` beendet das. Es nutzt `cron` und geht nur, solange der Rechner an ist. Auf dem Mac gehört Kirja nicht in Dokumente, Schreibtisch oder Downloads, dort lässt macOS `cron` nicht hinein. Ohne `cron` kann ein anderer Zeitplaner `./kirja.sh nightly` aufrufen.
 
 Backups enthalten die Schlüssel aus `.env`, gib sie also nicht weiter. Kopier sie ab und zu auf ein anderes Gerät: Geht die Festplatte kaputt, sind die Backups darauf mit weg.
 
@@ -127,16 +143,16 @@ systemctl --user status kirja
 
 ## Wenn etwas nicht geht
 
-| Was du siehst                                             | Was hilft                                                                                    |
-| --------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Docker antwortet nicht                                    | `sudo systemctl enable --now docker`, oder dich in die Gruppe `docker` aufnehmen             |
-| `port is already allocated` oder `address already in use` | In `./setup.sh` einen anderen Port nehmen                                                    |
-| Kirja antwortet nicht                                     | `./kirja.sh logs`. Dort steht, welcher Wert in `.env` falsch ist                             |
-| Der Browser sagt, dass Kirja https braucht                | `localhost` oder eine Adresse mit https benutzen, siehe [Welche Adresse](#welche-adresse)    |
-| Die App auf dem Handy findet keinen Server                | `localhost` ist dort das Handy selbst. Gib die Adresse des Servers ein                       |
-| Kein Zertifikat                                           | Die Domain muss zu deinem Anschluss führen, die Ports 80 und 443 zu diesem Rechner           |
-| Das Bauen bricht ohne Grund ab                            | Oft fehlt Arbeitsspeicher. Nimm ein fertiges Image                                           |
-| `password authentication failed`                          | `POSTGRES_PASSWORD` wurde geändert. Setz den alten Wert wieder ein, er steht in jedem Backup |
+| Was du siehst                                             | Was hilft                                                                                                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker antwortet nicht                                    | Linux: `sudo systemctl enable --now docker`, oder dich in die Gruppe `docker` aufnehmen. Mac und Windows: Docker Desktop öffnen, unter Windows dort auch dein Linux bei Resources, WSL integration einschalten |
+| `port is already allocated` oder `address already in use` | In `./setup.sh` einen anderen Port nehmen                                                                                                                                                                      |
+| Kirja antwortet nicht                                     | `./kirja.sh logs`. Dort steht, welcher Wert in `.env` falsch ist                                                                                                                                               |
+| Der Browser sagt, dass Kirja https braucht                | `localhost` oder eine Adresse mit https benutzen, siehe [Welche Adresse](#welche-adresse)                                                                                                                      |
+| Die App auf dem Handy findet keinen Server                | `localhost` ist dort das Handy selbst. Gib die Adresse des Servers ein                                                                                                                                         |
+| Kein Zertifikat                                           | Die Domain muss zu deinem Anschluss führen, die Ports 80 und 443 zu diesem Rechner                                                                                                                             |
+| Das Bauen bricht ohne Grund ab                            | Oft fehlt Arbeitsspeicher. Nimm ein fertiges Image                                                                                                                                                             |
+| `password authentication failed`                          | `POSTGRES_PASSWORD` wurde geändert. Setz den alten Wert wieder ein, er steht in jedem Backup                                                                                                                   |
 
 Mehr zum Betrieb steht in [Self-hosting](SELF_HOSTING.md) (englisch).
 

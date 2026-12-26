@@ -39,6 +39,9 @@ ask_secret() {
 
 random() { od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'; }
 
+if [ $start = yes ] && [ $questions = yes ] && [ -z "$chosen$(value KIRJA_ENGINE)" ]; then
+  has_engine || offer_engine
+fi
 [ $start = no ] && [ -z "$chosen" ] || find_engine "$chosen"
 
 umask 077
@@ -231,8 +234,7 @@ start_app
 wait_until_healthy
 [ "$engine" = docker ] || offer_linger
 
-if [ $questions = yes ] && [ $only != ai ] && command -v crontab > /dev/null &&
-  ! crontab -l 2> /dev/null | grep -qF "# kirja $PWD #" &&
+if [ $questions = yes ] && [ $only != ai ] && can_schedule && ! is_scheduled &&
   confirm "Soll jede Nacht ein Backup entstehen?" "Should a backup be made every night?" yes; then
   ./kirja.sh schedule
 fi

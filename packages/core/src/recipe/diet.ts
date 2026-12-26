@@ -53,6 +53,18 @@ export function checkDiet(
   return warnings;
 }
 
+/**
+ * Vegetarian and vegan as far as the ingredients tell, for finding recipes nobody marked. Null
+ * stands for an unknown ingredient, then nothing is claimed. Diets that people need for their
+ * health are left out: those have to be promised by a person.
+ */
+export function meatlessTags(flags: readonly (readonly IngredientFlag[] | null)[]): DietTag[] {
+  if (flags.length === 0) return [];
+  const fits = (tag: DietTag) =>
+    flags.every((known) => known && !conflicts[tag].some((flag) => known.includes(flag)));
+  return (['vegetarian', 'vegan'] as const).filter(fits);
+}
+
 /** Whether a name contains an ingredient, also as part of a compound like "Haselnusskerne". */
 export function mentions(name: string, ingredient: string): boolean {
   const wanted = normalize(ingredient);

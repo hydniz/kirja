@@ -8,14 +8,15 @@ import { useOpenDialog } from '@/lib/open-dialogs';
 import { isWeb } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Button, measure, Text, type Rect, type Spots } from '@/ui';
-import { lit, placeCard, shadePath, type Size } from './place';
+import { Button, IconButton, measure, Text, type Rect, type Spots } from '@/ui';
+import { lightPath, lit, placeCard, placePointer, shadePath, type Size } from './place';
 import type { PageTip } from './tours';
 import { useGlide } from './use-glide';
 
 /** Photos that load late move what is below them, the light goes along. */
 const LOOK_EVERY = 250;
-const CARD_WIDTH = 340;
+const CARD_WIDTH = 320;
+const POINTER = 14;
 
 const isSame = (a: Rect | null, b: Rect | null) =>
   a === b ||
@@ -41,7 +42,7 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
   const still = useReducedMotion();
   const textId = useId();
   const root = useRef<ComponentRef<typeof View>>(null);
-  const nextButton = useRef<ComponentRef<typeof View>>(null);
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [index, setIndex] = useState(0);
   const [part, setPart] = useState<Rect | null>(null);
   const [screen, setScreen] = useState<Size | null>(null);
@@ -88,12 +89,14 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
   const isReady = screen !== null;
   useEffect(() => {
     if (!isReady) return;
-    if (isWeb) nextButton.current?.focus();
+    // The card and not a button, which would look pressed all the time.
+    if (isWeb) cardRef.current?.focus();
     else AccessibilityInfo.announceForAccessibility(`${title}. ${text}`);
   }, [isReady, title, text]);
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') next();
+    const isOnCard = document.activeElement === (cardRef.current as unknown as Element | null);
+    if (event.key === 'ArrowRight' || (event.key === 'Enter' && isOnCard)) next();
     else if (event.key === 'ArrowLeft') back();
     else return;
     event.preventDefault();
@@ -105,9 +108,12 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
-  const light = useGlide(part, still);
-  const width = Math.min(CARD_WIDTH, (screen?.width ?? CARD_WIDTH) - 2 * space.md);
-  const area = screen && part ? lit(part, screen) : null;
+  const glide = useGlide(part, still);
+  const light = glide && screen && lit(glide, screen);
+  const width = Math.min(CARD_WIDTH, (screen?.width ?? CARD_WIDTH) - 2 * space.lg);
+  const card = { width, height: cardHeight };
+  const area = part && screen && lit(part, screen);
+  const place = screen && placeCard(area, card, screen, insets);
   return (
     <Modal
       visible
@@ -129,45 +135,69 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
         <Pressable aria-hidden tabIndex={-1} onPress={next} style={StyleSheet.absoluteFill}>
           {screen ? (
             <Svg width={screen.width} height={screen.height}>
-              <Path
-                d={shadePath(light && lit(light, screen), screen)}
-                fill={colors.shade}
-                fillRule="evenodd"
-              />
+              <Path d={shadePath(light, screen)} fill={colors.shade} fillRule="evenodd" />
+              {light ? (
+                <Path d={lightPath(light)} fill="none" stroke={colors.accent} strokeWidth={2} />
+              ) : null}
             </Svg>
           ) : null}
         </Pressable>
-        {screen ? (
+        {screen && place ? (
           <View
+            ref={cardRef}
             role={isWeb ? undefined : 'dialog'}
+            {...(isWeb ? { tabIndex: -1, 'aria-describedby': textId } : null)}
             onLayout={({ nativeEvent: { layout } }) => setCardHeight(layout.height)}
             style={[
               styles.card,
-              { width, backgroundColor: colors.surface, borderColor: colors.line },
-              placeCard(area, { width, height: cardHeight }, screen, insets),
+              { width, backgroundColor: colors.tip, left: place.left, top: place.top },
             ]}
           >
+            {area && place.side ? (
+              <View
+                aria-hidden
+                style={[
+                  styles.pointer,
+                  { backgroundColor: colors.tip },
+                  placePointer(place, area, card, POINTER),
+                ]}
+              />
+            ) : null}
             <View nativeID={textId} aria-live="polite" style={styles.text}>
-              {tips.length > 1 ? (
-                <Text variant="small" color="inkMuted">
-                  {t('tour.count', { number: index + 1, count: tips.length })}
-                </Text>
-              ) : null}
-              <Text variant="heading">{title}</Text>
+              <Text variant="heading" style={isLast ? undefined : styles.title}>
+                {title}
+              </Text>
               <Text>{text}</Text>
             </View>
-            <View style={styles.buttons}>
-              {isLast ? null : <Button kind="quiet" label={t('tour.skip')} onPress={finish} />}
+            <View style={styles.footer}>
+              {tips.length > 1 ? (
+                <View
+                  role="img"
+                  aria-label={t('tour.count', { number: index + 1, count: tips.length })}
+                  style={styles.dots}
+                >
+                  {tips.map(({ key }, dot) => (
+                    <View
+                      key={key}
+                      style={[
+                        styles.dot,
+                        { backgroundColor: dot === index ? colors.accent : colors.lineStrong },
+                      ]}
+                    />
+                  ))}
+                </View>
+              ) : null}
               <View style={styles.grow} />
-              {index > 0 ? <Button label={t('common.back')} onPress={back} /> : null}
-              <Button
-                ref={nextButton}
-                kind="primary"
-                label={t(isLast ? 'tour.done' : 'tour.next')}
-                onPress={next}
-                {...(isWeb ? { 'aria-describedby': textId } : null)}
-              />
+              {index > 0 ? (
+                <IconButton kind="quiet" icon="back" label={t('common.back')} onPress={back} />
+              ) : null}
+              <Button kind="primary" label={t(isLast ? 'tour.done' : 'tour.next')} onPress={next} />
             </View>
+            {isLast ? null : (
+              <View style={styles.close}>
+                <IconButton kind="quiet" icon="close" label={t('tour.skip')} onPress={finish} />
+              </View>
+            )}
           </View>
         ) : null}
       </View>
@@ -179,12 +209,25 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   card: {
     position: 'absolute',
-    gap: space.lg,
+    gap: space.md,
     padding: space.lg,
     borderRadius: radius.sheet,
-    borderWidth: 1,
+    outlineStyle: 'solid',
+    outlineWidth: 0,
+  },
+  pointer: {
+    position: 'absolute',
+    width: POINTER,
+    height: POINTER,
+    borderRadius: 2,
+    transform: [{ rotate: '45deg' }],
   },
   text: { gap: space.xs },
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  // Room for the button that closes.
+  title: { paddingRight: space.xxxl },
+  close: { position: 'absolute', top: space.sm, right: space.sm },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  dots: { flexDirection: 'row', gap: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   grow: { flex: 1 },
 });

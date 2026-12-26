@@ -46,6 +46,8 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 
 `AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Answers that depend only on their input, such as nutrition, are reused and not counted. `./setup.sh ai` asks for these values and restarts Kirja. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
 
+Other providers with the same interface work with `openai-compatible` too, for example Scaleway: `AI_BASE_URL=https://api.scaleway.ai/v1` and `AI_MODEL=mistral-medium-3.5-128b`, which was used for testing. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
+
 ## Backups
 
 `./kirja.sh backup` writes the database, the photos and `.env` into a new folder below `backups`, while Kirja keeps running. `./kirja.sh backup /mnt/backups` puts it elsewhere. `./kirja.sh restore <folder>` first saves the current state, then loads the backup next to the current database and only switches when that worked. Photos that are newer than the backup stay on the disk.

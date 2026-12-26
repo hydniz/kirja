@@ -7,7 +7,7 @@
 - `docker build` with Podman uses the OCI format by default, which drops the health check. Use `podman build --format docker`.
 - `pnpm audit` reports moderate issues in `minimatch` (through `@expo/fingerprint`, a build tool) and `css-what` (through `react-native-svg`, whose part for CSS in SVG files Kirja does not use). An old `esbuild` below `drizzle-kit` only runs on the machine of a developer. None of them handles input from users. They go away with the next Expo and react-native-svg releases. There are no high or critical issues.
 - Names, roles and states of all controls were checked in the browser, but nobody listened to the app with VoiceOver or TalkBack yet.
-- Everything that uses AI was tested with made-up answers, not with a real AI provider.
+- Every AI task except the import of a web page was run once or twice with a real model, `mistral-medium-3.5-128b` at Scaleway, with a short German recipe and drawn pictures of a cookbook page, a receipt, a label and packages. Real photos, handwriting, other languages and other models were not tried. Of the small models tried there, one answered slowly, one not in the right form, and one was less exact.
 - Spoken questions were tested in the browser with an imitated recognition. The part for iOS and Android was not built or tried on a device.
 - Pulling a published image and the notice about new releases were not tried against a real repository, because there is none yet.
 - A price counts for the amount on the receipt. When a receipt only says "1 pack", recipes in grams cannot use it until someone enters the weight, and the ingredient is listed as missing.
@@ -16,6 +16,7 @@
 - The seasons of fruit and vegetables fit Central Europe only and were not compared with a source.
 - "Sign out everywhere" reaches a device only when Kirja is opened there with a connection, and within a year. A device whose session ran out by itself, after 90 days without use, is not reached. Removing the data was tested in the browser, not on a phone.
 - The installation was tried on Linux with Podman 4.9, through systemd and with docker-compose 1.29. Docker itself, macOS, Windows and getting a certificate for a real domain were not tried. The download in `install.sh` was tried with a local copy in place of GitHub.
+- `install.ps1` was written without a Windows machine and never run. What it hands over to, `install.sh`, is the same as on Linux. The steps for Mac and the task scheduler of Windows were tried with imitated programs. The CI checks the script in Windows PowerShell and runs the script tests on macOS once the code is on GitHub.
 - With `./setup.sh --with compose` on Podman, Kirja does not start again after a restart of the machine. The program `podman-compose` itself was only checked to read the file. Starting by itself through systemd was not tried with a real restart.
 - The explanations of the pages were tested in the browser, not in the iOS and Android apps. There the light is placed by the measured position of a part, which can be off by the height of the status bar on some Android devices.
 - The nightly backup was tried with an imitated crontab, not over a real night. The app does not know backups made in another way and says there are none.

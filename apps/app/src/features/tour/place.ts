@@ -12,28 +12,45 @@ export interface Edges {
 }
 
 /** Between the light and the card, and between both and the edge of the screen. */
-const GAP = 12;
+const GAP = 14;
 const AROUND = 6;
+const EDGE = 3;
+const RADIUS = 10;
 /** Of long lists only the beginning is lit, the card needs room too. */
-const MOST = 0.5;
+const MOST = 0.44;
 
-/** The lit area: a little larger than the part itself and never beyond the screen. */
+/** The lit area: a little larger than the part itself, with its whole outline on the screen. */
 export function lit(part: Rect, screen: Size): Rect {
-  const x = Math.max(0, part.x - AROUND);
-  const y = Math.max(0, part.y - AROUND);
-  const bottom = Math.min(screen.height, part.y + part.height + AROUND, y + screen.height * MOST);
+  const x = Math.max(EDGE, part.x - AROUND);
+  const y = Math.max(EDGE, part.y - AROUND);
+  const bottom = Math.min(
+    screen.height - EDGE,
+    part.y + part.height + AROUND,
+    y + screen.height * MOST,
+  );
   return {
     x,
     y,
-    width: Math.max(0, Math.min(screen.width, part.x + part.width + AROUND) - x),
+    width: Math.max(0, Math.min(screen.width - EDGE, part.x + part.width + AROUND) - x),
     height: Math.max(0, bottom - y),
   };
 }
 
 const within = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/** Where the card goes: below, above or beside the lit area, and over it only without any room. */
-export function placeCard(light: Rect | null, card: Size, screen: Size, insets: Edges) {
+export type Side = 'below' | 'above' | 'right' | 'left';
+export interface Place {
+  left: number;
+  top: number;
+  /** Where the card stands as seen from the lit area, null when it points at nothing. */
+  side: Side | null;
+}
+
+/**
+ * Where the card goes: below or above the lit area, next to it when that is narrow and high, and
+ * over it only without any room.
+ */
+export function placeCard(light: Rect | null, card: Size, screen: Size, insets: Edges): Place {
   const top = insets.top + GAP;
   const left = insets.left + GAP;
   const lowest = Math.max(top, screen.height - insets.bottom - GAP - card.height);
@@ -42,33 +59,53 @@ export function placeCard(light: Rect | null, card: Size, screen: Size, insets: 
     return {
       left: within((screen.width - card.width) / 2, left, rightmost),
       top: within((screen.height - card.height) / 2, top, lowest),
+      side: null,
     };
   }
   const centered = within(light.x + (light.width - card.width) / 2, left, rightmost);
+  const middle = within(light.y + (light.height - card.height) / 2, top, lowest);
   const below = light.y + light.height + GAP;
-  if (below <= lowest) return { left: centered, top: below };
   const above = light.y - GAP - card.height;
-  if (above >= top) return { left: centered, top: above };
-  const beside = within(light.y, top, lowest);
   const right = light.x + light.width + GAP;
-  if (right <= rightmost) return { left: right, top: beside };
   const before = light.x - GAP - card.width;
-  if (before >= left) return { left: before, top: beside };
-  return { left: centered, top: lowest };
+  const places: (Place & { fits: boolean })[] = [
+    { side: 'below', left: centered, top: below, fits: below <= lowest },
+    { side: 'above', left: centered, top: above, fits: above >= top },
+    { side: 'right', left: right, top: middle, fits: right <= rightmost },
+    { side: 'left', left: before, top: middle, fits: before >= left },
+  ];
+  const isHigh = light.height > light.width / 2 && light.height > card.height / 2;
+  if (isHigh) places.unshift(...places.splice(2));
+  const place = places.find(({ fits }) => fits);
+  return place
+    ? { side: place.side, left: place.left, top: place.top }
+    : { left: centered, top: lowest, side: null };
 }
 
-const RADIUS = 10;
+/** The tip of the card, inside it from its own corner: in the middle of what is lit. */
+export function placePointer(place: Place, light: Rect, card: Size, size: number) {
+  const { side, left, top } = place;
+  const half = size / 2;
+  const along = (start: number, length: number, from: number, whole: number) =>
+    within(start + length / 2 - from, RADIUS + size, whole - RADIUS - size) - half;
+  if (side === 'below' || side === 'above') {
+    const x = along(light.x, light.width, left, card.width);
+    return { left: x, top: side === 'below' ? -half : card.height - half };
+  }
+  const y = along(light.y, light.height, top, card.height);
+  return { top: y, left: side === 'right' ? -half : card.width - half };
+}
 
-/** Everything except the lit area, for a shape filled by the even-odd rule. */
-export function shadePath(light: Rect | null, screen: Size): string {
-  const all = `M0 0H${screen.width}V${screen.height}H0Z`;
-  if (!light) return all;
-  const { x, y, width, height } = light;
+/** The outline of the lit area. */
+export function lightPath({ x, y, width, height }: Rect): string {
   const r = Math.min(RADIUS, width / 2, height / 2);
   const corner = (dx: number, dy: number) => `a${r} ${r} 0 0 1 ${dx} ${dy}`;
   return [
-    all,
     `M${x + r} ${y}h${width - 2 * r}${corner(r, r)}v${height - 2 * r}${corner(-r, r)}`,
     `h${2 * r - width}${corner(-r, -r)}v${2 * r - height}${corner(r, -r)}Z`,
   ].join('');
 }
+
+/** Everything except the lit area, for a shape filled by the even-odd rule. */
+export const shadePath = (light: Rect | null, screen: Size): string =>
+  `M0 0H${screen.width}V${screen.height}H0Z${light ? lightPath(light) : ''}`;

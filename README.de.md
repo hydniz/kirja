@@ -32,6 +32,13 @@ Du brauchst einen Rechner mit Docker oder Podman. Das hier lädt Kirja in den Or
 KIRJA_REPOSITORY=example/kirja sh -c "$(curl -fsSL https://raw.githubusercontent.com/example/kirja/main/install.sh)"
 ```
 
+Das ist für Mac und Linux. Unter Windows geht es in PowerShell:
+
+```powershell
+$env:KIRJA_REPOSITORY = 'example/kirja'
+irm https://raw.githubusercontent.com/example/kirja/main/install.ps1 | iex
+```
+
 Hast du den Code schon geklont, führ stattdessen in seinem Ordner `./setup.sh` aus.
 
 Das Skript fragt nach Adresse, Zertifikat und KI, erzeugt die Schlüssel, schreibt `.env` und startet Kirja. Zum Ausprobieren auf `http://localhost:3000` reicht jedes Mal Enter. Leg gleich das erste Konto an. Es wird Admin, und Kirja führt dich durch den Rest: Name des Servers, wer sich registrieren darf, deine Küche, dazu Codes, um Handys zu verbinden und andere einzuladen.

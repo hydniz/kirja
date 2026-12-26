@@ -21,3 +21,6 @@ expo-env.d.ts
 *.mobileprovision
 apps/app/native/*/android/build/
 /backups/
+
+# Keys someone puts next to the code
+/api-key*
