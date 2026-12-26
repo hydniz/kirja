@@ -106,7 +106,12 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   );
   authRoutes(deps);
   householdRoutes(deps);
-  serverRoutes(deps, SERVER_VERSION, new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION));
+  serverRoutes(
+    deps,
+    SERVER_VERSION,
+    new UpdateCheck(config.UPDATE_REPOSITORY, SERVER_VERSION),
+    provider,
+  );
   syncRoutes(deps);
   aiRoutes(deps, jobs);
   shareRoutes(app, deps);

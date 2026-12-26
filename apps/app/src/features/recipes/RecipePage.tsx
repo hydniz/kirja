@@ -41,11 +41,13 @@ import {
   IconButton,
   Notice,
   Section,
+  Spot,
   Stepper,
   Tag,
   Text,
   UndoBar,
   useSplitLayout,
+  useSpotScroller,
   type Undo,
 } from '@/ui';
 import { Gallery } from './Gallery';
@@ -123,14 +125,21 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
     <>
       {split ? <View style={styles.grow} /> : <BackButton />}
       {split ? null : <View style={styles.grow} />}
-      <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
+      <Spot name="recipe.plan">
+        <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
+      </Spot>
       <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
-      <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
+      <Spot name="recipe.menu">
+        <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
+      </Spot>
     </>
   );
   return (
     <View style={styles.grow}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+      <ScrollView
+        ref={useSpotScroller()}
+        contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}
+      >
         {pictures.length > 0 ? (
           <View>
             <Gallery key={recipe.id} photos={pictures} title={content.title} />
@@ -146,16 +155,18 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                 {content.title}
               </Text>
               {data.versions.length > 1 ? (
-                <VersionButton
-                  number={version.number}
-                  isBest={view.isBest}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/recipe/[id]/versions',
-                      params: { id: recipe.id, variant: variant.id },
-                    })
-                  }
-                />
+                <Spot name="recipe.versions">
+                  <VersionButton
+                    number={version.number}
+                    isBest={view.isBest}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/recipe/[id]/versions',
+                        params: { id: recipe.id, variant: variant.id },
+                      })
+                    }
+                  />
+                </Spot>
               ) : null}
             </View>
             <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
@@ -221,7 +232,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
 
           <View style={styles.columns}>
             <View style={styles.ingredients}>
-              <View style={styles.sectionHead}>
+              <Spot name="recipe.servings" style={styles.sectionHead}>
                 <Text variant="heading" style={styles.grow}>
                   {t('recipe.ingredients')}
                 </Text>
@@ -247,7 +258,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                   disabled={!shopper}
                   onPress={() => void toShopping()}
                 />
-              </View>
+              </Spot>
               <IngredientList
                 groups={content.ingredientGroups}
                 checked={checked}

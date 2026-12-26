@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, statfs, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Where photo files live. Keys are random and never come from a user. */
@@ -7,6 +7,8 @@ export interface MediaStorage {
   get(key: string, name: string): Promise<Uint8Array | null>;
   has(key: string, name: string): Promise<boolean>;
   remove(key: string): Promise<void>;
+  /** Room on the disk, null when it cannot be told. */
+  space(): Promise<{ freeBytes: number; totalBytes: number } | null>;
 }
 
 const KEY = /^[a-f0-9]{32}$/;
@@ -36,6 +38,16 @@ export class DiskStorage implements MediaStorage {
 
   async remove(key: string): Promise<void> {
     await rm(this.folder(key), { recursive: true, force: true });
+  }
+
+  async space() {
+    try {
+      await mkdir(this.root, { recursive: true });
+      const { bavail, blocks, bsize } = await statfs(this.root);
+      return { freeBytes: bavail * bsize, totalBytes: blocks * bsize };
+    } catch {
+      return null;
+    }
   }
 
   private folder(key: string): string {

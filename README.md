@@ -36,7 +36,7 @@ With a clone of the code, run `./setup.sh` in its folder instead.
 
 The script asks for the address, the certificate and AI, creates the secrets, writes `.env` and starts Kirja. Pressing Enter each time is enough to try it on `http://localhost:3000`. Create the first account right away. It becomes the admin, and Kirja leads you through the rest: name of the server, who may register, your kitchen, and codes to connect phones and invite others.
 
-Afterwards `./kirja.sh` makes backups, restores them, updates and shows what is going on.
+Afterwards `./kirja.sh` makes backups, by itself every night if you like, restores them, updates and shows what is going on.
 
 [Installing Kirja](docs/INSTALL.md) covers Mac, Windows, NAS, Podman, https with a certificate, moving to another machine and what to do when something does not work. [Self-hosting](docs/SELF_HOSTING.md) covers running a server. In a browser Kirja needs https, or `localhost`.
 

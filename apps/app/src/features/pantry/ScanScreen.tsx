@@ -10,7 +10,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { BackButton, Chip, Button, Field, IconButton, Screen, Section, Text } from '@/ui';
+import { Spot, BackButton, Chip, Button, Field, IconButton, Screen, Section, Text } from '@/ui';
 import { subjectKey, useScans, useScanStore, type PendingScan, type ScanSubject } from './scans';
 import { locations, removeScanPhotos } from './store';
 
@@ -29,20 +29,24 @@ export function ScanScreen() {
   const [pages, setPages] = useState<Page[]>([]);
   return (
     <Screen title={t('pantry.scan')} before={<BackButton fallback="/pantry" />}>
-      <Field label={t('pantry.subject')}>
-        <View role="radiogroup" aria-label={t('pantry.subject')} style={styles.subjects}>
-          {subjects.map((value) => (
-            <Chip
-              key={value}
-              single
-              label={t(subjectKey(value))}
-              selected={value === place}
-              onPress={() => setPlace(value)}
-            />
-          ))}
-        </View>
-      </Field>
-      <PageList isPhoto pages={pages} onChange={setPages} />
+      <Spot name="scan.subject">
+        <Field label={t('pantry.subject')}>
+          <View role="radiogroup" aria-label={t('pantry.subject')} style={styles.subjects}>
+            {subjects.map((value) => (
+              <Chip
+                key={value}
+                single
+                label={t(subjectKey(value))}
+                selected={value === place}
+                onPress={() => setPlace(value)}
+              />
+            ))}
+          </View>
+        </Field>
+      </Spot>
+      <Spot name="scan.photos">
+        <PageList isPhoto pages={pages} onChange={setPages} />
+      </Spot>
       <View style={styles.start}>
         <Button
           kind="primary"

@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { api, type Invite } from '@kirja/contracts';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +19,7 @@ import { formatDate } from '@/lib/format';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
 import {
+  Spot,
   BackButton,
   Button,
   Confirm,
@@ -30,7 +32,9 @@ import {
   Text,
 } from '@/ui';
 
-export default function HouseholdScreen() {
+export default withTour('household', HouseholdScreen);
+
+function HouseholdScreen() {
   const { t } = useTranslation();
   const household = useActiveHousehold();
   const back = <BackButton fallback="/settings" />;
@@ -80,7 +84,9 @@ function Details({ household }: { household: Household }) {
         title={t('household.members')}
         action={
           isOwner ? (
-            <Button icon="plus" label={t('invites.create')} onPress={() => setInviting(true)} />
+            <Spot name="household.invite">
+              <Button icon="plus" label={t('invites.create')} onPress={() => setInviting(true)} />
+            </Spot>
           ) : undefined
         }
       >
@@ -96,9 +102,11 @@ function Details({ household }: { household: Household }) {
         </View>
         {isOwner ? <OpenInvites key={String(inviting)} householdId={household.id} /> : null}
       </Section>
-      <Section title={t('tasters.title')}>
-        <TasterList householdId={household.id} />
-      </Section>
+      <Spot name="household.tasters">
+        <Section title={t('tasters.title')}>
+          <TasterList householdId={household.id} />
+        </Section>
+      </Spot>
       <InviteSheet open={inviting} onClose={() => setInviting(false)} householdId={household.id} />
       <MemberSheet member={selected} canManage={isOwner} onClose={() => setSelected(null)} />
     </>

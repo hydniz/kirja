@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { router, useLocalSearchParams } from 'expo-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Centered, RecipePage } from '@/features/recipes/RecipePage';
@@ -9,7 +10,9 @@ import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; variant?: string; version?: string; language?: string };
 
-export default function RecipeScreen() {
+export default withTour('recipe', RecipeScreen);
+
+function RecipeScreen() {
   const { t } = useTranslation();
   const { id, variant, version, language } = useLocalSearchParams<Params>();
   const data = useRecipe(id);

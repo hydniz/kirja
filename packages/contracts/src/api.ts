@@ -70,6 +70,25 @@ export type Release = z.infer<typeof releaseSchema>;
 const serverName = z.string().trim().min(1).max(60).describe('Shown when an app connects');
 const checkUpdates = z.boolean().describe('Whether GitHub may be asked for new releases');
 
+export const serverProblemSchema = z.object({
+  kind: z.enum(['database', 'request', 'ai_key', 'ai_unavailable', 'collection', 'cleanup']),
+  count: z.number().int().describe('How often it happened since the server started'),
+  lastAt: z.number().int(),
+});
+export type ServerProblem = z.infer<typeof serverProblemSchema>;
+export type ServerProblemKind = ServerProblem['kind'];
+
+export const serverHealthSchema = z.object({
+  startedAt: z.number().int(),
+  databaseBytes: z.number().int().nullable(),
+  photos: z.number().int().describe('Number of stored photos'),
+  freeBytes: z.number().int().nullable().describe('Free space where photos are stored'),
+  totalBytes: z.number().int().nullable(),
+  lastBackupAt: z.number().int().nullable().describe('Last backup made with kirja.sh'),
+  problems: z.array(serverProblemSchema).describe('The newest first'),
+});
+export type ServerHealth = z.infer<typeof serverHealthSchema>;
+
 export const serverInfoSchema = z.object({
   name: serverName,
   registration: registrationModeSchema,
@@ -79,6 +98,7 @@ export const serverInfoSchema = z.object({
   ai: z.string().nullable().describe('Model for recipes, null without AI'),
   canCheckUpdates: z.boolean().describe('False for own builds, their releases are unknown'),
   update: releaseSchema.nullable().describe('A release newer than this server'),
+  health: serverHealthSchema.optional().describe('Missing on older servers'),
 });
 export type ServerInfo = z.infer<typeof serverInfoSchema>;
 
@@ -325,6 +345,16 @@ export const api = define({
       checkUpdates: checkUpdates.optional(),
     }),
     response: serverInfoSchema,
+  },
+  adminTestAi: {
+    method: 'POST',
+    path: '/api/admin/ai-test',
+    summary: 'Send the AI model one short question to see whether key and model work',
+    access: 'admin',
+    response: z.object({
+      error: z.string().nullable().describe('Code of the error, null when the model answered'),
+      durationMs: z.number().int(),
+    }),
   },
   startAiJob: {
     method: 'POST',

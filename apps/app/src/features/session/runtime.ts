@@ -8,6 +8,7 @@ import { SyncEngine } from '@/data/sync-engine';
 import { clearImageCache } from '@/lib/image-cache';
 import { platform } from '@/lib/platform';
 import { forgetLists } from '@/lib/list-store';
+import { tipsOnDevice } from '@/lib/tips-on-device';
 import { clearPreferences, readPreference, writePreference } from '@/lib/preferences';
 import { tokenStore } from './token-store';
 
@@ -110,6 +111,7 @@ export class Runtime {
     await clearImageCache();
     forgetLists();
     clearPreferences(DEVICE_PREFERENCES);
+    tipsOnDevice.set([]);
   }
 
   private setSession(session: Session): void {

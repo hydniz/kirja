@@ -16,7 +16,18 @@ import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, Input, Screen, Section, Tag, Text, UndoBar, type Undo } from '@/ui';
+import {
+  Spot,
+  BackButton,
+  Button,
+  Input,
+  Screen,
+  Section,
+  Tag,
+  Text,
+  UndoBar,
+  type Undo,
+} from '@/ui';
 import { DuplicatesSheet } from './DuplicatesSheet';
 import { FindsSheet } from './FindsSheet';
 import { IngredientSheet, type CatalogTarget } from './IngredientSheet';
@@ -73,14 +84,16 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
         title={t('catalog.title')}
         before={<BackButton fallback="/settings" />}
         actions={
-          <Button
-            kind="primary"
-            icon="plus"
-            label={t('catalog.add')}
-            onPress={() =>
-              setTarget({ kind: 'new', name: ownFound.length ? '' : search, from: null })
-            }
-          />
+          <Spot name="catalog.own">
+            <Button
+              kind="primary"
+              icon="plus"
+              label={t('catalog.add')}
+              onPress={() =>
+                setTarget({ kind: 'new', name: ownFound.length ? '' : search, from: null })
+              }
+            />
+          </Spot>
         }
       >
         <Input

@@ -13,6 +13,7 @@ import { removeEntry } from '@/features/plan/store';
 import { useShopper } from '@/features/plan/use-plan';
 import { archiveRecipes, copyRecipe, deleteRecipes, moveRecipes } from '@/features/recipes/store';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { withTour } from '@/features/tour/Tour';
 import { formatDayLong } from '@/lib/format';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useTheme } from '@/theme/theme';
@@ -25,7 +26,9 @@ import {
   Reach,
   IconButton,
   Input,
+  Spot,
   Text,
+  useSpot,
   useWideLayout,
   UndoBar,
   type InputHandle,
@@ -42,7 +45,9 @@ import { WordSearch } from './WordSearch';
 const FAVORITES = 3;
 
 /** The list of recipes with everything to find one. */
-export function LibraryList() {
+export const LibraryList = withTour('library', List);
+
+function List() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { id: openId } = useGlobalSearchParams<{ id?: string }>();
@@ -72,19 +77,22 @@ export function LibraryList() {
       <FlatList
         data={recipes}
         keyExtractor={(recipe) => recipe.id}
-        renderItem={({ item }) => (
-          <Row
-            recipe={item}
-            isArchive={isArchive}
-            isShared={shared.has(item.libraryId)}
-            isOpen={item.id === openId}
-            selected={selection?.has(item.id)}
-            onToggle={toggleSelected}
-            onArchive={archive}
-            onMove={setMoving}
-            onPlan={setPlanning}
-          />
-        )}
+        renderItem={({ item, index }) => {
+          const row = (
+            <Row
+              recipe={item}
+              isArchive={isArchive}
+              isShared={shared.has(item.libraryId)}
+              isOpen={item.id === openId}
+              selected={selection?.has(item.id)}
+              onToggle={toggleSelected}
+              onArchive={archive}
+              onMove={setMoving}
+              onPlan={setPlanning}
+            />
+          );
+          return index === 0 ? <Spot name="library.row">{row}</Spot> : row;
+        }}
         ListHeaderComponent={<Header />}
         ListEmptyComponent={
           <Text color="inkMuted" style={styles.empty}>
@@ -193,6 +201,7 @@ function Header() {
   const state = useLibrary();
   const { library, filter, changeFilter, recipes, activeFilters, selection } = state;
   const search = useRef<InputHandle>(null);
+  const switcher = useSpot('library.switcher');
   useShortcut('/', () => search.current?.focus());
   const [switching, setSwitching] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -214,6 +223,7 @@ function Header() {
       ) : (
         <View style={styles.titleRow}>
           <Pressable
+            ref={switcher}
             role="button"
             aria-haspopup="dialog"
             onPress={() => setSwitching(true)}
@@ -224,13 +234,15 @@ function Header() {
             </Text>
             <Icon name="chevronDown" size={18} color="inkMuted" />
           </Pressable>
-          <Button
-            kind="strong"
-            icon="plus"
-            label={t('recipes.new')}
-            aria-haspopup="dialog"
-            onPress={() => setAdding(true)}
-          />
+          <Spot name="library.new">
+            <Button
+              kind="strong"
+              icon="plus"
+              label={t('recipes.new')}
+              aria-haspopup="dialog"
+              onPress={() => setAdding(true)}
+            />
+          </Spot>
           {wide ? null : (
             <IconButton
               icon="person"
@@ -240,7 +252,7 @@ function Header() {
           )}
         </View>
       )}
-      <View style={styles.searchRow}>
+      <Spot name="library.search" style={styles.searchRow}>
         <View style={styles.grow}>
           <Input
             ref={search}
@@ -264,7 +276,7 @@ function Header() {
           }
           onPress={() => setFiltering(true)}
         />
-      </View>
+      </Spot>
       <IngredientSuggestions
         onlyUsed
         text={filter.search}

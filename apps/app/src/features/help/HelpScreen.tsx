@@ -1,0 +1,163 @@
+import { router, type Href } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useServerFeatures } from '@/features/ai/features';
+import { ConnectPhone } from '@/features/server/ConnectPhone';
+import { useUser } from '@/features/session/AppProvider';
+import { useTips } from '@/features/tour/seen';
+import { tipsOf, type TourPage } from '@/features/tour/tours';
+import { isWeb } from '@/lib/platform';
+import { useTheme } from '@/theme/theme';
+import { space } from '@/theme/tokens';
+import {
+  BackButton,
+  Button,
+  Icon,
+  ListRow,
+  Screen,
+  Section,
+  Switch,
+  Text,
+  useWideLayout,
+  type IconName,
+} from '@/ui';
+
+/** Pages with a tour that is worth a second look. A recipe has to be chosen first. */
+const pages = [
+  { page: 'library', icon: 'recipes', label: 'nav.recipes', path: '/' },
+  { page: 'recipe', icon: 'document', label: 'help.recipe', path: null },
+  { page: 'cook', icon: 'clock', label: 'help.cook', path: null },
+  { page: 'plan', icon: 'plan', label: 'nav.plan', path: '/plan' },
+  { page: 'shopping', icon: 'shopping', label: 'nav.shopping', path: '/shopping' },
+  { page: 'pantry', icon: 'pantry', label: 'nav.pantry', path: '/pantry' },
+  { page: 'household', icon: 'home', label: 'household.title', path: '/settings/household' },
+] as const satisfies readonly {
+  page: TourPage;
+  icon: IconName;
+  label: string;
+  path: Href | null;
+}[];
+
+const shortcuts = [
+  { keys: 'N', label: 'recipes.new' },
+  { keys: '/', label: 'recipes.search' },
+  { keys: 'T', label: 'timers.new' },
+] as const;
+
+/** Tours to see again, answers to common questions, and for admins the way to the server. */
+export function HelpScreen() {
+  const { t } = useTranslation();
+  const { seen, isOff, setOff, showAgain } = useTips();
+  const { isAdmin } = useUser();
+  const features = useServerFeatures();
+  const wide = useWideLayout();
+  const isUnread = (page: TourPage) =>
+    seen !== undefined && !isOff && tipsOf(page).every(({ key }) => !seen.has(key));
+  return (
+    <Screen title={t('help.title')} before={<BackButton fallback="/settings" />}>
+      <Section title={t('help.tours')}>
+        <Switch label={t('help.showTours')} value={!isOff} onChange={(on) => setOff(!on)} />
+        <View>
+          {pages.map(({ page, icon, label, path }) => (
+            <ListRow
+              key={page}
+              icon={icon}
+              label={t(label)}
+              value={isUnread(page) ? t('help.nextTime') : t('help.again')}
+              onPress={() => {
+                showAgain(page);
+                if (path) router.navigate(path);
+              }}
+            />
+          ))}
+        </View>
+        <View style={styles.row}>
+          <Button label={t('help.allAgain')} onPress={() => showAgain()} />
+        </View>
+      </Section>
+
+      <Section title={t('help.questions')}>
+        <View>
+          <Question title={t('help.phone')}>
+            <Text>{t('help.phoneAnswer')}</Text>
+            <ConnectPhone publicUrl="" />
+          </Question>
+          <Question title={t('help.together')}>
+            <Text>{t('help.togetherAnswer')}</Text>
+            <View style={styles.row}>
+              <Button
+                label={t('household.title')}
+                onPress={() => router.push('/settings/household')}
+              />
+            </View>
+          </Question>
+          <Question title={t('help.offline')}>
+            <Text>{t('help.offlineAnswer')}</Text>
+          </Question>
+          <Question title={t('help.deleted')}>
+            <Text>{t('help.deletedAnswer')}</Text>
+          </Question>
+          <Question title={t('help.warning')}>
+            <Text>{t('help.warningAnswer')}</Text>
+          </Question>
+          <Question title={t(features?.ai ? 'help.ai' : 'help.noAi')}>
+            <Text>{t(features?.ai ? 'help.aiAnswer' : 'help.noAiAnswer')}</Text>
+          </Question>
+        </View>
+      </Section>
+
+      {isWeb && wide ? (
+        <Section title={t('help.keys')}>
+          <View>
+            {shortcuts.map(({ keys, label }) => (
+              <ListRow key={keys} label={t(label)} value={keys} />
+            ))}
+            <ListRow label={t('help.keySteps')} value={t('help.arrowKeys')} />
+          </View>
+        </Section>
+      ) : null}
+
+      {isAdmin ? (
+        <Section title={t('help.server')}>
+          <Text>{t('help.serverAnswer')}</Text>
+          <View style={styles.row}>
+            <Button
+              label={t('serverAdmin.title')}
+              onPress={() => router.push('/settings/server')}
+            />
+          </View>
+        </Section>
+      ) : null}
+    </Screen>
+  );
+}
+
+function Question({ title, children }: { title: string; children: ReactNode }) {
+  const { colors } = useTheme();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <View style={[styles.question, { borderBottomColor: colors.line }]}>
+      <Pressable
+        role="button"
+        aria-expanded={isOpen}
+        onPress={() => setOpen(!isOpen)}
+        style={styles.toggle}
+      >
+        <Text variant={isOpen ? 'bodyBold' : 'body'} style={styles.grow}>
+          {title}
+        </Text>
+        <Icon name={isOpen ? 'chevronDown' : 'forward'} size={18} color="inkMuted" />
+      </Pressable>
+      {isOpen ? <View style={styles.answer}>{children}</View> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  grow: { flex: 1 },
+  question: { borderBottomWidth: 1 },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
+  answer: { gap: space.md, paddingBottom: space.lg },
+});

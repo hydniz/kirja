@@ -28,6 +28,8 @@ export interface Palette {
   dockTrack: string;
   dockUrgent: string;
   backdrop: string;
+  /** Around the part of a page that is explained, darker than behind a dialog. */
+  shade: string;
   /** Behind buttons that float on photos. */
   onPhoto: string;
 }
@@ -67,6 +69,7 @@ export const light: Palette = {
   dockTrack: '#3A332D',
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(31,27,22,0.36)',
+  shade: 'rgba(31,27,22,0.64)',
   onPhoto: '#FFFDF9',
 };
 
@@ -96,6 +99,7 @@ export const dark: Palette = {
   dockTrack: '#453C35',
   dockUrgent: '#F0A48F',
   backdrop: 'rgba(0,0,0,0.56)',
+  shade: 'rgba(0,0,0,0.74)',
   onPhoto: '#1E1A17',
 };
 

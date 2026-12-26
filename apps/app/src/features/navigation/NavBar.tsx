@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { TimerDock } from '@/features/timers/TimerDock';
-import { Icon, Text, useWideLayout, type IconName } from '@/ui';
+import { Icon, Text, useSpot, useWideLayout, type IconName } from '@/ui';
 
 const items = [
   { name: '(recipes)', icon: 'recipes', label: 'nav.recipes' },
@@ -28,6 +28,8 @@ function BottomBar({ active, onSelect }: NavBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
+      ref={useSpot('nav')}
+      collapsable={false}
       role="navigation"
       aria-label={t('nav.label')}
       style={[
@@ -72,6 +74,8 @@ function Sidebar({ active, onSelect }: NavBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View
+      ref={useSpot('nav')}
+      collapsable={false}
       role="navigation"
       aria-label={t('nav.label')}
       style={[styles.sidebar, { borderRightColor: colors.line, paddingTop: insets.top + space.xl }]}

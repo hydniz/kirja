@@ -8,7 +8,7 @@ import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { space } from '@/theme/tokens';
-import { Button, Notice } from '@/ui';
+import { Button, Notice, Spot } from '@/ui';
 import { describeDeviation } from './describe';
 
 /** Start cooking, log a dish cooked without the app, and changes made again and again. */
@@ -29,7 +29,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
         );
   return (
     <View style={styles.box}>
-      <View style={styles.row}>
+      <Spot name="recipe.cook" style={styles.row}>
         <Button
           size="large"
           grow
@@ -51,7 +51,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
             })
           }
         />
-      </View>
+      </Spot>
       {repeated.length > 0 ? (
         <Notice
           text={[

@@ -24,6 +24,7 @@ import { useNow } from '@/lib/use-now';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
+  Spot,
   BackButton,
   Button,
   Confirm,
@@ -93,17 +94,22 @@ export function MealTimeline({ meal }: { meal: Meal }) {
                 </View>
               ))}
             </View>
-            <Pressable
-              role="button"
-              aria-label={`${t('meal.readyAt')} ${clockOf(view.readyAt)}`}
-              onPress={() => setSheet('time')}
-              style={[styles.ready, { backgroundColor: colors.surface, borderColor: colors.line }]}
-            >
-              <Text variant="small" color="inkMuted">
-                {t('meal.ready')}
-              </Text>
-              <Text variant="bodyBold">{clockOf(view.readyAt)}</Text>
-            </Pressable>
+            <Spot name="timeline.ready">
+              <Pressable
+                role="button"
+                aria-label={`${t('meal.readyAt')} ${clockOf(view.readyAt)}`}
+                onPress={() => setSheet('time')}
+                style={[
+                  styles.ready,
+                  { backgroundColor: colors.surface, borderColor: colors.line },
+                ]}
+              >
+                <Text variant="small" color="inkMuted">
+                  {t('meal.ready')}
+                </Text>
+                <Text variant="bodyBold">{clockOf(view.readyAt)}</Text>
+              </Pressable>
+            </Spot>
           </View>
           {finished ? null : <MissingTimes meal={meal} view={view} />}
           <View>
@@ -135,25 +141,27 @@ export function MealTimeline({ meal }: { meal: Meal }) {
                 {formatDayLong(firstDay)}
               </Text>
             ) : null}
-            <SortableList
-              items={view.planned}
-              keyOf={({ key }) => key}
-              onMove={move}
-              renderItem={(step, handle, index) => (
-                <Row
-                  time={clockOf(step.slot.start)}
-                  color={dishColor(step.color)}
-                  isNext={index === 0}
-                  after={handle}
-                  onPress={() => setOpenKey(step.key)}
-                >
-                  <Text variant={index === 0 ? 'bodyBold' : 'body'} numberOfLines={2}>
-                    {step.text}
-                  </Text>
-                  <Durations step={step} />
-                </Row>
-              )}
-            />
+            <Spot name="timeline.steps">
+              <SortableList
+                items={view.planned}
+                keyOf={({ key }) => key}
+                onMove={move}
+                renderItem={(step, handle, index) => (
+                  <Row
+                    time={clockOf(step.slot.start)}
+                    color={dishColor(step.color)}
+                    isNext={index === 0}
+                    after={handle}
+                    onPress={() => setOpenKey(step.key)}
+                  >
+                    <Text variant={index === 0 ? 'bodyBold' : 'body'} numberOfLines={2}>
+                      {step.text}
+                    </Text>
+                    <Durations step={step} />
+                  </Row>
+                )}
+              />
+            </Spot>
             <View style={styles.row}>
               <Text variant="bodyBold" style={styles.time}>
                 {clockOf(view.readyAt)}

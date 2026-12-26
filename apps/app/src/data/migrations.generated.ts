@@ -584,4 +584,8 @@ ALTER TABLE \`ingredients\` ADD \`energy\` text;`,
     sql: `ALTER TABLE \`ingredients\` ADD \`staple\` text;
 ALTER TABLE \`pantry_items\` ADD \`checked_on\` text;`,
   },
+  {
+    name: '0007_seen_tips',
+    sql: `ALTER TABLE \`user_settings\` ADD \`seen_tips\` text;`,
+  },
 ];

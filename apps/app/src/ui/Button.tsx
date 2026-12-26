@@ -1,3 +1,4 @@
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch, type Palette } from '@/theme/tokens';
@@ -10,6 +11,7 @@ type Kind = 'primary' | 'strong' | 'outline' | 'quiet';
 interface BaseProps extends Omit<PressableProps, 'children' | 'style'> {
   kind?: Kind;
   size?: 'small' | 'large';
+  ref?: Ref<ComponentRef<typeof Pressable>>;
 }
 type ButtonProps = BaseProps & { label: string; icon?: IconName; grow?: boolean };
 type IconButtonProps = Omit<BaseProps, 'size'> & {

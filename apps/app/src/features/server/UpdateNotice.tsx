@@ -7,7 +7,7 @@ import { space } from '@/theme/tokens';
 import { Button, Section, Text } from '@/ui';
 import { Command } from './Command';
 
-const UPDATE = 'docker compose pull app && docker compose up -d';
+const UPDATE = './kirja.sh update';
 
 /** A newer release: what changed and what to type. Kirja never updates itself. */
 export function UpdateNotice({ release }: { release: Release }) {

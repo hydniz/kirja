@@ -25,6 +25,7 @@ import {
 } from '../db/schema';
 import { newId } from '../ids';
 import { logEvent } from '../log';
+import { noteProblem } from '../problems';
 import { processImage } from '../media/images';
 import type { MediaStorage } from '../media/storage';
 import { createRow, updateRow } from '../sync/store';
@@ -58,12 +59,14 @@ export async function importCollections(
     try {
       const source = await readCollection(folder);
       for (const problem of source.problems) {
+        noteProblem('collection');
         logEvent('collection_problem', { ...problem });
       }
       if (!source.key) continue;
       const result = await importCollection(db, storage, source);
       logEvent('collection_imported', { collection: source.key, ...result });
     } catch (error) {
+      noteProblem('collection');
       logEvent('collection_failed', { reason: (error as Error).message });
     }
   }

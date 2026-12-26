@@ -50,6 +50,13 @@
       "when": 1798229144235,
       "tag": "0006_staples",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798279411931,
+      "tag": "0007_seen_tips",
+      "breakpoints": true
     }
   ]
 }

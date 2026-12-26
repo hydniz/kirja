@@ -17,3 +17,5 @@
 - "Sign out everywhere" reaches a device only when Kirja is opened there with a connection, and within a year. A device whose session ran out by itself, after 90 days without use, is not reached. Removing the data was tested in the browser, not on a phone.
 - The installation was tried on Linux with Podman 4.9, through systemd and with docker-compose 1.29. Docker itself, macOS, Windows and getting a certificate for a real domain were not tried. The download in `install.sh` was tried with a local copy in place of GitHub.
 - With `./setup.sh --with compose` on Podman, Kirja does not start again after a restart of the machine. The program `podman-compose` itself was only checked to read the file. Starting by itself through systemd was not tried with a real restart.
+- The explanations of the pages were tested in the browser, not in the iOS and Android apps. There the light is placed by the measured position of a part, which can be off by the height of the status bar on some Android devices.
+- The nightly backup was tried with an imitated crontab, not over a real night. The app does not know backups made in another way and says there are none.

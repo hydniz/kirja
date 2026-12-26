@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { api } from '@kirja/contracts';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -9,6 +10,7 @@ import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { followAppLanguage } from '@/features/recipes/languages';
 import { useApp, useSyncStatus, useUser } from '@/features/session/AppProvider';
+import { serverHint } from '@/features/server/server-health';
 import { useServerInfo } from '@/features/server/use-server-info';
 import { RejectedChanges } from '@/features/session/RejectedChanges';
 import { ServerForm } from '@/features/session/ServerForm';
@@ -30,6 +32,7 @@ import {
   Screen,
   Section,
   Sheet,
+  Spot,
   Tabs,
   Text,
   useWideLayout,
@@ -38,13 +41,16 @@ import {
 /** Languages are always listed by their own name, whatever the current language is. */
 const languageNames = { de: 'Deutsch', en: 'English' };
 
-export default function SettingsScreen() {
+export default withTour('settings', SettingsScreen);
+
+function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const settings = useSettings();
   const change = useChangeSettings();
   const { choice, setChoice } = useTheme();
   const user = useUser();
   const { info: server } = useServerInfo();
+  const hint = serverHint(server);
   const household = useActiveHousehold();
   const wide = useWideLayout();
   const [language, setLanguageState] = useState(storedLanguage);
@@ -81,13 +87,22 @@ export default function SettingsScreen() {
             icon="server"
             label={t('serverAdmin.title')}
             value={
-              server?.update
-                ? t('serverAdmin.update', { version: server.update.version })
-                : undefined
+              hint === 'update'
+                ? t('serverAdmin.update', { version: server?.update?.version })
+                : hint
+                  ? t(`serverAdmin.hint.${hint}`)
+                  : undefined
             }
             onPress={() => router.push('/settings/server')}
           />
         ) : null}
+        <Spot name="settings.help">
+          <ListRow
+            icon="question"
+            label={t('help.title')}
+            onPress={() => router.push('/settings/help')}
+          />
+        </Spot>
       </View>
       <View style={styles.choices}>
         <Field label={t('settings.language')}>
@@ -121,12 +136,16 @@ export default function SettingsScreen() {
             onChange={setChoice}
           />
         </Field>
-        <CookingPreferences />
+        <Spot name="settings.cooking" style={styles.cooking}>
+          <CookingPreferences />
+        </Spot>
       </View>
       <RecipeLanguages />
       <AiSection />
       <SyncSection />
-      <DataSection />
+      <Spot name="settings.data">
+        <DataSection />
+      </Spot>
       {isWeb ? null : <ServerSection />}
     </Screen>
   );
@@ -219,6 +238,7 @@ function ServerSection() {
 
 const styles = StyleSheet.create({
   choices: { gap: space.lg, maxWidth: 420 },
+  cooking: { gap: space.lg },
   status: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   sheet: { gap: space.lg, paddingTop: space.xs },
 });

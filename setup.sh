@@ -231,6 +231,12 @@ start_app
 wait_until_healthy
 [ "$engine" = docker ] || offer_linger
 
+if [ $questions = yes ] && [ $only != ai ] && command -v crontab > /dev/null &&
+  ! crontab -l 2> /dev/null | grep -qF "# kirja $PWD #" &&
+  confirm "Soll jede Nacht ein Backup entstehen?" "Should a backup be made every night?" yes; then
+  ./kirja.sh schedule
+fi
+
 address=$(value PUBLIC_URL)
 echo
 say "Kirja läuft: $address" "Kirja is running: $address"

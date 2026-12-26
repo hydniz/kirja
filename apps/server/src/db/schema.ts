@@ -204,6 +204,8 @@ export const serverSettings = pgTable(
     registration: text('registration', { enum: ['invite', 'open', 'closed'] }),
     /** Whether GitHub may be asked for new releases */
     checkUpdates: boolean('check_updates').notNull().default(false),
+    /** Written by kirja.sh after a backup */
+    lastBackupAt: millis('last_backup_at'),
   },
   (t) => [check('server_settings_single_row', sql`${t.id} = 1`)],
 );

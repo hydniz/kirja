@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,9 @@ import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 import { platform } from '@/lib/platform';
 
-export default function NewRecipeScreen() {
+export default withTour('editor', NewRecipeScreen);
+
+function NewRecipeScreen() {
   const { t, i18n } = useTranslation();
   const { db, sync } = useApp();
   const author = useAuthor();

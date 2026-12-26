@@ -6,13 +6,14 @@
 #   ./kirja.sh logs             follows the messages of the server, Ctrl+C ends it
 #   ./kirja.sh backup [folder]  database, photos and .env, into backups/ by default
 #   ./kirja.sh restore <folder> puts such a backup back
+#   ./kirja.sh schedule [folder|off]  a backup every night, the last 14 are kept
 #   ./kirja.sh update           backs up, gets the newest version and starts it
 #   ./kirja.sh remove           removes the containers, recipes and photos stay
 set -eu
 cd "$(dirname "$0")"
 . docker/common.sh
 
-usage() { sed -n '2,10s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,11s/^# \{0,1\}//p' "$0"; }
 command=${1:-}
 [ -n "$command" ] || { usage; exit 0; }
 [ -f "$FILE" ] || fail "Erst ./setup.sh ausführen." "Run ./setup.sh first."
@@ -28,7 +29,51 @@ backup() {
     in_app tar -C /data/media -cf - . > "$made/media.tar" &&
     cat "$FILE" > "$made/env" ||
     fail "Das Backup ist unvollständig: $made" "The backup is incomplete: $made"
+  note_backup
   say "Backup: $made" "Backup: $made"
+}
+# The app reminds admins when this is long ago. A server before this version cannot store it.
+note_backup() {
+  in_postgres psql -U kirja -d kirja -q > /dev/null 2>&1 <<SQL || true
+INSERT INTO server_settings (id, last_backup_at) VALUES (1, $(date +%s)000)
+ON CONFLICT (id) DO UPDATE SET last_backup_at = EXCLUDED.last_backup_at
+SQL
+}
+
+# Backups of the night have a folder of their own, so that none made by hand is ever deleted.
+KEEP=14
+nightly() {
+  # Under cron, only the folders of the system are searched for programs.
+  PATH=$PATH:/usr/local/bin:/opt/homebrew/bin
+  folder=${1:-backups}/nightly
+  backup "$folder"
+  find "$folder" -mindepth 1 -maxdepth 1 -type d -name '20??-??-??-??????' | sort -r |
+    tail -n "+$((KEEP + 1))" | while read -r old; do rm -r "${old:?}"; done
+}
+
+# In a crontab, \% is a percent sign. For the shell the path stands in quotes.
+cron_quote() { printf '%s' "$1" | sed "s/'/'\\\\''/g; s/%/\\\\%/g; s/^/'/; s/\$/'/"; }
+is_scheduled() { crontab -l 2> /dev/null | grep -qF "# kirja $PWD #"; }
+schedule() {
+  command -v crontab > /dev/null ||
+    fail "Hier gibt es kein cron. Ruf jede Nacht selbst auf: $PWD/kirja.sh nightly" \
+      "There is no cron here. Run this every night yourself: $PWD/kirja.sh nightly"
+  mark="# kirja $PWD #"
+  others=$(crontab -l 2> /dev/null | grep -vF "$mark" || true)
+  if [ "${1:-}" = off ]; then
+    printf '%s\n' "$others" | crontab -
+    say "Es gibt kein nächtliches Backup mehr." "There is no nightly backup any more."
+    return
+  fi
+  target=${1:-$PWD/backups}
+  case $target in /*) ;; *) target=$PWD/$target ;; esac
+  mkdir -p "$target"
+  {
+    [ -z "$others" ] || printf '%s\n' "$others"
+    echo "0 3 * * * $(cron_quote "$PWD/kirja.sh") nightly $(cron_quote "$target") > /dev/null $mark"
+  } | crontab -
+  say "Jede Nacht um 3 Uhr entsteht ein Backup in $target/nightly. Die letzten $KEEP bleiben." \
+    "Every night at 3 a backup is made in $target/nightly. The last $KEEP are kept."
 }
 
 restore() {
@@ -53,6 +98,8 @@ restore() {
     -c 'DROP DATABASE kirja WITH (FORCE)' -c 'ALTER DATABASE kirja_restored RENAME TO kirja'
   start_app restart
   wait_until_healthy
+  # The restored database only knows older ones.
+  note_backup
   say "Das Backup ist eingespielt." "The backup is restored."
 }
 
@@ -93,12 +140,15 @@ case $command in
   logs) show_logs --tail 100 -f ;;
   backup) backup "${2:-}" ;;
   restore) restore "${2:-}" ;;
+  schedule) schedule "${2:-}" ;;
+  nightly) nightly "${2:-}" ;;
   update) update ;;
   remove)
     if [ "$engine" = podman ]; then
       stop_app
       remove_units
     else compose down; fi
+    ! is_scheduled || schedule off
     say "Entfernt. Rezepte und Fotos liegen noch in den Volumes kirja_postgres und kirja_media." \
       "Removed. Recipes and photos are still in the volumes kirja_postgres and kirja_media." ;;
   *) usage; exit 1 ;;

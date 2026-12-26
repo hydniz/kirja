@@ -11,6 +11,7 @@ import { useShopper } from '@/features/plan/use-plan';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
+  Spot,
   Button,
   Collapsed,
   Icon,
@@ -97,11 +98,12 @@ export function ShoppingScreen() {
     ? [...shopping.groups.flatMap((group) => group.items), ...shopping.atHome, ...shopping.done]
     : [];
   const open = all.find(({ item }) => item.id === openId) ?? null;
+  const first = shopping?.groups[0]?.items[0];
   const row = (entry: ListedItem) => {
     const { item } = entry;
     const isDone = item.checkedAt !== null;
     const toggle = () => (isDone ? void uncheck(db, item.id) : check(entry));
-    return (
+    const swipe = (
       <SwipeItem
         key={item.id}
         onCheck={toggle}
@@ -119,6 +121,13 @@ export function ShoppingScreen() {
         </ItemRow>
       </SwipeItem>
     );
+    return entry === first ? (
+      <Spot key={item.id} name="shopping.row">
+        {swipe}
+      </Spot>
+    ) : (
+      swipe
+    );
   };
   return (
     <KeyboardAvoidingView
@@ -129,7 +138,13 @@ export function ShoppingScreen() {
         <Screen
           title={shopping?.list?.name || t('shopping.title')}
           actions={
-            <IconButton icon="more" label={t('shopping.lists')} onPress={() => setChoosing(true)} />
+            <Spot name="shopping.lists">
+              <IconButton
+                icon="more"
+                label={t('shopping.lists')}
+                onPress={() => setChoosing(true)}
+              />
+            </Spot>
           }
         >
           {shopping && all.length === 0 ? (
@@ -174,7 +189,7 @@ export function ShoppingScreen() {
         <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       </View>
       <View style={[styles.add, { borderTopColor: colors.line }]}>
-        <View style={styles.grow}>
+        <Spot name="shopping.add" style={styles.grow}>
           <IngredientSuggestions
             text={text}
             onPick={(next) => {
@@ -198,7 +213,7 @@ export function ShoppingScreen() {
               setText('');
             }}
           />
-        </View>
+        </Spot>
       </View>
       <ItemSheet
         entry={open}

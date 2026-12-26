@@ -70,7 +70,7 @@ A named collection of recipes. Its kind decides who may see the recipes in it.
 Settings of one user, the same on all devices. The id equals the user id.
 
 - Access: user
-- Merge: row, the newest write replaces the row
+- Merge: field, the newest write wins for every field
 - Indexes: `user_settings_server_rev`
 
 | Column                   | Type    | Null | Description                                                                   |
@@ -88,6 +88,7 @@ Settings of one user, the same on all devices. The id equals the user id.
 | `timer_sound`            | text    |      | Sound of finished timers.                                                     |
 | `purchases_to_pantry`    | boolean |      | Put checked off items into the pantry.                                        |
 | `disabled_ai_features`   | jsonb   |      | AI features the user switched off.                                            |
+| `seen_tips`              | jsonb   | yes  | Explanations of pages the user has read.                                      |
 
 ## tasters
 
@@ -652,12 +653,13 @@ so revisions become visible in order and a pull can never skip one.
 
 What admins changed about the server in the app, a single row. Empty fields: see the environment.
 
-| Column          | Type    | Null | Description                                              |
-| --------------- | ------- | ---- | -------------------------------------------------------- |
-| `id`            | integer |      | Always 1.                                                |
-| `name`          | text    | yes  | Name shown when an app connects, instead of SERVER_NAME. |
-| `registration`  | text    | yes  | Who may register, instead of REGISTRATION_MODE.          |
-| `check_updates` | boolean |      | Whether GitHub may be asked for new releases.            |
+| Column           | Type    | Null | Description                                              |
+| ---------------- | ------- | ---- | -------------------------------------------------------- |
+| `id`             | integer |      | Always 1.                                                |
+| `name`           | text    | yes  | Name shown when an app connects, instead of SERVER_NAME. |
+| `registration`   | text    | yes  | Who may register, instead of REGISTRATION_MODE.          |
+| `check_updates`  | boolean |      | Whether GitHub may be asked for new releases.            |
+| `last_backup_at` | bigint  | yes  | Written by kirja.sh after a backup.                      |
 
 ## ai_jobs
 

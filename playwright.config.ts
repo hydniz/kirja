@@ -18,6 +18,13 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHANNEL,
     // Tests that go offline turn this on, everywhere else it would only answer from its cache.
     serviceWorkers: 'block',
+    // Explanations of a page would cover it. The tests about them turn them on again.
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: `http://localhost:${port}`, localStorage: [{ name: 'tips', value: 'off' }] },
+      ],
+    },
     trace: 'retain-on-failure',
     actionTimeout: 10_000,
   },

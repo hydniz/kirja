@@ -31,6 +31,7 @@ import { firstWeekday, useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
+  Spot,
   Button,
   IconButton,
   Notice,
@@ -219,18 +220,22 @@ export function PlanScreen() {
             title={t('plan.title')}
             actions={
               <>
-                <IconButton
-                  icon="clock"
-                  label={t('meal.title')}
-                  onPress={() => router.push('/meal')}
-                />
-                <Button
-                  kind="strong"
-                  icon="shopping"
-                  label={t('plan.toList')}
-                  disabled={!shopper}
-                  onPress={() => setSheet('list')}
-                />
+                <Spot name="plan.meal">
+                  <IconButton
+                    icon="clock"
+                    label={t('meal.title')}
+                    onPress={() => router.push('/meal')}
+                  />
+                </Spot>
+                <Spot name="plan.list">
+                  <Button
+                    kind="strong"
+                    icon="shopping"
+                    label={t('plan.toList')}
+                    disabled={!shopper}
+                    onPress={() => setSheet('list')}
+                  />
+                </Spot>
               </>
             }
           >
@@ -250,7 +255,7 @@ export function PlanScreen() {
                 <Button label={t('plan.today')} onPress={() => setChosen(null)} />
               )}
             </View>
-            <View style={styles.weekActions}>
+            <Spot name="plan.leftovers" style={styles.weekActions}>
               <Button
                 icon="pantry"
                 label={t('plan.planLeftovers')}
@@ -267,7 +272,7 @@ export function PlanScreen() {
                 onPress={() => router.push('/plan/history')}
               />
               <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
-            </View>
+            </Spot>
             {cost ? (
               <Text variant="small" color="inkMuted">
                 {t('plan.weekCost', {
@@ -286,9 +291,10 @@ export function PlanScreen() {
               </Notice>
             ) : null}
             <View>
-              {daysFrom(week, 7).map((date) => (
+              {daysFrom(week, 7).map((date, index) => (
                 <Day
                   key={date}
+                  isFirst={index === 0}
                   date={date}
                   today={today}
                   meals={(meals ?? []).filter(({ entry }) => entry.date === date)}
@@ -319,13 +325,15 @@ export function PlanScreen() {
               <Text variant="heading" role="heading" aria-level={2}>
                 {t('plan.recipes')}
               </Text>
-              <DishPicker
-                recipes={recipes ?? []}
-                onPick={(recipe) => router.push(`/recipe/${recipe.id}`)}
-                before={(recipe) => (
-                  <DragHandle item={{ kind: 'recipe', id: recipe.id, title: recipe.title }} />
-                )}
-              />
+              <Spot name="plan.drag">
+                <DishPicker
+                  recipes={recipes ?? []}
+                  onPick={(recipe) => router.push(`/recipe/${recipe.id}`)}
+                  before={(recipe) => (
+                    <DragHandle item={{ kind: 'recipe', id: recipe.id, title: recipe.title }} />
+                  )}
+                />
+              </Spot>
             </ScrollView>
           </View>
         ) : null}
@@ -397,6 +405,7 @@ function AddDish({
 }
 
 interface DayProps {
+  isFirst: boolean;
   date: string;
   today: string;
   meals: readonly PlannedMeal[];
@@ -410,10 +419,28 @@ interface DayProps {
   onToggleList: (meal: PlannedMeal) => void;
 }
 
-function Day({ date, today, meals, tasters, conflictsFor, priceFor, canDrag, ...on }: DayProps) {
+function Day({
+  isFirst,
+  date,
+  today,
+  meals,
+  tasters,
+  conflictsFor,
+  priceFor,
+  canDrag,
+  ...on
+}: DayProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const label = formatDayLong(date);
+  const add = (
+    <IconButton
+      kind="quiet"
+      icon="plus"
+      label={t('plan.addTo', { day: label })}
+      onPress={on.onAdd}
+    />
+  );
   return (
     <DropZone id={date} style={{ ...styles.day, borderTopColor: colors.line }}>
       <View style={styles.dayHead}>
@@ -434,12 +461,7 @@ function Day({ date, today, meals, tasters, conflictsFor, priceFor, canDrag, ...
             onPress={() => router.push({ pathname: '/meal', params: { date } })}
           />
         ) : null}
-        <IconButton
-          kind="quiet"
-          icon="plus"
-          label={t('plan.addTo', { day: label })}
-          onPress={on.onAdd}
-        />
+        {isFirst ? <Spot name="plan.add">{add}</Spot> : add}
       </View>
       {[...meals]
         .sort((a, b) => bySlot(a.entry, b.entry))

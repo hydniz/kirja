@@ -382,3 +382,15 @@ The microphone is only opened by the button. The iOS app now asks for microphone
 Signing out removes everything from a device, also changes that were never sent. An expired session therefore only shows a notice above every page. "Sign out everywhere" is meant for a lost device: the server keeps the ended sessions for a year and answers them with `session_expired` and the detail `forget`. The app then removes the database, photos, notes of dishes on the stove and lists. Only theme, language, server address and the consent for speech recognition stay. A new password or a blocked account end the sessions without removing data, but a later "sign out everywhere" still reaches those devices.
 
 This works when the app is opened and reaches the server. It does not replace locking or erasing a phone.
+
+## Explanations belong to parts of a page
+
+A page wraps the parts worth explaining in a `Spot` with a name, and `tours.ts` lists the steps. A step without its part on the page is left out and stays unread. This way nothing has to track what is new: when the server offers AI, the button appears, and its step is the only unread one. Alternative: a ready-made tour library. Those for the web do not run in the apps, and those for React Native do not know parts that appear later.
+
+What someone has read is in their settings, so it follows them to other devices, and also on the device for servers that do not know the field yet. The settings are now merged field by field. Otherwise reading a step on one device could undo a setting changed on another.
+
+## The server page shows, the machine acts
+
+Backups and updates run on the machine through `kirja.sh`, never through the app, so a stolen admin session cannot start programs. The script writes the time of a backup into the database, and the app only reads it. Problems are counted in memory by kind and start over with the server. The log has the details.
+
+Nightly backups go into a folder of their own. Only there are old ones deleted, so a backup made by hand is safe.

@@ -1,4 +1,9 @@
-import { api } from '@kirja/contracts';
+import { AI_OFF_DETAILS, api } from '@kirja/contracts';
+import type { AiProvider } from '../ai/provider';
+import { testProvider } from '../ai/test-provider';
+import { RequestLimiter } from '../auth/rate-limit';
+import { ApiError } from '../errors';
+import { describeHealth } from '../health';
 import { logEvent } from '../log';
 import { changeServerSettings, readServerSettings } from '../server-settings';
 import type { UpdateCheck } from '../updates';
@@ -6,10 +11,14 @@ import type { RouteDeps } from './deps';
 
 /** What admins see and change about the server itself. */
 export function serverRoutes(
-  { handle, db, config }: RouteDeps,
+  { handle, db, config, storage }: RouteDeps,
   version: string,
   updates: UpdateCheck,
+  provider: AiProvider | null,
 ) {
+  const tests = new RequestLimiter(10, 10 * 60 * 1000);
+  let testing: ReturnType<typeof testProvider> | null = null;
+
   async function describe() {
     const settings = await readServerSettings(db, config);
     return {
@@ -19,6 +28,7 @@ export function serverRoutes(
       ai: config.AI_PROVIDER === 'none' ? null : config.AI_MODEL,
       canCheckUpdates: updates.isPossible,
       update: settings.checkUpdates && updates.isPossible ? await updates.newer() : null,
+      health: await describeHealth(db, storage),
     };
   }
 
@@ -28,5 +38,19 @@ export function serverRoutes(
     await changeServerSettings(db, body);
     logEvent('server_changed_by_admin', { userId });
     return describe();
+  });
+
+  handle(api.adminTestAi, async () => {
+    if (!provider) throw new ApiError('not_found', 'No AI on this server', AI_OFF_DETAILS);
+    // Two admins at the same time share one test.
+    if (!testing) {
+      tests.hit('ai');
+      testing = testProvider(provider).finally(() => {
+        testing = null;
+      });
+    }
+    const result = await testing;
+    logEvent('ai_tested', { result: result.error ?? 'ok' });
+    return result;
   });
 }

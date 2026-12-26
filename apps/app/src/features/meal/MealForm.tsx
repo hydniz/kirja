@@ -31,6 +31,7 @@ import { useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import {
+  Spot,
   BackButton,
   Button,
   IconButton,
@@ -195,30 +196,32 @@ function Form({ meal, wanted, day, time: wantedTime }: FormProps) {
 
   return (
     <Screen title={t('meal.title')} before={<BackButton />}>
-      <Section
-        title={t('meal.dishes')}
-        action={<Button icon="plus" label={t('meal.addDish')} onPress={() => setAdding(true)} />}
-      >
-        {drafts.length === 0 ? <Text color="inkMuted">{t('meal.noDishes')}</Text> : null}
-        <View>
-          {dishes.map((dish, index) => (
-            <DishRow
-              key={dish.id}
-              color={index}
-              title={dish.title}
-              servings={dish.servings}
-              onServings={(servings) =>
-                setDrafts((current) =>
-                  current.map((draft) => (draft.id === dish.id ? { ...draft, servings } : draft)),
-                )
-              }
-              onRemove={() =>
-                setDrafts((current) => current.filter((draft) => draft.id !== dish.id))
-              }
-            />
-          ))}
-        </View>
-      </Section>
+      <Spot name="meal.dishes">
+        <Section
+          title={t('meal.dishes')}
+          action={<Button icon="plus" label={t('meal.addDish')} onPress={() => setAdding(true)} />}
+        >
+          {drafts.length === 0 ? <Text color="inkMuted">{t('meal.noDishes')}</Text> : null}
+          <View>
+            {dishes.map((dish, index) => (
+              <DishRow
+                key={dish.id}
+                color={index}
+                title={dish.title}
+                servings={dish.servings}
+                onServings={(servings) =>
+                  setDrafts((current) =>
+                    current.map((draft) => (draft.id === dish.id ? { ...draft, servings } : draft)),
+                  )
+                }
+                onRemove={() =>
+                  setDrafts((current) => current.filter((draft) => draft.id !== dish.id))
+                }
+              />
+            ))}
+          </View>
+        </Section>
+      </Spot>
       {drafts.length === 0 && menus && menus.length > 0 ? (
         <Section title={t('meal.menus')}>
           <View>
@@ -237,13 +240,15 @@ function Form({ meal, wanted, day, time: wantedTime }: FormProps) {
         </Section>
       ) : null}
       <DayField label={t('plan.day')} value={date} onChange={setDate} />
-      <TimeField
-        label={t('meal.readyAt')}
-        value={time}
-        onChange={setTime}
-        earlierLabel={t('meal.earlier')}
-        laterLabel={t('meal.later')}
-      />
+      <Spot name="meal.ready">
+        <TimeField
+          label={t('meal.readyAt')}
+          value={time}
+          onChange={setTime}
+          earlierLabel={t('meal.earlier')}
+          laterLabel={t('meal.later')}
+        />
+      </Spot>
       {isLate ? <Notice text={t('meal.tooLate', { time: clockOf(preview.readyAt) })} /> : null}
       <View style={styles.end}>
         <Text color="inkMuted" style={styles.grow}>

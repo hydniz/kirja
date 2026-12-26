@@ -90,6 +90,7 @@ export async function createAccount(tx: Tx, account: NewAccount) {
     timerSound: 'bell',
     purchasesToPantry: true,
     disabledAiFeatures: [],
+    seenTips: null,
   });
   return user!;
 }

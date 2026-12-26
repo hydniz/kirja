@@ -11,7 +11,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { useProductText } from '@/lib/amount';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
-import { BackButton, Chip, Screen, Section, Text } from '@/ui';
+import { Spot, BackButton, Chip, Screen, Section, Text } from '@/ui';
 import { DishCard } from './DishCard';
 import { NewRecipeButton } from './NewRecipeButton';
 import { useCandidates, useStockAndPlan, type DishCandidate } from './use-pantry';
@@ -79,38 +79,42 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
         <Text color="inkMuted">{t('pantry.noLeftovers')}</Text>
       ) : null}
       {shown.length > 0 ? (
-        <Section title={t('pantry.what')}>
-          <View style={styles.chips}>
-            {shown.map((item, index) => {
-              const { key } = item.product;
-              return (
-                <Chip
-                  key={index}
-                  label={productText(item)}
-                  selected={!without.has(key)}
-                  onPress={() => {
-                    const next = new Set(without);
-                    if (!next.delete(key)) next.add(key);
-                    setWithout(next);
-                  }}
-                />
-              );
-            })}
-          </View>
-        </Section>
+        <Spot name="leftovers.what">
+          <Section title={t('pantry.what')}>
+            <View style={styles.chips}>
+              {shown.map((item, index) => {
+                const { key } = item.product;
+                return (
+                  <Chip
+                    key={index}
+                    label={productText(item)}
+                    selected={!without.has(key)}
+                    onPress={() => {
+                      const next = new Set(without);
+                      if (!next.delete(key)) next.add(key);
+                      setWithout(next);
+                    }}
+                  />
+                );
+              })}
+            </View>
+          </Section>
+        </Spot>
       ) : null}
       {ranked.length > 0 ? (
-        <Section title={t('pantry.fits')}>
-          <View>
-            {ranked.map((entry) => (
-              <DishCard
-                key={entry.dish.recipeId}
-                ranked={entry}
-                onPlan={() => void plan(entry.dish)}
-              />
-            ))}
-          </View>
-        </Section>
+        <Spot name="leftovers.fits">
+          <Section title={t('pantry.fits')}>
+            <View>
+              {ranked.map((entry) => (
+                <DishCard
+                  key={entry.dish.recipeId}
+                  ranked={entry}
+                  onPlan={() => void plan(entry.dish)}
+                />
+              ))}
+            </View>
+          </Section>
+        </Spot>
       ) : null}
       {used.length > 0 ? (
         <NewRecipeButton leftovers={used} tasterIds={tasterIds} strong={!fits} />

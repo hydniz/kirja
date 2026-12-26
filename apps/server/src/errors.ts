@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { routePath } from 'hono/route';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { noteProblem } from './problems';
 
 const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   bad_request: 400,
@@ -45,6 +46,7 @@ export function handleError(error: Error, c: Context) {
   if (error instanceof HTTPException && error.status < 500) {
     return errorJson(c, 'bad_request', error.message);
   }
+  noteProblem('request');
   // Only the name and stack: messages of database errors can contain row data.
   console.error(`unhandled ${error.name} on ${c.req.method} ${routePath(c)}`);
   console.error(error.stack?.split('\n').slice(1).join('\n'));

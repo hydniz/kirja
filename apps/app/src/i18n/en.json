@@ -1080,13 +1080,46 @@
     "checkUpdates": "Look for updates on GitHub",
     "update": "Version {{version}} available",
     "changes": "Changes",
-    "howToUpdate": "Back up first, then on the server:",
+    "howToUpdate": "On the server, a backup is made first:",
     "phone": "Connect a phone",
     "onlyLocal": "Other devices cannot reach this address. Set PUBLIC_URL on the server, easiest with ./setup.sh.",
     "version": "Kirja {{version}}",
     "aiModel": "On, with {{model}}",
     "aiOff": "Off. Turn it on at the server:",
-    "release": "View on GitHub"
+    "release": "View on GitHub",
+    "health": "Health",
+    "littleSpace": "Disk space is running low. Once it is full, photos and changes can no longer be saved.",
+    "runningSince": "Last started",
+    "freeSpace": "Free space",
+    "ofSpace": "{{free}} of {{total}}",
+    "database": "Database",
+    "noProblems": "There were no errors since the last start.",
+    "problems": {
+      "database": "The connection to the database was lost.",
+      "request": "A request failed with an unexpected error.",
+      "ai_key": "The AI provider does not accept the key. Check it with ./setup.sh ai.",
+      "ai_unavailable": "The AI provider could not be reached.",
+      "collection": "The recipe collection could not be read completely.",
+      "cleanup": "Expired data could not be cleaned up."
+    },
+    "problemCount_one": "{{count}} time, last {{time}}",
+    "problemCount_other": "{{count}} times, last {{time}}",
+    "moreInLogs": "The log says more:",
+    "backup": "Backup",
+    "noBackup": "There is no backup made with kirja.sh yet. If the machine breaks, all recipes are gone.",
+    "oldBackup": "The last backup was too long ago: {{time}}.",
+    "lastBackup": "Last backup: {{time}}",
+    "backupNightly": "Back up every night automatically, on the server:",
+    "backupNow": "Back up now:",
+    "backupElsewhere": "Keep a copy on another device. It also contains the keys from .env.",
+    "hint": {
+      "space": "Low disk space",
+      "backup": "Backup missing"
+    },
+    "testAi": "Test AI",
+    "testing": "Testing",
+    "aiWorks_one": "Works, answered after {{count}} second.",
+    "aiWorks_other": "Works, answered after {{count}} seconds."
   },
   "totals": {
     "title": "Price and kcal",
@@ -1123,5 +1156,353 @@
     "onlyLocal": "The link only works on this device.",
     "create": "Create link",
     "end": "End link"
+  },
+  "tour": {
+    "library": {
+      "welcome": {
+        "title": "A quick look",
+        "text": "Every page shows you what it can do when you open it for the first time. Under Settings, Help you can see everything again or turn the explanations off."
+      },
+      "nav": {
+        "title": "Your areas",
+        "text": "Collect recipes, plan the week, shop and keep track of the pantry. It all connects: the plan becomes the shopping list, the shopping fills the pantry."
+      },
+      "switcher": {
+        "title": "Libraries",
+        "text": "Tap the name to switch between your own recipes, those of the household and the collection."
+      },
+      "search": {
+        "title": "Search and filter",
+        "text": "Search by title or ingredient. The filter next to it narrows further, for example by time or rating."
+      },
+      "new": {
+        "title": "New recipe",
+        "text": "Write a recipe yourself or paste a text. Kirja splits it into ingredients and steps."
+      },
+      "row": {
+        "title": "Quick actions",
+        "text": "Drag a recipe to the left to plan it or tidy it away. Press and hold to select several."
+      },
+      "read": {
+        "title": "Recipes from a photo",
+        "text": "On this server AI reads recipes for you: take a photo of a cookbook page, and all that is left is to check the result."
+      },
+      "words": {
+        "title": "Search in your own words",
+        "text": "Write a whole sentence, such as “something quick without meat for tonight”. AI turns it into matching filters."
+      }
+    },
+    "recipe": {
+      "cook": {
+        "title": "Start cooking",
+        "text": "Cook mode takes you through the recipe step by step, with timers and large type. If you have already cooked it, log it with the button next to it."
+      },
+      "servings": {
+        "title": "Adjust amounts",
+        "text": "Set the servings and all amounts follow. The shopping button puts the ingredients on your list."
+      },
+      "plan": {
+        "title": "Add to the plan",
+        "text": "Put the dish on a day. From there it also gets onto the shopping list."
+      },
+      "versions": {
+        "title": "Versions",
+        "text": "Every change becomes a new version, nothing gets lost. Compare them here and choose the best one."
+      },
+      "menu": {
+        "title": "Everything else",
+        "text": "This is where you find variants, sharing and copying, for example."
+      },
+      "variants": {
+        "title": "AI in the recipe",
+        "text": "In this menu AI drafts variants, such as vegan or gluten-free. You decide what stays."
+      },
+      "nutrition": {
+        "title": "Estimate nutrition",
+        "text": "AI estimates nutrition from the ingredients. Nothing is saved until you accept it."
+      }
+    },
+    "editor": {
+      "ingredients": {
+        "title": "One line per ingredient",
+        "text": "Just write “200 g flour, sifted”. Kirja recognizes amount and ingredient. You can paste several lines at once."
+      },
+      "steps": {
+        "title": "Times become timers",
+        "text": "If a step says “bake for 20 minutes”, there is a timer for it when you cook. The button next to the step changes what was recognized."
+      },
+      "structure": {
+        "title": "Find the order",
+        "text": "AI works out which steps wait for each other. That helps when you cook several dishes at once."
+      }
+    },
+    "import": {
+      "kinds": {
+        "title": "Where is the recipe from?",
+        "text": "Choose what you have. You always see the result before it is saved."
+      },
+      "photo": {
+        "title": "Photos that read well",
+        "text": "If a recipe covers several pages, add all of them. You can turn and crop them."
+      }
+    },
+    "review": {
+      "check": {
+        "title": "Read it through",
+        "text": "AI reads well, but not without mistakes. Uncertain parts are marked. Check amounts and temperatures above all."
+      }
+    },
+    "versions": {
+      "best": {
+        "title": "The best version",
+        "text": "The star decides which version you see when you open the recipe."
+      },
+      "compare": {
+        "title": "Compare",
+        "text": "Compare two versions and see what changed."
+      }
+    },
+    "cook": {
+      "ingredients": {
+        "title": "Check off and change",
+        "text": "Check off what is ready. If you use more, less or something else, note it on the ingredient. It can become a new version later."
+      },
+      "steps": {
+        "title": "Step by step",
+        "text": "Move with these buttons or by swiping. The screen stays on."
+      },
+      "timer": {
+        "title": "Your own timers",
+        "text": "Timers from the recipe start right in the step. Here you set one of your own."
+      },
+      "finish": {
+        "title": "Finish",
+        "text": "At the end you note how it went. Next time you know what to change."
+      },
+      "ask": {
+        "title": "Questions while cooking",
+        "text": "Too thick, too salty, something missing? Ask here, AI knows the recipe and the step you are on."
+      }
+    },
+    "log": {
+      "rating": {
+        "title": "How was it?",
+        "text": "One rating is enough, everything else is optional. Good dishes come up again later in your recipes."
+      },
+      "tasters": {
+        "title": "Who liked it?",
+        "text": "Kirja remembers who likes what and tells you when you plan."
+      },
+      "differences": {
+        "title": "What was different?",
+        "text": "Note what you changed. When you save, you can turn it into a new version."
+      }
+    },
+    "plan": {
+      "add": {
+        "title": "Plan dishes",
+        "text": "The plus puts a dish on the day. Tap a planned dish to change, move or repeat it."
+      },
+      "drag": {
+        "title": "Just drag",
+        "text": "Drag a recipe by its handle onto a day. Planned dishes move the same way."
+      },
+      "list": {
+        "title": "Fill the shopping list",
+        "text": "Puts what the planned dishes need on the list. What is in the pantry is taken into account."
+      },
+      "leftovers": {
+        "title": "Leftovers, history, weeks",
+        "text": "Plan dishes with what needs using up, look at what you have had, or reuse a whole week."
+      },
+      "meal": {
+        "title": "Everything ready together",
+        "text": "When you cook several dishes, Kirja works out when to start what."
+      }
+    },
+    "leftovers": {
+      "what": {
+        "title": "What needs using up?",
+        "text": "Everything selected is taken into account. Tap what you want to keep."
+      },
+      "fits": {
+        "title": "Dishes that fit",
+        "text": "Below each dish you see what it uses up and what is missing."
+      },
+      "write": {
+        "title": "A new recipe from leftovers",
+        "text": "If nothing fits, AI writes a recipe from what you have."
+      }
+    },
+    "history": {
+      "add": {
+        "title": "Add a meal",
+        "text": "Add what you cooked without Kirja here."
+      },
+      "eaters": {
+        "title": "Who ate along?",
+        "text": "Show only what one person has eaten."
+      }
+    },
+    "meal": {
+      "dishes": {
+        "title": "Choose dishes",
+        "text": "Add everything that should be on the table together."
+      },
+      "ready": {
+        "title": "When should it be ready?",
+        "text": "Set the time, Kirja counts back to the first step."
+      }
+    },
+    "timeline": {
+      "steps": {
+        "title": "Your schedule",
+        "text": "This shows which step is due when. Tap one to see more or change it."
+      },
+      "ready": {
+        "title": "Ready later?",
+        "text": "Change the time and the whole schedule adjusts."
+      }
+    },
+    "shopping": {
+      "add": {
+        "title": "Add quickly",
+        "text": "Type “2 l milk” and press Enter. Kirja recognizes the amount and the aisle."
+      },
+      "row": {
+        "title": "Check off in the store",
+        "text": "Tap on the left to check off, also without reception. Tap the name to change the entry."
+      },
+      "lists": {
+        "title": "Lists and stores",
+        "text": "Create more lists and put the aisles in the order of your store."
+      }
+    },
+    "store": {
+      "order": {
+        "title": "The way you walk",
+        "text": "Move the aisles into the order you pass them. The list follows it."
+      }
+    },
+    "pantry": {
+      "add": {
+        "title": "Add to the pantry",
+        "text": "Enter what you have. Checked off purchases arrive by themselves, as long as that is turned on for the shopping list."
+      },
+      "staples": {
+        "title": "Always at home",
+        "text": "Enter what should never run out. When it gets low, it goes on the shopping list by itself."
+      },
+      "cook": {
+        "title": "What can I cook?",
+        "text": "Shows dishes that match your pantry."
+      },
+      "review": {
+        "title": "A quick check",
+        "text": "Kirja is not sure whether some things are still there. Go through them quickly here."
+      },
+      "scan": {
+        "title": "Pantry from a photo",
+        "text": "Take a photo of the fridge or the receipt. AI enters what it recognizes and you check it."
+      }
+    },
+    "pantryCook": {
+      "fits": {
+        "title": "Dishes that fit",
+        "text": "Below each dish you see what is missing. You can plan it right from here."
+      },
+      "write": {
+        "title": "A new recipe",
+        "text": "AI writes a recipe from what is in the pantry."
+      }
+    },
+    "scan": {
+      "subject": {
+        "title": "What is in the photo?",
+        "text": "First choose what you are taking a photo of, so Kirja knows where things belong. A receipt also brings the prices."
+      },
+      "photos": {
+        "title": "Several photos",
+        "text": "One photo per shelf reads better than one of the whole fridge."
+      }
+    },
+    "catalog": {
+      "own": {
+        "title": "Your own ingredients",
+        "text": "Enter what Kirja does not know or what is different for you. Then lists, costs and warnings are right."
+      }
+    },
+    "household": {
+      "invite": {
+        "title": "Use it together",
+        "text": "Invite others with a code. You share the plan, shopping, pantry and the recipes of the household."
+      },
+      "tasters": {
+        "title": "Who eats along?",
+        "text": "Add everyone, also without an account. With diets and dislikes, Kirja warns you when something does not fit."
+      }
+    },
+    "settings": {
+      "cooking": {
+        "title": "Your kitchen",
+        "text": "Units, oven and how many burners you have. Recipes and schedules follow it."
+      },
+      "data": {
+        "title": "Your data",
+        "text": "Download everything here or bring recipes back from such a file."
+      },
+      "help": {
+        "title": "Help",
+        "text": "Answers to common questions, and every explanation again."
+      }
+    },
+    "server": {
+      "health": {
+        "title": "Health",
+        "text": "How much space is left, how large everything is and whether something went wrong lately."
+      },
+      "backup": {
+        "title": "Backups",
+        "text": "Once turned on, the server backs up everything each night. Here you see when that last worked."
+      },
+      "ai": {
+        "title": "Check AI",
+        "text": "A test shows whether the key and the model work. No recipes are sent."
+      }
+    },
+    "count": "{{number}} of {{count}}",
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Got it"
+  },
+  "help": {
+    "title": "Help",
+    "tours": "Explanations",
+    "showTours": "Show when a page is opened for the first time",
+    "recipe": "A recipe",
+    "cook": "Cook mode",
+    "again": "Show again",
+    "nextTime": "Next time you open it",
+    "allAgain": "Show all again",
+    "questions": "Common questions",
+    "phone": "How do I get Kirja on my phone?",
+    "phoneAnswer": "Scan the code with the camera or open the address in the browser. In the browser menu you can add Kirja to the home screen.",
+    "together": "How do we use Kirja together?",
+    "togetherAnswer": "Invite the others to the household with a code. You then share the plan, shopping, pantry and the recipes in the shared library. Private recipes stay private.",
+    "offline": "Does Kirja work without a connection?",
+    "offlineAnswer": "Yes. Recipes, plan and lists are on the device. Changes go to the server once it can be reached again. Only imports from web pages, AI and the server settings need a connection.",
+    "deleted": "I changed something by mistake",
+    "deletedAnswer": "Right afterwards you can undo most things at the bottom. For recipes, every earlier state is kept under Versions.",
+    "warning": "Why does Kirja warn me about a dish?",
+    "warningAnswer": "An ingredient does not fit the diet or dislikes of someone who eats along. Tap the warning to see the reason. You can change both in the household.",
+    "ai": "What happens to my data with AI?",
+    "aiAnswer": "When you start a task, your server sends what it needs to the provider the admin chose, such as the photo of a cookbook page. Results are drafts that you check first.",
+    "noAi": "Can Kirja read recipes from a photo?",
+    "noAiAnswer": "The server needs AI for that, and it is not set up here. An admin can turn it on at any time. Kirja then explains the new features on their pages.",
+    "keys": "Keyboard shortcuts",
+    "keySteps": "Steps in cook mode",
+    "arrowKeys": "Arrow keys",
+    "server": "Server",
+    "serverAnswer": "Health, backups, updates and a test for AI are in the server administration."
   }
 }

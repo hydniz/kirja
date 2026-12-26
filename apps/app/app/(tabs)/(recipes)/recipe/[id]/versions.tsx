@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import type { RecipeVersion } from '@kirja/contracts';
 import { shownVersion } from '@kirja/core';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -12,9 +13,11 @@ import { useApp } from '@/features/session/AppProvider';
 import { formatDate } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, Chip, IconButton, Screen, Tag, Text } from '@/ui';
+import { Spot, BackButton, Button, Chip, IconButton, Screen, Tag, Text } from '@/ui';
 
-export default function VersionsScreen() {
+export default withTour('versions', VersionsScreen);
+
+function VersionsScreen() {
   const { t } = useTranslation();
   const { db } = useApp();
   const { id, variant: variantId } = useLocalSearchParams<{ id: string; variant?: string }>();
@@ -32,15 +35,17 @@ export default function VersionsScreen() {
       before={<BackButton fallback={`/recipe/${id}`} />}
       actions={
         data.versions.length > 1 ? (
-          <Button
-            label={t('compare.title')}
-            onPress={() =>
-              router.push({
-                pathname: '/recipe/[id]/compare',
-                params: { id, from: versions[1]?.id ?? best?.id, to: versions[0]?.id },
-              })
-            }
-          />
+          <Spot name="versions.compare">
+            <Button
+              label={t('compare.title')}
+              onPress={() =>
+                router.push({
+                  pathname: '/recipe/[id]/compare',
+                  params: { id, from: versions[1]?.id ?? best?.id, to: versions[0]?.id },
+                })
+              }
+            />
+          </Spot>
         ) : null
       }
     >
@@ -58,9 +63,10 @@ export default function VersionsScreen() {
         </View>
       ) : null}
       <View>
-        {versions.map((version) => (
+        {versions.map((version, index) => (
           <VersionRow
             key={version.id}
+            isFirst={index === 0}
             version={version}
             isBest={version.id === best?.id}
             onOpen={() =>
@@ -82,11 +88,13 @@ export default function VersionsScreen() {
 }
 
 function VersionRow({
+  isFirst,
   version,
   isBest,
   onOpen,
   onPin,
 }: {
+  isFirst: boolean;
   version: RecipeVersion;
   isBest: boolean;
   onOpen: () => void;
@@ -94,6 +102,16 @@ function VersionRow({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const star = (
+    <IconButton
+      icon={isBest ? 'star' : 'starOutline'}
+      kind={isBest ? 'strong' : 'quiet'}
+      label={t(isBest ? 'recipe.best' : 'recipe.makeBest')}
+      aria-pressed={isBest}
+      disabled={!onPin}
+      onPress={onPin}
+    />
+  );
   return (
     <View style={[styles.row, { borderBottomColor: colors.line }]}>
       <Pressable role="link" onPress={onOpen} style={styles.main}>
@@ -112,14 +130,7 @@ function VersionRow({
           <Text color="inkMuted">{t('compare.first')}</Text>
         ) : null}
       </Pressable>
-      <IconButton
-        icon={isBest ? 'star' : 'starOutline'}
-        kind={isBest ? 'strong' : 'quiet'}
-        label={t(isBest ? 'recipe.best' : 'recipe.makeBest')}
-        aria-pressed={isBest}
-        disabled={!onPin}
-        onPress={onPin}
-      />
+      {isFirst && onPin ? <Spot name="versions.best">{star}</Spot> : star}
     </View>
   );
 }

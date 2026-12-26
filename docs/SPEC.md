@@ -655,6 +655,10 @@ After cook mode (or manually via "I cooked this"):
 
 Language (system/de/en), recipe languages (ordered list of content languages, see 3.5), units (metric/imperial), preferred oven mode, theme (system/light/dark), number of burners/ovens and cooks, timer sound, household management (members, invites, roles), tasters, stores and aisle order, AI features on/off per feature (only shown if the server has AI), data export/import, server address (native), account (change password, sign out everywhere, delete account).
 
+- **Explanations on first use**: a page explains itself when it is opened for the first time, in short steps, never the whole app at once. Everything except the part being explained is darkened. A step whose part is not on the page, or that needs AI while the server has none, waits and is shown once it is there. Steps can be skipped, what was read is remembered per person on all devices. Keyboard, screen readers and reduced motion are supported. *(Added by the owner on 2026-12-26.)*
+- **Help**: a page in the settings to turn the explanations off, see them again, and find answers to common questions. *(Added by the owner on 2026-12-26.)*
+- **Maintenance for admins**: the server page shows free space, size, recent problems without contents, and the last backup, says when something needs attention, tests the connection to the AI model without sending recipes, and gives the commands to copy. Kirja never runs them itself. *(Added by the owner on 2026-12-26.)*
+
 ### 5.17 Export, sharing, printing
 
 - Full export: JSON (all data) + media as a zip. Import of that format.
@@ -785,7 +789,7 @@ Do not: build end-to-end encryption, custom cryptography, a role system beyond a
 - `docker-compose.yml`: `app` + `postgres` (named volumes for db and media), `.env` file, restart policy, healthchecks, migrations run automatically on start.
 - The app container serves the static web build and the API on one port (default 3000).
 - `docs/SELF_HOSTING.md`: quick start (copy `.env.example`, set secrets, `docker compose up -d`), reverse proxy examples, running only over a VPN, backups (`pg_dump` + media volume, and the built-in export), upgrades.
-- Installing has to be easy: one command (`install.sh`), a setup with few questions (`setup.sh`), everyday commands (`kirja.sh` for start, stop, logs, backup, restore, update), Docker and Podman, optional https with an own certificate, and guides in German and English (`docs/INSTALL.md`, `docs/INSTALL.de.md`). *(Added by the owner on 2026-12-26.)*
+- Installing has to be easy: one command (`install.sh`), a setup with few questions (`setup.sh`), everyday commands (`kirja.sh` for start, stop, logs, backup, nightly backups, restore, update), Docker and Podman, optional https with an own certificate, and guides in German and English (`docs/INSTALL.md`, `docs/INSTALL.de.md`). *(Added by the owner on 2026-12-26.)*
 - GitHub Actions: `ci.yml` (install, lint, typecheck, test, web export, docker build, secret scan) and `docker-publish.yml` (build and push to GHCR on tags; uses only `GITHUB_TOKEN`, no personal values).
 
 ---

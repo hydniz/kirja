@@ -8,7 +8,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { readAmount } from '@/lib/amount';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Button, Field, IconButton, Input, Sheet, Text } from '@/ui';
+import { Spot, Button, Field, IconButton, Input, Sheet, Text } from '@/ui';
 import { PlaceCard } from './PlaceCard';
 import { setStaple } from './staples';
 import { UnitChips } from './UnitChips';
@@ -21,22 +21,24 @@ export function Staples() {
   const [target, setTarget] = useState<SuppliedStaple | 'new' | null>(null);
   return (
     <>
-      <PlaceCard
-        title={t('pantry.staples')}
-        count={staples.length}
-        action={
-          <IconButton
-            kind="quiet"
-            icon="plus"
-            label={`${t('pantry.staples')}: ${t('pantry.add')}`}
-            onPress={() => setTarget('new')}
-          />
-        }
-      >
-        {staples.map((entry) => (
-          <Row key={entry.product.key} entry={entry} onPress={() => setTarget(entry)} />
-        ))}
-      </PlaceCard>
+      <Spot name="pantry.staples">
+        <PlaceCard
+          title={t('pantry.staples')}
+          count={staples.length}
+          action={
+            <IconButton
+              kind="quiet"
+              icon="plus"
+              label={`${t('pantry.staples')}: ${t('pantry.add')}`}
+              onPress={() => setTarget('new')}
+            />
+          }
+        >
+          {staples.map((entry) => (
+            <Row key={entry.product.key} entry={entry} onPress={() => setTarget(entry)} />
+          ))}
+        </PlaceCard>
+      </Spot>
       <Sheet
         open={target !== null}
         onClose={() => setTarget(null)}

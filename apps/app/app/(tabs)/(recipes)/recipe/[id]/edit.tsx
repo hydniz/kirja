@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { RecipeContent } from '@kirja/core';
 import { useState } from 'react';
@@ -28,7 +29,9 @@ import { platform } from '@/lib/platform';
 
 type Params = { id: string; version?: string; language?: string };
 
-export default function EditRecipeScreen() {
+export default withTour('editor', EditRecipeScreen);
+
+function EditRecipeScreen() {
   const { id, version, language } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const defaultLibraryId = useDefaultLibraryId();

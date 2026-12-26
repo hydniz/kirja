@@ -13,7 +13,7 @@ import { formatDateOnly } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Button, Chip, IconButton, Screen, Section, Text, UndoBar, type Undo } from '@/ui';
+import { Spot, Button, Chip, IconButton, Screen, Section, Text, UndoBar, type Undo } from '@/ui';
 import { PantrySheet, type PantryTarget } from './PantrySheet';
 import { PlaceCard } from './PlaceCard';
 import { ReviewSheet, type Removed } from './ReviewSheet';
@@ -53,29 +53,37 @@ export function PantryScreen() {
         actions={
           <>
             {features?.aiPhotoImport ? (
-              <IconButton
-                icon="camera"
-                label={t('pantry.scan')}
-                onPress={() => router.push('/pantry/scan')}
-              />
+              <Spot name="pantry.scan">
+                <IconButton
+                  icon="camera"
+                  label={t('pantry.scan')}
+                  onPress={() => router.push('/pantry/scan')}
+                />
+              </Spot>
             ) : null}
-            <Button label={t('pantry.cook')} onPress={() => router.push('/pantry/cook')} />
-            <Button
-              kind="primary"
-              icon="plus"
-              label={t('pantry.add')}
-              onPress={() => setTarget({ kind: 'new', location: null })}
-            />
+            <Spot name="pantry.cook">
+              <Button label={t('pantry.cook')} onPress={() => router.push('/pantry/cook')} />
+            </Spot>
+            <Spot name="pantry.add">
+              <Button
+                kind="primary"
+                icon="plus"
+                label={t('pantry.add')}
+                onPress={() => setTarget({ kind: 'new', location: null })}
+              />
+            </Spot>
           </>
         }
       >
         {doubtful.length > 0 ? (
           <View style={styles.chips}>
-            <Button
-              label={t('pantry.review', { count: doubtful.length })}
-              aria-haspopup="dialog"
-              onPress={() => setReviewing(true)}
-            />
+            <Spot name="pantry.review">
+              <Button
+                label={t('pantry.review', { count: doubtful.length })}
+                aria-haspopup="dialog"
+                onPress={() => setReviewing(true)}
+              />
+            </Spot>
           </View>
         ) : null}
         {urgent.length > 0 ? (

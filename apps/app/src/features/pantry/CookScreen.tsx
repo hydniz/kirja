@@ -8,7 +8,7 @@ import { useShopper, useUsualTasters } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { formatDayLong } from '@/lib/format';
 import { useToday } from '@/lib/week';
-import { BackButton, Screen, Text, UndoBar, type Undo } from '@/ui';
+import { Spot, BackButton, Screen, Text, UndoBar, type Undo } from '@/ui';
 import { DishCard } from './DishCard';
 import { NewRecipeButton } from './NewRecipeButton';
 import { useCandidates, useStockAndPlan } from './use-pantry';
@@ -42,7 +42,7 @@ export function CookScreen() {
       <Screen title={t('pantry.cookTitle')} before={<BackButton fallback="/pantry" />}>
         <TasterChips value={tasterIds} onChange={setChosen} />
         {ranked?.length === 0 ? <Text color="inkMuted">{t('pantry.nothing')}</Text> : null}
-        <View>
+        <Spot name="pantryCook.fits">
           {ranked?.map((entry) => (
             <DishCard
               key={entry.dish.recipeId}
@@ -56,7 +56,7 @@ export function CookScreen() {
               }
             />
           ))}
-        </View>
+        </Spot>
         {pantry && pantry.length > 0 ? (
           <NewRecipeButton leftovers={pantry} tasterIds={tasterIds} />
         ) : null}

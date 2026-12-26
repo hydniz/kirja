@@ -74,16 +74,15 @@ They are the same for Docker and Podman.
 | `./kirja.sh logs`             | Shows the messages of the server                |
 | `./kirja.sh backup`           | Saves database, photos and `.env` in `backups`  |
 | `./kirja.sh restore <folder>` | Puts a backup back                              |
+| `./kirja.sh schedule`         | Makes a backup every night                      |
 | `./kirja.sh update`           | Backs up, gets the newest version and starts it |
 | `./kirja.sh remove`           | Removes the containers. Recipes and photos stay |
 
-A backup every night, with `crontab -e` and the right folder:
+`./kirja.sh schedule /mnt/backups` makes a backup every night at 3, in the folder `nightly` below the one you name (without a name, below `backups`). The last 14 are kept, backups made by hand are never deleted. `./kirja.sh schedule off` ends it. This uses `cron` and only works while the machine is on. Without `cron`, let another scheduler run `./kirja.sh nightly`.
 
-```
-0 3 * * * /opt/kirja/kirja.sh backup /mnt/backups
-```
+Backups contain the keys from `.env`, so keep them private. Copy them to another device from time to time: a broken disk takes the backups on it along.
 
-Old backups are not deleted. They contain the keys from `.env`, so keep them private.
+Admins see in the app, under Settings, Server admin, when the last backup was made, how much space is left, whether something went wrong and whether AI works.
 
 When Kirja came through the installer and you build the image yourself, run the installer again before `./kirja.sh update`. It brings the new code and keeps `.env`.
 

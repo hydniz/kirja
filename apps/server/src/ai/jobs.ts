@@ -17,6 +17,7 @@ import { ApiError } from '../errors';
 import { every } from '../every';
 import { newId, sha256 } from '../ids';
 import { logEvent } from '../log';
+import { noteProblem } from '../problems';
 import type { MediaStorage } from '../media/storage';
 import { canSee, loadAccess } from '../policy';
 import { fetchPage } from './fetch-page';
@@ -198,6 +199,7 @@ export class AiJobs {
     } catch (error) {
       const code = error instanceof AiError ? error.code : 'ai_failed';
       if (!(error instanceof AiError)) logEvent('ai_job_crashed', { task });
+      if (code === 'ai_key' || code === 'ai_unavailable') noteProblem(code);
       logEvent('ai_job_failed', { task, code });
       await db
         .update(aiJobs)
@@ -314,6 +316,7 @@ export class AiJobs {
         .where(and(eq(aiJobs.status, 'running'), lt(aiJobs.startedAt, now - STALE_AFTER)));
       await db.delete(aiJobs).where(lt(aiJobs.createdAt, now - KEEP_FOR));
     } catch {
+      noteProblem('cleanup');
       logEvent('cleanup_failed', { task: 'ai_jobs' });
     }
   }

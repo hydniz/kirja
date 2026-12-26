@@ -171,6 +171,9 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - An expired session is shown on every page with a button to sign in. "Sign out everywhere" also removes the data from the other devices. Signing out now clears notes of dishes on the stove and lists of open AI tasks too, they used to stay. Tested with the server, the sync and two browser runs
 - Errors say what happened and what helps: how long to wait, what is wrong with AI, why a photo or a change was refused. Pages that need the server have a button to try again, a page that crashes explains itself. Repeating an import with a refused photo works now. Tested with the server, the sync and four browser runs
 - Installing: `install.sh`, `setup.sh` and `kirja.sh` for Docker and Podman, optional https, guides in German and English. Tested for real with Podman, through systemd and through compose: setup, backup, restore after losing the data, update, stop, start, remove and changing between the two. Not tested: Docker itself, a certificate for a real domain, macOS, Windows
+- Explanations: every page explains itself when it is opened for the first time and darkens the rest. Steps about AI wait until the server offers it. A help page shows them again, turns them off and answers common questions
+- Maintenance: the server page shows space, size, problems and the last backup, and tests the AI model. `./kirja.sh schedule` makes a backup every night. The hint for updates now names `./kirja.sh update`
+- Tested: tour, help and server page in the browser, the browser tests for accounts, sessions and the server again, the server settings, and the backup commands with an imitated crontab and Podman. Not tested: the complete browser round, phones, a real model, a real night with cron
 
 ## Next
 

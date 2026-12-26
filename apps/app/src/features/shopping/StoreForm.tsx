@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useTheme } from '@/theme/theme';
-import { BackButton, Button, Field, Input, moveItem, Screen, SortableList, Text } from '@/ui';
+import { Spot, BackButton, Button, Field, Input, moveItem, Screen, SortableList, Text } from '@/ui';
 import { chooseStore, deleteStore, saveStore } from './store';
 import { completeOrder } from './use-shopping';
 
@@ -45,19 +45,21 @@ export function StoreForm({ store, listId }: StoreFormProps) {
       }
     >
       <Input label={t('common.name')} value={name} onChangeText={setName} maxLength={120} />
-      <Field label={t('shopping.order')}>
-        <SortableList
-          items={order}
-          keyOf={(aisle) => aisle}
-          onMove={(from, to) => setOrder(moveItem(order, from, to))}
-          renderItem={(aisle, handle) => (
-            <View style={[styles.row, { borderBottomColor: colors.line }]}>
-              <Text style={styles.name}>{t(`aisles.${aisle}` as 'aisles.other')}</Text>
-              {handle}
-            </View>
-          )}
-        />
-      </Field>
+      <Spot name="store.order">
+        <Field label={t('shopping.order')}>
+          <SortableList
+            items={order}
+            keyOf={(aisle) => aisle}
+            onMove={(from, to) => setOrder(moveItem(order, from, to))}
+            renderItem={(aisle, handle) => (
+              <View style={[styles.row, { borderBottomColor: colors.line }]}>
+                <Text style={styles.name}>{t(`aisles.${aisle}` as 'aisles.other')}</Text>
+                {handle}
+              </View>
+            )}
+          />
+        </Field>
+      </Spot>
       {store ? (
         <Button
           icon="trash"

@@ -30,9 +30,11 @@ import {
   IconButton,
   Input,
   Section,
+  Spot,
   Tabs,
   Tag,
   Text,
+  useSpotScroller,
 } from '@/ui';
 import { LanguagePicker } from '../LanguagePicker';
 import { languageName } from '../languages';
@@ -218,6 +220,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
       >
         {review && split ? <View style={styles.source}>{review.source}</View> : null}
         <ScrollView
+          ref={useSpotScroller()}
           keyboardShouldPersistTaps="handled"
           style={styles.grow}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxxl }]}
@@ -276,49 +279,52 @@ export function RecipeEditor(props: RecipeEditorProps) {
           </View>
 
           <Section title={t('recipe.ingredients')} check={unsure('ingredients')}>
-            <LineEditor
-              rows={draft.ingredients}
-              onChange={(ingredients) => change({ ingredients })}
-              write={(row, text) => ({ ...row, text })}
-              create={(text) => asGroup({ ...emptyIngredient(newId()), text })}
-              onBlur={(row) => {
-                const next = asGroup(row);
-                if (next === row) return;
-                change({
-                  ingredients: draft.ingredients.map((other) =>
-                    other.id === row.id ? next : other,
-                  ),
-                });
-              }}
-              spansOf={(row) =>
-                row.isGroup
-                  ? [{ text: row.text, kind: null }]
-                  : highlightIngredient(row.text, language)
-              }
-              below={(row, write) =>
-                row.isGroup ? (
-                  <GroupNames row={row} onPick={write} />
-                ) : (
-                  <IngredientSuggestions text={row.text} language={language} onPick={write} />
-                )
-              }
-              isBold={(row) => row.isGroup}
-              before={(row, index) =>
-                !row.isGroup && draft.ingredients.slice(0, index).some((other) => other.isGroup) ? (
-                  <View style={styles.inGroup} />
-                ) : null
-              }
-              labelOf={(index, row) =>
-                `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
-              }
-              placeholder={(row) => t(row.isGroup ? 'edit.groupExample' : 'edit.ingredient')}
-              addLabel={t('edit.ingredient')}
-              addMore={{
-                label: t('edit.group'),
-                create: () => [emptyIngredient(newId(), true), emptyIngredient(newId())],
-              }}
-              removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
-            />
+            <Spot name="editor.ingredients">
+              <LineEditor
+                rows={draft.ingredients}
+                onChange={(ingredients) => change({ ingredients })}
+                write={(row, text) => ({ ...row, text })}
+                create={(text) => asGroup({ ...emptyIngredient(newId()), text })}
+                onBlur={(row) => {
+                  const next = asGroup(row);
+                  if (next === row) return;
+                  change({
+                    ingredients: draft.ingredients.map((other) =>
+                      other.id === row.id ? next : other,
+                    ),
+                  });
+                }}
+                spansOf={(row) =>
+                  row.isGroup
+                    ? [{ text: row.text, kind: null }]
+                    : highlightIngredient(row.text, language)
+                }
+                below={(row, write) =>
+                  row.isGroup ? (
+                    <GroupNames row={row} onPick={write} />
+                  ) : (
+                    <IngredientSuggestions text={row.text} language={language} onPick={write} />
+                  )
+                }
+                isBold={(row) => row.isGroup}
+                before={(row, index) =>
+                  !row.isGroup &&
+                  draft.ingredients.slice(0, index).some((other) => other.isGroup) ? (
+                    <View style={styles.inGroup} />
+                  ) : null
+                }
+                labelOf={(index, row) =>
+                  `${t(row.isGroup ? 'edit.group' : 'edit.ingredient')} ${index + 1}`
+                }
+                placeholder={(row) => t(row.isGroup ? 'edit.groupExample' : 'edit.ingredient')}
+                addLabel={t('edit.ingredient')}
+                addMore={{
+                  label: t('edit.group'),
+                  create: () => [emptyIngredient(newId(), true), emptyIngredient(newId())],
+                }}
+                removeLabel={(index) => `${t('common.remove')} ${index + 1}`}
+              />
+            </Spot>
           </Section>
 
           <Section
@@ -326,11 +332,13 @@ export function RecipeEditor(props: RecipeEditorProps) {
             check={unsure('steps')}
             action={
               features?.ai ? (
-                <Button
-                  label={t(structure.done ? 'edit.structureFound' : 'edit.findStructure')}
-                  disabled={structure.busy || content.steps.length < 2}
-                  onPress={() => void structure.find()}
-                />
+                <Spot name="editor.structure">
+                  <Button
+                    label={t(structure.done ? 'edit.structureFound' : 'edit.findStructure')}
+                    disabled={structure.busy || content.steps.length < 2}
+                    onPress={() => void structure.find()}
+                  />
+                </Spot>
               ) : undefined
             }
           >
@@ -339,34 +347,36 @@ export function RecipeEditor(props: RecipeEditorProps) {
                 {t(aiErrorKey(structure.problem))}
               </Text>
             ) : null}
-            <LineEditor
-              rows={draft.steps}
-              onChange={(steps) => change({ steps })}
-              write={(row, text) => writeStep(row, text, language, newId)}
-              create={(text) => writeStep(emptyStep(newId()), text, language, newId)}
-              spansOf={(row) => highlightStep(row.step, lines)}
-              labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
-              placeholder={t('edit.step')}
-              addLabel={t('edit.step')}
-              removeLabel={(index) =>
-                `${t('common.remove')} ${t('edit.stepNumber', { number: index + 1 })}`
-              }
-              before={(_, index) => (
-                <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
-                  {index + 1}
-                </Text>
-              )}
-              after={(row) => (
-                <View style={styles.rowButton}>
-                  <IconButton
-                    kind="quiet"
-                    icon={row.step.timers.length > 0 ? 'clock' : 'more'}
-                    label={`${t('edit.options')} ${draft.steps.indexOf(row) + 1}`}
-                    onPress={() => setOpenStep(row.id)}
-                  />
-                </View>
-              )}
-            />
+            <Spot name="editor.steps">
+              <LineEditor
+                rows={draft.steps}
+                onChange={(steps) => change({ steps })}
+                write={(row, text) => writeStep(row, text, language, newId)}
+                create={(text) => writeStep(emptyStep(newId()), text, language, newId)}
+                spansOf={(row) => highlightStep(row.step, lines)}
+                labelOf={(index) => t('edit.stepNumber', { number: index + 1 })}
+                placeholder={t('edit.step')}
+                addLabel={t('edit.step')}
+                removeLabel={(index) =>
+                  `${t('common.remove')} ${t('edit.stepNumber', { number: index + 1 })}`
+                }
+                before={(_, index) => (
+                  <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
+                    {index + 1}
+                  </Text>
+                )}
+                after={(row) => (
+                  <View style={styles.rowButton}>
+                    <IconButton
+                      kind="quiet"
+                      icon={row.step.timers.length > 0 ? 'clock' : 'more'}
+                      label={`${t('edit.options')} ${draft.steps.indexOf(row) + 1}`}
+                      onPress={() => setOpenStep(row.id)}
+                    />
+                  </View>
+                )}
+              />
+            </Spot>
           </Section>
 
           <Section title={t('recipe.photos')}>

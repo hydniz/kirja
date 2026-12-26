@@ -50,6 +50,8 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 
 `./kirja.sh backup` writes the database, the photos and `.env` into a new folder below `backups`, while Kirja keeps running. `./kirja.sh backup /mnt/backups` puts it elsewhere. `./kirja.sh restore <folder>` first saves the current state, then loads the backup next to the current database and only switches when that worked. Photos that are newer than the backup stay on the disk.
 
+`./kirja.sh schedule` makes a backup every night and keeps the last 14, `./kirja.sh schedule off` ends it. The app reminds admins when the last backup is more than three days old. It only knows backups made with `kirja.sh`.
+
 By hand, the two parts are:
 
 ```sh
@@ -66,6 +68,10 @@ A recipe can get a public page under `/share/`. Only people who can reach the se
 In the settings everyone can export what they see: recipes, plans, lists, pantry, logs and photos, as one zip file. Importing it on another server, or on the same one, adds what is missing and changes nothing that exists. The file is no replacement for a backup, accounts and memberships are not in it.
 
 Imports can be large. `MAX_IMPORT_MB` limits them (2048 by default), and the proxy has to let them through as well, see `docker/examples/nginx.conf`.
+
+## Health
+
+The page for admins in the settings shows free space, the size of the database, the number of photos, the last backup, and what went wrong since the last start: kind, number and time, never contents. The rest is in `./kirja.sh logs`. A button asks the AI model one short question to check key and model. It counts at the provider like any other request and contains no recipes.
 
 ## Upgrades
 

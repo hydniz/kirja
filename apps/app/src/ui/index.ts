@@ -11,6 +11,7 @@ export * from './Notice';
 export * from './Screen';
 export * from './Section';
 export * from './Sheet';
+export * from './Spot';
 export * from './SortableList';
 export * from './Stepper';
 export * from './Switch';

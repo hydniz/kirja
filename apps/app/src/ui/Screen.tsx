@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space } from '@/theme/tokens';
+import { useSpotScroller } from './Spot';
 import { Text } from './Text';
 
 export interface ScreenProps {
@@ -15,6 +16,7 @@ export function Screen({ title, before, actions, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      ref={useSpotScroller()}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
         styles.content,

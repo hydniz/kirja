@@ -24,6 +24,7 @@ import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import {
+  Spot,
   BackButton,
   DiscardDialog,
   Button,
@@ -258,43 +259,45 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           />
         ) : null}
 
-        <Section title={t('cook.rating')}>
-          <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
-          <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
-          <Field label={t('cook.effort')}>
-            <Tabs
-              label={t('cook.effort')}
-              value={effort}
-              onChange={setEffort}
-              options={(['easy', 'ok', 'hard'] as const).map((value) => ({
-                value,
-                label: t(`cook.effort_${value}`),
-              }))}
-            />
-          </Field>
-          <Field label={t('cook.result')}>
-            <Tabs
-              label={t('cook.result')}
-              value={result}
-              onChange={setResult}
-              options={(['failed', 'ok', 'great'] as const).map((value) => ({
-                value,
-                label: t(`cook.result_${value}`),
-              }))}
-            />
-          </Field>
-          <Field label={t('cook.again')}>
-            <Tabs
-              label={t('cook.again')}
-              value={again}
-              onChange={setAgain}
-              options={(['yes', 'maybe', 'no'] as const).map((value) => ({
-                value,
-                label: t(`cook.again_${value}`),
-              }))}
-            />
-          </Field>
-        </Section>
+        <Spot name="log.rating">
+          <Section title={t('cook.rating')}>
+            <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
+            <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
+            <Field label={t('cook.effort')}>
+              <Tabs
+                label={t('cook.effort')}
+                value={effort}
+                onChange={setEffort}
+                options={(['easy', 'ok', 'hard'] as const).map((value) => ({
+                  value,
+                  label: t(`cook.effort_${value}`),
+                }))}
+              />
+            </Field>
+            <Field label={t('cook.result')}>
+              <Tabs
+                label={t('cook.result')}
+                value={result}
+                onChange={setResult}
+                options={(['failed', 'ok', 'great'] as const).map((value) => ({
+                  value,
+                  label: t(`cook.result_${value}`),
+                }))}
+              />
+            </Field>
+            <Field label={t('cook.again')}>
+              <Tabs
+                label={t('cook.again')}
+                value={again}
+                onChange={setAgain}
+                options={(['yes', 'maybe', 'no'] as const).map((value) => ({
+                  value,
+                  label: t(`cook.again_${value}`),
+                }))}
+              />
+            </Field>
+          </Section>
+        </Spot>
 
         <Section title={t('cook.notes')}>
           <Input
@@ -325,57 +328,59 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
         </Section>
 
         {household ? (
-          <Section title={t('cook.tasters')}>
-            {(tasters ?? []).map((taster) => (
-              <View key={taster.id} style={styles.taster}>
-                <Text style={styles.grow}>{taster.name}</Text>
-                {(
-                  [
-                    ['loved', 'heart'],
-                    ['liked', 'thumbUp'],
-                    ['disliked', 'thumbDown'],
-                  ] as const
-                ).map(([verdict, icon]) => (
-                  <IconButton
-                    key={verdict}
-                    icon={icon}
-                    kind={verdicts[taster.id] === verdict ? 'strong' : 'quiet'}
-                    label={t(`cook.verdict_${verdict}`, { name: taster.name })}
+          <Spot name="log.tasters">
+            <Section title={t('cook.tasters')}>
+              {(tasters ?? []).map((taster) => (
+                <View key={taster.id} style={styles.taster}>
+                  <Text style={styles.grow}>{taster.name}</Text>
+                  {(
+                    [
+                      ['loved', 'heart'],
+                      ['liked', 'thumbUp'],
+                      ['disliked', 'thumbDown'],
+                    ] as const
+                  ).map(([verdict, icon]) => (
+                    <IconButton
+                      key={verdict}
+                      icon={icon}
+                      kind={verdicts[taster.id] === verdict ? 'strong' : 'quiet'}
+                      label={t(`cook.verdict_${verdict}`, { name: taster.name })}
+                      onPress={() => {
+                        const next = { ...verdicts };
+                        if (next[taster.id] === verdict) next[taster.id] = 'neutral';
+                        else next[taster.id] = verdict;
+                        setVerdicts(next);
+                      }}
+                    />
+                  ))}
+                  <Chip
+                    label={t('cook.ateAlong')}
+                    selected={taster.id in verdicts}
                     onPress={() => {
                       const next = { ...verdicts };
-                      if (next[taster.id] === verdict) next[taster.id] = 'neutral';
-                      else next[taster.id] = verdict;
+                      if (taster.id in next) delete next[taster.id];
+                      else next[taster.id] = 'neutral';
                       setVerdicts(next);
                     }}
                   />
-                ))}
-                <Chip
-                  label={t('cook.ateAlong')}
-                  selected={taster.id in verdicts}
-                  onPress={() => {
-                    const next = { ...verdicts };
-                    if (taster.id in next) delete next[taster.id];
-                    else next[taster.id] = 'neutral';
-                    setVerdicts(next);
+                </View>
+              ))}
+              <View style={styles.row}>
+                <View style={styles.grow}>
+                  <Input label={t('cook.guest')} value={guest} onChangeText={setGuest} />
+                </View>
+                <Button
+                  label={t('common.add')}
+                  disabled={!guest.trim()}
+                  onPress={async () => {
+                    const created = await addGuest(db, household.id, guest.trim());
+                    setVerdicts({ ...verdicts, [created.id]: 'neutral' });
+                    setGuest('');
                   }}
                 />
               </View>
-            ))}
-            <View style={styles.row}>
-              <View style={styles.grow}>
-                <Input label={t('cook.guest')} value={guest} onChangeText={setGuest} />
-              </View>
-              <Button
-                label={t('common.add')}
-                disabled={!guest.trim()}
-                onPress={async () => {
-                  const created = await addGuest(db, household.id, guest.trim());
-                  setVerdicts({ ...verdicts, [created.id]: 'neutral' });
-                  setGuest('');
-                }}
-              />
-            </View>
-          </Section>
+            </Section>
+          </Spot>
         ) : null}
 
         {uses.length > 0 ? (
@@ -393,45 +398,47 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           </View>
         ) : null}
 
-        <Section title={t('cook.differences')}>
-          {deviations.map((deviation) => (
-            <View key={deviation.id} style={styles.taster}>
-              <Text style={styles.grow}>
-                {describeDeviation(deviation, t, view.content.language)}
-              </Text>
-              <IconButton
-                icon="close"
-                kind="quiet"
-                label={t('common.remove')}
-                onPress={() => setDeviations(deviations.filter((item) => item !== deviation))}
+        <Spot name="log.differences">
+          <Section title={t('cook.differences')}>
+            {deviations.map((deviation) => (
+              <View key={deviation.id} style={styles.taster}>
+                <Text style={styles.grow}>
+                  {describeDeviation(deviation, t, view.content.language)}
+                </Text>
+                <IconButton
+                  icon="close"
+                  kind="quiet"
+                  label={t('common.remove')}
+                  onPress={() => setDeviations(deviations.filter((item) => item !== deviation))}
+                />
+              </View>
+            ))}
+            <View style={styles.row}>
+              <View style={styles.grow}>
+                <Input label={t('cook.otherChange')} value={freeText} onChangeText={setFreeText} />
+              </View>
+              <Button
+                label={t('common.add')}
+                disabled={!freeText.trim()}
+                onPress={() => {
+                  setDeviations([
+                    ...deviations,
+                    {
+                      id: platform.newId(),
+                      kind: 'free_text',
+                      targetId: null,
+                      timerId: null,
+                      from: null,
+                      to: null,
+                      note: freeText.trim(),
+                    },
+                  ]);
+                  setFreeText('');
+                }}
               />
             </View>
-          ))}
-          <View style={styles.row}>
-            <View style={styles.grow}>
-              <Input label={t('cook.otherChange')} value={freeText} onChangeText={setFreeText} />
-            </View>
-            <Button
-              label={t('common.add')}
-              disabled={!freeText.trim()}
-              onPress={() => {
-                setDeviations([
-                  ...deviations,
-                  {
-                    id: platform.newId(),
-                    kind: 'free_text',
-                    targetId: null,
-                    timerId: null,
-                    from: null,
-                    to: null,
-                    note: freeText.trim(),
-                  },
-                ]);
-                setFreeText('');
-              }}
-            />
-          </View>
-        </Section>
+          </Section>
+        </Spot>
 
         {changes.length > 0 ? (
           <Section title={t('cook.keep')}>

@@ -45,7 +45,7 @@ export const householdMembers = defineEntity('household_members', {
 export const userSettings = defineEntity('user_settings', {
   description: 'Settings of one user, the same on all devices. The id equals the user id.',
   scope: 'user',
-  merge: 'row',
+  merge: 'field',
   fields: {
     userId: f.id('The user', 'users'),
     recipeLanguages: f.json(z.array(languageSchema), 'Languages the user reads, in order'),
@@ -60,6 +60,9 @@ export const userSettings = defineEntity('user_settings', {
     timerSound: f.text('Sound of finished timers', 40),
     purchasesToPantry: f.boolean('Put checked off items into the pantry'),
     disabledAiFeatures: f.json(z.array(z.string()), 'AI features the user switched off'),
+    seenTips: f.nullable(
+      f.json(z.array(z.string().max(60)).max(500), 'Explanations of pages the user has read'),
+    ),
   },
 });
 

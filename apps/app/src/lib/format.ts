@@ -65,3 +65,15 @@ export const formatMonth = (date: string): string =>
 /** For example "Mo", from any date of that weekday. */
 export const formatWeekday = (date: string): string =>
   dayFormat({ weekday: 'short' }).format(atNoon(date)).replace(/\.$/, '');
+
+const GIGABYTE = 1024 ** 3;
+
+/** For example "1,2 GB" or "340 MB". */
+export function formatBytes(bytes: number): string {
+  const isLarge = bytes >= GIGABYTE;
+  return new Intl.NumberFormat(i18next.language, {
+    style: 'unit',
+    unit: isLarge ? 'gigabyte' : 'megabyte',
+    maximumFractionDigits: isLarge ? 1 : 0,
+  }).format(isLarge ? bytes / GIGABYTE : Math.max(1, bytes / 1024 ** 2));
+}

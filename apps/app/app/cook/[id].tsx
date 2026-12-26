@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { useLocalSearchParams } from 'expo-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { CookMode, newDraft } from '@/features/cook/CookMode';
@@ -11,7 +12,9 @@ import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; version?: string; servings?: string; step?: string; at?: string };
 
-export default function CookScreen() {
+export default withTour('cook', CookScreen);
+
+function CookScreen() {
   const { t } = useTranslation();
   const { id, version, servings, step, at } = useLocalSearchParams<Params>();
   const data = useRecipe(id);

@@ -8,7 +8,7 @@ import { useLive } from '@/data/use-live';
 import { useApp } from '@/features/session/AppProvider';
 import { formatNumber } from '@kirja/core';
 import { space } from '@/theme/tokens';
-import { Button, Section, Tag, Text } from '@/ui';
+import { Button, Section, Spot, Tag, Text } from '@/ui';
 import { useServerFeatures } from './features';
 import { toRecipeText } from './recipe-text';
 import { aiErrorKey, startErrorCode } from './error-codes';
@@ -112,7 +112,7 @@ export function NutritionPanel({
           </View>
         </>
       ) : (
-        <View style={styles.row}>
+        <Spot name="recipe.nutrition" style={styles.row}>
           <Button
             label={t('nutrition.estimate')}
             disabled={jobId !== null && !failed}
@@ -123,7 +123,7 @@ export function NutritionPanel({
               {t('ai.writing')}
             </Text>
           ) : null}
-        </View>
+        </Spot>
       )}
       {failed ? (
         <Text variant="small" color="accent" role="alert">

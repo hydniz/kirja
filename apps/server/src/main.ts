@@ -13,6 +13,7 @@ import { prepareDatabase } from './db/setup';
 import { every } from './every';
 import { logEvent } from './log';
 import { DiskStorage } from './media/storage';
+import { noteProblem } from './problems';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -22,7 +23,10 @@ async function start() {
     throw new ConfigError('Invalid configuration\n  DATABASE_URL: is missing');
 
   const pool = new pg.Pool({ connectionString: config.DATABASE_URL });
-  pool.on('error', (error) => logEvent('database_connection_lost', { reason: error.name }));
+  pool.on('error', (error) => {
+    noteProblem('database');
+    logEvent('database_connection_lost', { reason: error.name });
+  });
   const database = drizzle(pool);
   const here = path.dirname(fileURLToPath(import.meta.url));
   await migrate(database, { migrationsFolder: path.join(here, '../migrations') });
@@ -31,7 +35,10 @@ async function start() {
 
   const sessions = new SessionService(config.AUTH_SECRET);
   const cleanUp = () =>
-    sessions.removeExpired(db).catch(() => logEvent('cleanup_failed', { task: 'sessions' }));
+    sessions.removeExpired(db).catch(() => {
+      noteProblem('cleanup');
+      logEvent('cleanup_failed', { task: 'sessions' });
+    });
   void cleanUp();
   every(DAY, cleanUp);
 

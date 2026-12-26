@@ -1,3 +1,4 @@
+import { withTour } from '@/features/tour/Tour';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { CookLogForm } from '@/features/cook/CookLogForm';
@@ -19,7 +20,9 @@ type Params = {
 };
 
 /** Logs a cooked dish, from cook mode or afterwards. */
-export default function LogScreen() {
+export default withTour('log', LogScreen);
+
+function LogScreen() {
   const { id, version, variant, cooked, date, servings, tasters, from } =
     useLocalSearchParams<Params>();
   const data = useRecipe(id);

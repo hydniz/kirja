@@ -1080,13 +1080,46 @@
     "checkUpdates": "Auf GitHub nach Updates sehen",
     "update": "Version {{version}} verfügbar",
     "changes": "Änderungen",
-    "howToUpdate": "Erst sichern, dann auf dem Server:",
+    "howToUpdate": "Auf dem Server, vorher entsteht ein Backup:",
     "phone": "Handy verbinden",
     "onlyLocal": "Andere Geräte erreichen diese Adresse nicht. Setz PUBLIC_URL auf dem Server, am einfachsten mit ./setup.sh.",
     "version": "Kirja {{version}}",
     "aiModel": "An, mit {{model}}",
     "aiOff": "Aus. Einschalten kannst du sie auf dem Server:",
-    "release": "Auf GitHub ansehen"
+    "release": "Auf GitHub ansehen",
+    "health": "Zustand",
+    "littleSpace": "Der Speicherplatz wird knapp. Ist er voll, lassen sich keine Fotos und Änderungen mehr speichern.",
+    "runningSince": "Zuletzt gestartet",
+    "freeSpace": "Freier Speicher",
+    "ofSpace": "{{free}} von {{total}}",
+    "database": "Datenbank",
+    "noProblems": "Seit dem letzten Start gab es keine Fehler.",
+    "problems": {
+      "database": "Die Verbindung zur Datenbank brach ab.",
+      "request": "Eine Anfrage schlug mit einem unerwarteten Fehler fehl.",
+      "ai_key": "Der KI-Anbieter nimmt den Schlüssel nicht an. Prüf ihn mit ./setup.sh ai.",
+      "ai_unavailable": "Der KI-Anbieter war nicht erreichbar.",
+      "collection": "Die Rezeptsammlung ließ sich nicht ganz einlesen.",
+      "cleanup": "Abgelaufene Daten ließen sich nicht aufräumen."
+    },
+    "problemCount_one": "{{count}}-mal, zuletzt {{time}}",
+    "problemCount_other": "{{count}}-mal, zuletzt {{time}}",
+    "moreInLogs": "Mehr dazu steht im Protokoll:",
+    "backup": "Backup",
+    "noBackup": "Es gibt noch kein Backup mit kirja.sh. Geht der Rechner kaputt, sind alle Rezepte weg.",
+    "oldBackup": "Das letzte Backup ist zu lange her: {{time}}.",
+    "lastBackup": "Letztes Backup: {{time}}",
+    "backupNightly": "Jede Nacht von selbst sichern, auf dem Server:",
+    "backupNow": "Jetzt sichern:",
+    "backupElsewhere": "Bewahr eine Kopie auf einem anderen Gerät auf. Sie enthält auch die Schlüssel aus .env.",
+    "hint": {
+      "space": "Wenig Speicherplatz",
+      "backup": "Backup fehlt"
+    },
+    "testAi": "KI testen",
+    "testing": "Wird getestet",
+    "aiWorks_one": "Funktioniert, Antwort nach {{count}} Sekunde.",
+    "aiWorks_other": "Funktioniert, Antwort nach {{count}} Sekunden."
   },
   "totals": {
     "title": "Preis und kcal",
@@ -1123,5 +1156,353 @@
     "onlyLocal": "Der Link geht nur auf diesem Gerät.",
     "create": "Link erstellen",
     "end": "Link beenden"
+  },
+  "tour": {
+    "library": {
+      "welcome": {
+        "title": "Kurz erklärt",
+        "text": "Jede Seite zeigt dir beim ersten Öffnen, was sie kann. Unter Einstellungen, Hilfe kannst du dir alles noch einmal zeigen lassen oder die Erklärungen ausschalten."
+      },
+      "nav": {
+        "title": "Deine Bereiche",
+        "text": "Rezepte sammeln, die Woche planen, einkaufen und den Vorrat im Blick behalten. Alles hängt zusammen: Aus dem Plan wird die Einkaufsliste, aus dem Einkauf der Vorrat."
+      },
+      "switcher": {
+        "title": "Bibliotheken",
+        "text": "Tipp auf den Namen, um zwischen deinen Rezepten, denen des Haushalts und der Sammlung zu wechseln."
+      },
+      "search": {
+        "title": "Suchen und filtern",
+        "text": "Such nach Titel oder Zutat. Der Filter daneben grenzt weiter ein, zum Beispiel nach Dauer oder Bewertung."
+      },
+      "new": {
+        "title": "Neues Rezept",
+        "text": "Schreib ein Rezept selbst oder füg einen Text ein. Kirja teilt ihn in Zutaten und Schritte auf."
+      },
+      "row": {
+        "title": "Schnell erledigt",
+        "text": "Zieh ein Rezept nach links, um es zu planen oder aufzuräumen. Halt es gedrückt, um mehrere auszuwählen."
+      },
+      "read": {
+        "title": "Rezepte vom Foto",
+        "text": "Auf diesem Server liest KI Rezepte für dich ein: Fotografier eine Seite aus dem Kochbuch, und du prüfst nur noch das Ergebnis."
+      },
+      "words": {
+        "title": "In eigenen Worten suchen",
+        "text": "Schreib einen ganzen Satz, zum Beispiel „etwas Schnelles ohne Fleisch für heute Abend“. KI macht daraus passende Filter."
+      }
+    },
+    "recipe": {
+      "cook": {
+        "title": "Loskochen",
+        "text": "Der Kochmodus führt dich Schritt für Schritt durch das Rezept, mit Timern und großer Schrift. Hast du es schon gekocht, halt das mit dem Knopf daneben fest."
+      },
+      "servings": {
+        "title": "Mengen anpassen",
+        "text": "Stell die Portionen ein, alle Mengen rechnen mit. Der Einkaufswagen setzt die Zutaten auf deine Liste."
+      },
+      "plan": {
+        "title": "In den Plan",
+        "text": "Leg das Gericht auf einen Tag. Von dort kommt es auch auf die Einkaufsliste."
+      },
+      "versions": {
+        "title": "Versionen",
+        "text": "Jede Änderung wird eine neue Version, nichts geht verloren. Hier vergleichst du sie und legst fest, welche die beste ist."
+      },
+      "menu": {
+        "title": "Alles Weitere",
+        "text": "Hier findest du zum Beispiel Varianten, Teilen und Kopieren."
+      },
+      "variants": {
+        "title": "KI im Rezept",
+        "text": "In diesem Menü entwirft KI Varianten, zum Beispiel vegan oder glutenfrei. Du entscheidest, was bleibt."
+      },
+      "nutrition": {
+        "title": "Nährwerte schätzen",
+        "text": "KI schätzt Nährwerte aus den Zutaten. Gespeichert werden sie erst, wenn du sie übernimmst."
+      }
+    },
+    "editor": {
+      "ingredients": {
+        "title": "Eine Zeile je Zutat",
+        "text": "Schreib einfach „200 g Mehl, gesiebt“. Kirja erkennt Menge und Zutat. Mehrere Zeilen kannst du auf einmal einfügen."
+      },
+      "steps": {
+        "title": "Zeiten werden zu Timern",
+        "text": "Steht im Schritt „20 Minuten backen“, hast du beim Kochen einen Timer dafür. Mit dem Knopf neben dem Schritt änderst du, was erkannt wurde."
+      },
+      "structure": {
+        "title": "Abläufe erkennen",
+        "text": "KI findet heraus, welche Schritte aufeinander warten. Das hilft, wenn du mehrere Gerichte auf einmal kochst."
+      }
+    },
+    "import": {
+      "kinds": {
+        "title": "Woher kommt das Rezept?",
+        "text": "Wähl, was du hast. Du siehst das Ergebnis immer erst, bevor es gespeichert wird."
+      },
+      "photo": {
+        "title": "Gut lesbare Fotos",
+        "text": "Geht ein Rezept über mehrere Seiten, füg sie alle hinzu. Du kannst sie drehen und zuschneiden."
+      }
+    },
+    "review": {
+      "check": {
+        "title": "Kurz gegenlesen",
+        "text": "KI liest gut, aber nicht fehlerfrei. Unsichere Stellen sind markiert. Vergleich vor allem Mengen und Temperaturen."
+      }
+    },
+    "versions": {
+      "best": {
+        "title": "Die beste Version",
+        "text": "Der Stern legt fest, welche Version sich öffnet, wenn du das Rezept aufrufst."
+      },
+      "compare": {
+        "title": "Vergleichen",
+        "text": "Stell zwei Versionen gegenüber und sieh, was sich geändert hat."
+      }
+    },
+    "cook": {
+      "ingredients": {
+        "title": "Abhaken und ändern",
+        "text": "Hak ab, was bereitsteht. Nimmst du mehr, weniger oder etwas anderes, halt es an der Zutat fest. Daraus kann später eine neue Version werden."
+      },
+      "steps": {
+        "title": "Schritt für Schritt",
+        "text": "Blätter mit diesen Knöpfen oder durch Wischen. Der Bildschirm bleibt an."
+      },
+      "timer": {
+        "title": "Eigene Timer",
+        "text": "Timer aus dem Rezept startest du direkt im Schritt. Hier stellst du einen eigenen."
+      },
+      "finish": {
+        "title": "Fertig",
+        "text": "Zum Schluss hältst du fest, wie es war. So weißt du beim nächsten Mal, was du ändern willst."
+      },
+      "ask": {
+        "title": "Fragen beim Kochen",
+        "text": "Zu dick, zu salzig, etwas fehlt? Frag hier, KI kennt das Rezept und deinen Schritt."
+      }
+    },
+    "log": {
+      "rating": {
+        "title": "Wie war es?",
+        "text": "Eine Bewertung genügt, alles andere ist freiwillig. Gute Gerichte stehen später unter den Rezepten, die du wieder kochen kannst."
+      },
+      "tasters": {
+        "title": "Wem hat es geschmeckt?",
+        "text": "Kirja merkt sich, wer was mag, und weist dich beim Planen darauf hin."
+      },
+      "differences": {
+        "title": "Was war anders?",
+        "text": "Halt fest, was du geändert hast. Daraus kannst du beim Speichern eine neue Version machen."
+      }
+    },
+    "plan": {
+      "add": {
+        "title": "Gerichte planen",
+        "text": "Mit dem Plus legst du ein Gericht auf den Tag. Tipp ein geplantes Gericht an, um es zu ändern, zu verschieben oder zu wiederholen."
+      },
+      "drag": {
+        "title": "Einfach ziehen",
+        "text": "Zieh ein Rezept am Griff auf einen Tag. Geplante Gerichte verschiebst du genauso."
+      },
+      "list": {
+        "title": "Einkaufsliste füllen",
+        "text": "Setzt auf die Liste, was die geplanten Gerichte brauchen. Was im Vorrat ist, wird berücksichtigt."
+      },
+      "leftovers": {
+        "title": "Reste, Verlauf, Wochen",
+        "text": "Plan Gerichte mit dem, was weg muss, sieh nach, was es schon gab, oder übernimm eine ganze Woche."
+      },
+      "meal": {
+        "title": "Alles gleichzeitig fertig",
+        "text": "Kochst du mehrere Gerichte, rechnet Kirja aus, wann du womit anfängst."
+      }
+    },
+    "leftovers": {
+      "what": {
+        "title": "Was soll weg?",
+        "text": "Alles Markierte wird berücksichtigt. Tipp an, was du aufheben willst."
+      },
+      "fits": {
+        "title": "Passende Gerichte",
+        "text": "Unter jedem Gericht steht, was es verbraucht und was dir noch fehlt."
+      },
+      "write": {
+        "title": "Neues Rezept aus Resten",
+        "text": "Passt nichts, schreibt KI ein Rezept aus dem, was du hast."
+      }
+    },
+    "history": {
+      "add": {
+        "title": "Nachtragen",
+        "text": "Was du ohne Kirja gekocht hast, trägst du hier nach."
+      },
+      "eaters": {
+        "title": "Wer hat mitgegessen?",
+        "text": "Zeig nur, was eine bestimmte Person gegessen hat."
+      }
+    },
+    "meal": {
+      "dishes": {
+        "title": "Gerichte wählen",
+        "text": "Füg alles hinzu, was zusammen auf den Tisch soll."
+      },
+      "ready": {
+        "title": "Wann soll es fertig sein?",
+        "text": "Gib die Uhrzeit an, Kirja rechnet zurück bis zum ersten Schritt."
+      }
+    },
+    "timeline": {
+      "steps": {
+        "title": "Dein Ablauf",
+        "text": "Hier steht, welcher Schritt wann dran ist. Tipp einen an, um mehr zu sehen oder ihn zu ändern."
+      },
+      "ready": {
+        "title": "Später fertig?",
+        "text": "Ändere die Uhrzeit, der ganze Ablauf passt sich an."
+      }
+    },
+    "shopping": {
+      "add": {
+        "title": "Schnell hinzufügen",
+        "text": "Schreib „2 l Milch“ und drück Enter. Kirja erkennt die Menge und das Regal."
+      },
+      "row": {
+        "title": "Abhaken beim Einkaufen",
+        "text": "Tipp links zum Abhaken, das geht auch ohne Empfang. Tipp auf den Namen, um den Eintrag zu ändern."
+      },
+      "lists": {
+        "title": "Listen und Läden",
+        "text": "Leg weitere Listen an und bring die Regale in die Reihenfolge deines Ladens."
+      }
+    },
+    "store": {
+      "order": {
+        "title": "Wie du durch den Laden gehst",
+        "text": "Schieb die Regale in die Reihenfolge, in der du daran vorbeikommst. Die Liste sortiert sich danach."
+      }
+    },
+    "pantry": {
+      "add": {
+        "title": "Vorrat eintragen",
+        "text": "Trag ein, was da ist. Abgehakte Einkäufe kommen von selbst dazu, solange das bei der Einkaufsliste eingeschaltet ist."
+      },
+      "staples": {
+        "title": "Immer im Haus",
+        "text": "Was nie ausgehen soll, trägst du hier ein. Wird es knapp, steht es von selbst auf der Einkaufsliste."
+      },
+      "cook": {
+        "title": "Was kann ich kochen?",
+        "text": "Zeigt Gerichte, die zu deinem Vorrat passen."
+      },
+      "review": {
+        "title": "Kurz durchsehen",
+        "text": "Bei manchen Sachen ist Kirja nicht sicher, ob sie noch da sind. Geh sie hier schnell durch."
+      },
+      "scan": {
+        "title": "Vorrat vom Foto",
+        "text": "Fotografier den Kühlschrank oder den Kassenbon. KI trägt ein, was sie erkennt, und du prüfst es."
+      }
+    },
+    "pantryCook": {
+      "fits": {
+        "title": "Passende Gerichte",
+        "text": "Unter jedem Gericht steht, was dir noch fehlt. Von hier kannst du es gleich einplanen."
+      },
+      "write": {
+        "title": "Neues Rezept",
+        "text": "KI schreibt ein Rezept aus dem, was im Vorrat ist."
+      }
+    },
+    "scan": {
+      "subject": {
+        "title": "Was ist auf dem Foto?",
+        "text": "Wähl zuerst, was du fotografierst. Kirja weiß dann, wohin die Sachen gehören. Ein Kassenbon bringt auch die Preise mit."
+      },
+      "photos": {
+        "title": "Mehrere Fotos",
+        "text": "Ein Foto je Fach ist besser lesbar als eins vom ganzen Schrank."
+      }
+    },
+    "catalog": {
+      "own": {
+        "title": "Eigene Zutaten",
+        "text": "Trag ein, was Kirja nicht kennt oder bei dir anders ist. Dann stimmen Liste, Kosten und Warnungen."
+      }
+    },
+    "household": {
+      "invite": {
+        "title": "Gemeinsam nutzen",
+        "text": "Lad andere mit einem Code ein. Ihr teilt Plan, Einkauf, Vorrat und die Rezepte des Haushalts."
+      },
+      "tasters": {
+        "title": "Wer isst mit?",
+        "text": "Trag alle ein, auch ohne Konto. Mit Ernährung und Abneigungen warnt Kirja dich, wenn etwas nicht passt."
+      }
+    },
+    "settings": {
+      "cooking": {
+        "title": "Deine Küche",
+        "text": "Einheiten, Backofen und wie viele Platten du hast. Rezepte und Zeitpläne richten sich danach."
+      },
+      "data": {
+        "title": "Deine Daten",
+        "text": "Hier lädst du alles herunter oder holst Rezepte aus einer solchen Datei zurück."
+      },
+      "help": {
+        "title": "Hilfe",
+        "text": "Antworten auf häufige Fragen, und jede Erklärung noch einmal."
+      }
+    },
+    "server": {
+      "health": {
+        "title": "Zustand",
+        "text": "Wie viel Platz noch ist, wie groß alles ist und ob in letzter Zeit etwas schiefging."
+      },
+      "backup": {
+        "title": "Backups",
+        "text": "Einmal eingeschaltet sichert der Server jede Nacht alles. Hier siehst du, wann das zuletzt geklappt hat."
+      },
+      "ai": {
+        "title": "KI prüfen",
+        "text": "Ein Test zeigt, ob Schlüssel und Modell funktionieren. Es werden keine Rezepte mitgeschickt."
+      }
+    },
+    "count": "{{number}} von {{count}}",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "done": "Verstanden"
+  },
+  "help": {
+    "title": "Hilfe",
+    "tours": "Erklärungen",
+    "showTours": "Beim ersten Öffnen einer Seite zeigen",
+    "recipe": "Ein Rezept",
+    "cook": "Kochmodus",
+    "again": "Noch einmal zeigen",
+    "nextTime": "Beim nächsten Öffnen",
+    "allAgain": "Alle noch einmal zeigen",
+    "questions": "Häufige Fragen",
+    "phone": "Wie kommt Kirja auf mein Handy?",
+    "phoneAnswer": "Scann den Code mit der Kamera oder öffne die Adresse im Browser. Im Menü des Browsers kannst du Kirja zum Startbildschirm hinzufügen.",
+    "together": "Wie nutzen wir Kirja gemeinsam?",
+    "togetherAnswer": "Lad die anderen beim Haushalt mit einem Code ein. Danach teilt ihr Plan, Einkauf, Vorrat und die Rezepte in der gemeinsamen Bibliothek. Private Rezepte bleiben privat.",
+    "offline": "Geht Kirja ohne Internet?",
+    "offlineAnswer": "Ja. Rezepte, Plan und Listen liegen auf dem Gerät. Änderungen gehen an den Server, sobald er wieder erreichbar ist. Nur Importe von Webseiten, KI und die Einstellungen des Servers brauchen eine Verbindung.",
+    "deleted": "Ich habe etwas falsch geändert",
+    "deletedAnswer": "Direkt danach kannst du vieles unten rückgängig machen. Bei Rezepten bleibt jede frühere Fassung unter Versionen erhalten.",
+    "warning": "Warum warnt Kirja bei einem Gericht?",
+    "warningAnswer": "Eine Zutat passt nicht zur Ernährung oder zu den Abneigungen von jemandem, der mitisst. Tipp auf die Warnung, um den Grund zu sehen. Ändern kannst du beides beim Haushalt.",
+    "ai": "Was passiert mit meinen Daten bei KI?",
+    "aiAnswer": "Startest du eine Aufgabe, schickt dein Server das Nötige an den Anbieter, den der Admin gewählt hat, zum Beispiel das Foto einer Kochbuchseite. Ergebnisse sind Entwürfe, du prüfst sie zuerst.",
+    "noAi": "Kann Kirja Rezepte vom Foto lesen?",
+    "noAiAnswer": "Dafür braucht der Server KI, und die ist hier nicht eingerichtet. Ein Admin kann sie jederzeit einschalten. Neue Funktionen erklärt Kirja dir dann auf der jeweiligen Seite.",
+    "keys": "Tastenkürzel",
+    "keySteps": "Schritte im Kochmodus",
+    "arrowKeys": "Pfeiltasten",
+    "server": "Server",
+    "serverAnswer": "Zustand, Backups, Updates und ein Test für die KI stehen in der Serververwaltung."
   }
 }

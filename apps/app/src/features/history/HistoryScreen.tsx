@@ -14,7 +14,7 @@ import { formatDayLong, formatMonth } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { BackButton, Button, Chip, Icon, IconButton, Screen, Sheet, Text } from '@/ui';
+import { Spot, BackButton, Button, Chip, Icon, IconButton, Screen, Sheet, Text } from '@/ui';
 import { LogSheet } from './LogSheet';
 import { eatenBy, loadHistory, type CookedMeal } from './queries';
 
@@ -53,7 +53,11 @@ export function HistoryScreen() {
       <Screen
         title={t('history.title')}
         before={<BackButton fallback="/plan" />}
-        actions={<Button icon="plus" label={t('history.add')} onPress={() => setAdding(true)} />}
+        actions={
+          <Spot name="history.add">
+            <Button icon="plus" label={t('history.add')} onPress={() => setAdding(true)} />
+          </Spot>
+        }
       >
         <View style={styles.month}>
           <IconButton
@@ -72,23 +76,25 @@ export function HistoryScreen() {
           />
         </View>
         {tasters.length > 1 ? (
-          <View role="radiogroup" aria-label={t('cook.tasters')} style={styles.chips}>
-            <Chip
-              single
-              label={t('history.everyone')}
-              selected={eater === null}
-              onPress={() => setEater(null)}
-            />
-            {tasters.map((taster) => (
+          <Spot name="history.eaters">
+            <View role="radiogroup" aria-label={t('cook.tasters')} style={styles.chips}>
               <Chip
-                key={taster.id}
                 single
-                label={taster.name}
-                selected={eater === taster.id}
-                onPress={() => setEater(taster.id)}
+                label={t('history.everyone')}
+                selected={eater === null}
+                onPress={() => setEater(null)}
               />
-            ))}
-          </View>
+              {tasters.map((taster) => (
+                <Chip
+                  key={taster.id}
+                  single
+                  label={taster.name}
+                  selected={eater === taster.id}
+                  onPress={() => setEater(taster.id)}
+                />
+              ))}
+            </View>
+          </Spot>
         ) : null}
         {days?.length === 0 ? <Text color="inkMuted">{t('history.empty')}</Text> : null}
         <View>

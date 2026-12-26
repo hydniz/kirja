@@ -13,6 +13,7 @@ import {
   Input,
   Screen,
   Section,
+  Spot,
   Tabs,
   Text,
   type IconName,
@@ -37,13 +38,19 @@ export function ImportScreen({ initial }: { initial: ImportKind }) {
   const shown = kinds.includes(kind as never) ? kind : 'text';
   return (
     <Screen title={t('import.title')} before={<BackButton />}>
-      <Tabs
-        label={t('import.title')}
-        value={shown}
-        options={kinds.map((value) => ({ value, label: t(`import.kinds.${value}`) }))}
-        onChange={setKind}
-      />
-      {shown === 'photo' ? <PhotoForm /> : null}
+      <Spot name="import.kinds">
+        <Tabs
+          label={t('import.title')}
+          value={shown}
+          options={kinds.map((value) => ({ value, label: t(`import.kinds.${value}`) }))}
+          onChange={setKind}
+        />
+      </Spot>
+      {shown === 'photo' ? (
+        <Spot name="import.photo">
+          <PhotoForm />
+        </Spot>
+      ) : null}
       {shown === 'url' ? <UrlForm /> : null}
       {shown === 'text' ? <TextForm ai={features?.ai ?? false} /> : null}
       <ImportList />

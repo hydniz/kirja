@@ -27,7 +27,7 @@ import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
 import { space } from '@/theme/tokens';
-import { Button, IconButton, Notice, Stepper, Tabs, Text, useWideLayout } from '@/ui';
+import { Button, IconButton, Notice, Spot, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
 import { PrepList, prepTasks } from './PrepList';
 import { QuestionSheet } from './QuestionSheet';
@@ -150,7 +150,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
   const ingredientsAside = wide && (step !== null || overview || tasks.length > 0);
 
   const ingredients = (
-    <View style={styles.section}>
+    <Spot name="cook.ingredients" style={styles.section}>
       <IngredientList
         groups={ingredientGroupsWithOmitted(view.content, content)}
         checked={new Set(draft.checked)}
@@ -160,7 +160,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         }
         {...options}
       />
-    </View>
+    </Spot>
   );
 
   const current = step ? (
@@ -256,8 +256,12 @@ export function CookMode({ data, view, initial }: CookModeProps) {
           decreaseLabel={t('recipe.decrease')}
           increaseLabel={t('recipe.increase')}
         />
-        <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
-        <Button kind="strong" label={t('cook.finish')} onPress={finish} />
+        <Spot name="cook.timer">
+          <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
+        </Spot>
+        <Spot name="cook.finish">
+          <Button kind="strong" label={t('cook.finish')} onPress={finish} />
+        </Spot>
       </View>
       <View style={styles.tabs}>
         <View style={styles.grow}>
@@ -272,7 +276,9 @@ export function CookMode({ data, view, initial }: CookModeProps) {
           />
         </View>
         {features?.ai ? (
-          <IconButton icon="question" label={t('cook.ask')} onPress={() => setAsking(true)} />
+          <Spot name="cook.ask">
+            <IconButton icon="question" label={t('cook.ask')} onPress={() => setAsking(true)} />
+          </Spot>
         ) : null}
       </View>
       <View style={[styles.body, wide && styles.bodyWide]}>
@@ -293,7 +299,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
         </ScrollView>
       </View>
       {overview ? null : (
-        <View style={styles.nav}>
+        <Spot name="cook.steps" style={styles.nav}>
           <Button
             size="large"
             grow
@@ -313,7 +319,7 @@ export function CookMode({ data, view, initial }: CookModeProps) {
           ) : (
             <Button size="large" grow kind="strong" label={t('cook.finish')} onPress={finish} />
           )}
-        </View>
+        </Spot>
       )}
       <View style={{ paddingBottom: insets.bottom }}>
         <TimerDock />

@@ -1,13 +1,13 @@
 import type { Leftover } from '@kirja/core';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useServerFeatures } from '@/features/ai/features';
 import { useTasters } from '@/features/household/use-household';
 import { useStartImport } from '@/features/imports/ImportWatcher';
 import { useShopper } from '@/features/plan/use-plan';
 import { useProductText } from '@/lib/amount';
-import { Button } from '@/ui';
+import { Button, Spot } from '@/ui';
 
 const MAX_LEFTOVERS = 40;
 
@@ -31,7 +31,7 @@ export function NewRecipeButton({
   );
   if (!features?.ai) return null;
   return (
-    <View style={styles.row}>
+    <Spot name="pantry.newRecipe" style={styles.row}>
       <Button
         size="large"
         kind={strong ? 'primary' : 'outline'}
@@ -52,7 +52,7 @@ export function NewRecipeButton({
           router.push('/recipe/import?kind=leftovers');
         }}
       />
-    </View>
+    </Spot>
   );
 }
 
