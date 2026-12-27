@@ -3,6 +3,7 @@ import { api, type Invite } from '@kirja/contracts';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { HelpedAccountSheet, NewStartCode } from '@/features/household/HelpedAccount';
 import { InviteSheet } from '@/features/household/InviteSheet';
 import { TasterList } from '@/features/household/TasterList';
 import {
@@ -43,6 +44,7 @@ function Details({ household }: { household: Household }) {
   const [name, setName] = useState(household.name);
   const [selected, setSelected] = useState<Member | null>(null);
   const [inviting, setInviting] = useState(false);
+  const [isHelping, setHelping] = useState(false);
   const trimmed = name.trim();
 
   return (
@@ -89,6 +91,11 @@ function Details({ household }: { household: Household }) {
             />
           ))}
         </View>
+        {isOwner ? (
+          <View style={styles.buttons}>
+            <Button label={t('helped.create')} onPress={() => setHelping(true)} />
+          </View>
+        ) : null}
         {isOwner ? <OpenInvites key={String(inviting)} householdId={household.id} /> : null}
       </Section>
       <Spot name="household.tasters">
@@ -97,6 +104,11 @@ function Details({ household }: { household: Household }) {
         </Section>
       </Spot>
       <InviteSheet open={inviting} onClose={() => setInviting(false)} householdId={household.id} />
+      <HelpedAccountSheet
+        open={isHelping}
+        onClose={() => setHelping(false)}
+        householdId={household.id}
+      />
       <MemberSheet member={selected} canManage={isOwner} onClose={() => setSelected(null)} />
     </>
   );
@@ -201,6 +213,9 @@ function MemberSheet({
               {t(member?.role === 'owner' ? 'household.owner' : 'household.member')}
             </Text>
           )}
+          {canManage && member && !isSelf ? (
+            <NewStartCode key={member.id} householdId={member.householdId} userId={member.userId} />
+          ) : null}
           {error ? (
             <Text color="accent" role="alert">
               {error}

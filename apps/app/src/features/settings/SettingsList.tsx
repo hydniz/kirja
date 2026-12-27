@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { countPending, countRejected } from '@/data/sync-engine';
 import { useLive } from '@/data/use-live';
+import { AiTag } from '@/features/ai/AiTag';
+import { useServerFeatures, useServerOffer } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { loadTrash } from '@/features/recipes/store';
 import { useReminderTime } from '@/features/reminders/reminder-times';
@@ -21,7 +23,7 @@ import {
   useWideLayout,
   type ListRowProps,
 } from '@/ui';
-import { useSettings } from './use-settings';
+import { useSettings, wantsNutrients } from './use-settings';
 
 /** All settings by topic. On wide screens it stands next to the page that is open. */
 export const SettingsList = withTour('settings', List);
@@ -32,12 +34,19 @@ function List() {
   const wide = useWideLayout();
   const household = useActiveHousehold();
   const reminders = useReminderCount();
+  const offer = useServerOffer();
+  const features = useServerFeatures();
   const connection = useConnectionState();
   const deleted = useLive(['trash'], (orm) => loadTrash(orm))?.length ?? 0;
   return (
     <Screen title={t('settings.title')} before={wide ? null : <BackButton />}>
       <Spot name="settings.you">
-        <Row to="/settings/account" icon="person" label={user.displayName} detail={user.email} />
+        <Row
+          to="/settings/account"
+          icon="person"
+          label={user.displayName}
+          detail={user.email || undefined}
+        />
         <Row
           to="/settings/display"
           icon="contrast"
@@ -57,6 +66,15 @@ function List() {
           detail={t('settings.remindersDetail')}
           value={reminders > 0 ? t('reminders.count', { count: reminders }) : undefined}
         />
+        {offer?.ai ? (
+          <Row
+            to="/settings/ai"
+            icon="document"
+            label={t('ai.features')}
+            detail={t('settings.aiDetail')}
+            value={t(features?.ai ? 'common.on' : 'common.off')}
+          />
+        ) : null}
       </Spot>
       <Group title={t('settings.shared')}>
         <Row
@@ -70,6 +88,7 @@ function List() {
           icon="shopping"
           label={t('catalog.title')}
           detail={t('settings.catalogDetail')}
+          mark={<AiTag />}
         />
       </Group>
       <Spot name="settings.data">
@@ -177,7 +196,8 @@ const serverPages = ['/settings/ai-usage', '/settings/report'];
 function useReminderCount(): number {
   const expiry = useReminderTime('expiry');
   const ahead = useReminderTime('ahead');
-  const nutrients = useSettings()?.nutrientHints ?? false;
+  const settings = useSettings();
+  const nutrients = settings !== undefined && wantsNutrients(settings);
   return [expiry !== null, ahead !== null, nutrients].filter(Boolean).length;
 }
 

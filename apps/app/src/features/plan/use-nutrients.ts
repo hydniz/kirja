@@ -14,7 +14,7 @@ import { useTasters } from '@/features/household/use-household';
 import { useCandidates, type DishCandidate } from '@/features/pantry/use-pantry';
 import { useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useUser } from '@/features/session/AppProvider';
-import { useSettings } from '@/features/settings/use-settings';
+import { useSettings, wantsNutrients } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { useToday } from '@/lib/week';
 import { loadVersions } from './dishes';
@@ -39,9 +39,10 @@ export interface NutrientHints {
   dismiss: () => void;
 }
 
-/** Null when the reader did not ask for it or there is nothing to say. */
+/** Null when the reader turned it off or there is nothing to say. */
 export function useNutrientHints(): NutrientHints | null {
-  const isWanted = useSettings()?.nutrientHints === true;
+  const settings = useSettings();
+  const isWanted = settings !== undefined && wantsNutrients(settings);
   const shopper = useShopper();
   const { id: userId } = useUser();
   const catalog = useCatalog();

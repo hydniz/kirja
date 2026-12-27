@@ -1,12 +1,19 @@
 import { useSyncExternalStore } from 'react';
 import { readPreference, writePreference } from '@/lib/preferences';
 
-/** Permission belongs to a device, so does the choice. Holds the time, or nothing when it is off. */
+/** Permission belongs to a device, so does the choice. Holds the time, or an empty text when off. */
 const kinds = {
-  expiry: { key: 'expiryReminder', usual: '08:00' },
-  ahead: { key: 'aheadReminder', usual: '18:30' },
+  expiry: { key: 'expiryReminder', usual: '08:00', isOnAtFirst: false },
+  ahead: { key: 'aheadReminder', usual: '18:30', isOnAtFirst: true },
 } as const;
 export type ReminderKind = keyof typeof kinds;
+
+function timeOf(kind: ReminderKind): string | null {
+  const { key, usual, isOnAtFirst } = kinds[kind];
+  const stored = readPreference(key);
+  if (stored === null) return isOnAtFirst ? usual : null;
+  return stored || null;
+}
 
 const listeners = new Set<() => void>();
 
@@ -16,7 +23,7 @@ export function useReminderTime(kind: ReminderKind): string | null {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    () => readPreference(kinds[kind].key) || null,
+    () => timeOf(kind),
     () => null,
   );
 }

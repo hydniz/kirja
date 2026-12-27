@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   press: { flex: 1, flexDirection: 'row' },
   pressed: { opacity: 0.6 },
-  time: { width: 56, lineHeight: 24 },
+  time: { minWidth: 56, lineHeight: 24 },
   rail: { width: 28, alignItems: 'center', paddingTop: 7, alignSelf: 'stretch' },
   line: { width: 1, flex: 1, marginTop: 2 },
   text: { flex: 1, gap: 2, paddingBottom: space.md },

@@ -55,7 +55,7 @@ describe('the card', () => {
 
   test('leaves the lit part free and stays on the screen', () => {
     for (let y = 0; y <= 760; y += 20) {
-      const light = lit({ x: 20, y, width: 360, height: 60 }, screen);
+      const light = lit({ x: 20, y, width: 360, height: 60 }, screen, card.width);
       expect(overlaps(light), `at ${y}`).toBe(false);
       const { top } = placeCard(light, card, screen, insets);
       expect(top).toBeGreaterThanOrEqual(insets.top);
@@ -75,13 +75,20 @@ describe('the card', () => {
 });
 
 test('long lists are only lit at the beginning', () => {
+  const card = { width: 320, height: 200 };
   const screen = { width: 400, height: 800 };
-  expect(lit({ x: 0, y: 100, width: 400, height: 5000 }, screen)).toEqual({
+  expect(lit({ x: 0, y: 100, width: 400, height: 5000 }, screen, card.width)).toEqual({
     x: 3,
     y: 94,
     width: 394,
     height: 352,
   });
+});
+
+test('a column with room beside it is lit down to the end', () => {
+  const screen = { width: 1200, height: 900 };
+  const light = lit({ x: 870, y: 0, width: 330, height: 900 }, screen, 320);
+  expect(light).toEqual({ x: 864, y: 3, width: 333, height: 894 });
 });
 
 test('everything is dark without a lit part', () => {

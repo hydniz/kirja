@@ -23,7 +23,7 @@ import { useApp, useUser } from '@/features/session/AppProvider';
 import { withTour } from '@/features/tour/Tour';
 import { formatDayLong, formatMoney } from '@/lib/format';
 import { useShortcut } from '@/lib/use-shortcut';
-import { useTheme } from '@/theme/theme';
+import { useSimpleView, useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
   Button,
@@ -221,9 +221,10 @@ const Row = memo(function Row(props: RowProps) {
     icon: 'back',
     onPress: () => props.onArchive(recipe, false),
   };
+  const isSimple = useSimpleView();
   const actions = isArchive ? [restore] : isShared ? [plan] : [plan, ...own];
   return (
-    <SwipeRow actions={isSelecting ? [] : actions}>
+    <SwipeRow actions={isSelecting || isSimple ? [] : actions}>
       <RecipeRow
         recipe={recipe}
         canBeNew={!isArchive && !isShared}
@@ -231,7 +232,7 @@ const Row = memo(function Row(props: RowProps) {
         fact={fact}
         selected={selected}
         onPress={() => (isSelecting ? onToggle(recipe.id) : router.push(`/recipe/${recipe.id}`))}
-        onLongPress={() => onToggle(recipe.id)}
+        onLongPress={() => (isSimple ? undefined : onToggle(recipe.id))}
       />
     </SwipeRow>
   );
@@ -242,6 +243,8 @@ function Header() {
   const wide = useWideLayout();
   const state = useLibrary();
   const { library, filter, changeFilter, recipes, activeFilters, selection } = state;
+  const isLarge = useTheme().scale > 1;
+  const isSimple = useSimpleView();
   const search = useRef<InputHandle>(null);
   const switcher = useSpot('library.switcher');
   useShortcut('/', () => search.current?.focus());
@@ -253,7 +256,13 @@ function Header() {
     activeFilters > 0 || filter.savedOnly || filter.search !== '' || filter.categoryIds.length > 0;
   return (
     <View style={styles.header}>
-      {selection ? (
+      {isSimple ? (
+        <View style={styles.titleRow}>
+          <Text variant="title" style={styles.grow}>
+            {t('nav.recipes')}
+          </Text>
+        </View>
+      ) : selection ? (
         <View style={styles.titleRow}>
           <Text variant="title" style={styles.grow} numberOfLines={1}>
             {t('recipes.selected', { count: selection.size })}
@@ -265,13 +274,13 @@ function Header() {
           />
         </View>
       ) : (
-        <View style={styles.titleRow}>
+        <View style={[styles.titleRow, isLarge && styles.wrapping]}>
           <Pressable
             ref={switcher}
             role="button"
             aria-haspopup="dialog"
             onPress={() => setSwitching(true)}
-            style={styles.switcher}
+            style={[styles.switcher, isLarge && styles.wide]}
           >
             <Text variant="title" numberOfLines={1} style={styles.libraryName}>
               {library?.name ?? t(state.isArchive ? 'libraries.archived' : 'recipes.allRecipes')}
@@ -311,29 +320,32 @@ function Header() {
             inputMode="search"
           />
         </View>
-        <IconButton
-          size="field"
-          icon="filter"
-          kind={activeFilters > 0 ? 'strong' : 'outline'}
-          label={
-            activeFilters > 0 ? t('filter.active', { count: activeFilters }) : t('filter.title')
-          }
-          onPress={() => setFiltering(true)}
-        />
+        {isSimple ? null : (
+          <IconButton
+            size="field"
+            icon="filter"
+            kind={activeFilters > 0 ? 'strong' : 'outline'}
+            label={
+              activeFilters > 0 ? t('filter.active', { count: activeFilters }) : t('filter.title')
+            }
+            caption={t('filter.title')}
+            onPress={() => setFiltering(true)}
+          />
+        )}
       </Spot>
       <IngredientSuggestions
         onlyUsed
         text={filter.search}
         onPick={(search) => changeFilter({ search })}
       />
-      <WordSearch />
+      {isSimple ? null : <WordSearch />}
       {state.isCorrected ? (
         <Text variant="small" color="inkMuted" role="status" style={styles.inset}>
           {t('recipes.corrected')}
         </Text>
       ) : null}
       <CategoryChips />
-      {elsewhere && !isFiltered && !selection ? (
+      {elsewhere && !isFiltered && !selection && !isSimple ? (
         <View style={styles.inset}>
           <Notice text={t('cook.elsewhere', { title: elsewhere.title })}>
             <Button
@@ -348,7 +360,7 @@ function Header() {
           </Notice>
         </View>
       ) : null}
-      {isFiltered || selection ? null : <CookAgain />}
+      {isFiltered || selection || isSimple ? null : <CookAgain />}
       <View style={styles.listHeader}>
         <Text variant="overline" color="inkMuted" role="heading" aria-level={2} style={styles.grow}>
           {isFiltered ? t('recipes.found', { count: recipes.length }) : t('recipes.allRecipes')}
@@ -358,7 +370,7 @@ function Header() {
             {recipes.length}
           </Text>
         )}
-        {recipes.length > 0 && !selection ? (
+        {recipes.length > 0 && !selection && !isSimple ? (
           <Pressable role="button" hitSlop={12} onPress={() => state.setSelection(new Set())}>
             <Reach x={12} y={12} />
             <Text variant="small">{t('recipes.select')}</Text>
@@ -379,7 +391,8 @@ function CategoryChips() {
   const { t } = useTranslation();
   const { categories, inLibrary, all, filter, changeFilter, isArchive } = useLibrary();
   const hasSaved = !isArchive && all.some((recipe) => recipe.isSaved);
-  const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));
+  const isSimple = useSimpleView();
+  const used = new Set(isSimple ? [] : inLibrary.flatMap((recipe) => recipe.categoryIds));
   const shown = categories.offered
     .filter(({ id }) => used.has(id) || filter.categoryIds.includes(id))
     .sort((a, b) => chipOrder.indexOf(a.facet) - chipOrder.indexOf(b.facet));
@@ -604,6 +617,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: space.xl,
   },
+  wrapping: { flexWrap: 'wrap' },
+  wide: { flexBasis: '100%' },
   switcher: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
   libraryName: { flexShrink: 1, paddingTop: 4, fontSize: 27 },

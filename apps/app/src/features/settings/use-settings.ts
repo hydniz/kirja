@@ -6,6 +6,9 @@ import { useApp, useUser } from '@/features/session/AppProvider';
 
 export type UserSettings = Row<Entities['userSettings']>;
 
+/** On until someone turns it off. */
+export const wantsNutrients = ({ nutrientHints }: UserSettings): boolean => nutrientHints !== false;
+
 export function useSettings(): UserSettings | undefined {
   const { id } = useUser();
   const rows = useLive(['settings', id], (orm) =>

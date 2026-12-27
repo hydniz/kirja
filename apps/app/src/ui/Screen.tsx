@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { useHelp } from './Help';
 import { useSpotScroller } from './Spot';
@@ -17,6 +18,7 @@ export interface ScreenProps {
 
 export function Screen({ title, before, actions, help, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const isLarge = useTheme().scale > 1;
   const explained = useHelp(title, help);
   return (
     <ScrollView
@@ -27,9 +29,9 @@ export function Screen({ title, before, actions, help, children }: ScreenProps) 
         { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xxl },
       ]}
     >
-      <View style={styles.header}>
+      <View style={[styles.header, isLarge && styles.wrapping]}>
         {before}
-        <View style={styles.title}>
+        <View style={[styles.title, isLarge && styles.wide]}>
           <Text variant="title" style={styles.text} numberOfLines={2}>
             {title}
           </Text>
@@ -55,5 +57,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
   text: { flexShrink: 1, paddingTop: 4 },
+  // With large type the buttons go below a title that needs the room.
+  wrapping: { flexWrap: 'wrap' },
+  // Next to its buttons while both fit, above them otherwise.
+  wide: { flexBasis: 'auto', flexShrink: 0, maxWidth: '100%' },
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

@@ -315,6 +315,7 @@ function ImportList() {
               kind="quiet"
               icon="trash"
               label={`${t('common.remove')} ${name(item)}`}
+              caption={t('common.remove')}
               onPress={() => store.remove(item.id)}
             />
           </View>

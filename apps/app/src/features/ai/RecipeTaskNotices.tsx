@@ -79,6 +79,7 @@ function TaskNotice({ task }: { task: RecipeTask }) {
         kind="quiet"
         icon="close"
         label={`${t('common.remove')} ${name}`}
+        caption={t('common.remove')}
         onPress={() => store.remove(task.id)}
       />
     </View>

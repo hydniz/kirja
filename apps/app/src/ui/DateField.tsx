@@ -51,6 +51,7 @@ export function DateField({ label, value, emptyText, max, isRequired, onChange }
             size="field"
             icon="close"
             label={`${t('common.remove')}, ${label}`}
+            caption={t('common.remove')}
             onPress={() => onChange(null)}
           />
         ) : null}

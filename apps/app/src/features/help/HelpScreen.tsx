@@ -2,14 +2,14 @@ import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import { useServerFeatures } from '@/features/ai/features';
+import { useServerOffer } from '@/features/ai/features';
 import { ConnectPhone } from '@/features/server/ConnectPhone';
 import { useUser } from '@/features/session/AppProvider';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { useTips } from '@/features/tour/seen';
 import { tipsOf, type TourPage } from '@/features/tour/tours';
 import { isWeb } from '@/lib/platform';
-import { useTheme } from '@/theme/theme';
+import { useSimpleView, useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, Icon, ListRow, Section, Switch, Text, useWideLayout, type IconName } from '@/ui';
 
@@ -45,8 +45,9 @@ export function HelpScreen() {
   const { t } = useTranslation();
   const { seen, isOff, setOff, showAgain } = useTips();
   const { isAdmin } = useUser();
-  const features = useServerFeatures();
+  const features = useServerOffer();
   const wide = useWideLayout();
+  const isSimple = useSimpleView();
   const isUnread = (page: TourPage) =>
     seen !== undefined && !isOff && tipsOf(page).every(({ key }) => !seen.has(key));
   const shownPages = pages.filter(({ page }) => page !== 'server' || isAdmin);
@@ -67,6 +68,19 @@ export function HelpScreen() {
               <Button
                 label={t('household.title')}
                 onPress={() => router.push('/settings/household')}
+              />
+            </View>
+          </Question>
+          <Question title={t('help.easier')}>
+            <Text>{t('help.easierAnswer')}</Text>
+            <View style={styles.links}>
+              <Button
+                label={t('household.title')}
+                onPress={() => router.push('/settings/household')}
+              />
+              <Button
+                label={t('settings.display')}
+                onPress={() => router.push('/settings/display')}
               />
             </View>
           </Question>
@@ -102,26 +116,29 @@ export function HelpScreen() {
         </View>
       </Section>
 
-      <Section title={t('help.tours')} help={t('help.toursHelp')}>
-        <Switch label={t('help.showTours')} value={!isOff} onChange={(on) => setOff(!on)} />
-        <View>
-          {shownPages.map(({ page, icon, label, path }) => (
-            <ListRow
-              key={page}
-              icon={icon}
-              label={t(label)}
-              value={isUnread(page) ? t('help.nextTime') : t('help.again')}
-              onPress={() => {
-                showAgain(page);
-                if (path) router.navigate(path);
-              }}
-            />
-          ))}
-        </View>
-        <View style={styles.row}>
-          <Button label={t('help.allAgain')} onPress={() => showAgain()} />
-        </View>
-      </Section>
+      {/* The simple view has no tours, they explain what it leaves out. */}
+      {isSimple ? null : (
+        <Section title={t('help.tours')} help={t('help.toursHelp')}>
+          <Switch label={t('help.showTours')} value={!isOff} onChange={(on) => setOff(!on)} />
+          <View>
+            {shownPages.map(({ page, icon, label, path }) => (
+              <ListRow
+                key={page}
+                icon={icon}
+                label={t(label)}
+                value={isUnread(page) ? t('help.nextTime') : t('help.again')}
+                onPress={() => {
+                  showAgain(page);
+                  if (path) router.navigate(path);
+                }}
+              />
+            ))}
+          </View>
+          <View style={styles.row}>
+            <Button label={t('help.allAgain')} onPress={() => showAgain()} />
+          </View>
+        </Section>
+      )}
 
       {isWeb && wide ? (
         <Section title={t('help.keys')}>

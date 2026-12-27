@@ -70,13 +70,17 @@ test('shows the plan in a calendar and reminds of what expires', async ({ page, 
   await reminder.click();
   await expect(reminder).toBeChecked();
   await reminder.scrollIntoViewIfNeeded();
-  await expect(page.getByLabel('Time', { exact: true })).toHaveValue('08:00');
+  await expect(page.getByLabel('Time', { exact: true }).first()).toHaveValue('08:00');
+  // The evening before is on from the start.
+  await expect(page.getByLabel('Time', { exact: true }).last()).toHaveValue('18:30');
   await picture(page, 'reminders');
   await page.reload();
   await expect(reminder).toBeChecked();
 });
 
-test('counts the kcal of a day and says what the plan lacks, only when asked', async ({ page }) => {
+test('counts the kcal of a day and says what the plan lacks, until turned off', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
@@ -101,16 +105,6 @@ test('counts the kcal of a day and says what the plan lacks, only when asked', a
     .getByText(/Pancakes, Pancakes/)
     .click();
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
-  await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
-
-  await page.goto('/settings/reminders');
-  const hints = page.getByRole('switch', { name: 'Tell me when nutrients are lacking' });
-  await hints.click();
-  await expect(hints).toBeChecked();
-  await hints.scrollIntoViewIfNeeded();
-  await picture(page, 'nutrients-setting');
-
-  await page.goto('/plan');
   await expect(page.getByText(/^Your planned dishes have had little .*fiber/)).toBeVisible();
   await page.waitForTimeout(500);
   await picture(page, 'nutrients-plan');
@@ -124,4 +118,10 @@ test('counts the kcal of a day and says what the plan lacks, only when asked', a
   await page.reload();
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
   await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
+
+  await page.goto('/settings/reminders');
+  const hints = page.getByRole('switch', { name: 'Tell me when nutrients are lacking' });
+  await expect(hints).toBeChecked();
+  await hints.click();
+  await expect(hints).not.toBeChecked();
 });

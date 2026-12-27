@@ -9,6 +9,7 @@ import {
 } from './server-report';
 import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
 import { aiUsageChangeSchema, aiUsageOverviewSchema, aiUsageQuerySchema } from './ai-usage';
+import { displaySchema } from './display';
 import { exchangeRatesSchema } from './money';
 import { productAnswerSchema } from './product';
 import { healthResponseSchema, metaResponseSchema, registrationModeSchema } from './meta';
@@ -56,6 +57,11 @@ export const inviteSchema = z.object({
   expiresAt: z.number().describe('Milliseconds since 1970'),
 });
 export type Invite = z.infer<typeof inviteSchema>;
+
+const startCodeSchema = z.object({
+  code: z.string().describe('The address is /start/ followed by this'),
+  expiresAt: z.number().describe('Milliseconds since 1970'),
+});
 
 export const calendarLinkSchema = z.object({
   token: z.string().describe('The calendar is at /calendar/ followed by this and .ics'),
@@ -235,12 +241,30 @@ export const api = define({
     body: z.object({ code: inviteCode, newPassword }),
     response: z.object({ email: z.string() }),
   },
+  start: {
+    method: 'POST',
+    path: '/api/auth/start',
+    summary: 'Sign in with the code of an account that someone else set up',
+    access: 'public',
+    body: z.object({ code: inviteCode }),
+    response: authResponseSchema.extend({ display: displaySchema }),
+  },
+  addPassword: {
+    method: 'POST',
+    path: '/api/auth/add-password',
+    summary: 'Choose an e-mail address and a password for an account that has none',
+    access: 'user',
+    body: z.object({ email, newPassword }),
+    response: userSchema,
+  },
   deleteAccount: {
     method: 'POST',
     path: '/api/auth/delete-account',
     summary: 'Delete the account with all private data',
     access: 'user',
-    body: z.object({ password: z.string().max(200) }),
+    body: z.object({
+      password: z.string().max(200).describe('Empty for an account without a password'),
+    }),
     response: ok,
   },
   createInvite: {
@@ -277,6 +301,37 @@ export const api = define({
     access: 'user',
     body: z.object({ code: inviteCode }),
     response: z.object({ householdId: z.uuid() }),
+  },
+  createHelpedAccount: {
+    method: 'POST',
+    path: '/api/households/:id/accounts',
+    summary: 'Set up an account in the household for someone. Its code signs in once, for a day',
+    access: 'user',
+    params: byId,
+    body: z.object({ displayName, locale, display: displaySchema }),
+    response: startCodeSchema.extend({ userId: z.uuid() }),
+  },
+  helpedAccounts: {
+    method: 'GET',
+    path: '/api/households/:id/accounts',
+    summary: 'Members whose accounts the user set up and can make another code for',
+    access: 'user',
+    params: byId,
+    response: z.object({
+      accounts: z.array(z.object({ userId: z.uuid(), display: displaySchema })),
+    }),
+  },
+  renewStartCode: {
+    method: 'POST',
+    path: '/api/households/:id/accounts/:userId/code',
+    summary: 'Another code for such an account. The one before stops working',
+    access: 'user',
+    params: z.object({ id: z.uuid(), userId: z.uuid() }),
+    body: z.object({
+      display: displaySchema,
+      endSessions: z.boolean().describe('Signs out all devices, for one that was lost'),
+    }),
+    response: startCodeSchema,
   },
   shareLinks: {
     method: 'GET',

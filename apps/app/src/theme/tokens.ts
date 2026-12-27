@@ -107,6 +107,31 @@ export const dark: Palette = {
   onPhoto: '#1E1A17',
 };
 
+/** What the setting for more contrast changes. Texts reach 7 to 1, outlines 3 to 1. */
+export const lightContrast: Palette = {
+  ...light,
+  ink: '#0F0C09',
+  inkMuted: '#443D35',
+  line: '#8C8273',
+  lineStrong: '#6B6258',
+  accent: '#8E2F1B',
+  positive: '#364D25',
+  warningSoftInk: '#553505',
+  dockMuted: '#EFE7DA',
+  dockLine: '#8C8273',
+};
+export const darkContrast: Palette = {
+  ...dark,
+  ink: '#FFFFFF',
+  inkMuted: '#D8CFC2',
+  line: '#7D7266',
+  lineStrong: '#A39889',
+  accent: '#F0907A',
+  positive: '#B4CE9A',
+  dockMuted: '#EFE7DA',
+  dockLine: '#8C8273',
+};
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const;
 export const radius = { control: 6, sheet: 10 } as const;
 /** Smallest comfortable touch target. Smaller looking controls extend it with hitSlop. */

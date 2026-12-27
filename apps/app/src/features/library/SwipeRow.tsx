@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSwallowClick } from '@/lib/use-swallow-click';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Icon, Text, type IconName } from '@/ui';
+import { Icon, IconButton, ListRow, Sheet, Text, type IconName } from '@/ui';
 
 export interface SwipeAction {
   label: string;
@@ -20,11 +20,44 @@ const SLOP = 12;
 
 /** A row that shows quick actions when it is swiped to the left. */
 export function SwipeRow({ actions, children }: { actions: SwipeAction[]; children: ReactNode }) {
+  const { calm } = useTheme().display;
   if (actions.length === 0) return children;
+  if (calm) return <WithMenu actions={actions}>{children}</WithMenu>;
   return (
     <Swiping key={actions.length} actions={actions}>
       {children}
     </Swiping>
+  );
+}
+
+/** The same actions behind a button, for people who do not swipe. */
+function WithMenu({ actions, children }: { actions: SwipeAction[]; children: ReactNode }) {
+  const { t } = useTranslation();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <View style={styles.menuRow}>
+      <View style={styles.menuContent}>{children}</View>
+      <IconButton
+        icon="more"
+        kind="quiet"
+        label={t('common.more')}
+        aria-haspopup="dialog"
+        onPress={() => setOpen(true)}
+      />
+      <Sheet open={isOpen} onClose={() => setOpen(false)} title={t('common.more')}>
+        {actions.map((action) => (
+          <ListRow
+            key={action.label}
+            icon={action.icon}
+            label={action.label}
+            onPress={() => {
+              setOpen(false);
+              action.onPress();
+            }}
+          />
+        ))}
+      </Sheet>
+    </View>
   );
 }
 
@@ -128,6 +161,8 @@ function createResponder(width: number, setOpen: (open: boolean) => void) {
 }
 
 const styles = StyleSheet.create({
+  menuRow: { flexDirection: 'row', alignItems: 'center' },
+  menuContent: { flex: 1 },
   frame: { overflow: 'hidden' },
   actions: { position: 'absolute', top: 0, right: 0, bottom: 0, flexDirection: 'row' },
   action: {

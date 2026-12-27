@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import type { Ref } from 'react';
 import { isWeb } from '@/lib/platform';
-import { useTheme } from '@/theme/theme';
-import { type as typeScale, type Palette } from '@/theme/tokens';
+import { useTheme, useType } from '@/theme/theme';
+import type { Palette } from '@/theme/tokens';
 import type { InputHandle } from '@/ui';
 import type { Span } from './highlight';
 
@@ -50,7 +50,8 @@ function styleOf(kind: Span['kind'], colors: Palette): TextStyle | undefined {
 /** A text field that grows with its text and marks parts of it while someone types. */
 export function RichInput({ label, value, spans, bold, ref, ...props }: RichInputProps) {
   const { colors, scheme } = useTheme();
-  const font = [bold ? typeScale.bodyBold : typeScale.body, { color: colors.ink }, styles.text];
+  const type = useType(bold ? 'bodyBold' : 'body');
+  const font = [type, { color: colors.ink }, styles.text];
   const marked = spans.map((span, index) => (
     <Text key={index} style={styleOf(span.kind, colors)}>
       {span.text}

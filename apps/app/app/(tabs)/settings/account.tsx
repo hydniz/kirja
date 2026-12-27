@@ -15,6 +15,8 @@ type Dialog = 'signOut' | 'signOutAll' | 'delete' | null;
 export default function AccountScreen() {
   const { t } = useTranslation();
   const user = useUser();
+  // Accounts that someone else set up have neither an address nor a password.
+  const hasPassword = user.email !== '';
   const runtime = useApp();
   const pending = useLive(['pending'], countPending);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -36,14 +38,14 @@ export default function AccountScreen() {
 
   return (
     <SettingsPage title={user.displayName}>
-      <Text color="inkMuted">{user.email}</Text>
+      {hasPassword ? <Text color="inkMuted">{user.email}</Text> : null}
       <Section title={t('account.devices')} help={t('account.devicesHelp')}>
         <View style={styles.buttons}>
           <Button label={t('account.signOut')} onPress={() => open('signOut')} />
           <Button label={t('account.signOutAll')} onPress={() => open('signOutAll')} />
         </View>
       </Section>
-      <PasswordSection />
+      {hasPassword ? <PasswordSection /> : <AddPassword />}
       <Section title={t('account.end')} help={t('account.deleteText')}>
         <View style={styles.buttons}>
           <Button label={t('account.delete')} onPress={() => open('delete')} />
@@ -57,7 +59,9 @@ export default function AccountScreen() {
         text={t(pending ? 'account.signOutPending' : 'account.signOutText', { count: pending })}
         action={t('account.signOut')}
         onConfirm={signOut}
-      />
+      >
+        {hasPassword ? null : <Text>{t('account.signOutNoPassword')}</Text>}
+      </Confirm>
       <Confirm
         open={dialog === 'signOutAll'}
         onClose={() => setDialog(null)}
@@ -84,7 +88,7 @@ export default function AccountScreen() {
         title={t('account.delete')}
         text={t('account.deleteText')}
         action={t('common.delete')}
-        disabled={password === ''}
+        disabled={hasPassword && password === ''}
         onConfirm={async () => {
           await run(async () => {
             await runtime.api.call(api.deleteAccount, { body: { password } });
@@ -92,16 +96,67 @@ export default function AccountScreen() {
           });
         }}
       >
-        <Input
-          label={t('account.password')}
-          value={password}
-          onChangeText={setPassword}
-          autoComplete="current-password"
-          secureTextEntry
-          error={error}
-        />
+        {hasPassword ? (
+          <Input
+            label={t('account.password')}
+            value={password}
+            onChangeText={setPassword}
+            autoComplete="current-password"
+            secureTextEntry
+            error={error}
+          />
+        ) : error ? (
+          <Text color="accent" role="alert">
+            {error}
+          </Text>
+        ) : null}
       </Confirm>
     </SettingsPage>
+  );
+}
+
+/** For an account that signs in with codes from someone else, until it has its own password. */
+function AddPassword() {
+  const { t } = useTranslation();
+  const runtime = useApp();
+  const { run, busy, error } = useAction();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const tooShort = password !== '' && password.length < MIN_PASSWORD_LENGTH;
+  const isComplete = /^\S+@\S+\.\S+$/.test(email.trim()) && password !== '' && !tooShort;
+  const save = () =>
+    run(async () => {
+      const body = { email: email.trim(), newPassword: password };
+      await runtime.changeUser(await runtime.api.call(api.addPassword, { body }));
+    });
+  return (
+    <Section title={t('account.addPassword')} help={t('account.addPasswordHelp')}>
+      <View style={styles.form}>
+        <Input
+          label={t('account.email')}
+          value={email}
+          onChangeText={setEmail}
+          autoComplete="email"
+          autoCapitalize="none"
+          inputMode="email"
+        />
+        <Input
+          label={t('account.newPassword')}
+          value={password}
+          onChangeText={setPassword}
+          autoComplete="new-password"
+          secureTextEntry
+          error={tooShort ? t('account.tooShort', { count: MIN_PASSWORD_LENGTH }) : error}
+        />
+        <View style={styles.buttons}>
+          <Button
+            label={t('common.save')}
+            disabled={busy || !isComplete}
+            onPress={() => void save()}
+          />
+        </View>
+      </View>
+    </Section>
   );
 }
 

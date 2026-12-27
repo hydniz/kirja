@@ -15,6 +15,7 @@ import { useLive } from '@/data/use-live';
 import { loadSummaries } from '@/features/recipes/queries';
 import { useSettings } from '@/features/settings/use-settings';
 import { readPreference, writePreference } from '@/lib/preferences';
+import { useSimpleView } from '@/theme/theme';
 import { useNow } from '@/lib/use-now';
 import type { Undo } from '@/ui';
 import { useCosts, type CostList } from './use-costs';
@@ -85,9 +86,20 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const summaries = useLive(['summaries', languages?.join()], (orm) =>
     loadSummaries(orm, languages ?? []),
   );
-  const [libraryId, setLibraryId] = useState(() => readPreference('library'));
-  const [filter, setFilter] = useState(noFilter);
-  const [sort, setSort] = useState<RecipeSort>('added');
+  const isSimple = useSimpleView();
+  const [chosenId, setLibraryId] = useState(() => readPreference('library'));
+  const [chosenFilter, setFilter] = useState(noFilter);
+  const [chosenSort, setSort] = useState<RecipeSort>('added');
+  // The simple view has no buttons for any of these, so nothing of them may work in secret.
+  const libraryId = isSimple ? ALL_LIBRARIES : chosenId;
+  const sort = isSimple ? 'name' : chosenSort;
+  const filter = useMemo(
+    () =>
+      isSimple
+        ? { ...noFilter, search: chosenFilter.search, savedOnly: chosenFilter.savedOnly }
+        : chosenFilter,
+    [isSimple, chosenFilter],
+  );
   const { costs, currency } = useCosts(sort, summaries);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
   const [selection, setSelection] = useState<ReadonlySet<string> | null>(null);
@@ -118,10 +130,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           libraries.find((candidate) => candidate.id === settings.defaultLibraryId) ??
           libraries[0] ??
           null);
+    const own = new Set(
+      libraries.filter(({ kind }) => kind !== 'collection').map((candidate) => candidate.id),
+    );
+    const isEmpty = !live.some((recipe) => own.has(recipe.libraryId));
     const shown = library
       ? [library.id]
       : libraries
-          .filter((candidate) => candidate.kind !== 'collection' || settings.showCollectionInAll)
+          .filter(({ id }) => own.has(id) || settings.showCollectionInAll || (isSimple && isEmpty))
           .map((candidate) => candidate.id);
     const isReadable = (recipe: RecipeSummary) =>
       matchesFilter(
@@ -190,6 +206,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setUndo,
     };
   }, [
+    isSimple,
     needs,
     settings,
     languages,

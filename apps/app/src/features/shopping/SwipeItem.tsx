@@ -25,7 +25,12 @@ interface SwipeItemProps {
 }
 
 /** A row that is checked off with a swipe to the right and removed with one to the left. */
-export function SwipeItem({ onCheck, onRemove, children }: SwipeItemProps) {
+export function SwipeItem(props: SwipeItemProps) {
+  // The checkbox and the page of the entry do the same.
+  return useTheme().display.calm ? props.children : <Swiping {...props} />;
+}
+
+function Swiping({ onCheck, onRemove, children }: SwipeItemProps) {
   const { colors } = useTheme();
   const row = useRef<ComponentRef<typeof View>>(null);
   const [swipe] = useState(createSwipe);

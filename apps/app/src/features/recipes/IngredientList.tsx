@@ -158,6 +158,7 @@ function Row({
             icon="edit"
             kind="quiet"
             label={t('cook.adjust', { name: line.displayName })}
+            caption={t('common.change')}
             onPress={onAdjust}
           />
         </View>

@@ -141,6 +141,13 @@
       "when": 1798362100607,
       "tag": "0019_everyday_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798365118822,
+      "tag": "0020_helped_accounts",
+      "breakpoints": true
     }
   ]
 }

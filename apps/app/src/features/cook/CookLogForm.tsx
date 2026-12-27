@@ -22,6 +22,7 @@ import { useAmountText } from '@/lib/amount';
 import { platform } from '@/lib/platform';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useToday } from '@/lib/week';
+import { useSimpleView } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import {
   Spot,
@@ -61,6 +62,7 @@ interface CookLogFormProps {
 /** Ratings, notes, tasters and what was done differently, after cooking. */
 export function CookLogForm({ data, view, draft, known, backToHistory }: CookLogFormProps) {
   const { t, i18n } = useTranslation();
+  const isSimple = useSimpleView();
   const { db } = useApp();
   const amountText = useAmountText();
   const author = useAuthor();
@@ -209,93 +211,105 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
     <Screen
       title={t('cook.log')}
       before={<BackButton />}
-      actions={<Button kind="strong" label={t('common.save')} disabled={busy} onPress={save} />}
+      actions={
+        isSimple ? null : (
+          <Button kind="strong" label={t('common.save')} disabled={busy} onPress={save} />
+        )
+      }
     >
       <View style={styles.page}>
         <Text variant="title">{view.content.title}</Text>
-        <View style={styles.row}>
-          {recentDays.map((day, index) => (
-            <Chip
-              key={day}
-              single
-              label={t(`cook.day${index}` as 'cook.day0')}
-              selected={!isOtherDay && date === day}
-              onPress={() => {
-                setOtherDay(false);
-                setDate(day);
-              }}
-            />
-          ))}
-          <Chip
-            single
-            label={t('cook.otherDay')}
-            selected={isOtherDay}
-            onPress={() => setOtherDay(true)}
-          />
-          <View style={styles.grow} />
-          <Stepper
-            value={servings}
-            min={stepFor(servings, -1)}
-            max={999}
-            step={stepFor(servings, 1)}
-            onChange={setServings}
-            text={t('recipe.servings', {
-              count: Math.ceil(servings),
-              amount: formatNumber(round(servings), i18n.language, true),
-            })}
-            decreaseLabel={t('recipe.decrease')}
-            increaseLabel={t('recipe.increase')}
-          />
-        </View>
+        {isSimple ? null : (
+          <>
+            <View style={styles.row}>
+              {recentDays.map((day, index) => (
+                <Chip
+                  key={day}
+                  single
+                  label={t(`cook.day${index}` as 'cook.day0')}
+                  selected={!isOtherDay && date === day}
+                  onPress={() => {
+                    setOtherDay(false);
+                    setDate(day);
+                  }}
+                />
+              ))}
+              <Chip
+                single
+                label={t('cook.otherDay')}
+                selected={isOtherDay}
+                onPress={() => setOtherDay(true)}
+              />
+              <View style={styles.grow} />
+              <Stepper
+                value={servings}
+                min={stepFor(servings, -1)}
+                max={999}
+                step={stepFor(servings, 1)}
+                onChange={setServings}
+                text={t('recipe.servings', {
+                  count: Math.ceil(servings),
+                  amount: formatNumber(round(servings), i18n.language, true),
+                })}
+                decreaseLabel={t('recipe.decrease')}
+                increaseLabel={t('recipe.increase')}
+              />
+            </View>
 
-        {isOtherDay ? (
-          <DateField
-            label={t('plan.day')}
-            value={date}
-            emptyText=""
-            max={today}
-            isRequired
-            onChange={(day) => day && setDate(day)}
-          />
-        ) : null}
+            {isOtherDay ? (
+              <DateField
+                label={t('plan.day')}
+                value={date}
+                emptyText=""
+                max={today}
+                isRequired
+                onChange={(day) => day && setDate(day)}
+              />
+            ) : null}
+          </>
+        )}
 
         <Spot name="log.rating">
-          <Section title={t('cook.rating')}>
+          <Section title={t(isSimple ? 'cook.howWasIt' : 'cook.rating')}>
             <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
-            <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
-            <Field label={t('cook.effort')}>
-              <Tabs
-                label={t('cook.effort')}
-                value={effort}
-                onChange={setEffort}
-                options={(['easy', 'ok', 'hard'] as const).map((value) => ({
-                  value,
-                  label: t(`cook.effort_${value}`),
-                }))}
-              />
-            </Field>
-            <Field label={t('cook.result')}>
-              <Tabs
-                label={t('cook.result')}
-                value={result}
-                onChange={setResult}
-                options={(['failed', 'ok', 'great'] as const).map((value) => ({
-                  value,
-                  label: t(`cook.result_${value}`),
-                }))}
-              />
-            </Field>
-            <Field label={t('cook.again')}>
-              <Tabs
-                label={t('cook.again')}
-                value={again}
-                onChange={setAgain}
-                options={(['yes', 'maybe', 'no'] as const).map((value) => ({
-                  value,
-                  label: t(`cook.again_${value}`),
-                }))}
-              />
-            </Field>
+            {isSimple ? null : (
+              <>
+                <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
+                <Field label={t('cook.effort')}>
+                  <Tabs
+                    label={t('cook.effort')}
+                    value={effort}
+                    onChange={setEffort}
+                    options={(['easy', 'ok', 'hard'] as const).map((value) => ({
+                      value,
+                      label: t(`cook.effort_${value}`),
+                    }))}
+                  />
+                </Field>
+                <Field label={t('cook.result')}>
+                  <Tabs
+                    label={t('cook.result')}
+                    value={result}
+                    onChange={setResult}
+                    options={(['failed', 'ok', 'great'] as const).map((value) => ({
+                      value,
+                      label: t(`cook.result_${value}`),
+                    }))}
+                  />
+                </Field>
+                <Field label={t('cook.again')}>
+                  <Tabs
+                    label={t('cook.again')}
+                    value={again}
+                    onChange={setAgain}
+                    options={(['yes', 'maybe', 'no'] as const).map((value) => ({
+                      value,
+                      label: t(`cook.again_${value}`),
+                    }))}
+                  />
+                </Field>
+              </>
+            )}
           </Section>
         </Spot>
 
@@ -327,7 +341,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           <AddPhotos recipeId={recipe.id} onAdded={(ids) => setPhotoIds([...photoIds, ...ids])} />
         </Section>
 
-        {household ? (
+        {household && !isSimple ? (
           <Spot name="log.tasters">
             <Section title={t('cook.tasters')}>
               {(tasters ?? []).map((taster) => (
@@ -398,47 +412,53 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           </View>
         ) : null}
 
-        <Spot name="log.differences">
-          <Section title={t('cook.differences')}>
-            {deviations.map((deviation) => (
-              <View key={deviation.id} style={styles.taster}>
-                <Text style={styles.grow}>
-                  {describeDeviation(deviation, t, view.content.language)}
-                </Text>
-                <IconButton
-                  icon="close"
-                  kind="quiet"
-                  label={t('common.remove')}
-                  onPress={() => setDeviations(deviations.filter((item) => item !== deviation))}
+        {isSimple ? null : (
+          <Spot name="log.differences">
+            <Section title={t('cook.differences')}>
+              {deviations.map((deviation) => (
+                <View key={deviation.id} style={styles.taster}>
+                  <Text style={styles.grow}>
+                    {describeDeviation(deviation, t, view.content.language)}
+                  </Text>
+                  <IconButton
+                    icon="close"
+                    kind="quiet"
+                    label={t('common.remove')}
+                    onPress={() => setDeviations(deviations.filter((item) => item !== deviation))}
+                  />
+                </View>
+              ))}
+              <View style={styles.row}>
+                <View style={styles.grow}>
+                  <Input
+                    label={t('cook.otherChange')}
+                    value={freeText}
+                    onChangeText={setFreeText}
+                  />
+                </View>
+                <Button
+                  label={t('common.add')}
+                  disabled={!freeText.trim()}
+                  onPress={() => {
+                    setDeviations([
+                      ...deviations,
+                      {
+                        id: platform.newId(),
+                        kind: 'free_text',
+                        targetId: null,
+                        timerId: null,
+                        from: null,
+                        to: null,
+                        note: freeText.trim(),
+                      },
+                    ]);
+                    setFreeText('');
+                  }}
                 />
               </View>
-            ))}
-            <View style={styles.row}>
-              <View style={styles.grow}>
-                <Input label={t('cook.otherChange')} value={freeText} onChangeText={setFreeText} />
-              </View>
-              <Button
-                label={t('common.add')}
-                disabled={!freeText.trim()}
-                onPress={() => {
-                  setDeviations([
-                    ...deviations,
-                    {
-                      id: platform.newId(),
-                      kind: 'free_text',
-                      targetId: null,
-                      timerId: null,
-                      from: null,
-                      to: null,
-                      note: freeText.trim(),
-                    },
-                  ]);
-                  setFreeText('');
-                }}
-              />
-            </View>
-          </Section>
-        </Spot>
+            </Section>
+          </Spot>
+        )}
 
         {changes.length > 0 ? (
           <Section title={t('cook.keep')}>
@@ -466,6 +486,15 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           </Section>
         ) : null}
       </View>
+      {isSimple ? (
+        <Button
+          size="large"
+          kind="primary"
+          label={t('common.save')}
+          disabled={busy}
+          onPress={save}
+        />
+      ) : null}
       <DiscardDialog {...guard} />
     </Screen>
   );
@@ -490,6 +519,7 @@ function Stars({
           icon={value !== null && stars <= value ? 'star' : 'starOutline'}
           kind="quiet"
           label={t('cook.stars', { count: stars })}
+          caption={String(stars)}
           onPress={() => onChange(value === stars ? null : stars)}
         />
       ))}

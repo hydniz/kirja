@@ -5,6 +5,7 @@ import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import {
   api,
+  type AuthResponse,
   CLIENT_HEADER,
   entityByKey,
   type Endpoint,
@@ -131,10 +132,15 @@ export class TestDevice {
     const { user, tokens } = await this.call(api.register, {
       body: { password: PASSWORD, displayName: this.name, locale: 'en', ...options },
     });
+    this.enter({ user, tokens });
+    return user;
+  }
+
+  /** Uses this session from now on. */
+  enter({ user, tokens }: AuthResponse) {
     this.accessToken = tokens!.accessToken;
     this.refreshToken = tokens!.refreshToken;
     this.userId = user.id;
-    return user;
   }
 
   row<K extends EntityKey>(key: K, values: NewRow<Entities[K]>): Row<Entities[K]> {

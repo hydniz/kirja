@@ -13,7 +13,7 @@ export interface TabsProps<T extends string> {
 
 /** One row of equal choices with exactly one selected, as used for ratings and settings. */
 export function Tabs<T extends string>({ label, options, value, onChange }: TabsProps<T>) {
-  const { colors } = useTheme();
+  const { colors, scale } = useTheme();
   return (
     <View role="radiogroup" aria-label={label} style={[styles.row, { borderColor: colors.line }]}>
       {options.map((option, index) => {
@@ -30,7 +30,12 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Tabs
               selected && { backgroundColor: colors.ink },
             ]}
           >
-            <Text variant="small" color={selected ? 'bg' : 'ink'} numberOfLines={1}>
+            <Text
+              variant="small"
+              color={selected ? 'bg' : 'ink'}
+              numberOfLines={scale > 1 ? 2 : 1}
+              style={styles.text}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -48,6 +53,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     overflow: 'hidden',
   },
+  text: { textAlign: 'center' },
   option: {
     flex: 1,
     alignItems: 'center',

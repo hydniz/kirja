@@ -4,6 +4,12 @@ const baseTitle = typeof document === 'undefined' ? 'Kirja' : document.title;
 /** Browsers cannot wait longer in one go. */
 const MAX_WAIT = 2 ** 31 - 1;
 
+/** Whether notifications can be shown, or `open` as long as nobody was asked. */
+export async function notificationState(): Promise<'granted' | 'denied' | 'open'> {
+  if (typeof Notification === 'undefined') return 'denied';
+  return Notification.permission === 'default' ? 'open' : Notification.permission;
+}
+
 /** Returns whether notifications can be shown. */
 export async function askForNotifications(): Promise<boolean> {
   if (typeof Notification === 'undefined') return false;

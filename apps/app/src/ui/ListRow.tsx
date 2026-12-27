@@ -8,6 +8,8 @@ import { Text } from './Text';
 export interface ListRowProps {
   label: string;
   icon?: IconName;
+  /** Small tag next to the name. */
+  mark?: ReactNode;
   /** A second line, for example what is behind the row. */
   detail?: string;
   /** Short value on the right, for example a count. */
@@ -24,6 +26,7 @@ export interface ListRowProps {
 export function ListRow({
   label,
   icon,
+  mark,
   detail,
   value,
   attention,
@@ -38,7 +41,12 @@ export function ListRow({
     <>
       {icon ? <Icon name={icon} color={isStrong ? 'accent' : 'inkMuted'} /> : null}
       <View style={styles.label}>
-        <Text variant={isStrong ? 'bodyBold' : 'body'}>{label}</Text>
+        <View style={styles.name}>
+          <Text variant={isStrong ? 'bodyBold' : 'body'} style={styles.text}>
+            {label}
+          </Text>
+          {mark}
+        </View>
         {detail ? (
           <Text variant="small" color="inkMuted">
             {detail}
@@ -85,6 +93,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   label: { flex: 1 },
+  name: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  text: { flexShrink: 1 },
   attention: { borderRadius: radius.control, paddingHorizontal: space.sm, paddingVertical: 3 },
   pressed: { opacity: 0.6 },
 });

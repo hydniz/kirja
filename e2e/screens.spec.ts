@@ -75,7 +75,10 @@ for (const [device, viewport] of Object.entries(viewports)) {
           await page.getByRole('radio').first().waitFor();
           await capture('welcome');
           await register(page, language === 'de' ? 'Mia' : 'Emma', language);
-          await page.getByRole('button', { name: language === 'de' ? 'Fertig' : 'Done' }).waitFor();
+          const next = page.getByRole('button', { name: language === 'de' ? 'Weiter' : 'Next' });
+          await next.waitFor();
+          await capture('setup-look');
+          await next.click();
           await capture('setup');
           await page.getByRole('button', { name: 'Person', exact: true }).click();
           await page.getByRole('dialog').getByRole('checkbox').first().click();
@@ -86,6 +89,8 @@ for (const [device, viewport] of Object.entries(viewports)) {
           await page
             .getByRole('button', { name: language === 'de' ? 'Speichern' : 'Save' })
             .click();
+          await next.click();
+          await capture('setup-reminders');
           await page.getByRole('button', { name: language === 'de' ? 'Fertig' : 'Done' }).click();
           await page
             .getByRole('heading', { name: language === 'de' ? 'Meine Rezepte' : 'My recipes' })

@@ -23,6 +23,8 @@ type ButtonProps = BaseProps & {
 };
 type IconButtonProps = Omit<BaseProps, 'size'> & {
   label: string;
+  /** Shown below the icon with large type when the label is too long for that. Null for none. */
+  caption?: string | null;
   icon: IconName;
   /** `field` is as high as an input. */
   size?: 'small' | 'field' | 'large';
@@ -57,9 +59,10 @@ export function Button({
   ...props
 }: ButtonProps) {
   const frame = useFrame(kind);
+  const { scale } = useTheme();
   const large = size === 'large';
   // Large system texts wrap, cut off labels would say nothing.
-  const lines = useWindowDimensions().fontScale > 1.2 ? 3 : 1;
+  const lines = useWindowDimensions().fontScale * scale > 1.15 ? 3 : 1;
   return (
     <Pressable
       role="button"
@@ -73,7 +76,7 @@ export function Button({
         styles.base,
         frame,
         {
-          minHeight: large ? 52 : 40,
+          minHeight: Math.round((large ? 52 : 40) * scale),
           paddingVertical: space.xs,
           paddingHorizontal: large ? space.xl : 14,
         },
@@ -100,9 +103,16 @@ export function Button({
   );
 }
 
-/** A square button. `label` is read by screen readers and not shown. */
+/** So long a label still fits below an icon. */
+const SHORT = 14;
+
+/**
+ * A square button. `label` is read by screen readers, and stands below the icon for people who
+ * chose large type.
+ */
 export function IconButton({
   label,
+  caption = label.length <= SHORT ? label : null,
   icon,
   kind = 'outline',
   size = 'small',
@@ -110,7 +120,9 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   const frame = useFrame(kind);
-  const side = { small: 40, field: touch, large: 52 }[size];
+  const { scale } = useTheme();
+  const side = Math.round({ small: 40, field: touch, large: 52 }[size] * scale);
+  const name = scale > 1 && size !== 'field' ? caption : null;
   return (
     <Pressable
       role="button"
@@ -121,13 +133,18 @@ export function IconButton({
       style={({ pressed }) => [
         styles.base,
         frame,
-        { width: side, height: side },
+        name ? styles.named : { width: side, height: side },
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
       {size === 'small' ? <Reach x={2} y={2} /> : null}
       <Icon name={icon} size={size === 'large' ? 22 : 18} color={textColor[kind]} />
+      {name ? (
+        <Text aria-hidden variant="meta" color={textColor[kind]} numberOfLines={1}>
+          {name}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -141,6 +158,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     borderWidth: 1,
   },
+  named: { flexDirection: 'column', gap: 2, minWidth: 56, minHeight: 56, padding: space.xs },
   label: { flexShrink: 1, textAlign: 'center' },
   grow: { flex: 1 },
   pressed: { opacity: 0.72 },

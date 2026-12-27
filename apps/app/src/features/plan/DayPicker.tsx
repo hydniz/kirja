@@ -64,6 +64,7 @@ export function DayPicker({ label, value, multiple, start, onPick }: DayPickerPr
             kind="quiet"
             icon="back"
             label={t('plan.previousWeek')}
+            caption={t('common.previous')}
             disabled={week <= thisWeek}
             onPress={() => setWeek(addDays(week, -7))}
           />
@@ -72,6 +73,7 @@ export function DayPicker({ label, value, multiple, start, onPick }: DayPickerPr
             kind="quiet"
             icon="forward"
             label={t('plan.nextWeek')}
+            caption={t('common.next')}
             onPress={() => setWeek(addDays(week, 7))}
           />
         </View>

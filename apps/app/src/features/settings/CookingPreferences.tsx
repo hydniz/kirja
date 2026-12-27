@@ -25,17 +25,7 @@ export function CookingPreferences() {
     <>
       <Section title={t('settings.amounts')}>
         <View style={styles.form}>
-          <Field label={t('settings.units')} help={t('settings.unitsHelp')}>
-            <Tabs
-              label={t('settings.units')}
-              value={settings?.units ?? null}
-              options={[
-                { value: 'metric', label: t('settings.metric') },
-                { value: 'imperial', label: t('settings.imperial') },
-              ]}
-              onChange={(units) => void change({ units })}
-            />
-          </Field>
+          <UnitsField />
           <CurrencyField
             value={currency}
             help={t('settings.currencyHelp')}
@@ -61,18 +51,48 @@ export function CookingPreferences() {
               ))}
             </View>
           ) : null}
-          <Field label={t('settings.oven')} help={t('settings.ovenHelp')}>
-            <Tabs
-              label={t('settings.oven')}
-              value={ovenModes.find((mode) => mode === settings?.ovenMode) ?? null}
-              options={ovenModes.map((mode) => ({ value: mode, label: t(`oven.${mode}`) }))}
-              onChange={(ovenMode) => void change({ ovenMode })}
-            />
-          </Field>
+          <OvenField />
           <SoundChoice />
         </View>
       </Section>
     </>
+  );
+}
+
+/** Units recipes show amounts and temperatures in. */
+export function UnitsField() {
+  const { t } = useTranslation();
+  const settings = useSettings();
+  const change = useChangeSettings();
+  return (
+    <Field label={t('settings.units')} help={t('settings.unitsHelp')}>
+      <Tabs
+        label={t('settings.units')}
+        value={settings?.units ?? null}
+        options={[
+          { value: 'metric', label: t('settings.metric') },
+          { value: 'imperial', label: t('settings.imperial') },
+        ]}
+        onChange={(units) => void change({ units })}
+      />
+    </Field>
+  );
+}
+
+/** Heat temperatures are shown for. */
+export function OvenField() {
+  const { t } = useTranslation();
+  const settings = useSettings();
+  const change = useChangeSettings();
+  return (
+    <Field label={t('settings.oven')} help={t('settings.ovenHelp')}>
+      <Tabs
+        label={t('settings.oven')}
+        value={ovenModes.find((mode) => mode === settings?.ovenMode) ?? null}
+        options={ovenModes.map((mode) => ({ value: mode, label: t(`oven.${mode}`) }))}
+        onChange={(ovenMode) => void change({ ovenMode })}
+      />
+    </Field>
   );
 }
 

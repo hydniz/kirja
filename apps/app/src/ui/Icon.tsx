@@ -178,6 +178,8 @@ const icons = {
       <Path d="M8 7.5h.01M8 16.5h.01" />
     </>
   ),
+  print: <Path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z" />,
+  sound: <Path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
   shopping: (
     <>
       <Path d="M9 6h11M9 12h11M9 18h11" />
@@ -199,8 +201,9 @@ export interface IconProps {
 }
 
 /** Decorative by default. The control around it carries the accessible name. */
-export function Icon({ name, size = 20, color = 'ink' }: IconProps) {
-  const { colors } = useTheme();
+export function Icon({ name, size: drawn = 20, color = 'ink' }: IconProps) {
+  const { colors, scale } = useTheme();
+  const size = Math.round(drawn * scale);
   if (name === 'star' || name === 'starOutline') {
     const filled = name === 'star';
     return (

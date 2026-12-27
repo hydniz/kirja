@@ -7,6 +7,7 @@ import { contentOf, saveVersion } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
+import { useSimpleView } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, Notice, Spot } from '@/ui';
 import { describeDeviation } from './describe';
@@ -17,6 +18,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
   const { t } = useTranslation();
   const { db } = useApp();
   const author = useAuthor();
+  const isSimple = useSimpleView();
   const { recipe, library } = data;
   const { version } = view;
   const isBegun = useDrafts(recipe.id)?.some((draft) => draft.versionId === version.id) ?? false;
@@ -42,19 +44,21 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
             router.push({ pathname: '/cook/[id]', params: { id: recipe.id, version: version.id } })
           }
         />
-        <Button
-          size="large"
-          grow
-          label={t('cook.cooked')}
-          onPress={() =>
-            router.push({
-              pathname: '/recipe/[id]/log',
-              params: { id: recipe.id, version: version.id },
-            })
-          }
-        />
+        {isSimple ? null : (
+          <Button
+            size="large"
+            grow
+            label={t('cook.cooked')}
+            onPress={() =>
+              router.push({
+                pathname: '/recipe/[id]/log',
+                params: { id: recipe.id, version: version.id },
+              })
+            }
+          />
+        )}
       </Spot>
-      {repeated.length > 0 ? (
+      {repeated.length > 0 && !isSimple ? (
         <Notice
           text={[
             t('cook.repeated'),

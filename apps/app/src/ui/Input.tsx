@@ -1,8 +1,8 @@
 import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { useTheme } from '@/theme/theme';
-import { radius, space, touch, type as typeScale } from '@/theme/tokens';
+import { useTheme, useType } from '@/theme/theme';
+import { radius, space, touch } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Label, type Need } from './Label';
 import { Text } from './Text';
@@ -42,6 +42,7 @@ export function Input({
 }: InputProps) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
+  const font = useType('body');
   const input = useRef<InputHandle>(null);
   useImperativeHandle(ref, () => input.current!);
   const [focused, setFocused] = useState(false);
@@ -84,7 +85,7 @@ export function Input({
             props.onBlur?.(event);
           }}
           style={[
-            typeScale.body,
+            font,
             styles.input,
             multiline && styles.multilineInput,
             alignEnd && styles.alignEnd,

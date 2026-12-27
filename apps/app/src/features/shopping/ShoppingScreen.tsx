@@ -46,12 +46,14 @@ import { useLearnedOrder } from './use-learned-order';
 import { useShopping, type Shopping, type JustChecked, type ListedItem } from './use-shopping';
 
 /** How long checked items stay in their place after the last one. */
-const STAYS_FOR = 5000;
+const STAYS_FOR = { usually: 5000, calm: 20_000 };
 
 export function ShoppingScreen() {
   useStayAwake();
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, display } = useTheme();
+  const { calm: isPatient, simple: isSimple } = display;
+  const staysFor = STAYS_FOR[isPatient ? 'calm' : 'usually'];
   const { db } = useApp();
   const shopper = useShopper();
   const toPantry = useSettings()?.purchasesToPantry ?? true;
@@ -72,9 +74,9 @@ export function ShoppingScreen() {
 
   useEffect(() => {
     if (correcting || Object.keys(just).length === 0) return;
-    const timer = setTimeout(() => setJust({}), STAYS_FOR);
+    const timer = setTimeout(() => setJust({}), staysFor);
     return () => clearTimeout(timer);
-  }, [just, correcting]);
+  }, [just, correcting, staysFor]);
 
   function check({ item, remaining }: ListedItem) {
     if (!shopper) return;
@@ -86,6 +88,12 @@ export function ShoppingScreen() {
       unit: item.unit,
     };
     void checkOff(db, shopper, item.id, amount, toPantry);
+  }
+
+  function add() {
+    if (!shopper || text.trim() === '') return;
+    void addTyped(db, shopper, shopping?.list?.id ?? null, text);
+    setText('');
   }
 
   function remove(items: readonly ListedItem[], message: string) {
@@ -155,28 +163,31 @@ export function ShoppingScreen() {
         <Screen
           title={shopping?.list?.name || t('shopping.title')}
           actions={
-            <>
-              <IconButton
-                icon="share"
-                label={t('shopping.send')}
-                disabled={!shopping || shopping.groups.length === 0}
-                aria-haspopup="dialog"
-                onPress={() => setSending(true)}
-              />
-              <Spot name="shopping.lists">
+            isSimple ? null : (
+              <>
                 <IconButton
-                  icon="more"
-                  label={t('shopping.lists')}
-                  onPress={() => setChoosing(true)}
+                  icon="share"
+                  label={t('shopping.send')}
+                  caption={t('common.send')}
+                  disabled={!shopping || shopping.groups.length === 0}
+                  aria-haspopup="dialog"
+                  onPress={() => setSending(true)}
                 />
-              </Spot>
-            </>
+                <Spot name="shopping.lists">
+                  <IconButton
+                    icon="more"
+                    label={t('shopping.lists')}
+                    onPress={() => setChoosing(true)}
+                  />
+                </Spot>
+              </>
+            )
           }
         >
           {shopping && all.length === 0 ? (
             <Text color="inkMuted">{t('shopping.empty')}</Text>
           ) : null}
-          {learned && Object.keys(just).length === 0 ? (
+          {learned && !isSimple && Object.keys(just).length === 0 ? (
             <Notice text={t('shopping.walk')}>
               <View style={styles.answers}>
                 <Button label={t('shopping.walkSort')} onPress={sortAsWalked} />
@@ -223,7 +234,7 @@ export function ShoppingScreen() {
         <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       </View>
       <View style={[styles.add, { borderTopColor: colors.line }]}>
-        <Spot name="shopping.add" style={styles.grow}>
+        <Spot name="shopping.add" style={[styles.grow, styles.adding]}>
           <IngredientSuggestions
             text={text}
             onPick={(next) => {
@@ -241,12 +252,11 @@ export function ShoppingScreen() {
             submitBehavior="submit"
             returnKeyType="done"
             maxLength={200}
-            onSubmitEditing={() => {
-              if (!shopper || text.trim() === '') return;
-              void addTyped(db, shopper, shopping?.list?.id ?? null, text);
-              setText('');
-            }}
+            onSubmitEditing={add}
           />
+          {(isSimple || isPatient) && text.trim() !== '' ? (
+            <Button size="large" kind="primary" label={t('common.add')} onPress={add} />
+          ) : null}
         </Spot>
       </View>
       <ItemSheet
@@ -414,6 +424,7 @@ function SendShopping({
 }
 
 const styles = StyleSheet.create({
+  adding: { gap: space.sm },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   page: { flex: 1 },
   grow: { flex: 1 },

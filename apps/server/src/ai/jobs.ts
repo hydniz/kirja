@@ -1,5 +1,6 @@
 import {
   AI_OFF_DETAILS,
+  ALL_AI_FEATURES,
   aiInputSchemas,
   aiResultSchemas,
   aiTaskSchema,
@@ -12,7 +13,7 @@ import { and, count, eq, gt, inArray, lt } from 'drizzle-orm';
 import sharp from 'sharp';
 import type { Config } from '../config';
 import type { Db } from '../db/database';
-import { aiJobs, mediaFiles } from '../db/schema';
+import { aiJobs, mediaFiles, userSettings } from '../db/schema';
 import { ApiError } from '../errors';
 import { every } from '../every';
 import { newId, sha256 } from '../ids';
@@ -81,6 +82,9 @@ export class AiJobs {
     const { db } = this.deps;
     if (!this.enabled && task !== 'import_url') {
       throw new ApiError('not_found', 'No AI provider is configured', AI_OFF_DETAILS);
+    }
+    if (task !== 'import_url' && !(await this.isWanted(userId))) {
+      throw new ApiError('forbidden', 'This person turned AI off');
     }
     const parsed = aiInputSchemas[task].safeParse(rawInput);
     if (!parsed.success) {
@@ -220,7 +224,9 @@ export class AiJobs {
       const fetched = await fetchPage(url);
       const draft = recipeFromJsonLd(fetched.html, language);
       if (draft) return { result: { ...draft, url: fetched.url }, model: null };
-      if (!this.deps.provider) throw new AiError('no_recipe_found', 'The page has no recipe data');
+      if (!this.deps.provider || !(await this.isWanted(job.userId))) {
+        throw new AiError('no_recipe_found', 'The page has no recipe data');
+      }
       await this.requireQuota(job.userId, job.id);
       await this.deps.db.update(aiJobs).set({ counted: true }).where(eq(aiJobs.id, job.id));
       page = pageText(fetched.html);
@@ -261,6 +267,15 @@ export class AiJobs {
       // The next task has to see it when it asks for the limit.
       await Promise.all(recorded);
     }
+  }
+
+  /** The apps hide what someone turned off, this also covers an app that has not heard of it yet. */
+  private async isWanted(userId: string): Promise<boolean> {
+    const [settings] = await this.deps.db
+      .select({ disabled: userSettings.disabledAiFeatures })
+      .from(userSettings)
+      .where(eq(userSettings.id, userId));
+    return !settings?.disabled?.includes(ALL_AI_FEATURES);
   }
 
   async usage(userId: string) {

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
@@ -20,15 +21,17 @@ interface UndoBarProps {
   onDone: () => void;
 }
 
-/** Tells what just happened and takes it back on request. */
+/** Tells what just happened and takes it back on request. Waits when someone asked for more time. */
 export function UndoBar({ undo, undoLabel, onDone }: UndoBarProps) {
-  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const { colors, display } = useTheme();
+  const { calm } = display;
   const insets = useSafeAreaInsets();
   useEffect(() => {
-    if (!undo) return;
+    if (!undo || calm) return;
     const timer = setTimeout(onDone, SHOWN_FOR);
     return () => clearTimeout(timer);
-  }, [undo, onDone]);
+  }, [undo, onDone, calm]);
   return (
     <View role="status" aria-live="polite" pointerEvents="box-none" style={styles.place}>
       {undo ? (
@@ -49,6 +52,7 @@ export function UndoBar({ undo, undoLabel, onDone }: UndoBarProps) {
               onDone();
             }}
           />
+          {calm ? <Button kind="strong" label={t('common.close')} onPress={onDone} /> : null}
         </View>
       ) : null}
     </View>

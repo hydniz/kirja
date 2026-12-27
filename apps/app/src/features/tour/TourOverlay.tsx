@@ -26,6 +26,8 @@ import { useGlide } from './use-glide';
 /** Photos that load late move what is below them, the light goes along. */
 const LOOK_EVERY = 250;
 const CARD_WIDTH = 320;
+const cardWidthOn = (screen: Size | null) =>
+  Math.min(CARD_WIDTH, (screen?.width ?? CARD_WIDTH) - 2 * space.lg);
 const POINTER = 14;
 
 const isSame = (a: Rect | null, b: Rect | null) =>
@@ -86,7 +88,7 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
         y: found.rect.y - (origin?.y ?? 0),
       };
       if (rect && screen) {
-        const most = mostLit(rect, screen);
+        const most = mostLit(rect, screen, cardWidthOn(screen));
         if (rect.height > most) {
           const height = cleanHeight(found.view as unknown as Box, most);
           // The outline runs along the end of the row, without the space it has elsewhere.
@@ -127,10 +129,10 @@ export function TourOverlay({ tips, spots, onDone }: TourOverlayProps) {
   }, []);
 
   const glide = useGlide(part, still);
-  const light = glide && screen && lit(glide, screen);
-  const width = Math.min(CARD_WIDTH, (screen?.width ?? CARD_WIDTH) - 2 * space.lg);
+  const width = cardWidthOn(screen);
+  const light = glide && screen && lit(glide, screen, width);
   const card = { width, height: cardHeight };
-  const area = part && screen && lit(part, screen);
+  const area = part && screen && lit(part, screen, width);
   const place = screen && placeCard(area, card, screen, insets);
   return (
     <Modal

@@ -16,6 +16,7 @@ import { isWeb } from '@/lib/platform';
 import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet, type Undo } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
+import { printRecipe } from './RecipePrint';
 import { copyRecipe, deleteRecipes, moveRecipes, restoreRecipes } from './store';
 import { useAuthor, useOwnCopy } from './use-recipe';
 import { ShareLinkSheet } from './ShareLinkSheet';
@@ -88,6 +89,10 @@ export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: Reci
     start.tidy({ recipeId: recipe.id, versionId: version.id, content }, data.categories);
   }
 
+  const print = (isLarge: boolean) => {
+    onClose();
+    printRecipe(isLarge);
+  };
   const next = (action: Follow) => {
     onClose();
     setFollow(action);
@@ -156,14 +161,10 @@ export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: Reci
           }}
         />
         {isWeb ? (
-          <ListRow
-            label={t('recipe.print')}
-            icon="document"
-            onPress={() => {
-              onClose();
-              window.print();
-            }}
-          />
+          <>
+            <ListRow label={t('recipe.print')} icon="print" onPress={() => print(false)} />
+            <ListRow label={t('recipe.printLarge')} icon="print" onPress={() => print(true)} />
+          </>
         ) : null}
         <ListRow label={t('recipe.copy')} icon="copy" onPress={() => next('copy')} />
         {writable ? (

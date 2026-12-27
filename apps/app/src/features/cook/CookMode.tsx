@@ -27,10 +27,13 @@ import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useStayAwake } from '@/lib/use-stay-awake';
+import { useSimpleView, useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, IconButton, Notice, Spot, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
 import { PrepList, prepTasks } from './PrepList';
+import { ReadAloud } from './ReadAloud';
+import { spokenStep } from './spoken-step';
 import { QuestionSheet } from './QuestionSheet';
 import type { CookDraft } from './draft';
 import { useCookProgress } from './use-draft';
@@ -50,6 +53,8 @@ interface CookModeProps {
 /** Full screen, awake, large type: the recipe while cooking. */
 export function CookMode({ data, view, initial, basis }: CookModeProps) {
   useStayAwake(true);
+  const isSimple = useSimpleView();
+  const isLarge = useTheme().scale > 1;
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const wide = useWideLayout();
@@ -150,8 +155,11 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
         groups={ingredientGroupsWithOmitted(view.content, content)}
         checked={new Set(draft.checked)}
         onToggle={toggleChecked}
-        onAdjust={(line) =>
-          setAdjusting(ingredientLines(view.content).find(({ id }) => id === line.id) ?? line)
+        onAdjust={
+          isSimple
+            ? undefined
+            : (line) =>
+                setAdjusting(ingredientLines(view.content).find(({ id }) => id === line.id) ?? line)
         }
         {...options}
       />
@@ -164,17 +172,20 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
         <Text variant="meta" color="inkMuted" style={styles.grow}>
           {t('cook.step', { number: draft.step + 1, count: steps.length })}
         </Text>
-        {step.timers.length > 0 || step.temperature ? (
+        {!isSimple && (step.timers.length > 0 || step.temperature) ? (
           <IconButton
             icon="edit"
             kind="quiet"
             label={t('cook.adjustStep')}
+            caption={t('common.change')}
             onPress={() => setAdjustingStep(step)}
           />
         ) : null}
       </View>
       <StepText
+        key={step.id}
         step={step}
+        language={content.language}
         lines={lines}
         system={system}
         ovenMode={settings?.ovenMode ?? 'top_bottom'}
@@ -182,6 +193,18 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
         showAmounts
         variant="large"
         onTimer={(timer) => startTimer(timer, step)}
+      />
+      <ReadAloud
+        key={`read/${step.id}`}
+        language={content.language}
+        text={spokenStep(step, {
+          lines,
+          amountFor,
+          system,
+          ovenMode,
+          language: content.language,
+          t,
+        })}
       />
       {step.timers.length > 0 ? (
         <View style={styles.timers}>
@@ -236,53 +259,67 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     });
   }
 
+  const tools = isSimple ? null : (
+    <>
+      <Stepper
+        value={draft.servings}
+        min={stepFor(draft.servings, -1)}
+        max={999}
+        step={stepFor(draft.servings, 1)}
+        onChange={(servings) => setDraft({ ...draft, servings })}
+        text={formatNumber(round(draft.servings), i18n.language, true)}
+        decreaseLabel={t('recipe.decrease')}
+        increaseLabel={t('recipe.increase')}
+      />
+      <Spot name="cook.timer">
+        <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
+      </Spot>
+      <Spot name="cook.finish">
+        <Button kind="strong" label={t('cook.finish')} onPress={finish} />
+      </Spot>
+    </>
+  );
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
         <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
-        <Text variant="bodyBold" numberOfLines={1} style={styles.grow}>
+        <Text variant="bodyBold" numberOfLines={isLarge ? 2 : 1} style={styles.grow}>
           {content.title}
         </Text>
-        <Stepper
-          value={draft.servings}
-          min={stepFor(draft.servings, -1)}
-          max={999}
-          step={stepFor(draft.servings, 1)}
-          onChange={(servings) => setDraft({ ...draft, servings })}
-          text={formatNumber(round(draft.servings), i18n.language, true)}
-          decreaseLabel={t('recipe.decrease')}
-          increaseLabel={t('recipe.increase')}
-        />
-        <Spot name="cook.timer">
-          <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
-        </Spot>
-        <Spot name="cook.finish">
-          <Button kind="strong" label={t('cook.finish')} onPress={finish} />
-        </Spot>
+        {isLarge ? null : tools}
       </View>
-      <View style={styles.tabs}>
-        <View style={styles.grow}>
-          <Tabs
-            label={t('cook.view')}
-            value={overview ? 'all' : 'one'}
-            options={[
-              { value: 'one', label: t('cook.oneStep') },
-              { value: 'all', label: t('cook.overview') },
-            ]}
-            onChange={(value) => setOverview(value === 'all')}
-          />
+      {isLarge && tools ? <View style={[styles.bar, styles.tools]}>{tools}</View> : null}
+      {isSimple ? null : (
+        <View style={styles.tabs}>
+          <View style={styles.grow}>
+            <Tabs
+              label={t('cook.view')}
+              value={overview ? 'all' : 'one'}
+              options={[
+                { value: 'one', label: t('cook.oneStep') },
+                { value: 'all', label: t('cook.overview') },
+              ]}
+              onChange={(value) => setOverview(value === 'all')}
+            />
+          </View>
+          {features?.ai ? (
+            <Spot name="cook.ask">
+              <IconButton
+                icon="question"
+                label={t('cook.ask')}
+                caption={t('common.ask')}
+                onPress={() => setAsking(true)}
+              />
+            </Spot>
+          ) : null}
         </View>
-        {features?.ai ? (
-          <Spot name="cook.ask">
-            <IconButton icon="question" label={t('cook.ask')} onPress={() => setAsking(true)} />
-          </Spot>
-        ) : null}
-      </View>
+      )}
       <View style={[styles.body, wide && styles.bodyWide]}>
         {ingredientsAside ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
         <ScrollView style={styles.grow} contentContainerStyle={styles.main}>
           {overview ? (
             <StepList
+              language={content.language}
               steps={steps}
               lines={lines}
               title={content.title}
@@ -414,6 +451,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
+  tools: { flexWrap: 'wrap' },
   tabs: {
     flexDirection: 'row',
     alignItems: 'center',

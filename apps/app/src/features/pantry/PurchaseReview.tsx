@@ -151,6 +151,7 @@ export function PurchaseReview({ scan, seen }: PurchaseReviewProps) {
                 kind="quiet"
                 icon="trash"
                 label={`${t('common.remove')} ${line.text}`}
+                caption={t('common.remove')}
                 onPress={() => setLines(lines.filter((other) => other.id !== line.id))}
               />
             </View>

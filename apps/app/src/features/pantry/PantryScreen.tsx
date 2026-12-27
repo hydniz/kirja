@@ -57,6 +57,7 @@ export function PantryScreen() {
                 <IconButton
                   icon="camera"
                   label={t('pantry.scan')}
+                  caption={t('common.photo')}
                   onPress={() => router.push('/pantry/scan')}
                 />
               </Spot>

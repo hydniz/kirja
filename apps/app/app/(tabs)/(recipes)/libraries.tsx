@@ -85,6 +85,7 @@ export default function LibrariesScreen() {
                   kind="quiet"
                   icon="more"
                   label={`${t('common.more')}, ${library.name}`}
+                  caption={t('common.more')}
                   onPress={() => setMenu(library)}
                 />
                 {handle}

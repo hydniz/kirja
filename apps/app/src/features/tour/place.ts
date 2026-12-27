@@ -16,25 +16,31 @@ const GAP = 14;
 export const AROUND = 6;
 const EDGE = 3;
 const RADIUS = 10;
-/** Of long lists only the beginning is lit, the card needs room too. */
+/** Of long lists only the beginning is lit when the card has to stand above or below. */
 const MOST = 0.44;
 
+/** Whether a card this wide has room next to the part, such as beside a column. */
+const fitsBeside = (part: Rect, screen: Size, cardWidth: number): boolean => {
+  const needed = AROUND + GAP + cardWidth + GAP;
+  return part.x >= needed || screen.width - (part.x + part.width) >= needed;
+};
+
+/** The lowest line the lit area may reach. */
+const lowestLine = (part: Rect, screen: Size, cardWidth: number): number => {
+  const edge = screen.height - EDGE;
+  if (fitsBeside(part, screen, cardWidth)) return edge;
+  return Math.min(edge, Math.max(EDGE, part.y - AROUND) + screen.height * MOST);
+};
+
 /** How high a part can be so that all of it is lit, seen from where it begins. */
-export const mostLit = (part: Rect, screen: Size): number =>
-  Math.min(
-    Math.max(EDGE, part.y - AROUND) + screen.height * MOST - AROUND,
-    screen.height - EDGE - AROUND,
-  ) - part.y;
+export const mostLit = (part: Rect, screen: Size, cardWidth: number): number =>
+  lowestLine(part, screen, cardWidth) - AROUND - part.y;
 
 /** The lit area: a little larger than the part itself, with its whole outline on the screen. */
-export function lit(part: Rect, screen: Size): Rect {
+export function lit(part: Rect, screen: Size, cardWidth: number): Rect {
   const x = Math.max(EDGE, part.x - AROUND);
   const y = Math.max(EDGE, part.y - AROUND);
-  const bottom = Math.min(
-    screen.height - EDGE,
-    part.y + part.height + AROUND,
-    y + screen.height * MOST,
-  );
+  const bottom = Math.min(part.y + part.height + AROUND, lowestLine(part, screen, cardWidth));
   return {
     x,
     y,

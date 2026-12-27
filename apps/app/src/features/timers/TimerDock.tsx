@@ -128,6 +128,7 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
         icon="close"
         kind="quiet"
         label={t('timers.dismiss')}
+        caption={t('common.stop')}
         onPress={() => dismiss(timer)}
       />
     </View>

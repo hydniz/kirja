@@ -14,6 +14,15 @@ import { printCss } from '@/lib/print-css';
 import { amountOf } from './IngredientList';
 import type { PrintProps } from './print';
 
+/** Prints the recipe on the screen. Large is for reading from a distance. */
+export function printRecipe(isLarge: boolean) {
+  const page = document.getElementById('print');
+  page?.classList.toggle('large', isLarge);
+  // Phones return from print() before the page was read, so the event tells when it is over.
+  window.addEventListener('afterprint', () => page?.classList.remove('large'), { once: true });
+  window.print();
+}
+
 /** The recipe as plain text for paper, with the amounts as shown. Also behind the browser's own command. */
 export function RecipePrint(props: PrintProps) {
   return useIsFocused() ? createPortal(<Page {...props} />, document.body) : null;
@@ -91,7 +100,7 @@ function Page({ content, source, servings, options, ovenMode }: PrintProps) {
           </table>
         </section>
       ))}
-      <h2>{t('recipe.steps')}</h2>
+      <h2 className="steps">{t('recipe.steps')}</h2>
       <ol>
         {content.steps.map((step) => (
           <li key={step.id}>{textOf(step)}</li>

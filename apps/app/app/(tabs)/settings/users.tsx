@@ -72,13 +72,15 @@ export default function UsersScreen() {
         title={selected?.displayName ?? ''}
       >
         <View style={styles.sheet}>
-          <Text color="inkMuted">{selected?.email}</Text>
+          <Text color="inkMuted">{selected?.email || t('helped.noEmail')}</Text>
           {error ? (
             <Text color="accent" role="alert">
               {error}
             </Text>
           ) : null}
-          {selected && selected.disabledAt === null ? <PasswordLink userId={selected.id} /> : null}
+          {selected?.email && selected.disabledAt === null ? (
+            <PasswordLink userId={selected.id} />
+          ) : null}
           <Button
             size="large"
             label={t(selected?.isAdmin ? 'users.removeAdmin' : 'users.makeAdmin')}

@@ -143,6 +143,7 @@ function ScanList() {
             kind="quiet"
             icon="trash"
             label={`${t('common.remove')} ${t(subjectKey(scan.place))}`}
+            caption={t('common.remove')}
             onPress={() => {
               store.remove(scan.id);
               void removeScanPhotos(

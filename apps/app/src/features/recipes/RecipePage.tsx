@@ -31,7 +31,8 @@ import { TotalsPanel } from '@/features/totals/TotalsPanel';
 import { addRecipeToList, removeRecipeFromList } from '@/features/shopping/store';
 import { formatDate, formatDayLong } from '@/lib/format';
 import { useStayAwake } from '@/lib/use-stay-awake';
-import { useTheme } from '@/theme/theme';
+import { isWeb } from '@/lib/platform';
+import { useSimpleView, useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
   BackButton,
@@ -58,7 +59,7 @@ import { languageName } from './languages';
 import { formatPan, PanSheet } from './PanSheet';
 import type { RecipeData, RecipeView } from './queries';
 import { RecipeMenu } from './RecipeMenu';
-import { RecipePrint } from './RecipePrint';
+import { printRecipe, RecipePrint } from './RecipePrint';
 import { round, stepFor } from './servings';
 import { StepList } from './StepList';
 import { saveForLater, setBestVersion } from './store';
@@ -72,6 +73,8 @@ interface RecipePageProps {
 
 export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   useStayAwake();
+  const isSimple = useSimpleView();
+  const isLarge = useTheme().scale > 1;
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const split = useSplitLayout();
@@ -131,9 +134,11 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
     <>
       {split ? <View style={styles.grow} /> : <BackButton />}
       {split ? null : <View style={styles.grow} />}
-      <Spot name="recipe.plan">
-        <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
-      </Spot>
+      {isSimple ? null : (
+        <Spot name="recipe.plan">
+          <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
+        </Spot>
+      )}
       <IconButton
         icon="bookmark"
         kind={isSaved ? 'strong' : 'outline'}
@@ -141,10 +146,17 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
         aria-pressed={isSaved}
         onPress={() => void saveForLater(db, user.id, recipe.id, !isSaved)}
       />
-      <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
-      <Spot name="recipe.menu">
-        <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
-      </Spot>
+      {isSimple && isWeb ? (
+        <IconButton icon="print" label={t('recipe.print')} onPress={() => printRecipe(isLarge)} />
+      ) : null}
+      {isSimple ? null : (
+        <>
+          <IconButton icon="edit" label={t('common.edit')} onPress={edit} />
+          <Spot name="recipe.menu">
+            <IconButton icon="more" label={t('common.more')} onPress={() => setMenu(true)} />
+          </Spot>
+        </>
+      )}
     </>
   );
   return (
@@ -153,12 +165,20 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
         ref={useSpotScroller()}
         contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}
       >
+        {/* Buttons with names would cover the picture. */}
+        {isLarge ? (
+          <View style={[styles.bar, styles.named, { paddingTop: insets.top + space.md }]}>
+            {buttons}
+          </View>
+        ) : null}
         {pictures.length > 0 ? (
           <View>
             <Gallery key={recipe.id} photos={pictures} title={content.title} />
-            <View style={[styles.floating, { top: insets.top + space.md }]}>{buttons}</View>
+            {isLarge ? null : (
+              <View style={[styles.floating, { top: insets.top + space.md }]}>{buttons}</View>
+            )}
           </View>
-        ) : (
+        ) : isLarge ? null : (
           <View style={[styles.bar, { paddingTop: insets.top + space.md }]}>{buttons}</View>
         )}
         <View style={styles.page}>
@@ -167,7 +187,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               <Text variant="display" style={styles.grow}>
                 {content.title}
               </Text>
-              {data.versions.length > 1 ? (
+              {data.versions.length > 1 && !isSimple ? (
                 <Spot name="recipe.versions">
                   <VersionButton
                     number={version.number}
@@ -182,13 +202,18 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                 </Spot>
               ) : null}
             </View>
-            <Facts data={data} view={view} onLanguage={(language) => onSelect({ language })} />
+            <Facts
+              data={data}
+              view={view}
+              short={isSimple}
+              onLanguage={(language) => onSelect({ language })}
+            />
             {content.description ? <Text>{content.description}</Text> : null}
             <CookActions data={data} view={view} />
-            <RecipeTaskNotices recipeId={recipe.id} />
+            {isSimple ? null : <RecipeTaskNotices recipeId={recipe.id} />}
           </View>
 
-          {missing > 0 && !readOnly ? (
+          {missing > 0 && !readOnly && !isSimple ? (
             <Notice text={t('recipe.incomplete')}>
               <Button
                 label={t('recipe.translate')}
@@ -201,7 +226,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               />
             </Notice>
           ) : null}
-          {view.isBest ? null : (
+          {view.isBest || isSimple ? null : (
             <Notice text={t('recipe.version', { number: version.number })}>
               <Button
                 label={t('recipe.showBest')}
@@ -220,7 +245,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
             </Notice>
           )}
 
-          {variants.length > 1 ? (
+          {variants.length > 1 && !isSimple ? (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -276,6 +301,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                 <IconButton
                   icon="shopping"
                   label={t('recipe.toShopping')}
+                  caption={t('nav.shopping')}
                   disabled={!shopper}
                   onPress={() => void toShopping()}
                 />
@@ -297,6 +323,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                 <Text variant="heading">{t('recipe.steps')}</Text>
               </View>
               <StepList
+                language={content.language}
                 steps={content.steps}
                 lines={lines}
                 title={content.title}
@@ -312,8 +339,12 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               <Text selectable>{content.notes}</Text>
             </Section>
           ) : null}
-          <TotalsPanel content={content} factor={scale.factor} />
-          <NutritionPanel version={version} writable={isWritable(library)} />
+          {isSimple ? null : (
+            <>
+              <TotalsPanel content={content} factor={scale.factor} />
+              <NutritionPanel version={version} writable={isWritable(library)} />
+            </>
+          )}
           <Source
             version={version}
             scans={photos.filter((photo) => photo.role === 'source_scan')}
@@ -401,10 +432,13 @@ function VersionButton({
 function Facts({
   data,
   view,
+  short,
   onLanguage,
 }: {
   data: RecipeData;
   view: RecipeView;
+  /** Only how long it takes. */
+  short: boolean;
   onLanguage: (language: string) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -421,33 +455,36 @@ function Facts({
       .filter((session) => session.versionId === version.id)
       .map((session) => session.activeSeconds),
   );
+  const time =
+    total === null ? null : (
+      <View style={styles.factRow}>
+        <View style={styles.time}>
+          <Icon name="clock" size={15} color="inkMuted" />
+          <Text variant="small" color="inkMuted">
+            {minutes(total)}
+          </Text>
+        </View>
+        {short || work === null || wait === null ? null : (
+          <>
+            <Text variant="small" color="inkMuted">
+              {`${t('recipe.work')} ${minutes(work)}`}
+            </Text>
+            <Text variant="small" color="inkMuted">
+              {`${t('recipe.wait')} ${minutes(wait)}`}
+            </Text>
+          </>
+        )}
+        {measured && !short ? (
+          <Text variant="small" color="accent">
+            {t('cook.effortReal', { time: minutes(Math.round(measured.measuredMin / 5) * 5) })}
+          </Text>
+        ) : null}
+      </View>
+    );
+  if (short) return time;
   return (
     <View style={styles.facts}>
-      {total === null ? null : (
-        <View style={styles.factRow}>
-          <View style={styles.time}>
-            <Icon name="clock" size={15} color="inkMuted" />
-            <Text variant="small" color="inkMuted">
-              {minutes(total)}
-            </Text>
-          </View>
-          {work === null || wait === null ? null : (
-            <>
-              <Text variant="small" color="inkMuted">
-                {`${t('recipe.work')} ${minutes(work)}`}
-              </Text>
-              <Text variant="small" color="inkMuted">
-                {`${t('recipe.wait')} ${minutes(wait)}`}
-              </Text>
-            </>
-          )}
-          {measured ? (
-            <Text variant="small" color="accent">
-              {t('cook.effortReal', { time: minutes(Math.round(measured.measuredMin / 5) * 5) })}
-            </Text>
-          ) : null}
-        </View>
-      )}
+      {time}
       <View style={styles.factRow}>
         {version.difficulty ? (
           <Text variant="small" color="inkMuted">
@@ -583,6 +620,7 @@ export function Centered({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   grow: { flex: 1 },
+  named: { flexWrap: 'wrap', paddingBottom: space.md },
   bar: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   floating: {
     position: 'absolute',

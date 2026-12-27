@@ -1,17 +1,28 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@/theme/theme';
+import { useSimpleView, useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { Icon, Text, useSpot, useWideLayout, type IconName } from '@/ui';
 
+interface Item {
+  name: string;
+  icon: IconName;
+  label: string;
+}
 const items = [
   { name: '(recipes)', icon: 'recipes', label: 'nav.recipes' },
   { name: 'plan', icon: 'plan', label: 'nav.plan' },
   { name: 'shopping', icon: 'shopping', label: 'nav.shopping' },
   { name: 'pantry', icon: 'pantry', label: 'nav.pantry' },
-] as const satisfies readonly { name: string; icon: IconName; label: string }[];
+] as const satisfies readonly Item[];
+const simpleItems = [
+  { name: 'today', icon: 'home', label: 'nav.today' },
+  { name: '(recipes)', icon: 'recipes', label: 'nav.recipes' },
+  { name: 'shopping', icon: 'shopping', label: 'nav.shopping' },
+] as const satisfies readonly Item[];
+const useItems = () => (useSimpleView() ? simpleItems : items);
 
 interface NavBarProps {
   active: string;
@@ -41,7 +52,7 @@ function BottomBar({ active, onSelect }: NavBarProps) {
         },
       ]}
     >
-      {items.map((item) => {
+      {useItems().map((item) => {
         const selected = item.name === active;
         return (
           <Pressable
@@ -82,7 +93,7 @@ function Sidebar({ active, onSelect }: NavBarProps) {
         Kirja
       </Text>
       <View ref={useSpot('nav')} collapsable={false} style={styles.sidebarItems}>
-        {items.map((item) => (
+        {useItems().map((item) => (
           <SidebarItem
             key={item.name}
             icon={item.icon}

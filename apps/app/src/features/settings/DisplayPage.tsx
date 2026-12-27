@@ -6,6 +6,7 @@ import { languageChoices, setLanguage, storedLanguage } from '@/i18n';
 import { themeChoices, useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Field, Tabs } from '@/ui';
+import { DisplayOfDevice } from './DisplayOptions';
 import { RecipeLanguages } from './RecipeLanguages';
 import { SettingsPage } from './SettingsPage';
 import { useChangeSettings, useSettings } from './use-settings';
@@ -22,6 +23,7 @@ export function DisplayPage() {
   const [language, setLanguageState] = useState(storedLanguage);
   return (
     <SettingsPage title={t('settings.display')}>
+      <DisplayOfDevice />
       <View style={styles.form}>
         <Field label={t('settings.language')} help={t('settings.languageHelp')}>
           <Tabs

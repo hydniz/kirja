@@ -604,16 +604,16 @@ A store with its own order of aisles.
 
 Accounts. Deleted ones stay as an empty shell, because cook logs of households refer to them.
 
-| Column          | Type    | Null | Description                                                                       |
-| --------------- | ------- | ---- | --------------------------------------------------------------------------------- |
-| `id`            | text    |      | UUIDv7.                                                                           |
-| `email`         | text    | yes  | Lower case, null once the account is deleted.                                     |
-| `password_hash` | text    | yes  | Argon2id with its parameters, null once the account is deleted.                   |
-| `display_name`  | text    |      | Name other members see.                                                           |
-| `is_admin`      | boolean |      | May manage the users of this server.                                              |
-| `sync_epoch`    | integer |      | Goes up when the user gains access to older rows, the next pull then starts over. |
-| `created_at`    | bigint  |      | Milliseconds since 1970.                                                          |
-| `disabled_at`   | bigint  | yes  | Set while an admin has blocked the account.                                       |
+| Column          | Type    | Null | Description                                                                                  |
+| --------------- | ------- | ---- | -------------------------------------------------------------------------------------------- |
+| `id`            | text    |      | UUIDv7.                                                                                      |
+| `email`         | text    | yes  | Lower case, null for accounts without one and once the account is deleted.                   |
+| `password_hash` | text    | yes  | Argon2id with its parameters, null for accounts without one and once the account is deleted. |
+| `display_name`  | text    |      | Name other members see, empty once the account is deleted.                                   |
+| `is_admin`      | boolean |      | May manage the users of this server.                                                         |
+| `sync_epoch`    | integer |      | Goes up when the user gains access to older rows, the next pull then starts over.            |
+| `created_at`    | bigint  |      | Milliseconds since 1970.                                                                     |
+| `disabled_at`   | bigint  | yes  | Set while an admin has blocked the account.                                                  |
 
 ## auth_sessions
 
@@ -658,6 +658,18 @@ Links to choose a new password, one per person. Kirja sends no mail, admins hand
 | `user_id`    | text   |      | Who gets the new password. Links to [users](#users). |
 | `code_hash`  | text   |      | SHA-256 of the code.                                 |
 | `expires_at` | bigint |      | After this it no longer works.                       |
+
+## helped_accounts
+
+Accounts a household owner set up for someone else, who signs in with a code instead of typing.
+
+| Column       | Type   | Null | Description                                                        |
+| ------------ | ------ | ---- | ------------------------------------------------------------------ |
+| `user_id`    | text   |      | Whose account it is. Links to [users](#users).                     |
+| `helper_id`  | text   |      | Who set it up and may make another code. Links to [users](#users). |
+| `display`    | jsonb  |      | How Kirja looks on the device that uses the code.                  |
+| `code_hash`  | text   | yes  | SHA-256 of the code, null once it was used.                        |
+| `expires_at` | bigint | yes  | After this it no longer works.                                     |
 
 ## share_links
 

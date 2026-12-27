@@ -311,6 +311,7 @@ function DishRow({ color, title, servings, onServings, onRemove }: DishRowProps)
           kind="quiet"
           icon="trash"
           label={`${t('common.remove')} ${title}`}
+          caption={t('common.remove')}
           onPress={onRemove}
         />
       </View>

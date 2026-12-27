@@ -38,6 +38,8 @@ test('the first admin is led through the server', async ({ page }) => {
   await register(page, 'Robin');
 
   const next = page.getByRole('button', { name: 'Weiter' });
+  await expect(page.getByRole('heading', { name: 'Gut lesbar?' })).toBeVisible();
+  await next.click();
   await expect(page.getByRole('heading', { name: 'Dein Server' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Name des Servers' }).fill('Gartenweg');
   await page.getByRole('radio', { name: 'Niemand' }).click();
@@ -45,6 +47,8 @@ test('the first admin is led through the server', async ({ page }) => {
   await next.click();
   await expect(page.getByRole('heading', { name: 'Deine Küche' })).toBeVisible();
   expect(info).toMatchObject({ name: 'Gartenweg', registration: 'closed' });
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Soll Kirja dich erinnern?' })).toBeVisible();
   await next.click();
   await expect(page.getByRole('img', { name: 'Handy verbinden' })).toBeVisible();
   await page.getByRole('button', { name: 'Einladen' }).click();

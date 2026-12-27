@@ -1,5 +1,11 @@
 import type { IngredientLine, OvenMode, Step, StepTimer, Temperature } from '@kirja/contracts';
-import { showTemperature, splitStep, type UnitSystem } from '@kirja/core';
+import {
+  showTemperature,
+  splitStep,
+  splitTerms,
+  type CookingTerm,
+  type UnitSystem,
+} from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
@@ -15,6 +21,8 @@ interface StepListProps {
   title: string;
   system: UnitSystem;
   ovenMode: OvenMode;
+  /** Language the steps are written in. */
+  language: string;
   /** Scaled amount of an ingredient, empty when it has none. */
   amountFor: (line: IngredientLine) => string;
   /** Cook mode shows every amount in the text, not only on tap. */
@@ -53,6 +61,7 @@ export function StepText({
   lines,
   system,
   ovenMode,
+  language,
   amountFor,
   showAmounts = false,
   onTimer,
@@ -60,12 +69,29 @@ export function StepText({
 }: { step: Step } & Omit<StepListProps, 'steps' | 'title'>) {
   const { colors } = useTheme();
   const [open, setOpen] = useState<string | null>(null);
+  const [term, setTerm] = useState<CookingTerm | null>(null);
   // Nested texts bring their own size, so every part gets the size of the step.
   const size = variant === 'large' ? styles.large : undefined;
-  return (
+  const text = (
     <Text style={size}>
       {splitStep(step, lines).map((part, index) => {
-        if (part.kind === 'text') return part.text;
+        if (part.kind === 'text') {
+          return splitTerms(part.text, language).map((piece, at) =>
+            piece.term ? (
+              <Text
+                key={`${index}/${at}`}
+                role="button"
+                aria-expanded={term?.name === piece.term.name}
+                onPress={() => setTerm(term?.name === piece.term!.name ? null : piece.term)}
+                style={[styles.term, size, { textDecorationColor: colors.accent }]}
+              >
+                {piece.text}
+              </Text>
+            ) : (
+              piece.text
+            ),
+          );
+        }
         if (part.kind === 'timer') {
           const { timer } = part;
           return (
@@ -110,6 +136,17 @@ export function StepText({
         );
       })}
     </Text>
+  );
+  return (
+    <View style={styles.explained}>
+      {text}
+      {term ? (
+        <View role="status" style={[styles.explanation, { backgroundColor: colors.chip }]}>
+          <Text variant="bodyBold">{term.name}</Text>
+          <Text>{term.text}</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -180,8 +217,11 @@ const styles = StyleSheet.create({
   large: { fontSize: 24, lineHeight: 34 },
   timer: { textDecorationLine: 'underline' },
   step: { flexDirection: 'row', gap: space.md, paddingVertical: 14 },
-  number: { width: 26, lineHeight: 24 },
+  number: { minWidth: 26, lineHeight: 24 },
   content: { flex: 1, gap: space.md },
+  explained: { gap: space.md },
+  explanation: { gap: space.xs, padding: space.md, borderRadius: radius.control },
+  term: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   ingredient: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   converted: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

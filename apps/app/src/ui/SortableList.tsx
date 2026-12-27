@@ -1,6 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -89,7 +89,7 @@ function targetOf(drag: Drag, keys: string[], heights: Record<string, number>): 
 
 function SortableRow({ id, index, keys, heights, drag, onMove, render }: RowProps) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, display } = useTheme();
   const pan = usePanGesture({
     onActivate: () => {
       'worklet';
@@ -136,7 +136,25 @@ function SortableRow({ id, index, keys, heights, drag, onMove, render }: RowProp
     },
   } as unknown as ViewProps;
 
-  const handle = (
+  const handle = display.calm ? (
+    <View style={styles.steps}>
+      {([-1, 1] as const).map((delta) => {
+        const isEnd = index + delta < 0 || index + delta >= keys.length;
+        return (
+          <Pressable
+            key={delta}
+            role="button"
+            aria-label={t(delta < 0 ? 'common.moveUp' : 'common.moveDown')}
+            disabled={isEnd}
+            onPress={() => step(delta)}
+            style={[styles.step, delta < 0 && styles.up, isEnd && styles.end]}
+          >
+            <Icon name="chevronDown" size={22} />
+          </Pressable>
+        );
+      })}
+    </View>
+  ) : (
     <GestureDetector gesture={pan}>
       <View
         {...keyboard}
@@ -168,6 +186,10 @@ function SortableRow({ id, index, keys, heights, drag, onMove, render }: RowProp
 }
 
 const styles = StyleSheet.create({
+  steps: { flexDirection: 'row' },
+  step: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  up: { transform: [{ rotate: '180deg' }] },
+  end: { opacity: 0.3 },
   handle: {
     width: 40,
     height: 44,

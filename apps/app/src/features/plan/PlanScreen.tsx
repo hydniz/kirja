@@ -244,6 +244,7 @@ export function PlanScreen() {
                 <IconButton
                   icon="share"
                   label={t('plan.send')}
+                  caption={t('common.send')}
                   aria-haspopup="dialog"
                   disabled={!meals || meals.length === 0}
                   onPress={() => setSheet('send')}
@@ -271,12 +272,14 @@ export function PlanScreen() {
               <IconButton
                 icon="back"
                 label={t('plan.previousWeek')}
+                caption={t('common.previous')}
                 onPress={() => setChosen(addDays(week, -7))}
               />
               <WeekTitle week={week} />
               <IconButton
                 icon="forward"
                 label={t('plan.nextWeek')}
+                caption={t('common.next')}
                 onPress={() => setChosen(addDays(week, 7))}
               />
               {week === thisWeek ? null : (
@@ -349,7 +352,7 @@ export function PlanScreen() {
           </Screen>
         </View>
         {split ? (
-          <View style={[styles.side, { borderLeftColor: colors.line }]}>
+          <Spot name="plan.drag" style={[styles.side, { borderLeftColor: colors.line }]}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{
@@ -362,18 +365,16 @@ export function PlanScreen() {
               <Text variant="heading" role="heading" aria-level={2}>
                 {t('plan.recipes')}
               </Text>
-              <Spot name="plan.drag">
-                <DishPicker
-                  recipes={recipes ?? []}
-                  wishes={wishes}
-                  onPick={(recipe) => router.push(`/recipe/${recipe.id}`)}
-                  before={(recipe) => (
-                    <DragHandle item={{ kind: 'recipe', id: recipe.id, title: recipe.title }} />
-                  )}
-                />
-              </Spot>
+              <DishPicker
+                recipes={recipes ?? []}
+                wishes={wishes}
+                onPick={(recipe) => router.push(`/recipe/${recipe.id}`)}
+                before={(recipe) => (
+                  <DragHandle item={{ kind: 'recipe', id: recipe.id, title: recipe.title }} />
+                )}
+              />
             </ScrollView>
-          </View>
+          </Spot>
         ) : null}
       </View>
       <Sheet
@@ -488,6 +489,7 @@ function Day({
       kind="quiet"
       icon="plus"
       label={t('plan.addTo', { day: label })}
+      caption={t('common.add')}
       onPress={on.onAdd}
     />
   );
@@ -508,6 +510,7 @@ function Day({
             kind="quiet"
             icon="clock"
             label={`${t('meal.title')}, ${label}`}
+            caption={t('meal.title')}
             onPress={() => router.push({ pathname: '/meal', params: { date } })}
           />
         ) : null}
@@ -638,6 +641,7 @@ function Meal({
           kind={isListed ? 'strong' : 'outline'}
           icon="shopping"
           label={t(isListed ? 'plan.takeOff' : 'plan.putOn', { title })}
+          caption={t('nav.shopping')}
           aria-pressed={isListed}
           disabled={!isListed && !version}
           onPress={onToggleList}

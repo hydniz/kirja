@@ -206,6 +206,10 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Everyone in a household can wish for a dish, wishes stand on top when planning. The week can be printed or sent as text
 - Cook mode goes on at the same step on another device. Deleted recipes wait in a trash for 30 days
 - Tested: unit and server tests of the new parts, a browser run of each at phone size, and the browser tests for recipes, cooking, search, settings and explanations. Not tested: phones, the native apps, the complete browser round
+- Large and very large type, names below icons, stronger contrast and more time without swiping, each for one device. A simple view shows today, the recipes and shopping
+- A household owner sets up an account for someone, who scans a code and is signed in without typing. Steps are read aloud, kitchen words are explained, recipes print in large type
+- The first setup asks about type size, reminders and AI. The evening reminder and the hint about nutrients are on by default, settings with AI are marked, and each person can turn AI off
+- Tested: unit and server tests of the new parts, a browser run of each at phone size, and the browser tests for accounts, server, settings, AI, cooking and explanations. Not tested: phones, the native apps, a real voice, scanning the code with a camera, the complete browser round
 
 ## Next
 

@@ -1,4 +1,10 @@
-import { dark, light, type Palette } from '../apps/app/src/theme/tokens';
+import {
+  dark,
+  darkContrast,
+  light,
+  lightContrast,
+  type Palette,
+} from '../apps/app/src/theme/tokens';
 
 /** Every text color on every background it is used on. WCAG AA asks for 4.5 to 1. */
 const pairs: [keyof Palette, keyof Palette][] = [
@@ -30,16 +36,38 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** With more contrast outlines have to be seen as well, and texts reach AAA. */
+const outlines: [keyof Palette, keyof Palette][] = [
+  ['line', 'bg'],
+  ['line', 'surface'],
+  ['lineStrong', 'bg'],
+];
+const reading: [keyof Palette, keyof Palette][] = [
+  ['ink', 'bg'],
+  ['inkMuted', 'bg'],
+  ['inkMuted', 'surface'],
+  ['inkMuted', 'chip'],
+];
+const ratioOf = (palette: Palette, [text, background]: [keyof Palette, keyof Palette]) => {
+  const [a, b] = [luminance(palette[text]), luminance(palette[background])];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+
 let failed = false;
-for (const [name, palette] of Object.entries({ light, dark })) {
-  for (const [text, background] of pairs) {
-    const [a, b] = [luminance(palette[text]), luminance(palette[background])];
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (ratio < 4.5) {
-      failed = true;
-      console.error(`${name}: ${text} on ${background} has ${ratio.toFixed(2)}, needs 4.5`);
-    }
+function check(name: string, palette: Palette, wanted: typeof pairs, least: number) {
+  for (const pair of wanted) {
+    const ratio = ratioOf(palette, pair);
+    if (ratio >= least) continue;
+    failed = true;
+    console.error(`${name}: ${pair.join(' on ')} has ${ratio.toFixed(2)}, needs ${least}`);
   }
+}
+for (const [name, palette] of Object.entries({ light, dark, lightContrast, darkContrast })) {
+  check(name, palette, pairs, 4.5);
+}
+for (const [name, palette] of Object.entries({ lightContrast, darkContrast })) {
+  check(name, palette, reading, 7);
+  check(name, palette, outlines, 3);
 }
 if (failed) process.exit(1);
 console.log('contrast ok');

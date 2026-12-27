@@ -7,6 +7,7 @@ import {
   householdMembers,
   invites,
   calendarLinks,
+  helpedAccounts,
   passwordLinks,
   shareLinks,
   libraries,
@@ -35,9 +36,14 @@ export const toUser = (row: typeof users.$inferSelect): User => ({
   isAdmin: row.isAdmin,
 });
 
+/** Deleted accounts stay as an empty shell. */
+export const isDeleted = (row: typeof users.$inferSelect) =>
+  row.email === null && row.displayName === '';
+
 export interface NewAccount {
-  email: string;
-  passwordHash: string;
+  /** Null for someone who signs in with a code, see helped-accounts.ts. */
+  email: string | null;
+  passwordHash: string | null;
   displayName: string;
   locale: Locale;
   isAdmin: boolean;
@@ -298,6 +304,9 @@ export async function deleteAccount(db: Db, userId: string): Promise<string[]> {
     await tx.delete(shareLinks).where(eq(shareLinks.createdByUserId, userId));
     await tx.delete(calendarLinks).where(eq(calendarLinks.userId, userId));
     await tx.delete(passwordLinks).where(eq(passwordLinks.userId, userId));
+    await tx
+      .delete(helpedAccounts)
+      .where(or(eq(helpedAccounts.userId, userId), eq(helpedAccounts.helperId, userId)));
     await forgetUserInUsage(tx, userId);
     if (alone.length > 0) {
       await tx.delete(invites).where(inArray(invites.householdId, alone));

@@ -112,6 +112,7 @@ export function ListsSheet({ open, onClose, shopping, onChoose }: ListsSheetProp
                     kind="quiet"
                     icon="edit"
                     label={`${t('common.edit')} ${store.name}`}
+                    caption={t('common.edit')}
                     onPress={() => editStore(store.id)}
                   />
                 </View>

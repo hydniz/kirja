@@ -22,11 +22,11 @@ export const users = pgTable(
   {
     /** UUIDv7 */
     id: text('id').primaryKey(),
-    /** Lower case, null once the account is deleted */
+    /** Lower case, null for accounts without one and once the account is deleted */
     email: text('email'),
-    /** Argon2id with its parameters, null once the account is deleted */
+    /** Argon2id with its parameters, null for accounts without one and once the account is deleted */
     passwordHash: text('password_hash'),
-    /** Name other members see */
+    /** Name other members see, empty once the account is deleted */
     displayName: text('display_name').notNull(),
     /** May manage the users of this server */
     isAdmin: boolean('is_admin').notNull().default(false),
@@ -118,6 +118,28 @@ export const passwordLinks = pgTable(
     expiresAt: millis('expires_at').notNull(),
   },
   (t) => [uniqueIndex('password_links_code').on(t.codeHash)],
+);
+
+/** Accounts a household owner set up for someone else, who signs in with a code instead of typing. */
+export const helpedAccounts = pgTable(
+  'helped_accounts',
+  {
+    /** Whose account it is */
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => users.id),
+    /** Who set it up and may make another code */
+    helperId: text('helper_id')
+      .notNull()
+      .references(() => users.id),
+    /** How Kirja looks on the device that uses the code */
+    display: jsonb('display').notNull(),
+    /** SHA-256 of the code, null once it was used */
+    codeHash: text('code_hash'),
+    /** After this it no longer works */
+    expiresAt: millis('expires_at'),
+  },
+  (t) => [uniqueIndex('helped_accounts_code').on(t.codeHash)],
 );
 
 /** Public pages of recipes. Whoever has the address can read one, until the row is gone. */

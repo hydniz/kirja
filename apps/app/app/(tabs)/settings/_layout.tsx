@@ -18,6 +18,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="display" />
       <Stack.Screen name="cooking" />
       <Stack.Screen name="reminders" />
+      <Stack.Screen name="ai" />
       <Stack.Screen name="household" />
       <Stack.Screen name="catalog" />
       <Stack.Screen name="connection" />

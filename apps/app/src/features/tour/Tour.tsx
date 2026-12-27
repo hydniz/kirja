@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useState, type ComponentType, type ReactNode
 import { useServerFeatures } from '@/features/ai/features';
 import { useUser } from '@/features/session/AppProvider';
 import { isDialogOpen } from '@/lib/open-dialogs';
+import { useSimpleView } from '@/theme/theme';
 import { shellSpots, Spots, SpotsContext } from '@/ui';
 import { useTips } from './seen';
 import { TourOverlay } from './TourOverlay';
@@ -44,11 +45,13 @@ function Guide({ page, spots }: { page: TourPage; spots: Spots }) {
   const { isAdmin } = useUser();
   const features = useServerFeatures();
   const { seen, isOff, markSeen } = useTips();
+  // The tours talk about buttons the simple view leaves out.
+  const isSimple = useSimpleView();
   const [shown, setShown] = useState<PageTip[] | null>(null);
 
   // What the server or the role does not offer stays unread and is explained once it does.
   const unread =
-    seen && !isOff
+    seen && !isOff && !isSimple
       ? tipsOf(page).filter(
           ({ key, needs }) =>
             !seen.has(key) &&

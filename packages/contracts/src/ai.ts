@@ -28,6 +28,8 @@ export const aiTasks = [
   'cooking_question',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
+/** In the settings of a person this stands for every AI feature. */
+export const ALL_AI_FEATURES = 'all';
 export type AiTask = z.infer<typeof aiTaskSchema>;
 
 const confidence = z.enum(['high', 'low']).describe('Low when the source was hard to read');

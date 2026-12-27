@@ -1,10 +1,9 @@
 import { api } from '@kirja/contracts';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { countPending } from '@/data/sync-engine';
 import { useLive } from '@/data/use-live';
-import { useServerFeatures } from '@/features/ai/features';
 import { useApp, useSyncStatus } from '@/features/session/AppProvider';
 import { RejectedChanges } from '@/features/session/RejectedChanges';
 import { ServerForm } from '@/features/session/ServerForm';
@@ -14,39 +13,14 @@ import { isWeb } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Notice, Section, Sheet, Text } from '@/ui';
 
-/** Whether everything has reached the server, and what this server offers. */
+/** Whether everything has reached the server. */
 export default function ConnectionScreen() {
   const { t } = useTranslation();
   return (
     <SettingsPage title={t('settings.connection')}>
       <SyncSection />
-      <AiSection />
       {isWeb ? null : <ServerSection />}
     </SettingsPage>
-  );
-}
-
-/** Whether this server offers AI, and how much of the daily limit is used. */
-function AiSection() {
-  const { t } = useTranslation();
-  const features = useServerFeatures();
-  const { api: client } = useApp();
-  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
-  useEffect(() => {
-    if (!features?.ai) return;
-    client.call(api.aiUsage).then(setUsage, () => undefined);
-  }, [client, features?.ai]);
-  if (!features) return null;
-  return (
-    <Section title={t('ai.title')} help={t('ai.help')}>
-      <Text color="inkMuted">
-        {features.ai
-          ? usage
-            ? t('ai.usage', { used: usage.used, limit: usage.limit })
-            : t('ai.on')
-          : t('ai.off')}
-      </Text>
-    </Section>
   );
 }
 

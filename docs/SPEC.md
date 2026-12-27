@@ -85,6 +85,7 @@ These are the features most recipe apps lack. They are the reason Kirja exists a
 - **Tasters** are household-level person profiles. A taster can be linked to a user account or be a guest profile without account (e.g. "Mom", "Paula"). Tasters can have free-text preferences ("no cilantro", "doesn't like spicy") and dietary flags.
 - **First user on a fresh server becomes admin.** After that, registration is invite-only by default (invite links/codes created by admins or household owners). Env var `REGISTRATION_MODE=invite|open|closed`.
 - A user can belong to multiple households and switch between them.
+- **An account for someone else**: a household owner creates an account with a name only, chooses the display options for it (9.3) and shows a QR code. Whoever scans it is signed in after one tap, without an e-mail address or a password. Not available while registration is closed. *(Added by the owner on 2026-12-27.)*
 
 ---
 
@@ -501,7 +502,7 @@ Each item gets its own module and a thorough test suite.
 1. Language (preselected from system).
 2. Server address (native only) with connection test.
 3. Sign in / register / redeem invite.
-4. Short optional setup: household name, units (metric default), preferred oven mode, add tasters ("Who do you usually cook for?"). Skippable.
+4. Short optional setup: household name, units (metric default), preferred oven mode, add tasters ("Who do you usually cook for?"). Skippable. It also asks for the text size and the simple view, for reminders, and, if the server has AI, whether this person wants to use it. *(Added by the owner on 2026-12-27.)*
 5. Empty library with clear options: take photo of a recipe, paste a link, type it in. Optionally "Add example recipes" (seed data, see 11).
 
 ### 5.2 Library (home)
@@ -558,6 +559,8 @@ Each item gets its own module and a thorough test suite.
 - Full screen, screen stays awake, large type readable at arm's length.
 - Starts with the **last-time notes** and a mise en place checklist (ingredients scaled to chosen servings).
 - Two views: step-by-step (swipe / large buttons / keyboard arrows) and full overview.
+- **Reading aloud**: a button reads the step with its amounts, on request every new step by itself. It uses a voice of the device, never one that runs on a server. Works without AI. *(Added by the owner on 2026-12-27.)*
+- **Kitchen words**: words such as "blanchieren" or "fold in" can be tapped in a step, also on the recipe page, and are explained in one or two sentences. A fixed list in German and English, without AI. *(Added by the owner on 2026-12-27.)*
 - Inline scaled amounts in step text.
 - Tap a duration and a named timer starts (label "Kartoffeln", time "20:00" as separate elements), color-coded per dish.
 - During cooking, the user can adjust an amount, swap or skip an ingredient, or change a time with two taps. These become **pre-filled deviations** in the log.
@@ -639,9 +642,9 @@ After cook mode (or manually via "I cooked this"):
 - Where a day is chosen, each day names what is planned together with its meal. *(Added by the owner on 2026-12-26.)*
 - **Cost of the week**: the sum of the used ingredients of the week, with "from" when prices are missing. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **Calories of a day**: what one person gets with one serving of every dish of the day, for each person when they eat different dishes. A plain number without a goal, a limit or a judgement. Works without AI. *(Added by the owner on 2026-12-26.)*
-- **Hint about nutrients**: off until a person turns it on, and only that person sees it. It looks at the planned dishes the person eats, three weeks back and six days ahead, and says when they bring little omega 3, fiber, iron or calcium for their calories. It needs ten days with dishes that are known well enough, names foods and recipes that fit the person, can be hidden for four weeks and says that it is no medical advice. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **Hint about nutrients**: on until a person turns it off, and only that person sees it. *(Corrected by the owner on 2026-12-27, was: off until a person turns it on.)* It looks at the planned dishes the person eats, three weeks back and six days ahead, and says when they bring little omega 3, fiber, iron or calcium for their calories. It needs ten days with dishes that are known well enough, names foods and recipes that fit the person, can be hidden for four weeks and says that it is no medical advice. Works without AI. *(Added by the owner on 2026-12-26.)*
 - **Plan in a calendar**: every person can create a private link that shows the plan of the household in the calendar of a phone, with day, meal, dish, servings and note. It ends when the person ends it, leaves the household or is locked. *(Added by the owner on 2026-12-26.)*
-- **The evening before**: the plan says what has to begin today for the dishes of tomorrow, because it soaks, rises or rests for longer than the day allows, or lies only in the freezer. A device can also remind of it at a chosen time, off until someone turns it on. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **The evening before**: the plan says what has to begin today for the dishes of tomorrow, because it soaks, rises or rests for longer than the day allows, or lies only in the freezer. A device also reminds of it at a chosen time, 18:30 unless changed. Works without AI. *(Added by the owner on 2026-12-26, on by default since 2026-12-27.)*
 - **Wishes**: in a household with several people everyone can wish for a dish. Wishes stand on top with names when a dish is chosen for the plan, until it is planned or cooked. *(Added by the owner on 2026-12-27.)*
 - **Share the week**: all dishes of the week as text, or on one page for the fridge from a browser. *(Added by the owner on 2026-12-27.)*
 
@@ -692,6 +695,9 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 
 - **Explanations on first use**: a page explains itself when it is opened for the first time, in short steps, never the whole app at once. Everything except the part being explained is darkened. A step whose part is not on the page, or that needs AI while the server has none, waits and is shown once it is there. Steps can be skipped, what was read is remembered per person on all devices. Keyboard, screen readers and reduced motion are supported. *(Added by the owner on 2026-12-26.)*
 - **Order**: the settings are a list of topics (person, display, cooking, reminders, household, ingredients, connection, export and import, for admins accounts and server, help). Each topic has its own page, and its row says what is inside and whether something needs attention. The server page is built the same way. On wide screens the list stays next to the open page. *(Added by the owner on 2026-12-27.)*
+- **AI is marked and can be turned off**: settings that use AI carry a small "KI" tag. One page says what AI is used for and turns it off for a person, on all their devices. The server then refuses AI tasks of this person. *(Added by the owner on 2026-12-27.)*
+- **Easier to read and use**, each a switch for one device: large and very large type with names below the icons, stronger contrast, more time without swiping (undo stays until it is closed, everything that needs a swipe or a drag gets a button), and the simple view. *(Added by the owner on 2026-12-27.)*
+- **Simple view**: the app opens on today with the planned dishes in large, below them recipes and shopping. The recipe keeps cooking, ingredients and steps. Versions, variants, prices, filters and tours are hidden, nothing is deleted. *(Added by the owner on 2026-12-27.)*
 - **Help on demand**: settings that do not explain themselves have a question mark next to their name. It shows a short text in place, works with the keyboard and tells screen readers what it is about. *(Added by the owner on 2026-12-27.)*
 - **Help**: a page in the settings to turn the explanations off, see them again, and find answers to common questions. *(Added by the owner on 2026-12-26.)*
 - **Maintenance for admins**: the server page shows free space, size, recent problems without contents, and the last backup, says when something needs attention, tests the connection to the AI model without sending recipes, and gives the commands to copy. Kirja never runs them itself. *(Added by the owner on 2026-12-26.)*
@@ -704,7 +710,7 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 ### 5.17 Export, sharing, printing
 
 - Full export: JSON (all data) + media as a zip. Import of that format.
-- Per recipe: Markdown export, print-friendly layout on web, share as text.
+- Per recipe: Markdown export, print-friendly layout on web, share as text. A second layout prints in large type with ingredients and steps on separate pages. *(Added by the owner on 2026-12-27.)*
 - Read-only public link for one variant of a recipe, off by default, can be ended at any time. *(Was optional, chosen by the owner on 2026-12-25.)* The page is made by the server, needs no account and no JavaScript, always shows the best version, and leaves out cook logs, ratings, tasters, names of people and photographed book pages.
 
 ---
@@ -792,6 +798,7 @@ When an item is checked off, the user may enter the amount actually bought (defa
 - Sessions list with "sign out everywhere". It also removes the data from the other devices, including changes that were not sent yet, as soon as they reach the server. *(Added by the owner on 2026-12-26.)*
 - An expired session does not sign anyone out. Every page says so and offers to sign in, the data and unsent changes stay on the device. *(Added by the owner on 2026-12-26.)*
 - **Forgotten password**: an admin hands out a link that is valid once and for one day. When no admin can sign in, `./kirja.sh password` creates one on the machine. Choosing a new password ends all sessions. *(Added by the owner on 2026-12-26.)*
+- **Accounts without a password**: the code for such an account (1.3) is valid once and for one day and stored as a hash. It is used by a tap, not by opening the page. Only the person who set the account up can make another code, while they own the household, and can sign out all devices with it. This ends as soon as the person chooses an e-mail address and a password. *(Added by the owner on 2026-12-27.)*
 - Optional (Could): OIDC login for self-hosters with an identity provider (Authentik, Keycloak), configured via env.
 
 ### 8.3 Media
@@ -887,6 +894,7 @@ warning       #D9A441
 - Tabular figures for all quantities and timers. Timer digits large and calm.
 - Do not use Inter, and avoid other default "startup" fonts. Bundle fonts with `expo-font`, never load from a CDN.
 - A clear type scale (e.g. 13 / 15 / 17 / 20 / 24 / 32 / 40) with line heights tuned per size; respect the OS text size setting.
+- Each device can also choose large or very large type. Texts, icons and buttons grow together, titles half as much, and the layout wraps instead of cutting off. *(Added by the owner on 2026-12-27.)*
 
 ### 9.4 Icons, imagery, motion
 

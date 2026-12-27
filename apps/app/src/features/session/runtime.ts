@@ -21,7 +21,14 @@ export interface Session {
 }
 
 /** Belongs to the device. Everything else, such as notes of a dish on the stove, to the person. */
-const DEVICE_PREFERENCES = ['theme', 'language', 'server', 'server:features', 'speech:service'];
+const DEVICE_PREFERENCES = [
+  'theme',
+  'display',
+  'language',
+  'server',
+  'server:features',
+  'speech:service',
+];
 
 /** Everything that lives as long as the app: database, connection and who is signed in. */
 export class Runtime {
@@ -86,6 +93,12 @@ export class Runtime {
     // The first screens need the household and settings. Without them the app would look empty.
     await this.sync.run();
     this.setSession({ user, setupDone, endedElsewhere: false });
+  }
+
+  /** The same person with another name or address. */
+  async changeUser(user: User): Promise<void> {
+    await this.db.write((tx) => tx.setMeta('user', user));
+    this.setSession({ ...this.session, user });
   }
 
   async finishSetup(): Promise<void> {

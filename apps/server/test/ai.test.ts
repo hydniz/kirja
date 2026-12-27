@@ -1,6 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
+  ALL_AI_FEATURES,
   api,
   CLIENT_HEADER,
   enrichmentSchema,
@@ -391,6 +392,21 @@ describe('tasks', () => {
     expect(await anna.fails(api.startAiJob, { body: photo })).toBe('not_found');
     const empty = { task: 'import_text', input: {} } as const;
     expect(await anna.fails(api.startAiJob, { body: empty })).toBe('validation_failed');
+  });
+
+  test('who turned AI off gets nothing from the model, links with recipe data still work', async () => {
+    const ben = await server.signUp('Ben');
+    const [settings] = await ben.rows('userSettings');
+    const hlc = ben.clock.next();
+    const fieldHlc = { ...settings!.fieldHlc, disabledAiFeatures: hlc };
+    const disabledAiFeatures = [ALL_AI_FEATURES];
+    await ben.save(['userSettings', { ...settings, disabledAiFeatures, hlc, fieldHlc }]);
+    const body = { task: 'import_text', input: text } as const;
+    expect(await ben.fails(api.startAiJob, { body })).toBe('forbidden');
+    const link = (path: string) => run('import_url', { url: PUBLIC + path, language: 'de' }, ben);
+    expect((await link('/recipe')).status).toBe('done');
+    expect((await link('/plain')).error).toBe('no_recipe_found');
+    expect(asked).toEqual([]);
   });
 
   test('without AI only links with recipe data work', async () => {

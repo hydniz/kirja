@@ -27,7 +27,8 @@ export function Stepper({
   max = 99,
   step = 1,
 }: StepperProps) {
-  const { colors } = useTheme();
+  const { colors, scale } = useTheme();
+  const size = { width: Math.round(40 * scale), height: Math.round(34 * scale) };
   const change = (delta: number) => onChange(Math.min(max, Math.max(min, value + delta)));
   return (
     <View style={[styles.row, { borderColor: colors.line }]}>
@@ -37,7 +38,7 @@ export function Stepper({
         disabled={value <= min}
         hitSlop={4}
         onPress={() => change(-step)}
-        style={[styles.button, value <= min && styles.disabled]}
+        style={[styles.button, size, value <= min && styles.disabled]}
       >
         <Reach x={2} y={5} />
         <Icon name="minus" size={16} />
@@ -51,7 +52,7 @@ export function Stepper({
         disabled={value >= max}
         hitSlop={4}
         onPress={() => change(step)}
-        style={[styles.button, value >= max && styles.disabled]}
+        style={[styles.button, size, value >= max && styles.disabled]}
       >
         <Reach x={2} y={5} />
         <Icon name="plus" size={16} />
@@ -68,6 +69,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.control,
   },
-  button: { width: 40, height: 34, alignItems: 'center', justifyContent: 'center' },
+  button: { alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.35 },
 });

@@ -62,6 +62,7 @@ export function PageRow({
         kind="quiet"
         icon="trash"
         label={`${t('common.remove')} ${fullName}`}
+        caption={t('common.remove')}
         onPress={onRemove}
       />
     </View>

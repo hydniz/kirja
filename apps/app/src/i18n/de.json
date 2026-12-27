@@ -27,7 +27,14 @@
     "copy": "Kopieren",
     "less": "Weniger",
     "clearSearch": "Suche leeren",
-    "helpFor": "Hilfe zu {{name}}"
+    "helpFor": "Hilfe zu {{name}}",
+    "on": "An",
+    "off": "Aus",
+    "send": "Teilen",
+    "ask": "Fragen",
+    "photo": "Foto",
+    "stop": "Beenden",
+    "change": "Ändern"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -35,7 +42,8 @@
     "plan": "Plan",
     "shopping": "Einkauf",
     "pantry": "Vorrat",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "today": "Heute"
   },
   "recipes": {
     "title": "Meine Rezepte",
@@ -320,7 +328,7 @@
     "more": "Mehr",
     "timerSound": "Timerton",
     "display": "Anzeige",
-    "displayDetail": "Sprache, hell oder dunkel, Rezeptsprachen",
+    "displayDetail": "Schriftgröße, einfache Ansicht, Sprache, hell oder dunkel",
     "cooking": "Kochen",
     "cookingDetail": "Einheiten, Währung, Küche, Timerton",
     "remindersDetail": "Ablaufende Vorräte, Vorabend, Nährstoffe",
@@ -329,7 +337,7 @@
     "catalogDetail": "Eigene Zutaten, Preise und Eigenschaften",
     "dataGroup": "Daten",
     "connection": "Verbindung",
-    "connectionDetail": "Synchronisierung und was der Server bietet",
+    "connectionDetail": "Ob alles auf dem Server angekommen ist",
     "dataDetail": "Alles als eine Datei",
     "administration": "Verwaltung",
     "usersDetail": "Personen, Rechte, vergessene Passwörter",
@@ -344,7 +352,8 @@
     "kitchenHelp": "Damit plant Kirja, wenn du mehrere Gerichte auf einmal kochst: was gleichzeitig geht und was warten muss.",
     "ovenHelp": "Rezepte zeigen die Temperatur für diese Einstellung. Umluft braucht etwa 20 °C weniger als Ober-/Unterhitze, das rechnet Kirja um.",
     "timerSoundHelp": "So klingt ein Timer, der abgelaufen ist. Wählst du einen Ton aus, hörst du ihn einmal.",
-    "trashDetail": "Gelöschte Rezepte zurückholen"
+    "trashDetail": "Gelöschte Rezepte zurückholen",
+    "aiDetail": "Ein, aus und wofür sie da sind"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -406,7 +415,10 @@
     "devices": "Angemeldete Geräte",
     "devicesHelp": "Abmelden entfernt deine Daten von diesem Gerät, auf dem Server bleiben sie. Überall abmelden räumt auch deine anderen Geräte auf, zum Beispiel wenn du eins verloren hast.",
     "passwordHelp": "Danach müssen sich deine anderen Geräte neu anmelden.",
-    "end": "Konto beenden"
+    "end": "Konto beenden",
+    "addPassword": "E-Mail und Passwort festlegen",
+    "addPasswordHelp": "Dein Konto wurde für dich eingerichtet. Mit E-Mail und Passwort kannst du dich selbst auf anderen Geräten anmelden. Danach kann niemand sonst mehr einen Code für dein Konto erstellen.",
+    "signOutNoPassword": "Dein Konto hat kein Passwort. Zum Anmelden brauchst du dann einen neuen Code."
   },
   "setup": {
     "title": "Deine Küche",
@@ -416,10 +428,17 @@
     "server": "Dein Server",
     "kitchen": "Deine Küche",
     "devices": "Geräte und Leute",
-    "ai": "KI",
+    "ai": "KI-Funktionen nutzen?",
     "people": "Mitbewohner einladen",
     "next": "Weiter",
-    "step": "Schritt {{number}} von {{count}}"
+    "step": "Schritt {{number}} von {{count}}",
+    "look": "Gut lesbar?",
+    "lookHint": "Alles hier kannst du später in den Einstellungen ändern.",
+    "reminders": "Soll Kirja dich erinnern?",
+    "aiText": "Kirja kann Rezepte aus Fotos lesen, Varianten entwerfen, übersetzen und Fragen beim Kochen beantworten. Dafür schickt dein Server das Nötige an einen KI-Anbieter, den der Admin gewählt hat. Ohne KI funktioniert alles andere genauso.",
+    "aiYes": "Ja, nutzen",
+    "aiNo": "Nein, ohne KI",
+    "aiLater": "Du kannst das jederzeit in den Einstellungen unter KI-Funktionen ändern."
   },
   "household": {
     "title": "Haushalt",
@@ -702,7 +721,8 @@
     "haveAmountHint": "Alle anderen Mengen und die Portionen richten sich danach.",
     "badAmount": "Schreib eine Menge, die zur Zutat passt, zum Beispiel 300 g.",
     "convert": "Umrechnen",
-    "changeAmount": "Menge von {{name}} ändern"
+    "changeAmount": "Menge von {{name}} ändern",
+    "printLarge": "Groß drucken"
   },
   "pan": {
     "title": "Form",
@@ -940,7 +960,12 @@
     "suggestingSwap": "Ersatz wird gesucht",
     "noSwap": "Kein passender Ersatz gefunden.",
     "goOn": "Weiterkochen",
-    "elsewhere": "{{title}} kochst du gerade auf einem anderen Gerät."
+    "elsewhere": "{{title}} kochst du gerade auf einem anderen Gerät.",
+    "howWasIt": "Wie war es?",
+    "readAloud": "Vorlesen",
+    "stopReading": "Stopp",
+    "readEvery": "Jeden Schritt vorlesen",
+    "noVoice": "Auf diesem Gerät fehlt eine Stimme für diese Sprache. In den Einstellungen des Geräts lässt sie sich unter Sprachausgabe laden."
   },
   "import": {
     "title": "Importieren",
@@ -1062,7 +1087,13 @@
     "soon": "Dauert meist nur ein paar Sekunden.",
     "slow": "Dauert länger als sonst. Du kannst solange weitermachen.",
     "waitsForServer": "Keine Verbindung. Es geht weiter, sobald der Server antwortet.",
-    "help": "KI liest zum Beispiel Rezepte aus Fotos. Gezählt werden die Aufgaben, die du in den letzten 24 Stunden gestartet hast. Das Limit legt fest, wer den Server betreibt."
+    "help": "Gilt nur für dich, auf allen deinen Geräten. Gezählt werden die Aufgaben, die du in den letzten 24 Stunden gestartet hast. Das Limit legt fest, wer den Server betreibt.",
+    "uses": "Nutzt KI",
+    "features": "KI-Funktionen",
+    "use": "KI-Funktionen nutzen",
+    "useOn": "Kirja kann für dich zum Beispiel Rezepte aus Fotos lesen. Es passiert nur etwas, wenn du es startest. Ausnahme: Zu neuen Zutaten ergänzt Kirja Angaben wie die Kalorien von selbst.",
+    "useOff": "Du siehst keine Knöpfe für KI, und von dir geht nichts an einen Anbieter. Alles andere funktioniert wie immer.",
+    "whatFor": "Dafür nutzt Kirja KI"
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",
@@ -1718,7 +1749,9 @@
     "settings": "Was bewirkt eine Einstellung?",
     "settingsAnswer": "Tipp auf das Fragezeichen neben ihrem Namen. Der Text erscheint direkt darunter und verschwindet, wenn du noch einmal tippst.",
     "takeAlong": "Wie nehme ich meine Rezepte mit?",
-    "takeAlongAnswer": "Exportier alles als eine Datei. Auf einem anderen Kirja-Server importierst du sie wieder, mit Fotos und Versionen."
+    "takeAlongAnswer": "Exportier alles als eine Datei. Auf einem anderen Kirja-Server importierst du sie wieder, mit Fotos und Versionen.",
+    "easier": "Wie richte ich Kirja für jemanden ein, der wenig Übung hat?",
+    "easierAnswer": "Öffne den Haushalt und tipp auf Für jemanden einrichten. Du wählst große Schrift und die einfache Ansicht, die andere Person scannt den Code und ist angemeldet. Auf deinem eigenen Gerät findest du dieselben Schalter unter Anzeige."
   },
   "calendar": {
     "button": "Im Kalender",
@@ -1747,11 +1780,13 @@
     "toRecipe": "Zum Rezept",
     "count_one": "{{count}} an",
     "count_other": "{{count}} an",
-    "help": "Alles ist aus, bis du es einschaltest. Die ersten beiden gelten nur für dieses Gerät, der Hinweis zu Nährstoffen für dich auf allen Geräten.",
+    "help": "Die ersten beiden gelten nur für dieses Gerät, der Hinweis zu Nährstoffen für dich auf allen Geräten. Nichts davon braucht KI.",
     "webOnly": "Im Browser klappt das nur, solange Kirja offen ist. Die Apps erinnern dich auch, wenn Kirja zu ist.",
     "expiryHelp": "Kommt zwei Tage vorher und am letzten Tag. Zählt für alles im Vorrat, das ein Datum hat.",
     "aheadHelp": "Kommt, wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Plan steht der Hinweis immer.",
-    "nutrientsHelp": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es."
+    "nutrientsHelp": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es.",
+    "allow": "Mitteilungen erlauben",
+    "notAllowedYet": "Dieses Gerät fragt einmal, ob Kirja dich erinnern darf."
   },
   "nutrients": {
     "names": {
@@ -1889,5 +1924,50 @@
     "empty": "Hier ist gerade nichts.",
     "detail": "Gelöscht am {{date}}, {{library}}",
     "restore": "{{title}} zurückholen"
+  },
+  "display": {
+    "textSize": "Schriftgröße",
+    "normal": "Normal",
+    "large": "Groß",
+    "huge": "Sehr groß",
+    "textSizeHelp": "Texte, Symbole und Knöpfe wachsen mit. Ab Groß steht unter den Symbolen auch, was sie tun. Gilt nur auf diesem Gerät.",
+    "contrast": "Stärkerer Kontrast",
+    "contrastHelp": "Graue Texte werden dunkler, Rahmen und Linien deutlicher. Das hilft auch draußen in der Sonne.",
+    "calm": "Mehr Zeit, ohne Wischen",
+    "calmHelp": "Rückgängig bleibt stehen, bis du es schließt. Alles, was sonst mit Wischen oder Ziehen geht, bekommt einen Knopf.",
+    "simple": "Einfache Ansicht",
+    "simpleHelp": "Oben steht, was es heute gibt, darunter Rezepte und Einkauf. Versionen, Preise, Filter und anderes sind ausgeblendet, aber nicht weg. Gilt nur auf diesem Gerät.",
+    "easier": "Leichter lesen und bedienen"
+  },
+  "today": {
+    "nothing": "Für heute ist nichts geplant.",
+    "find": "Rezept aussuchen",
+    "cook": "Kochen",
+    "look": "Rezept ansehen",
+    "tomorrow": "Morgen",
+    "open_one": "{{count}} Sache offen",
+    "open_other": "{{count}} Sachen offen",
+    "nothingToBuy": "Alles eingekauft",
+    "help": "Hier steht, was heute auf dem Plan ist. Tipp auf Kochen, dann führt dich Kirja Schritt für Schritt. Unten wechselst du zu den Rezepten und zum Einkauf."
+  },
+  "helped": {
+    "create": "Für jemanden einrichten",
+    "help": "Du legst das Konto an und wählst, wie Kirja aussieht. Die andere Person scannt den Code und kann loslegen, ohne E-Mail und Passwort.",
+    "name": "Name der Person",
+    "make": "Konto anlegen",
+    "scan": "Scanne den Code mit der Kamera des anderen Geräts.",
+    "valid": "Gilt einmal und nur einen Tag. Wer ihn scannt, ist angemeldet, zeig ihn also sonst niemandem.",
+    "onlyLocal": "Andere Geräte erreichen Kirja unter dieser Adresse nicht. Öffne Kirja hier mit der Adresse, die auch das andere Gerät benutzt.",
+    "newCode": "Neuer Code zum Anmelden",
+    "newCodeHelp": "Für ein neues oder verlorenes Gerät.",
+    "endSessions": "Alle bisherigen Geräte abmelden",
+    "show": "Code zeigen",
+    "welcome": "Willkommen bei Kirja",
+    "ready": "Alles ist für dich eingerichtet. Tipp auf Loslegen.",
+    "start": "Loslegen",
+    "taken": "Auf diesem Gerät ist schon {{name}} angemeldet. Melde dich dort zuerst ab, dann scanne den Code noch einmal. Er gilt noch.",
+    "open": "Kirja öffnen",
+    "askForCode": "Dein Konto hat kein Passwort. Lass dir von der Person, die es eingerichtet hat, einen neuen Code zeigen und scanne ihn.",
+    "noEmail": "Ohne E-Mail-Adresse"
   }
 }

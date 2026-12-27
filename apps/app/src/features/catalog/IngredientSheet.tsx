@@ -17,6 +17,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { AiTag } from '@/features/ai/AiTag';
 import { useServerFeatures } from '@/features/ai/features';
 import { AiButton, AiStatus } from '@/features/ai/AiProgress';
 import { useAiTask } from '@/features/ai/use-ai-task';
@@ -336,9 +337,9 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
           {found ? (
             <>
               <Tag kind="quiet" label={t('ai.draft')} />
-              <Tag kind="quiet" label={t('origin.ai')} />
             </>
           ) : null}
+          <AiTag />
         </View>
       ) : null}
       <AiStatus task={task} done={found ? t('catalog.filled') : null} />

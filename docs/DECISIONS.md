@@ -506,3 +506,19 @@ Progress used to live on the device only. It is now a row that belongs to the pe
 ## The way through a store is learned from check marks
 
 Every check mark has a time and a person already, only the store was missing. Marks of one person with less than half an hour between them are one trip. A trip counts when it lasted at least two minutes and touched three aisles, so checking everything off at home teaches nothing. Two aisles change places only when two more trips went the other way round. It stays an offer, because a list that sorts itself is confusing in the middle of shopping.
+
+## How Kirja looks belongs to the device
+
+Text size, contrast, more time and the simple view are stored on the device, not with the account. The same person may read a tablet in the kitchen from afar and a phone up close, and a shared tablet should not change when someone signs in elsewhere. Sizes are scaled in one place, in the text, icon and button components, so no page can forget it.
+
+## The simple view hides and never deletes
+
+It leaves out buttons, not data. Filters and the chosen library are ignored while it is on, because a filter nobody can see would look like missing recipes. Warnings about allergies stay. The tours are off, since they explain what is hidden.
+
+## A code signs in, but only by a tap
+
+Messengers and browsers open links to show a preview. If opening the page used the code up, the person it was made for would find it spent. So the page only offers a button. Whoever holds the code gets the account, therefore it is valid once, for a day, and only for accounts without a password. An owner can never make a code for an account that has its own password, or for one that another person set up.
+
+## Only voices of the device read aloud
+
+Some browsers offer voices that run on a server of their maker. They would receive every step of a recipe. Kirja leaves them out and says that a voice is missing when the device has none of its own.

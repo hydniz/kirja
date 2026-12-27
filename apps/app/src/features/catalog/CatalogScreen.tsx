@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useLive } from '@/data/use-live';
+import { AiTag } from '@/features/ai/AiTag';
 import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
@@ -122,6 +123,7 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
                 aria-haspopup="dialog"
                 onPress={() => setComparing(true)}
               />
+              <AiTag />
             </View>
           ) : null}
         </Section>
@@ -225,6 +227,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   text: { flex: 1 },
-  actions: { flexDirection: 'row' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   pressed: { opacity: 0.6 },
 });

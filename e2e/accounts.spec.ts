@@ -6,6 +6,8 @@ test('register, set up the kitchen, find everything again after a reload', async
   await page.goto('/');
   await expect(page).toHaveURL(/\/welcome$/);
   await register(page, 'Mia');
+  await expect(page.getByRole('heading', { name: 'Gut lesbar?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
   await expect(page.getByRole('heading', { name: 'Deine Küche' })).toBeVisible();
   await page.getByLabel('Name des Haushalts').fill('Altbau');
   await page.getByRole('radio', { name: 'Umluft' }).click();
@@ -14,6 +16,7 @@ test('register, set up the kitchen, find everything again after a reload', async
   await page.getByRole('checkbox', { name: 'Vegetarisch' }).click();
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('button', { name: /Oma.*Vegetarisch/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('heading', { name: 'Meine Rezepte' })).toBeVisible();
 

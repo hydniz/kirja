@@ -707,7 +707,7 @@ const styles = StyleSheet.create({
   times: { flexWrap: 'wrap' },
   time: { flexGrow: 1, flexBasis: 140 },
   tall: { minHeight: 44, justifyContent: 'center' },
-  number: { width: 24, lineHeight: 24, paddingVertical: 10 },
+  number: { minWidth: 24, lineHeight: 24, paddingVertical: 10 },
   rowButton: { paddingTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   start: { alignItems: 'flex-start' },

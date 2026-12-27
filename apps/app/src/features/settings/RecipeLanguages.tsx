@@ -34,6 +34,7 @@ export function RecipeLanguages() {
                 kind="quiet"
                 icon="close"
                 label={`${t('common.remove')}, ${languageName(language, i18n.language)}`}
+                caption={t('common.remove')}
                 onPress={() => save(languages.filter((other) => other !== language))}
               />
             ) : null}

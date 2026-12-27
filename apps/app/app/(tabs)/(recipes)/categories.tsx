@@ -91,6 +91,7 @@ export default function CategoriesScreen() {
                         kind="quiet"
                         icon="edit"
                         label={`${t('common.edit')}, ${name}`}
+                        caption={t('common.edit')}
                         onPress={() => setForm(category)}
                       />
                     ) : (

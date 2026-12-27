@@ -31,6 +31,12 @@ export interface Alarm {
   isRelaxed?: boolean;
 }
 
+/** Whether notifications can be shown, or `open` as long as nobody was asked. */
+export async function notificationState(): Promise<'granted' | 'denied' | 'open'> {
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  return granted ? 'granted' : canAskAgain ? 'open' : 'denied';
+}
+
 /** Returns whether notifications can be shown. */
 export async function askForNotifications(): Promise<boolean> {
   const { granted } = await Notifications.getPermissionsAsync();

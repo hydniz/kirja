@@ -8,7 +8,7 @@ import { space } from '@/theme/tokens';
 import { Button, ListRow, Notice, Section, Sheet, Text } from '@/ui';
 import { useHelpfulDishes, useNutrientHints } from './use-nutrients';
 
-/** Says calmly when the plan of several weeks brings little of something. Only for who asked. */
+/** Says calmly when the plan of several weeks brings little of something. */
 export function NutrientHint() {
   const { t, i18n } = useTranslation();
   const hints = useNutrientHints();
