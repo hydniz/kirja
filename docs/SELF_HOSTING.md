@@ -46,7 +46,7 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 
 `AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Limits per month, in money or tokens, for each person and for the whole server, are set in the app under Server, AI usage and limits. That page also shows which tasks, people and models used how many tokens and estimates the cost from the prices an admin enters. Answers that depend only on their input, such as nutrition, are reused and not counted. `./setup.sh ai` asks for these values and restarts Kirja. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
 
-Other providers with the same interface work with `openai-compatible` too. `./setup.sh ai` knows the addresses of OpenRouter, Google Gemini, Mistral, Scaleway, IONOS and OVHcloud and takes any other. Kirja was tested with Scaleway and `AI_MODEL=mistral-medium-3.5-128b`, the others were not tried with a key. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
+Other providers with the same interface work with `openai-compatible` too. `./setup.sh ai` knows the addresses of OpenRouter, Google Gemini, Mistral, Scaleway, IONOS and OVHcloud and takes any other. With the key it gets the list of models from the provider to choose from, without those that cannot read pictures as far as the provider says so. Any other name can be typed in. Kirja was tested with Scaleway and `AI_MODEL=mistral-medium-3.5-128b`, the others were not tried with a key. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
 
 ## Backups
 

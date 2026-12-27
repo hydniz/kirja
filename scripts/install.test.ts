@@ -317,6 +317,8 @@ test.each([
 test('the setup is answered with numbers, and a key never goes to another provider', () => {
   const kirja = sandbox();
   cpSync(path.join(root, 'setup.sh'), path.join(kirja.folder, 'setup.sh'));
+  // No provider has a list here.
+  kirja.program('curl', 'exit 7');
   const answer = (part: string, ...answers: string[]) => {
     const output = execFileSync('./setup.sh', [part, '--no-start'], {
       cwd: kirja.folder,
@@ -367,6 +369,90 @@ test('the setup is answered with numbers, and a key never goes to another provid
     NOTIFY_URL: 'https://discord.example.com/hook',
   });
   expect(answer('messages', '1').values).toMatchObject({ NOTIFY_URL: '' });
+}, 20_000);
+
+test('the setup offers the models a provider has, and takes any other name', () => {
+  const kirja = sandbox();
+  cpSync(path.join(root, 'setup.sh'), path.join(kirja.folder, 'setup.sh'));
+  const log = path.join(kirja.folder, 'asked.txt');
+  const lists = path.join(kirja.folder, 'lists');
+  mkdirSync(lists);
+  // Answers with the list of the provider, but only to the right key.
+  kirja.program(
+    'curl',
+    `for last; do :; done
+headers=$(cat); echo "$*" >> "${log}"
+case $last$headers in
+  *openrouter*anthropic-version*) exit 7 ;;
+esac
+case $headers in *right-key*) ;; *) printf '{}\\n401'; exit ;; esac
+case $last in
+  https://api.anthropic.com/*) cat "${lists}/anthropic.json" ;;
+  https://openrouter.ai/*) cat "${lists}/openrouter.json" ;;
+esac
+printf '\\n200'`,
+  );
+  const can = (supported: boolean) => ({
+    capabilities: {
+      batch: { supported: false },
+      effort: { medium: { supported }, supported },
+      image_input: { supported: true },
+    },
+  });
+  writeFileSync(
+    path.join(lists, 'anthropic.json'),
+    JSON.stringify({
+      data: [
+        { id: 'claude-new', ...can(true) },
+        { id: 'claude-old', ...can(false) },
+      ],
+    }),
+  );
+  const reads = (id: string, ...input: string[]) => ({
+    id,
+    description: 'Has "id": "no-model" in its text',
+    architecture: { input_modalities: input, output_modalities: ['text'] },
+  });
+  const many = Array.from({ length: 25 }, (_, index) => reads(`some/model-${index + 1}`, 'image'));
+  writeFileSync(
+    path.join(lists, 'openrouter.json'),
+    JSON.stringify(
+      { data: [...many, reads('blind/words', 'text'), reads('good/Eyes', 'text', 'image')] },
+      null,
+      2,
+    ),
+  );
+  const answer = (...answers: string[]) => {
+    const output = execFileSync('./setup.sh', ['ai', '--no-start'], {
+      cwd: kirja.folder,
+      env: kirja.env,
+      input: `${answers.join('\n')}\n`,
+      encoding: 'utf8',
+    });
+    const file = readFileSync(path.join(kirja.folder, '.env'), 'utf8');
+    return { output, model: /^AI_MODEL='(.*)'$/m.exec(file)?.[1] };
+  };
+
+  // A wrong key is noticed at once.
+  const first = answer('2', 'wrong-key', 'yes', 'right-key', '1');
+  expect(first.output).toContain('does not accept the key');
+  expect(first.output).toContain(' 1  claude-new\n   0  Type');
+  expect(first.model).toBe('claude-new');
+  // The usual one stays open, so that a later version can bring a newer one.
+  expect(answer('1').model).toBe('');
+  expect(answer('2', 'right-key', '').model).toBe('');
+
+  const search = answer('4', '2', 'right-key', '21', 'words', 'eyes', '1');
+  expect(search.output).toContain('These are 20 of 26.');
+  expect(search.output).toContain('This number is not in the list.');
+  expect(search.output).toContain('No model in the list has this name.');
+  expect(search.output).not.toContain('no-model');
+  expect(search.model).toBe('good/Eyes');
+  expect(answer('', '', '', '').model).toBe('good/Eyes');
+  expect(answer('', '', '', 'some/model-7').model).toBe('some/model-7');
+  expect(answer('', '', '', '0', 'my/own').model).toBe('my/own');
+  // Every user of the machine can read the list of processes.
+  expect(readFileSync(log, 'utf8')).not.toContain('right-key');
 }, 20_000);
 
 test('the script for Windows survives Windows PowerShell 5', () => {

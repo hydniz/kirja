@@ -222,6 +222,124 @@ ask_model_server() {
   [ "$base" != "$scaleway" ] || model=${model:-mistral-medium-3.5-128b}
 }
 
+# Names from the list of models a provider sends, without those that cannot read pictures or
+# answer in text, as far as the list or the name tells.
+model_names() {
+  LC_ALL=C awk '
+    function finish() { if (id != "" && !unfit && !seen[id]++) print id; id = ""; unfit = 0 }
+    BEGIN { RS = "\"" }
+    value { finish(); id = $0; sub(/^models\//, "", id); value = 0; next }
+    wanted != "" {
+      if ($0 == wanted) wanted = ""
+      else if ($0 ~ /\]/) { unfit = 1; wanted = "" }
+      next
+    }
+    /^[ \t\r\n]*:/ {
+      no = $0 ~ /^[ \t\r\n]*:[ \t\r\n]*false/
+      if (key == "id" && $0 ~ /^[ \t\r\n]*:[ \t\r\n]*$/) value = 1
+      # OpenRouter and Scaleway
+      if (key ~ /^(in|out)put_modalities$/ && $0 ~ /\[/) {
+        if ($0 ~ /\]/) unfit = 1; else wanted = key ~ /^in/ ? "image" : "text"
+      }
+      # Mistral
+      if (no && (key == "vision" || key == "completion_chat")) unfit = 1
+      # Anthropic, everything Kirja sends to Claude
+      if (key == "supported") { if (no && needed) unfit = 1; needed = 0 }
+      if (key == "medium" || key == "image_input" || key == "structured_outputs") needed = 1
+      key = ""
+      next
+    }
+    { key = $0 }
+    END { finish() }
+  ' | grep -viE 'embed|whisper|tts|speech|audio|transcri|moderation|rerank|realtime|dall-e|image|veo|sora|lyria|diffusion|flux|guard|ocr|bge-|babbage|davinci|gpt-3|modelperm-|:batch$' || true
+}
+
+# Sets $models and $status, 200 when the provider sent a list.
+load_models() {
+  header="Authorization: Bearer $key"
+  case $provider in
+    anthropic)
+      header="x-api-key: $key"
+      from="${base:-https://api.anthropic.com}/v1/models?limit=1000&lifecycle%5B%5D=active" ;;
+    openai) from=${base:-https://api.openai.com/v1}/models ;;
+    *) from=${base%/}/models ;;
+  esac
+  # The address in $base is the one from inside the container.
+  [ $wants_key != no ] || from=http://127.0.0.1:11434/v1/models
+  # The key comes from the input, so that it does not show up in the list of processes.
+  reply=$({
+    # OpenRouter would send other names with it.
+    [ $provider != anthropic ] || echo "anthropic-version: 2026-10-21"
+    [ -z "$key" ] || printf '%s\n' "$header"
+  } | curl -s --connect-timeout 5 --max-time 30 -H @- -w '\n%{http_code}' "$from" 2> /dev/null || true)
+  status=$(printf '%s\n' "$reply" | tail -n 1)
+  models=
+  [ "$status" != 200 ] || models=$(printf '%s\n' "$reply" | sed '$d' | model_names)
+}
+
+# ask_model "model for Enter", sets $model
+ask_model() {
+  preset=$1
+  say "Die Liste der Modelle wird geholt." "Getting the list of models."
+  load_models
+  while [ $wants_key != no ]; do
+    case $status in 400 | 401 | 403) ;; *) break ;; esac
+    say "Der Anbieter nimmt den Schlüssel nicht an." "The provider does not accept the key."
+    confirm "Noch einmal eingeben?" "Enter it again?" yes || break
+    ask_secret "Schlüssel" "Key" "$key"
+    key=$answer
+    load_models
+  done
+
+  if [ -n "$models" ]; then
+    say "Welches Modell? Es muss Bilder lesen können." "Which model? It has to read pictures."
+    found=$models
+    list=yes
+    while :; do
+      count=$(printf '%s\n' "$found" | wc -l | tr -d ' ')
+      if [ $list = yes ]; then
+        printf '%s\n' "$found" | awk 'NR <= 20 { printf "  %2d  %s\n", NR, $0 }'
+        echo "   0  $(text "Anderen Namen eintippen" "Type another name")"
+        [ "$count" -le 20 ] ||
+          say "Das sind 20 von $count. Such mit einem Teil des Namens." \
+            "These are 20 of $count. Search with a part of the name."
+      fi
+      list=no
+      ask "Zahl oder Teil des Namens" "Number or part of the name" "$preset"
+      case $answer in
+        '') continue ;;
+        0) break ;;
+        "$preset") model=$answer; return ;;
+        *[!0-9]*) ;;
+        *)
+          model=$(printf '%s\n' "$found" | awk -v n="$answer" 'NR == n && NR <= 20')
+          [ -z "$model" ] || return 0
+          say "Diese Zahl steht nicht in der Liste." "This number is not in the list."
+          continue ;;
+      esac
+      if printf '%s\n' "$models" | grep -qxF -- "$answer"; then model=$answer; return; fi
+      matches=$(printf '%s\n' "$models" | grep -iF -- "$answer" || true)
+      if [ -n "$matches" ]; then
+        found=$matches
+        list=yes
+      else
+        say "Kein Modell in der Liste heißt so. Mit 0 gibst du einen eigenen Namen ein." \
+          "No model in the list has this name. Type 0 to enter a name of your own."
+      fi
+    done
+  elif [ $wants_key = no ]; then
+    say "Ollama läuft gerade nicht oder hat noch kein Modell." \
+      "Ollama is not running or has no model yet."
+  else
+    say "Der Anbieter hat keine Liste geschickt." "The provider sent no list."
+  fi
+  model=
+  while [ -z "$model" ]; do
+    ask "Name des Modells" "Name of the model" "$preset"
+    model=$answer
+  done
+}
+
 ask_ai() {
   current=$(value AI_PROVIDER)
   case $current in
@@ -260,13 +378,14 @@ ask_ai() {
       ask_secret "Schlüssel, leer ohne" "Key, empty for none" "$key"
       key=$answer ;;
   esac
-  case $provider in openai*)
-    while :; do
-      ask "Name des Modells, es muss Bilder lesen können" \
-        "Name of the model, it has to read pictures" "$model"
-      model=$answer
-      [ -z "$model" ] || break
-    done ;;
+  case $provider in
+    none) ;;
+    anthropic)
+      standard=claude-sonnet-5-5
+      ask_model "${model:-$standard}"
+      # Left empty, a later version of Kirja can bring a newer one.
+      [ "$model" != $standard ] || model= ;;
+    *) ask_model "$model" ;;
   esac
   store AI_PROVIDER "$provider"
   store AI_API_KEY "$key"
