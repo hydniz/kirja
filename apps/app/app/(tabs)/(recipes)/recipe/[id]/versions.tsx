@@ -105,7 +105,7 @@ function VersionRow({
   const star = (
     <IconButton
       icon={isBest ? 'star' : 'starOutline'}
-      kind={isBest ? 'strong' : 'quiet'}
+      kind={isBest ? 'selected' : 'quiet'}
       label={t(isBest ? 'recipe.best' : 'recipe.makeBest')}
       aria-pressed={isBest}
       disabled={!onPin}
@@ -113,7 +113,7 @@ function VersionRow({
     />
   );
   return (
-    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
       <Pressable role="link" onPress={onOpen} style={styles.main}>
         <View style={styles.head}>
           <Text variant="listTitle">{t('recipe.version', { number: version.number })}</Text>

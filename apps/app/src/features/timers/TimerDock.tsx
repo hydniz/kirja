@@ -56,7 +56,7 @@ export function TimerDock({ wide = false }: { wide?: boolean }) {
               style={[
                 styles.compact,
                 {
-                  borderColor: isRinging(timer, now) ? colors.accent : colors.line,
+                  borderColor: isRinging(timer, now) ? colors.danger : colors.line,
                   backgroundColor: colors.bg,
                 },
               ]}
@@ -93,7 +93,7 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
   const clock = (
     <Text
       variant={wide ? 'title' : 'heading'}
-      color={ringing ? 'accent' : 'ink'}
+      color={ringing ? 'danger' : 'ink'}
       role="timer"
       style={styles.digits}
       aria-live={ringing ? 'assertive' : 'off'}
@@ -138,7 +138,7 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
       <View
         style={[
           styles.fill,
-          { width: `${share * 100}%`, backgroundColor: ringing ? colors.accent : colors.ink },
+          { width: `${share * 100}%`, backgroundColor: ringing ? colors.danger : colors.ink },
         ]}
       />
       {lower !== null ? (
@@ -168,7 +168,6 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
             <Button
               key={minutes}
               grow
-              kind={ringing ? 'strong' : 'outline'}
               label={`+${minutes}`}
               aria-label={t('timers.extend', { count: minutes })}
               onPress={() => change(timer, (current, at) => extend(current, minutes, at))}
@@ -203,7 +202,6 @@ function TimerCard({ timer, now, wide }: { timer: Timer; now: number; wide: bool
             <Button
               key={minutes}
               grow
-              kind={ringing ? 'strong' : 'outline'}
               label={`+${minutes}`}
               aria-label={t('timers.extend', { count: minutes })}
               onPress={() => change(timer, (current, at) => extend(current, minutes, at))}

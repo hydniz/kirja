@@ -97,7 +97,7 @@ function Question({
             <Button
               size="large"
               grow
-              kind="strong"
+              kind="primary"
               label={t('cook.speechAllow')}
               onPress={dictation.allow}
             />
@@ -110,7 +110,7 @@ function Question({
               size="large"
               grow
               icon={isListening ? 'close' : 'mic'}
-              kind={isListening ? 'strong' : undefined}
+              kind={isListening ? 'selected' : undefined}
               label={t(isListening ? 'cook.stopListening' : 'cook.speak')}
               disabled={isAsking}
               onPress={isListening ? dictation.stop : dictation.start}
@@ -132,7 +132,7 @@ function Question({
           {t('cook.listening')}
         </Text>
       ) : dictation.problem && !reply ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {t(`cook.speechProblems.${dictation.problem}`)}
         </Text>
       ) : null}
@@ -141,7 +141,7 @@ function Question({
           {t('ai.soon')}
         </Text>
       ) : reply?.status === 'failed' ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {t(aiErrorKey(reply.code))}
         </Text>
       ) : reply ? (

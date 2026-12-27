@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, signUp, test } from './support';
+import { expect, signUp, test, writePancakes } from './support';
 
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
 
@@ -50,4 +50,26 @@ test('two timers go on after a reload, the cooked dish is in the history', async
   await expect(page.getByRole('heading', { name: 'Cook log' })).toBeHidden();
   await page.goto('/plan/history');
   await expect(page.getByText('Tzatziki').first()).toBeVisible();
+});
+
+test('the menu of cook mode has the rest, the cook log asks for more only when wanted', async ({
+  page,
+}) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  await button(page, 'Cook').first().click();
+  await expect(page.getByRole('checkbox', { name: /flour/ })).toHaveCount(1);
+  await button(page, 'More').click();
+  await dialog(page).getByRole('button', { name: 'Increase amount' }).click();
+  await dialog(page).getByText('All steps at once').click();
+  await expect(page.getByText(/^Whisk/).last()).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  await button(page, 'Step by step').click();
+  await button(page, 'More').click();
+  await dialog(page).getByText('Finish cooking').click();
+  await expect(page.getByText(/^Today, \d+ servings$/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Yesterday' })).toBeHidden();
+  await button(page, /^Say more/).click();
+  await page.getByRole('radio', { name: 'Yesterday' }).click();
+  await expect(page.getByText(/^Yesterday, \d+ servings$/)).toBeVisible();
 });

@@ -58,9 +58,9 @@ function Swiping({ onCheck, onRemove, children }: SwipeItemProps) {
       </Animated.View>
       <Animated.View
         aria-hidden
-        style={[styles.side, styles.remove, { backgroundColor: colors.accent, opacity: left }]}
+        style={[styles.side, styles.remove, { backgroundColor: colors.danger, opacity: left }]}
       >
-        <Icon name="trash" size={22} color="accentInk" />
+        <Icon name="trash" size={22} color="dangerInk" />
       </Animated.View>
       <Animated.View
         {...swipe.handlers}

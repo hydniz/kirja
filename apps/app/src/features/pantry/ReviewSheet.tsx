@@ -85,7 +85,7 @@ export function ReviewSheet({ open, items, onClose }: ReviewSheetProps) {
         })}
         {items.length === 0 ? <Text color="inkMuted">{t('pantry.allChecked')}</Text> : null}
       </View>
-      <Button size="large" kind="strong" label={t('common.done')} onPress={close} />
+      <Button size="large" kind="primary" label={t('common.done')} onPress={close} />
     </Sheet>
   );
 }

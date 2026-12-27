@@ -10,7 +10,7 @@ export interface SwipeAction {
   label: string;
   icon: IconName;
   /** `strong` when left out. */
-  tone?: 'strong' | 'accent' | 'positive';
+  tone?: 'strong' | 'danger' | 'positive';
   onPress: () => void;
 }
 
@@ -75,7 +75,7 @@ function Swiping({ actions, children }: { actions: SwipeAction[]; children: Reac
 
   const tones = {
     strong: { backgroundColor: colors.ink, color: 'bg' },
-    accent: { backgroundColor: colors.accent, color: 'accentInk' },
+    danger: { backgroundColor: colors.danger, color: 'dangerInk' },
     positive: { backgroundColor: colors.positive, color: 'positiveInk' },
   } as const;
   return (

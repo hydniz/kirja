@@ -164,23 +164,13 @@ export function ShoppingScreen() {
           title={shopping?.list?.name || t('shopping.title')}
           actions={
             isSimple ? null : (
-              <>
+              <Spot name="shopping.lists">
                 <IconButton
-                  icon="share"
-                  label={t('shopping.send')}
-                  caption={t('common.send')}
-                  disabled={!shopping || shopping.groups.length === 0}
-                  aria-haspopup="dialog"
-                  onPress={() => setSending(true)}
+                  icon="more"
+                  label={t('shopping.lists')}
+                  onPress={() => setChoosing(true)}
                 />
-                <Spot name="shopping.lists">
-                  <IconButton
-                    icon="more"
-                    label={t('shopping.lists')}
-                    onPress={() => setChoosing(true)}
-                  />
-                </Spot>
-              </>
+              </Spot>
             )
           }
         >
@@ -271,6 +261,10 @@ export function ShoppingScreen() {
         open={choosing}
         onClose={() => setChoosing(false)}
         shopping={shopping}
+        onSend={() => {
+          setChoosing(false);
+          setSending(true);
+        }}
         onChoose={setListId}
       />
     </KeyboardAvoidingView>
@@ -301,7 +295,7 @@ function ItemRow({
       : own;
   const titles = [...new Set(item.sources.map((source) => source.title).filter(Boolean))];
   return (
-    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
       <Pressable
         role="checkbox"
         aria-checked={isDone}

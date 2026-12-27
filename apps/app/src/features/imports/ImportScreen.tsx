@@ -83,7 +83,7 @@ export function ImportScreen({ initial, shared }: { initial: ImportKind; shared:
         />
       </Spot>
       {notTaken ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {t('import.notTaken')}
         </Text>
       ) : null}
@@ -271,7 +271,7 @@ function ImportList() {
               </Text>
               <Text
                 variant="small"
-                color={item.state === 'failed' ? 'accent' : ready ? 'positive' : 'inkMuted'}
+                color={item.state === 'failed' ? 'danger' : ready ? 'positive' : 'inkMuted'}
               >
                 {stateText(item)}
               </Text>
@@ -279,7 +279,7 @@ function ImportList() {
           </>
         );
         return (
-          <View key={item.id} style={[styles.item, { borderColor: colors.line }]}>
+          <View key={item.id} style={[styles.item, { borderColor: colors.rowLine }]}>
             {ready ? (
               <Pressable
                 role="link"
@@ -294,7 +294,6 @@ function ImportList() {
             {item.state === 'waiting' || item.state === 'reading' ? <Spinner /> : null}
             {ready ? (
               <Button
-                kind="strong"
                 label={t('import.check')}
                 onPress={() => router.push(`/recipe/import/${item.id}`)}
               />

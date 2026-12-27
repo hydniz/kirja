@@ -13,10 +13,12 @@ export interface ScreenProps {
   actions?: ReactNode;
   /** Explains the page when someone asks for it. */
   help?: string;
+  /** Uses more of a large screen, for what stands next to each other. */
+  wide?: boolean;
   children?: ReactNode;
 }
 
-export function Screen({ title, before, actions, help, children }: ScreenProps) {
+export function Screen({ title, before, actions, help, wide, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const isLarge = useTheme().scale > 1;
   const explained = useHelp(title, help);
@@ -26,6 +28,7 @@ export function Screen({ title, before, actions, help, children }: ScreenProps) 
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
         styles.content,
+        wide && styles.spread,
         { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xxl },
       ]}
     >
@@ -54,6 +57,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     gap: space.lg,
   },
+  spread: { maxWidth: 1160 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
   text: { flexShrink: 1, paddingTop: 4 },

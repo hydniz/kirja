@@ -79,7 +79,7 @@ function Live({ onClose, onPhoto }: Omit<WebcamProps, 'open'>) {
 
   if (failed) {
     return (
-      <Text color="accent" role="alert">
+      <Text color="danger" role="alert">
         {t('photos.noCamera')}
       </Text>
     );
@@ -97,7 +97,7 @@ function Live({ onClose, onPhoto }: Omit<WebcamProps, 'open'>) {
       </View>
       <Button
         size="large"
-        kind="strong"
+        kind="primary"
         icon="camera"
         label={t('photos.take')}
         disabled={!ready}

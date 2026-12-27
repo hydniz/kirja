@@ -201,7 +201,7 @@ function Row({
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        { borderBottomColor: colors.line },
+        { borderBottomColor: colors.rowLine },
         pressed && styles.pressed,
       ]}
     >

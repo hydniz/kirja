@@ -13,7 +13,19 @@ import { formatDateOnly } from '@/lib/format';
 import { useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Spot, Button, Chip, IconButton, Screen, Section, Text, UndoBar, type Undo } from '@/ui';
+import {
+  Button,
+  Chip,
+  IconButton,
+  ListRow,
+  Screen,
+  Section,
+  Sheet,
+  Spot,
+  Text,
+  UndoBar,
+  type Undo,
+} from '@/ui';
 import { PantrySheet, type PantryTarget } from './PantrySheet';
 import { PlaceCard } from './PlaceCard';
 import { ReviewSheet, type Removed } from './ReviewSheet';
@@ -34,12 +46,17 @@ export function PantryScreen() {
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
   const urgent = urgentOf(items ?? [], today);
+  const [menu, setMenu] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const doubtful = (items ?? []).filter(({ doubt }) => doubt !== null);
 
   function offerUndo(message: string, { ids, listed }: Removed) {
     setUndo({ message, undo: () => void restorePantryItems(db, ids, listed) });
   }
+  const go = (path: '/pantry/cook' | '/pantry/scan') => {
+    setMenu(false);
+    router.push(path);
+  };
   async function remove(item: PantryItem) {
     if (!shopper) return;
     setTarget(null);
@@ -49,21 +66,17 @@ export function PantryScreen() {
   return (
     <View style={styles.page}>
       <Screen
+        wide
         title={t('pantry.title')}
         actions={
           <>
-            {features?.aiPhotoImport ? (
-              <Spot name="pantry.scan">
-                <IconButton
-                  icon="camera"
-                  label={t('pantry.scan')}
-                  caption={t('common.photo')}
-                  onPress={() => router.push('/pantry/scan')}
-                />
-              </Spot>
-            ) : null}
-            <Spot name="pantry.cook">
-              <Button label={t('pantry.cook')} onPress={() => router.push('/pantry/cook')} />
+            <Spot name="pantry.more">
+              <IconButton
+                icon="more"
+                label={t('common.more')}
+                aria-haspopup="dialog"
+                onPress={() => setMenu(true)}
+              />
             </Spot>
             <Spot name="pantry.add">
               <Button
@@ -88,7 +101,10 @@ export function PantryScreen() {
           </View>
         ) : null}
         {urgent.length > 0 ? (
-          <Section title={t('pantry.soon')}>
+          <Section
+            title={t('pantry.soon')}
+            action={<Button label={t('pantry.cook')} onPress={() => router.push('/pantry/cook')} />}
+          >
             <View style={styles.chips}>
               {urgent.map(({ item }) => (
                 <Chip
@@ -101,47 +117,56 @@ export function PantryScreen() {
             </View>
           </Section>
         ) : null}
-        {locations.map((place) => {
-          const here = (items ?? []).filter(({ item }) => item.location === place);
-          const name = t(`pantry.places.${place}`);
-          return (
-            <PlaceCard
-              key={place}
-              title={name}
-              count={here.length}
-              action={
-                <IconButton
-                  kind="quiet"
-                  icon="plus"
-                  label={`${name}: ${t('pantry.add')}`}
-                  onPress={() => setTarget({ kind: 'new', location: place })}
-                />
-              }
-            >
-              {here.map((entry) => (
-                <SwipeRow
-                  key={entry.item.id}
-                  actions={[
-                    {
-                      label: t('common.remove'),
-                      icon: 'trash',
-                      tone: 'accent',
-                      onPress: () => void remove(entry.item),
-                    },
-                  ]}
+        <View style={styles.places}>
+          {locations.map((place) => {
+            const here = (items ?? []).filter(({ item }) => item.location === place);
+            const name = t(`pantry.places.${place}`);
+            return (
+              <View key={place} style={styles.place}>
+                <PlaceCard
+                  title={name}
+                  count={here.length}
+                  action={
+                    <IconButton
+                      kind="quiet"
+                      icon="plus"
+                      label={`${name}: ${t('pantry.add')}`}
+                      onPress={() => setTarget({ kind: 'new', location: place })}
+                    />
+                  }
                 >
-                  <Row
-                    entry={entry}
-                    onPress={() => setTarget({ kind: 'item', item: entry.item })}
-                  />
-                </SwipeRow>
-              ))}
-            </PlaceCard>
-          );
-        })}
+                  {here.map((entry) => (
+                    <SwipeRow
+                      key={entry.item.id}
+                      actions={[
+                        {
+                          label: t('common.remove'),
+                          icon: 'trash',
+                          tone: 'danger',
+                          onPress: () => void remove(entry.item),
+                        },
+                      ]}
+                    >
+                      <Row
+                        entry={entry}
+                        onPress={() => setTarget({ kind: 'item', item: entry.item })}
+                      />
+                    </SwipeRow>
+                  ))}
+                </PlaceCard>
+              </View>
+            );
+          })}
+        </View>
         <Staples />
       </Screen>
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
+      <Sheet open={menu} onClose={() => setMenu(false)} title={t('pantry.title')}>
+        <ListRow icon="recipes" label={t('pantry.cook')} onPress={() => go('/pantry/cook')} />
+        {features?.aiPhotoImport ? (
+          <ListRow icon="camera" label={t('pantry.scan')} onPress={() => go('/pantry/scan')} />
+        ) : null}
+      </Sheet>
       <PantrySheet
         target={target}
         onClose={() => setTarget(null)}
@@ -183,7 +208,7 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: colors.surface, borderTopColor: colors.line },
+        { backgroundColor: colors.surface, borderTopColor: colors.rowLine },
         pressed && styles.pressed,
       ]}
     >
@@ -192,7 +217,7 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
         {item.expiresOn || item.openedOn ? (
           <View style={styles.meta}>
             {daysLeft !== null && item.expiresOn ? (
-              <Text variant="meta" color={daysLeft <= 3 ? 'accent' : 'inkMuted'}>
+              <Text variant="meta" color={daysLeft <= 3 ? 'danger' : 'inkMuted'}>
                 {expiryText(item.expiresOn, daysLeft)}
               </Text>
             ) : null}
@@ -212,6 +237,9 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
 const styles = StyleSheet.create({
   page: { flex: 1 },
   grow: { flex: 1 },
+  // Next to each other where there is room, below each other on phones.
+  places: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: space.lg },
+  place: { flexGrow: 1, flexBasis: 300 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   row: {
     flexDirection: 'row',

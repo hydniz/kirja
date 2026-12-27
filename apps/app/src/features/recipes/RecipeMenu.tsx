@@ -11,14 +11,14 @@ import { describeDeviation } from '@/features/cook/describe';
 import { useMembers } from '@/features/household/use-household';
 import { useShopper, useWishes } from '@/features/plan/use-plan';
 import { wishFor } from '@/features/plan/wishes';
-import { useApp } from '@/features/session/AppProvider';
+import { useApp, useUser } from '@/features/session/AppProvider';
 import { isWeb } from '@/lib/platform';
 import { shareFile, shareText } from '@/lib/share';
 import { Confirm, ListRow, Sheet, type Undo } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
 import { printRecipe } from './RecipePrint';
-import { copyRecipe, deleteRecipes, moveRecipes, restoreRecipes } from './store';
-import { useAuthor, useOwnCopy } from './use-recipe';
+import { copyRecipe, deleteRecipes, moveRecipes, restoreRecipes, saveForLater } from './store';
+import { useAuthor, useIsSaved, useOwnCopy } from './use-recipe';
 import { ShareLinkSheet } from './ShareLinkSheet';
 import { VariantSheet } from './VariantSheet';
 
@@ -46,6 +46,8 @@ const fileName = (title: string) =>
 export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: RecipeMenuProps) {
   const { t } = useTranslation();
   const { db } = useApp();
+  const user = useUser();
+  const isSaved = useIsSaved(data.recipe.id);
   const author = useAuthor();
   const ownCopy = useOwnCopy();
   const [follow, setFollow] = useState<Follow | null>(null);
@@ -108,6 +110,15 @@ export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: Reci
   return (
     <>
       <Sheet open={open} onClose={onClose} title={content.title}>
+        <ListRow
+          label={t(isSaved ? 'recipe.saved' : 'recipe.save')}
+          icon="bookmark"
+          selected={isSaved}
+          onPress={() => {
+            onClose();
+            void saveForLater(db, user.id, recipe.id, !isSaved);
+          }}
+        />
         {isShared ? (
           <ListRow
             label={t(isWished ? 'plan.takeWish' : 'plan.wish')}

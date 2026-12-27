@@ -885,9 +885,6 @@
     "lastTime": "Letztes Mal: {{notes}}",
     "prepare": "Vorbereiten",
     "finish": "Fertig",
-    "view": "Ansicht",
-    "oneStep": "Schritt",
-    "overview": "Alle",
     "back": "Zurück",
     "next": "Weiter",
     "begin": "Los",
@@ -965,7 +962,14 @@
     "readAloud": "Vorlesen",
     "stopReading": "Stopp",
     "readEvery": "Jeden Schritt vorlesen",
-    "noVoice": "Auf diesem Gerät fehlt eine Stimme für diese Sprache. In den Einstellungen des Geräts lässt sie sich unter Sprachausgabe laden."
+    "noVoice": "Auf diesem Gerät fehlt eine Stimme für diese Sprache. In den Einstellungen des Geräts lässt sie sich unter Sprachausgabe laden.",
+    "more": "Mehr angeben",
+    "moreHint": "Tag, Portionen, Geschmack, Mitesser und was anders war",
+    "details": "Genauer",
+    "oneByOne": "Schritt für Schritt",
+    "allSteps": "Alle Schritte auf einmal",
+    "finishNow": "Kochen beenden",
+    "servings": "Portionen"
   },
   "import": {
     "title": "Importieren",
@@ -1500,17 +1504,13 @@
         "title": "Schritt für Schritt",
         "text": "Blätter mit diesen Knöpfen oder durch Wischen. Der Bildschirm bleibt an."
       },
-      "timer": {
-        "title": "Eigene Timer",
-        "text": "Timer aus dem Rezept startest du direkt im Schritt. Hier stellst du einen eigenen."
-      },
-      "finish": {
-        "title": "Fertig",
-        "text": "Zum Schluss hältst du fest, wie es war. So weißt du beim nächsten Mal, was du ändern willst."
-      },
       "ask": {
         "title": "Fragen beim Kochen",
         "text": "Zu dick, zu salzig, etwas fehlt? Frag hier, KI kennt das Rezept und deinen Schritt."
+      },
+      "more": {
+        "title": "Noch mehr",
+        "text": "Hier änderst du die Portionen, stellst einen eigenen Timer oder siehst alle Schritte auf einmal."
       }
     },
     "log": {
@@ -1518,13 +1518,9 @@
         "title": "Wie war es?",
         "text": "Eine Bewertung genügt, alles andere ist freiwillig. Gute Gerichte stehen später unter den Rezepten, die du wieder kochen kannst."
       },
-      "tasters": {
-        "title": "Wem hat es geschmeckt?",
-        "text": "Kirja merkt sich, wer was mag, und weist dich beim Planen darauf hin."
-      },
-      "differences": {
-        "title": "Was war anders?",
-        "text": "Halt fest, was du geändert hast. Daraus kannst du beim Speichern eine neue Version machen."
+      "more": {
+        "title": "Mehr angeben",
+        "text": "Halt fest, wer mitgegessen hat und was anders war. Aus deinen Änderungen kannst du beim Speichern eine neue Version machen."
       }
     },
     "plan": {
@@ -1540,13 +1536,9 @@
         "title": "Einkaufsliste füllen",
         "text": "Setzt auf die Liste, was die geplanten Gerichte brauchen. Was im Vorrat ist, wird berücksichtigt."
       },
-      "leftovers": {
-        "title": "Reste, Verlauf, Wochen",
-        "text": "Plan Gerichte mit dem, was weg muss, sieh nach, was es schon gab, oder übernimm eine ganze Woche."
-      },
-      "meal": {
-        "title": "Alles gleichzeitig fertig",
-        "text": "Kochst du mehrere Gerichte, rechnet Kirja aus, wann du womit anfängst."
+      "more": {
+        "title": "Noch mehr",
+        "text": "Hier planst du Reste ein, übernimmst eine ganze Woche oder siehst nach, was es schon gab. Der Kochplan rechnet aus, wann du womit anfängst, damit alles gleichzeitig fertig ist."
       }
     },
     "leftovers": {
@@ -1624,7 +1616,7 @@
       },
       "cook": {
         "title": "Was kann ich kochen?",
-        "text": "Zeigt Gerichte, die zu deinem Vorrat passen."
+        "text": "Dieses Menü zeigt Gerichte, die zu deinem Vorrat passen."
       },
       "review": {
         "title": "Kurz durchsehen",
@@ -1937,7 +1929,15 @@
     "calmHelp": "Rückgängig bleibt stehen, bis du es schließt. Alles, was sonst mit Wischen oder Ziehen geht, bekommt einen Knopf.",
     "simple": "Einfache Ansicht",
     "simpleHelp": "Oben steht, was es heute gibt, darunter Rezepte und Einkauf. Versionen, Preise, Filter und anderes sind ausgeblendet, aber nicht weg. Gilt nur auf diesem Gerät.",
-    "easier": "Leichter lesen und bedienen"
+    "easier": "Leichter lesen und bedienen",
+    "accent": "Farbe",
+    "accentHelp": "Die Farbe für den wichtigsten Knopf einer Seite und für alles, was gerade gewählt ist. Warnungen und Löschen bleiben immer rot.",
+    "red": "Rot",
+    "green": "Grün",
+    "petrol": "Petrol",
+    "blue": "Blau",
+    "violet": "Violett",
+    "brown": "Braun"
   },
   "today": {
     "nothing": "Für heute ist nichts geplant.",

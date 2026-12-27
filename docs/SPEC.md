@@ -528,14 +528,15 @@ Each item gets its own module and a thorough test suite.
 
 - Photo gallery at the top: swipe through the recipe's pictures, small page dots, tap for full screen; cook-session photos follow after the gallery pictures. Cover first.
 - Language: the recipe shows in the user's first content language it has; a small switch (e.g. "DE  EN  FI", plain letters, current one bold) changes the text language. "Übersetzen" adds a language, by hand (side by side with the original) or with AI.
-- Under the title: categories as small chips, the "KI" chip when applicable (3.8), authors for collection recipes, library name.
+- Under the title: one quiet line with time, difficulty and categories, the "KI" chip when applicable (3.8), and authors for collection recipes. Below it the languages by name when there are several. *(Corrected by the owner on 2026-12-27, was: categories as chips, the library name, languages as letters.)*
 - **Last-time banner** with notes and the overall rating of the most recent cook, plus taster verdicts shown as name + thumbs icon (no sentence).
 - Variant switcher (segmented control or chips) and version indicator: a small button "V5" with a star when it is the best version. Tap to open history.
 - Servings stepper and pan size scaling (when the recipe has a pan).
 - Ingredients with groups, checkboxes (mise en place), unit toggle.
 - Steps with highlighted durations and temperatures (tappable).
 - Tabs or sections: Recipe, Log (cook sessions timeline with photos), Versions (list + compare), Notes.
-- Actions: **Cook**, Plan, Add to shopping list, Create variant, Edit, Share/Export.
+- Actions: **Cook**, Plan, Add to shopping list, Edit. Everything else is in a menu.
+- What can be tapped is not underlined, except words that are explained. *(Added by the owner on 2026-12-27.)*
 - Suggestion cards when relevant: repeated-deviation suggestion, diet consistency warning, "AI suggestions available".
 - A photo opens on the whole screen and can be enlarged with two fingers, a double tap, the wheel or the keyboard. *(Added by the owner on 2026-12-26.)*
 - **Scaling by an ingredient**: a tap on an amount asks how much of it there is, and all other amounts and the servings follow. *(Added by the owner on 2026-12-27.)*
@@ -543,6 +544,7 @@ Each item gets its own module and a thorough test suite.
 
 ### 5.4 Recipe editor
 
+- The buttons of a row show up only while it is edited or pointed at, on phones below the row. *(Added by the owner on 2026-12-27.)*
 - Fast, paste-friendly. Ingredients: one line per ingredient in a text-like editor that parses live into structured rows (quantity, unit, ingredient, preparation) with the structure visible but not in the way. Low-confidence parses are underlined. Drag to reorder, groups ("For the dough").
 - Steps: plain text editing; detected timers and temperatures get highlighted as tokens; user can add/remove a timer manually. Optional per-step settings: depends on, can hold for, equipment, active vs. passive.
 - Ingredient references inside step text (e.g. "add the feta") are linked automatically when possible, so cook mode can show scaled amounts inline.
@@ -556,8 +558,10 @@ Each item gets its own module and a thorough test suite.
 
 ### 5.5 Cook mode
 
+- The step has the screen to itself. Servings, an own timer, all steps at once and the end are in a menu, on large screens the step stands in the middle in larger type. *(Added by the owner on 2026-12-27.)*
 - Full screen, screen stays awake, large type readable at arm's length.
 - Starts with the **last-time notes** and a mise en place checklist (ingredients scaled to chosen servings).
+- Every ingredient is on the page once, checked off where it stands, with what has to be done to it next to it. *(Added by the owner on 2026-12-27.)*
 - Two views: step-by-step (swipe / large buttons / keyboard arrows) and full overview.
 - **Reading aloud**: a button reads the step with its amounts, on request every new step by itself. It uses a voice of the device, never one that runs on a server. Works without AI. *(Added by the owner on 2026-12-27.)*
 - **Kitchen words**: words such as "blanchieren" or "fold in" can be tapped in a step, also on the recipe page, and are explained in one or two sentences. A fixed list in German and English, without AI. *(Added by the owner on 2026-12-27.)*
@@ -598,6 +602,7 @@ Each item gets its own module and a thorough test suite.
 
 After cook mode (or manually via "I cooked this"):
 
+- First only the overall rating, notes and photos. Day, servings, the other ratings and tasters open with "Mehr angeben". Changes made while cooking are always shown. *(Added by the owner on 2026-12-27.)*
 - Date/time (defaults to now, editable for logging later), servings.
 - Overall rating (1-5), taste (1-5), effort (easy/ok/hard), result (failed/ok/great), cook again (yes/maybe/no). All optional except none; keep it fast: one screen, sensible defaults, nothing mandatory.
 - Notes (free text) and photos (camera or library, multiple).
@@ -639,6 +644,7 @@ After cook mode (or manually via "I cooked this"):
 - "Generate shopping list" for a date range.
 - **Leftover planning** (7.3): one central button in the week planner, "Plan a leftover meal", for any day and any meal. *(Corrected by the owner on 2026-12-22, was: only Sat and/or Sun, with a button on those days.)*
 - Copy a past week, repeat a meal.
+- Above the days are only the week and the button for the shopping list, the rest is in a menu. The days of this week that are over fold into one row. *(Added by the owner on 2026-12-27.)*
 - Where a day is chosen, each day names what is planned together with its meal. *(Added by the owner on 2026-12-26.)*
 - **Cost of the week**: the sum of the used ingredients of the week, with "from" when prices are missing. Works without AI. *(Added by the owner on 2026-12-25.)*
 - **Calories of a day**: what one person gets with one serving of every dish of the day, for each person when they eat different dishes. A plain number without a goal, a limit or a judgement. Works without AI. *(Added by the owner on 2026-12-26.)*
@@ -663,6 +669,7 @@ After cook mode (or manually via "I cooked this"):
 ### 5.14 Pantry
 
 - Items with quantity, location, optional expiry/opened date. Quick add with parser.
+- Fridge, freezer and cupboard stand next to each other where there is room. *(Added by the owner on 2026-12-27.)*
 - After a cook session: "Deduct used ingredients from pantry?" (shows list, one tap).
 - **"What can I cook?"**: ranks own recipes by how much of the needed ingredients are available and how many perishable items they use; then (if AI enabled) offers to draft a new recipe from what is there.
 - Expiring soon hints (high perishability, near expiry) feed into the leftover ranking.
@@ -696,6 +703,7 @@ Language (system/de/en), recipe languages (ordered list of content languages, se
 - **Explanations on first use**: a page explains itself when it is opened for the first time, in short steps, never the whole app at once. Everything except the part being explained is darkened. A step whose part is not on the page, or that needs AI while the server has none, waits and is shown once it is there. Steps can be skipped, what was read is remembered per person on all devices. Keyboard, screen readers and reduced motion are supported. *(Added by the owner on 2026-12-26.)*
 - **Order**: the settings are a list of topics (person, display, cooking, reminders, household, ingredients, connection, export and import, for admins accounts and server, help). Each topic has its own page, and its row says what is inside and whether something needs attention. The server page is built the same way. On wide screens the list stays next to the open page. *(Added by the owner on 2026-12-27.)*
 - **AI is marked and can be turned off**: settings that use AI carry a small "KI" tag. One page says what AI is used for and turns it off for a person, on all their devices. The server then refuses AI tasks of this person. *(Added by the owner on 2026-12-27.)*
+- **Color**: the accent can be red, green, teal, blue, violet or brown, for one device. Warnings and removing stay red. *(Added by the owner on 2026-12-27.)*
 - **Easier to read and use**, each a switch for one device: large and very large type with names below the icons, stronger contrast, more time without swiping (undo stays until it is closed, everything that needs a swipe or a drag gets a button), and the simple view. *(Added by the owner on 2026-12-27.)*
 - **Simple view**: the app opens on today with the planned dishes in large, below them recipes and shopping. The recipe keeps cooking, ingredients and steps. Versions, variants, prices, filters and tours are hidden, nothing is deleted. *(Added by the owner on 2026-12-27.)*
 - **Help on demand**: settings that do not explain themselves have a question mark next to their name. It shows a short text in place, works with the keyboard and tells screen readers what it is about. *(Added by the owner on 2026-12-27.)*
@@ -883,7 +891,9 @@ accent        #D9694F
 positive      #8DA872
 warning       #D9A441
 ```
-- Contrast WCAG AA at minimum for all text; verify with a script.
+- Contrast WCAG AA at minimum for all text, with every accent; verify with a script.
+- **One accent button per page or sheet**, the most important one. All others are light. Black marks what is chosen in a group. *(Added by the owner on 2026-12-27.)*
+- **Space separates the rows of a list, not lines.** Lines stay between days, around cards and above fixed bars, and return with stronger contrast. *(Added by the owner on 2026-12-27.)*
 - Spacing on a 4-pt scale. Radii small and consistent: 6 px (controls), 10 px (sheets, images). Not everything rounded.
 - Elevation: prefer hairlines (`line`) and background shifts over shadows. At most one subtle shadow level for floating elements (timer dock, sheets).
 

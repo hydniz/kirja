@@ -53,7 +53,7 @@ export default function CategoriesScreen() {
       before={<BackButton />}
       actions={
         <Button
-          kind={isEditing ? 'strong' : 'outline'}
+          kind={isEditing ? 'primary' : 'outline'}
           label={t(isEditing ? 'common.done' : 'common.edit')}
           onPress={() => setEditing(!isEditing)}
         />

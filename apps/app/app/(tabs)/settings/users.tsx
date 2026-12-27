@@ -74,7 +74,7 @@ export default function UsersScreen() {
         <View style={styles.sheet}>
           <Text color="inkMuted">{selected?.email || t('helped.noEmail')}</Text>
           {error ? (
-            <Text color="accent" role="alert">
+            <Text color="danger" role="alert">
               {error}
             </Text>
           ) : null}

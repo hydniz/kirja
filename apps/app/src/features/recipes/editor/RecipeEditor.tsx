@@ -376,7 +376,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
             }
           >
             {tooFewSteps && content.steps.length < 2 ? (
-              <Text variant="small" color="accent" role="alert">
+              <Text variant="small" color="danger" role="alert">
                 {t('edit.structureNeedsSteps')}
               </Text>
             ) : (

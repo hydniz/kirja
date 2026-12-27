@@ -181,7 +181,7 @@ function Options({
             onRemove();
           }}
         />
-        <Button size="large" grow kind="strong" label={t('common.done')} onPress={onClose} />
+        <Button size="large" grow kind="primary" label={t('common.done')} onPress={onClose} />
       </View>
     </View>
   );

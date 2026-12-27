@@ -269,7 +269,7 @@ function Filters({ onClose }: { onClose: () => void }) {
         <Button
           size="large"
           grow
-          kind="strong"
+          kind="primary"
           label={t('filter.show', { count: recipes.length })}
           onPress={onClose}
         />

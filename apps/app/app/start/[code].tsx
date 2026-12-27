@@ -58,7 +58,7 @@ export default function StartScreen() {
               {t('helped.ready')}
             </Text>
             {error ? (
-              <Text color="accent" role="alert">
+              <Text color="danger" role="alert">
                 {error}
               </Text>
             ) : null}

@@ -105,7 +105,7 @@ function ScanList() {
   return (
     <Section title={t('pantry.check')}>
       {scans.map((scan) => (
-        <View key={scan.id} style={[styles.item, { borderColor: colors.line }]}>
+        <View key={scan.id} style={[styles.item, { borderColor: colors.rowLine }]}>
           {scan.state === 'waiting' || scan.state === 'reading' ? <Spinner /> : null}
           <View style={styles.grow}>
             <Text variant="bodyBold">{t(subjectKey(scan.place))}</Text>
@@ -113,7 +113,7 @@ function ScanList() {
               variant="small"
               color={
                 scan.state === 'failed'
-                  ? 'accent'
+                  ? 'danger'
                   : scan.state === 'ready'
                     ? 'positive'
                     : 'inkMuted'
@@ -124,7 +124,6 @@ function ScanList() {
           </View>
           {scan.state === 'ready' ? (
             <Button
-              kind="strong"
               label={t('import.check')}
               onPress={() => router.push(`/pantry/scan/${scan.id}`)}
             />

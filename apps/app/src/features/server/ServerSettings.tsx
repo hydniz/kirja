@@ -53,7 +53,7 @@ export function ServerSettings({ info, change }: ServerSettingsProps) {
         />
       ) : null}
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {error}
         </Text>
       ) : null}

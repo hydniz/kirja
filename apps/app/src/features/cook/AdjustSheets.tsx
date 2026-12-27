@@ -140,7 +140,7 @@ function IngredientForm({
           {current ? <Button grow label={t('cook.reset')} onPress={() => done(null)} /> : null}
           <Button
             grow
-            kind="strong"
+            kind="primary"
             label={t('common.save')}
             onPress={() => {
               if (swap.trim()) {
@@ -255,7 +255,7 @@ function StepForm({ step, deviations, onClose, onChange }: StepSheetProps & { st
             onChangeText={setDegrees}
           />
         ) : null}
-        <Button size="large" kind="strong" label={t('common.save')} onPress={save} />
+        <Button size="large" kind="primary" label={t('common.save')} onPress={save} />
       </View>
     </Sheet>
   );

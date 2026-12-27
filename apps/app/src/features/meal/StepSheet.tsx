@@ -84,7 +84,7 @@ function Doing({
       <Button
         size="large"
         grow
-        kind="strong"
+        kind="primary"
         label={t('timers.start')}
         onPress={act(() => actions.begin(step))}
       />
@@ -96,7 +96,7 @@ function Doing({
         <Button
           size="large"
           grow
-          kind="strong"
+          kind="primary"
           label={t('meal.timer')}
           onPress={act(() => actions.beginTimer(step))}
         />

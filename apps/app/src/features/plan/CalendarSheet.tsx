@@ -47,7 +47,7 @@ function LinkForm({ householdId, language }: { householdId: string; language: 'd
   return (
     <View style={styles.content}>
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {error}
         </Text>
       ) : null}

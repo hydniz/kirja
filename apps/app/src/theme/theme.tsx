@@ -4,15 +4,7 @@ import { readPreference, writePreference } from '@/lib/preferences';
 import type { Display } from '@kirja/contracts';
 import { readDisplay, writeDisplay } from './comfort';
 import { enlarged, scaleOf } from './scale';
-import {
-  dark,
-  darkContrast,
-  light,
-  lightContrast,
-  type as typeScale,
-  type Palette,
-  type TypeVariant,
-} from './tokens';
+import { paletteOf, type as typeScale, type Palette, type TypeVariant } from './tokens';
 
 export const themeChoices = ['system', 'light', 'dark'] as const;
 export type ThemeChoice = (typeof themeChoices)[number];
@@ -28,9 +20,6 @@ interface ThemeValue {
   /** Factor for texts, icons and buttons. */
   scale: number;
 }
-
-const palettes = { light, dark };
-const contrasts = { light: lightContrast, dark: darkContrast };
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
@@ -50,7 +39,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () => ({
       scheme,
       choice,
-      colors: display.contrast ? contrasts[scheme] : palettes[scheme],
+      colors: paletteOf(scheme, display),
       display,
       changeDisplay(values) {
         const next = { ...display, ...values };

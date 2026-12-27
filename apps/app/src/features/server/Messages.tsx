@@ -31,7 +31,7 @@ export function Messages({ host }: { host: string | null }) {
               }}
             />
             {error || sent === false ? (
-              <Text color="accent" role="alert" style={styles.text}>
+              <Text color="danger" role="alert" style={styles.text}>
                 {error ?? t('messages.failed')}
               </Text>
             ) : sent ? (

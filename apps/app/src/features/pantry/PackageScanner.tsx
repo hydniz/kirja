@@ -79,7 +79,7 @@ export function PackageScanner({ onFound, onCancel }: PackageScannerProps) {
         </View>
       ) : null}
       {state === 'noCode' || state === 'noCamera' ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {t(state === 'noCode' ? 'barcode.notFound' : 'photos.noCamera')}
         </Text>
       ) : null}
@@ -94,7 +94,7 @@ export function PackageScanner({ onFound, onCancel }: PackageScannerProps) {
       />
       <View style={styles.buttons}>
         <Button
-          kind="strong"
+          kind="primary"
           label={t('barcode.lookUp')}
           disabled={!number || busy}
           onPress={() => number && void look(number)}

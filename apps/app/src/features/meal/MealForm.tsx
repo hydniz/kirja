@@ -300,7 +300,7 @@ function DishRow({ color, title, servings, onServings, onRemove }: DishRowProps)
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View style={[styles.dish, { borderBottomColor: colors.line }]}>
+    <View style={[styles.dish, { borderBottomColor: colors.rowLine }]}>
       <View style={[styles.dot, { backgroundColor: dishColor(color) }]} />
       <Text variant="listTitle" style={styles.title}>
         {title}

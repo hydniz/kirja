@@ -33,7 +33,7 @@ import { formatDate, formatDayLong } from '@/lib/format';
 import { useStayAwake } from '@/lib/use-stay-awake';
 import { isWeb } from '@/lib/platform';
 import { useSimpleView, useTheme } from '@/theme/theme';
-import { radius, space } from '@/theme/tokens';
+import { fonts, radius, space } from '@/theme/tokens';
 import {
   BackButton,
   Button,
@@ -45,7 +45,6 @@ import {
   Section,
   Spot,
   Stepper,
-  Tag,
   Text,
   UndoBar,
   useSplitLayout,
@@ -139,13 +138,15 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
           <IconButton icon="plan" label={t('plan.add')} onPress={() => setPlanning(true)} />
         </Spot>
       )}
-      <IconButton
-        icon="bookmark"
-        kind={isSaved ? 'strong' : 'outline'}
-        label={t(isSaved ? 'recipe.saved' : 'recipe.save')}
-        aria-pressed={isSaved}
-        onPress={() => void saveForLater(db, user.id, recipe.id, !isSaved)}
-      />
+      {isSimple ? (
+        <IconButton
+          icon="bookmark"
+          kind={isSaved ? 'selected' : 'outline'}
+          label={t(isSaved ? 'recipe.saved' : 'recipe.save')}
+          aria-pressed={isSaved}
+          onPress={() => void saveForLater(db, user.id, recipe.id, !isSaved)}
+        />
+      ) : null}
       {isSimple && isWeb ? (
         <IconButton icon="print" label={t('recipe.print')} onPress={() => printRecipe(isLarge)} />
       ) : null}
@@ -445,7 +446,7 @@ function Facts({
   const names = useCategories();
   const [showOrigin, setShowOrigin] = useState(false);
   const list = useLibraryIfShown();
-  const { recipe, library, categories } = data;
+  const { recipe, categories } = data;
   const { version, content, languages } = view;
   const { total, work, wait } = timeSplit(content);
   const minutes = (value: number) => formatDuration(value * 60, i18n.language);
@@ -475,28 +476,27 @@ function Facts({
           </>
         )}
         {measured && !short ? (
-          <Text variant="small" color="accent">
+          <Text variant="small">
             {t('cook.effortReal', { time: minutes(Math.round(measured.measuredMin / 5) * 5) })}
           </Text>
         ) : null}
       </View>
     );
   if (short) return time;
+  const words = [
+    version.difficulty ? t(`difficulty.${version.difficulty}`) : null,
+    ...categories.map((category) => names?.nameOf(category)),
+    ...recipe.tags,
+  ].filter(Boolean);
   return (
     <View style={styles.facts}>
-      {time}
       <View style={styles.factRow}>
-        {version.difficulty ? (
-          <Text variant="small" color="inkMuted">
-            {t(`difficulty.${version.difficulty}`)}
+        {time}
+        {words.length > 0 ? (
+          <Text variant="small" color="inkMuted" style={styles.words}>
+            {words.join(', ')}
           </Text>
         ) : null}
-        {categories.map((category) => (
-          <Tag key={category.id} label={names?.nameOf(category) ?? ''} />
-        ))}
-        {recipe.tags.map((tag) => (
-          <Tag key={tag} label={tag} />
-        ))}
         <OriginTag origin={version.origin} onPress={() => setShowOrigin(!showOrigin)} />
       </View>
       {showOrigin ? (
@@ -506,52 +506,51 @@ function Facts({
             .join(', ')}
         </Text>
       ) : null}
-      <View style={styles.factRow}>
-        <Text variant="small" color="inkMuted">
-          {library.name}
-        </Text>
-        {recipe.sourceName ? (
-          <Pressable
-            role={list ? 'link' : undefined}
-            disabled={!list}
-            hitSlop={10}
-            onPress={() => {
-              list?.changeFilter({ ...noFilter, sources: [recipe.sourceName!] });
-              router.navigate('/');
-            }}
-          >
-            <Reach x={4} y={12} />
-            <Text variant="small" color="ink">
-              {t('recipe.from', { name: recipe.sourceName })}
-            </Text>
-          </Pressable>
-        ) : null}
-        {languages.length > 1 ? (
-          <View role="radiogroup" aria-label={t('recipe.language')} style={styles.languages}>
-            {languages.map((language) => {
-              const current = language === content.language;
-              return (
-                <Pressable
-                  key={language}
-                  role="radio"
-                  aria-checked={current}
-                  aria-label={languageName(language, i18n.language)}
-                  hitSlop={12}
-                  onPress={() => onLanguage(language)}
-                >
-                  <Reach x={space.md / 2} y={12} />
-                  <Text
-                    variant={current ? 'overline' : 'small'}
-                    color={current ? 'ink' : 'inkMuted'}
+      {recipe.sourceName || languages.length > 1 ? (
+        <View style={styles.factRow}>
+          {recipe.sourceName ? (
+            <Pressable
+              role={list ? 'link' : undefined}
+              disabled={!list}
+              hitSlop={10}
+              onPress={() => {
+                list?.changeFilter({ ...noFilter, sources: [recipe.sourceName!] });
+                router.navigate('/');
+              }}
+            >
+              <Reach x={4} y={12} />
+              <Text variant="small" color="ink">
+                {t('recipe.from', { name: recipe.sourceName })}
+              </Text>
+            </Pressable>
+          ) : null}
+          {languages.length > 1 ? (
+            <View role="radiogroup" aria-label={t('recipe.language')} style={styles.languages}>
+              {languages.map((language) => {
+                const current = language === content.language;
+                return (
+                  <Pressable
+                    key={language}
+                    role="radio"
+                    aria-checked={current}
+                    hitSlop={12}
+                    onPress={() => onLanguage(language)}
                   >
-                    {language.toUpperCase()}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
-      </View>
+                    <Reach x={space.md / 2} y={12} />
+                    <Text
+                      variant="small"
+                      color={current ? 'ink' : 'inkMuted'}
+                      style={current && styles.current}
+                    >
+                      {languageName(language, i18n.language)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -652,6 +651,8 @@ const styles = StyleSheet.create({
   facts: { gap: space.sm },
   factRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.md },
   time: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  words: { flexShrink: 1 },
+  current: { fontFamily: fonts.bodyBold },
   languages: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   variants: { flexGrow: 0, marginHorizontal: -space.xl },
   variantRow: { gap: 6, paddingHorizontal: space.xl },

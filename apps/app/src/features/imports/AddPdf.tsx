@@ -59,7 +59,7 @@ export function AddPdf({ onAdded }: AddPdfProps) {
         ) : null}
       </View>
       {messages.map((message) => (
-        <Text key={message} variant="small" color="accent" role="alert">
+        <Text key={message} variant="small" color="danger" role="alert">
           {message}
         </Text>
       ))}

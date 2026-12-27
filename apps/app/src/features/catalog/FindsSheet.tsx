@@ -268,7 +268,6 @@ function Photos({ photos }: { photos: ReturnType<typeof useFoodPhotos> }) {
         <View style={styles.actions}>
           <Button label={t('common.cancel')} onPress={() => setPages(null)} />
           <Button
-            kind="strong"
             label={t('pantry.read')}
             disabled={pages.length === 0}
             onPress={() => {
@@ -295,7 +294,7 @@ function Photos({ photos }: { photos: ReturnType<typeof useFoodPhotos> }) {
       {isReading || isEmpty || state === 'failed' ? (
         <Text
           variant="small"
-          color={isReading ? 'inkMuted' : 'accent'}
+          color={isReading ? 'inkMuted' : 'danger'}
           role={isReading ? 'status' : 'alert'}
           style={styles.state}
         >

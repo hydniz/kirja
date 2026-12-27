@@ -70,3 +70,12 @@ test('t opens a new timer anywhere but in a text field', async ({ page }) => {
   await page.keyboard.press('t');
   await expect(page.getByRole('dialog', { name: 'Timer' })).toBeVisible();
 });
+
+test('the color of buttons can be chosen and stays', async ({ page }) => {
+  await signUp(page, 'Colors');
+  await page.goto('/settings/display');
+  await page.getByRole('radio', { name: 'Blau' }).click();
+  await page.goto('/plan');
+  const list = page.getByRole('button', { name: 'Auf die Liste' });
+  await expect(list).toHaveCSS('background-color', 'rgb(59, 91, 146)');
+});

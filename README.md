@@ -16,9 +16,10 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 - **Several dishes at once.** Say when you want to eat, and Kirja works out when to start what, with your burners and ovens in mind.
 - **Week plan, shopping and pantry.** A plan turns into a shopping list by aisle, without what is already at home. What you buy goes into the pantry, with a date you can expect. Scan a barcode or take a photo instead of typing.
 - **What a dish costs.** Prices and calories of ingredients add up to those of a recipe. What is unknown is named, not hidden.
-- **A plan that helps along.** Calories of a day without judgement, the plan in the calendar of your phone, a reminder before food expires, and, if you ask for it, a hint when your dishes bring little omega 3 or fiber for weeks.
+- **A plan that helps along.** Calories of a day without judgement, the plan in the calendar of your phone, reminders the evening before and before food expires, and a hint when your dishes bring little omega 3 or fiber for weeks. Each can be turned off.
 - **Links for others.** A recipe can get a public page that needs no account, until you end the link.
 - **People and what they eat.** What everyone at the table does not eat or does not like is checked when you plan.
+- **Easy to read.** Large type with names below the icons, stronger contrast, steps read aloud, and a simple view with only today, recipes and shopping. Set up an account for someone who only has to scan a code.
 - **Several languages.** A recipe can exist in more than one language, and everyone reads it in theirs. The app itself speaks German and English.
 - **Works offline.** Everything is on your device and syncs when there is a connection. Two people can use the same shopping list at once.
 - **A collection to start with.** About 100 open recipes and some menus come with the server. They were written by AI and say so.

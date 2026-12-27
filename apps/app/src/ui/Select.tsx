@@ -115,7 +115,7 @@ export function Select<T extends string | null>({
                   }}
                   style={({ pressed }) => [
                     styles.row,
-                    index > 0 && { borderTopWidth: 1, borderTopColor: colors.line },
+                    index > 0 && { borderTopWidth: 1, borderTopColor: colors.rowLine },
                     pressed && styles.pressed,
                   ]}
                 >

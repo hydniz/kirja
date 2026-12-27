@@ -18,6 +18,6 @@ test('the lines of a text keep their distance', () => {
 });
 
 test('unknown or broken options fall back to the design', () => {
-  const plain = { textSize: 'normal', contrast: false, calm: false, simple: false };
+  const plain = { textSize: 'normal', accent: 'red', contrast: false, calm: false, simple: false };
   expect(displaySchema.parse({ textSize: 'gigantic', contrast: 'yes' })).toEqual(plain);
 });

@@ -45,14 +45,14 @@ export function UndoBar({ undo, undoLabel, onDone }: UndoBarProps) {
             {undo.message}
           </Text>
           <Button
-            kind="strong"
+            kind="inverse"
             label={undoLabel}
             onPress={() => {
               undo.undo();
               onDone();
             }}
           />
-          {calm ? <Button kind="strong" label={t('common.close')} onPress={onDone} /> : null}
+          {calm ? <Button kind="inverse" label={t('common.close')} onPress={onDone} /> : null}
         </View>
       ) : null}
     </View>

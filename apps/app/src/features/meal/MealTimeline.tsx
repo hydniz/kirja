@@ -183,7 +183,7 @@ export function MealTimeline({ meal }: { meal: Meal }) {
             <Button
               size="large"
               grow
-              kind="strong"
+              kind="primary"
               label={t('meal.end')}
               onPress={() => {
                 actions.end();
@@ -194,7 +194,7 @@ export function MealTimeline({ meal }: { meal: Meal }) {
             <Button
               size="large"
               grow
-              kind="strong"
+              kind="primary"
               icon="play"
               label={t('meal.resume')}
               onPress={actions.resume}
@@ -363,7 +363,7 @@ function NextButton({
     timer: t('meal.timer'),
     done: t('meal.done'),
   }[kind];
-  return <Button size="large" grow kind="strong" label={label} onPress={press} />;
+  return <Button size="large" grow kind="primary" label={label} onPress={press} />;
 }
 
 function Warnings({ view }: { view: MealView }) {

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { IconButton, Text } from '@/ui';
+import { CheckBox, IconButton, Text } from '@/ui';
 import type { IngredientFacts } from './use-recipe';
 
 export interface AmountOptions {
@@ -36,6 +36,8 @@ interface IngredientListProps extends AmountOptions {
   groups: readonly IngredientGroup[];
   checked: ReadonlySet<string>;
   onToggle: (lineId: string) => void;
+  /** Shows that the rows can be checked off. */
+  hasBoxes?: boolean;
   /** Cook mode: change, swap or skip an ingredient. */
   onAdjust?: (line: IngredientLine) => void;
   /** Recipe page: a tap on an amount scales the recipe by it. */
@@ -46,6 +48,7 @@ export function IngredientList({
   groups,
   checked,
   onToggle,
+  hasBoxes,
   onAdjust,
   onAmount,
   ...options
@@ -70,6 +73,7 @@ export function IngredientList({
               key={line.id}
               line={line}
               options={options}
+              hasBox={hasBoxes}
               isChecked={checked.has(line.id)}
               onToggle={() => onToggle(line.id)}
               onAdjust={onAdjust && (() => onAdjust(line))}
@@ -86,6 +90,7 @@ function Row({
   line,
   options,
   isChecked,
+  hasBox,
   onToggle,
   onAdjust,
   onAmount,
@@ -93,6 +98,7 @@ function Row({
   line: IngredientLine;
   options: AmountOptions;
   isChecked: boolean;
+  hasBox?: boolean;
   onToggle: () => void;
   onAdjust?: () => void;
   onAmount?: () => void;
@@ -111,8 +117,9 @@ function Row({
       aria-label={name}
       aria-checked={isChecked}
       onPress={onToggle}
-      style={[styles.row, { borderBottomColor: colors.line }]}
+      style={[styles.row, { borderBottomColor: colors.rowLine }]}
     >
+      {hasBox ? <CheckBox isChecked={isChecked} /> : null}
       <View style={styles.amount}>
         {onAmount && text ? (
           <Pressable
@@ -122,15 +129,16 @@ function Row({
             onPress={onAmount}
             style={styles.change}
           >
-            <Text color={color} style={[styles.rounded, struck]}>
+            <Text variant="bodyBold" color={color} style={struck}>
               {text}
             </Text>
           </Pressable>
         ) : (
           <Text
+            variant="bodyBold"
             color={color}
             onPress={exact ? () => setShowExact(!showExact) : undefined}
-            style={[exact !== null && styles.rounded, struck]}
+            style={struck}
           >
             {text}
           </Text>
@@ -173,16 +181,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: space.md,
-    minHeight: 44,
-    paddingVertical: 10,
+    minHeight: 40,
+    paddingVertical: 8,
     borderBottomWidth: 1,
   },
   amount: { width: 92 },
   name: { flex: 1 },
   // The whole row can be tapped, not only the letters.
-  change: { marginVertical: -10, paddingVertical: 10, alignItems: 'flex-start' },
+  change: { marginVertical: -8, paddingVertical: 8, alignItems: 'flex-start' },
   // The button is as high as a row, the padding would push it below the first line.
-  adjust: { marginVertical: -10 },
+  adjust: { marginVertical: -8 },
   checked: { textDecorationLine: 'line-through' },
-  rounded: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
 });

@@ -108,7 +108,7 @@ export function NewStartCode({ householdId, userId }: { householdId: string; use
       <DisplayOptions value={display} onChange={(next) => setChanged({ ...changed, ...next })} />
       <Switch label={t('helped.endSessions')} value={endSessions} onChange={setEndSessions} />
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {error}
         </Text>
       ) : null}

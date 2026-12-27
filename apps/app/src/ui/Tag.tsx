@@ -5,21 +5,16 @@ import { Text } from './Text';
 
 export interface TagProps {
   label: string;
-  /** `outline` for categories, `quiet` for origins such as "KI". */
-  kind?: 'outline' | 'quiet';
+  /** `quiet` for origins such as "KI". */
+  kind?: 'plain' | 'quiet';
   onPress?: () => void;
 }
 
 /** A small word next to a title. */
-export function Tag({ label, kind = 'outline', onPress }: TagProps) {
+export function Tag({ label, kind = 'plain', onPress }: TagProps) {
   const { colors } = useTheme();
   const quiet = kind === 'quiet';
-  const frame = [
-    styles.tag,
-    quiet
-      ? { backgroundColor: colors.chip, borderColor: colors.chip }
-      : { borderColor: colors.line },
-  ];
+  const frame = [styles.tag, { backgroundColor: colors.chip, borderColor: colors.rowLine }];
   const text = (
     <Text variant="meta" color={quiet ? 'inkMuted' : 'ink'} style={quiet && styles.quiet}>
       {label}

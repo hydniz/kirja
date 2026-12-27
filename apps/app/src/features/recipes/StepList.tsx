@@ -13,7 +13,7 @@ import { Photo } from '@/features/photos/Photo';
 import { PhotoViewer } from '@/features/photos/PhotoViewer';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Text } from '@/ui';
+import { Text, useWideLayout } from '@/ui';
 
 interface StepListProps {
   steps: readonly Step[];
@@ -40,7 +40,7 @@ export function StepList({ steps, title, ...props }: StepListProps) {
       {steps.map((step, index) => (
         <View
           key={step.id}
-          style={[styles.step, index > 0 && { borderTopWidth: 1, borderTopColor: colors.line }]}
+          style={[styles.step, index > 0 && { borderTopWidth: 1, borderTopColor: colors.rowLine }]}
         >
           <Text variant="heading" role="none" color="inkMuted" style={styles.number}>
             {index + 1}
@@ -68,10 +68,11 @@ export function StepText({
   variant = 'body',
 }: { step: Step } & Omit<StepListProps, 'steps' | 'title'>) {
   const { colors } = useTheme();
+  const isWide = useWideLayout();
   const [open, setOpen] = useState<string | null>(null);
   const [term, setTerm] = useState<CookingTerm | null>(null);
   // Nested texts bring their own size, so every part gets the size of the step.
-  const size = variant === 'large' ? styles.large : undefined;
+  const size = variant === 'large' ? (isWide ? styles.huge : styles.large) : undefined;
   const text = (
     <Text style={size}>
       {splitStep(step, lines).map((part, index) => {
@@ -126,7 +127,7 @@ export function StepText({
           <Text
             key={index}
             onPress={() => setOpen(open === part.lineId ? null : part.lineId)}
-            style={[styles.ingredient, size, { textDecorationColor: colors.lineStrong }]}
+            style={size}
           >
             {part.text}
             {open === part.lineId ? (
@@ -215,6 +216,7 @@ function StepPhotos({ ids, title }: { ids: readonly string[]; title: string }) {
 
 const styles = StyleSheet.create({
   large: { fontSize: 24, lineHeight: 34 },
+  huge: { fontSize: 30, lineHeight: 44 },
   timer: { textDecorationLine: 'underline' },
   step: { flexDirection: 'row', gap: space.md, paddingVertical: 14 },
   number: { minWidth: 26, lineHeight: 24 },
@@ -222,7 +224,6 @@ const styles = StyleSheet.create({
   explained: { gap: space.md },
   explanation: { gap: space.xs, padding: space.md, borderRadius: radius.control },
   term: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
-  ingredient: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   converted: { textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   photo: { width: 104, height: 78, borderRadius: radius.control },

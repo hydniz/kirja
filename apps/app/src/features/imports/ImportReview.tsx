@@ -124,7 +124,7 @@ function Source({ item, url }: { item: PendingImport; url: string | null }) {
       <View style={[styles.box, { borderColor: colors.line }]}>
         <Text
           role="link"
-          color="accent"
+          color="danger"
           numberOfLines={2}
           onPress={() => void Linking.openURL(url)}
         >

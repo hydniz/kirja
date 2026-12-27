@@ -14,12 +14,14 @@ interface ListsSheetProps {
   open: boolean;
   onClose: () => void;
   shopping: Shopping | undefined;
+  /** Shows the open items as a text or a picture. */
+  onSend: () => void;
   /** Null for the main list. */
   onChoose: (listId: string | null) => void;
 }
 
 /** Which list is shown, in which order, and what happens with purchases. */
-export function ListsSheet({ open, onClose, shopping, onChoose }: ListsSheetProps) {
+export function ListsSheet({ open, onClose, shopping, onSend, onChoose }: ListsSheetProps) {
   const { t } = useTranslation();
   const { db } = useApp();
   const shopper = useShopper();
@@ -92,6 +94,9 @@ export function ListsSheet({ open, onClose, shopping, onChoose }: ListsSheetProp
               onPress={() => void create()}
             />
           </View>
+          {shopping.groups.length > 0 ? (
+            <ListRow icon="share" label={t('shopping.send')} onPress={onSend} />
+          ) : null}
           <Field label={t('shopping.store')}>
             <View>
               <ListRow

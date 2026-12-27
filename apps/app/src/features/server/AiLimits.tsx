@@ -60,7 +60,7 @@ export function AiLimits({ usage, change }: AiLimitsProps) {
           />
         ) : null}
         {error ? (
-          <Text color="accent" role="alert">
+          <Text color="danger" role="alert">
             {error}
           </Text>
         ) : null}

@@ -30,7 +30,7 @@ export function PasswordLink({ userId }: { userId: string }) {
     return (
       <View style={styles.content}>
         {error ? (
-          <Text color="accent" role="alert">
+          <Text color="danger" role="alert">
             {error}
           </Text>
         ) : null}

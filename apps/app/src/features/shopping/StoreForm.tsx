@@ -54,7 +54,7 @@ export function StoreForm({ store, listId, learned }: StoreFormProps) {
             keyOf={(aisle) => aisle}
             onMove={(from, to) => setOrder(moveItem(order, from, to))}
             renderItem={(aisle, handle) => (
-              <View style={[styles.row, { borderBottomColor: colors.line }]}>
+              <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
                 <Text style={styles.name}>{t(`aisles.${aisle}` as 'aisles.other')}</Text>
                 {handle}
               </View>

@@ -3,7 +3,7 @@ import { addDays, applyDeviations, diffContent, formatNumber } from '@kirja/core
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Pressable } from 'react-native';
 import { eq } from 'drizzle-orm';
 import { tables } from '@/data/tables';
 import { useActiveHousehold, useTasters } from '@/features/household/use-household';
@@ -19,6 +19,7 @@ import { contentOf, createVariant, saveVersion, setBestVersion } from '@/feature
 import { useAuthor, useOwnCopy } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { useAmountText } from '@/lib/amount';
+import { formatDayLong } from '@/lib/format';
 import { platform } from '@/lib/platform';
 import { useLeaveGuard } from '@/lib/use-leave-guard';
 import { useToday } from '@/lib/week';
@@ -32,6 +33,7 @@ import {
   Chip,
   DateField,
   Field,
+  Icon,
   IconButton,
   Input,
   ListRow,
@@ -94,6 +96,12 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
   const changing = deviations.filter(changesRecipe);
   const [keep, setKeep] = useState<Keep>(changing.length > 0 ? 'version' : 'none');
   const [variantName, setVariantName] = useState('');
+  // What is quick to answer comes first, the rest waits here.
+  const [showsMore, setShowsMore] = useState(false);
+  const servingsText = t('recipe.servings', {
+    count: Math.ceil(servings),
+    amount: formatNumber(round(servings), i18n.language, true),
+  });
   const [busy, setBusy] = useState(false);
   // What cook mode collected counts as unsaved, as does anything typed here.
   const isDirty =
@@ -213,103 +221,26 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
       before={<BackButton />}
       actions={
         isSimple ? null : (
-          <Button kind="strong" label={t('common.save')} disabled={busy} onPress={save} />
+          <Button kind="primary" label={t('common.save')} disabled={busy} onPress={save} />
         )
       }
     >
       <View style={styles.page}>
         <Text variant="title">{view.content.title}</Text>
         {isSimple ? null : (
-          <>
-            <View style={styles.row}>
-              {recentDays.map((day, index) => (
-                <Chip
-                  key={day}
-                  single
-                  label={t(`cook.day${index}` as 'cook.day0')}
-                  selected={!isOtherDay && date === day}
-                  onPress={() => {
-                    setOtherDay(false);
-                    setDate(day);
-                  }}
-                />
-              ))}
-              <Chip
-                single
-                label={t('cook.otherDay')}
-                selected={isOtherDay}
-                onPress={() => setOtherDay(true)}
-              />
-              <View style={styles.grow} />
-              <Stepper
-                value={servings}
-                min={stepFor(servings, -1)}
-                max={999}
-                step={stepFor(servings, 1)}
-                onChange={setServings}
-                text={t('recipe.servings', {
-                  count: Math.ceil(servings),
-                  amount: formatNumber(round(servings), i18n.language, true),
-                })}
-                decreaseLabel={t('recipe.decrease')}
-                increaseLabel={t('recipe.increase')}
-              />
-            </View>
-
-            {isOtherDay ? (
-              <DateField
-                label={t('plan.day')}
-                value={date}
-                emptyText=""
-                max={today}
-                isRequired
-                onChange={(day) => day && setDate(day)}
-              />
-            ) : null}
-          </>
+          <Text color="inkMuted">
+            {[
+              isOtherDay
+                ? formatDayLong(date)
+                : t(`cook.day${recentDays.indexOf(date)}` as 'cook.day0'),
+              servingsText,
+            ].join(', ')}
+          </Text>
         )}
 
         <Spot name="log.rating">
           <Section title={t(isSimple ? 'cook.howWasIt' : 'cook.rating')}>
             <Stars label={t('cook.overall')} value={overall} onChange={setOverall} />
-            {isSimple ? null : (
-              <>
-                <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
-                <Field label={t('cook.effort')}>
-                  <Tabs
-                    label={t('cook.effort')}
-                    value={effort}
-                    onChange={setEffort}
-                    options={(['easy', 'ok', 'hard'] as const).map((value) => ({
-                      value,
-                      label: t(`cook.effort_${value}`),
-                    }))}
-                  />
-                </Field>
-                <Field label={t('cook.result')}>
-                  <Tabs
-                    label={t('cook.result')}
-                    value={result}
-                    onChange={setResult}
-                    options={(['failed', 'ok', 'great'] as const).map((value) => ({
-                      value,
-                      label: t(`cook.result_${value}`),
-                    }))}
-                  />
-                </Field>
-                <Field label={t('cook.again')}>
-                  <Tabs
-                    label={t('cook.again')}
-                    value={again}
-                    onChange={setAgain}
-                    options={(['yes', 'maybe', 'no'] as const).map((value) => ({
-                      value,
-                      label: t(`cook.again_${value}`),
-                    }))}
-                  />
-                </Field>
-              </>
-            )}
           </Section>
         </Spot>
 
@@ -341,78 +272,163 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           <AddPhotos recipeId={recipe.id} onAdded={(ids) => setPhotoIds([...photoIds, ...ids])} />
         </Section>
 
-        {household && !isSimple ? (
-          <Spot name="log.tasters">
-            <Section title={t('cook.tasters')}>
-              {(tasters ?? []).map((taster) => (
-                <View key={taster.id} style={styles.taster}>
-                  <Text style={styles.grow}>{taster.name}</Text>
-                  {(
-                    [
-                      ['loved', 'heart'],
-                      ['liked', 'thumbUp'],
-                      ['disliked', 'thumbDown'],
-                    ] as const
-                  ).map(([verdict, icon]) => (
-                    <IconButton
-                      key={verdict}
-                      icon={icon}
-                      kind={verdicts[taster.id] === verdict ? 'strong' : 'quiet'}
-                      label={t(`cook.verdict_${verdict}`, { name: taster.name })}
-                      onPress={() => {
-                        const next = { ...verdicts };
-                        if (next[taster.id] === verdict) next[taster.id] = 'neutral';
-                        else next[taster.id] = verdict;
-                        setVerdicts(next);
-                      }}
-                    />
-                  ))}
-                  <Chip
-                    label={t('cook.ateAlong')}
-                    selected={taster.id in verdicts}
-                    onPress={() => {
-                      const next = { ...verdicts };
-                      if (taster.id in next) delete next[taster.id];
-                      else next[taster.id] = 'neutral';
-                      setVerdicts(next);
-                    }}
-                  />
-                </View>
-              ))}
-              <View style={styles.row}>
-                <View style={styles.grow}>
-                  <Input label={t('cook.guest')} value={guest} onChangeText={setGuest} />
-                </View>
-                <Button
-                  label={t('common.add')}
-                  disabled={!guest.trim()}
-                  onPress={async () => {
-                    const created = await addGuest(db, household.id, guest.trim());
-                    setVerdicts({ ...verdicts, [created.id]: 'neutral' });
-                    setGuest('');
+        {isSimple ? null : (
+          <Spot name="log.more">
+            <Pressable
+              role="button"
+              aria-expanded={showsMore}
+              onPress={() => setShowsMore(!showsMore)}
+              style={styles.more}
+            >
+              <Icon name={showsMore ? 'chevronDown' : 'forward'} size={18} color="inkMuted" />
+              <View style={styles.grow}>
+                <Text variant="bodyBold">{t('cook.more')}</Text>
+                <Text variant="small" color="inkMuted">
+                  {t('cook.moreHint')}
+                </Text>
+              </View>
+            </Pressable>
+          </Spot>
+        )}
+        {showsMore ? (
+          <>
+            <View style={styles.row}>
+              {recentDays.map((day, index) => (
+                <Chip
+                  key={day}
+                  single
+                  label={t(`cook.day${index}` as 'cook.day0')}
+                  selected={!isOtherDay && date === day}
+                  onPress={() => {
+                    setOtherDay(false);
+                    setDate(day);
                   }}
                 />
-              </View>
+              ))}
+              <Chip
+                single
+                label={t('cook.otherDay')}
+                selected={isOtherDay}
+                onPress={() => setOtherDay(true)}
+              />
+              <View style={styles.grow} />
+              <Stepper
+                value={servings}
+                min={stepFor(servings, -1)}
+                max={999}
+                step={stepFor(servings, 1)}
+                onChange={setServings}
+                text={servingsText}
+                decreaseLabel={t('recipe.decrease')}
+                increaseLabel={t('recipe.increase')}
+              />
+            </View>
+
+            {isOtherDay ? (
+              <DateField
+                label={t('plan.day')}
+                value={date}
+                emptyText=""
+                max={today}
+                isRequired
+                onChange={(day) => day && setDate(day)}
+              />
+            ) : null}
+            <Section title={t('cook.details')}>
+              <Stars label={t('cook.taste')} value={taste} onChange={setTaste} />
+              <Field label={t('cook.effort')}>
+                <Tabs
+                  label={t('cook.effort')}
+                  value={effort}
+                  onChange={setEffort}
+                  options={(['easy', 'ok', 'hard'] as const).map((value) => ({
+                    value,
+                    label: t(`cook.effort_${value}`),
+                  }))}
+                />
+              </Field>
+              <Field label={t('cook.result')}>
+                <Tabs
+                  label={t('cook.result')}
+                  value={result}
+                  onChange={setResult}
+                  options={(['failed', 'ok', 'great'] as const).map((value) => ({
+                    value,
+                    label: t(`cook.result_${value}`),
+                  }))}
+                />
+              </Field>
+              <Field label={t('cook.again')}>
+                <Tabs
+                  label={t('cook.again')}
+                  value={again}
+                  onChange={setAgain}
+                  options={(['yes', 'maybe', 'no'] as const).map((value) => ({
+                    value,
+                    label: t(`cook.again_${value}`),
+                  }))}
+                />
+              </Field>
             </Section>
-          </Spot>
+            {household ? (
+              <Spot name="log.tasters">
+                <Section title={t('cook.tasters')}>
+                  {(tasters ?? []).map((taster) => (
+                    <View key={taster.id} style={styles.taster}>
+                      <Text style={styles.grow}>{taster.name}</Text>
+                      {(
+                        [
+                          ['loved', 'heart'],
+                          ['liked', 'thumbUp'],
+                          ['disliked', 'thumbDown'],
+                        ] as const
+                      ).map(([verdict, icon]) => (
+                        <IconButton
+                          key={verdict}
+                          icon={icon}
+                          kind={verdicts[taster.id] === verdict ? 'selected' : 'quiet'}
+                          label={t(`cook.verdict_${verdict}`, { name: taster.name })}
+                          onPress={() => {
+                            const next = { ...verdicts };
+                            if (next[taster.id] === verdict) next[taster.id] = 'neutral';
+                            else next[taster.id] = verdict;
+                            setVerdicts(next);
+                          }}
+                        />
+                      ))}
+                      <Chip
+                        label={t('cook.ateAlong')}
+                        selected={taster.id in verdicts}
+                        onPress={() => {
+                          const next = { ...verdicts };
+                          if (taster.id in next) delete next[taster.id];
+                          else next[taster.id] = 'neutral';
+                          setVerdicts(next);
+                        }}
+                      />
+                    </View>
+                  ))}
+                  <View style={styles.row}>
+                    <View style={styles.grow}>
+                      <Input label={t('cook.guest')} value={guest} onChangeText={setGuest} />
+                    </View>
+                    <Button
+                      label={t('common.add')}
+                      disabled={!guest.trim()}
+                      onPress={async () => {
+                        const created = await addGuest(db, household.id, guest.trim());
+                        setVerdicts({ ...verdicts, [created.id]: 'neutral' });
+                        setGuest('');
+                      }}
+                    />
+                  </View>
+                </Section>
+              </Spot>
+            ) : null}
+          </>
         ) : null}
 
-        {uses.length > 0 ? (
-          <View>
-            <Switch label={t('pantry.deduct')} value={deducting} onChange={setDeducting} />
-            {deducting
-              ? uses.map((use) => (
-                  <ListRow
-                    key={use.item.id}
-                    label={use.item.text}
-                    value={amountText({ quantity: use.taken, unit: use.unit }, use.product)}
-                  />
-                ))
-              : null}
-          </View>
-        ) : null}
-
-        {isSimple ? null : (
+        {showsMore || (deviations.length > 0 && !isSimple) ? (
           <Spot name="log.differences">
             <Section title={t('cook.differences')}>
               {deviations.map((deviation) => (
@@ -458,7 +474,22 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
               </View>
             </Section>
           </Spot>
-        )}
+        ) : null}
+
+        {uses.length > 0 ? (
+          <View>
+            <Switch label={t('pantry.deduct')} value={deducting} onChange={setDeducting} />
+            {deducting
+              ? uses.map((use) => (
+                  <ListRow
+                    key={use.item.id}
+                    label={use.item.text}
+                    value={amountText({ quantity: use.taken, unit: use.unit }, use.product)}
+                  />
+                ))
+              : null}
+          </View>
+        ) : null}
 
         {changes.length > 0 ? (
           <Section title={t('cook.keep')}>
@@ -538,6 +569,7 @@ function averageRating(data: RecipeData, versionId: string) {
 }
 
 const styles = StyleSheet.create({
+  more: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
   page: { gap: space.xl, maxWidth: 760, width: '100%', alignSelf: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   grow: { flex: 1 },

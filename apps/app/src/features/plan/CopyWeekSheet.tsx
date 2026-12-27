@@ -49,7 +49,7 @@ export function CopyWeekSheet({ open, onClose, week }: CopyWeekSheetProps) {
           }}
           style={({ pressed }) => [
             styles.row,
-            { borderBottomColor: colors.line },
+            { borderBottomColor: colors.rowLine },
             pressed && styles.pressed,
           ]}
         >

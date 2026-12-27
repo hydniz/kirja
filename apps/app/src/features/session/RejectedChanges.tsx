@@ -91,7 +91,7 @@ export function RejectedChanges() {
               const name = nameOf(row);
               const reason = reasons.find((known) => known === code) ?? 'other';
               return (
-                <View key={id} style={[styles.row, { borderBottomColor: colors.line }]}>
+                <View key={id} style={[styles.row, { borderBottomColor: colors.rowLine }]}>
                   <Text variant="bodyBold">{name ? `${area}: ${name}` : area}</Text>
                   <Text variant="small" color="inkMuted">
                     {t(`sync.reasons.${reason}`)}
@@ -100,7 +100,7 @@ export function RejectedChanges() {
               );
             })}
           </View>
-          <Button size="large" kind="strong" label={t('common.ok')} onPress={dismiss} />
+          <Button size="large" kind="primary" label={t('common.ok')} onPress={dismiss} />
         </View>
       </Sheet>
     </Notice>

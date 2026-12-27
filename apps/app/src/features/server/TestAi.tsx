@@ -30,7 +30,7 @@ export function TestAi() {
         }}
       />
       {error || result?.error ? (
-        <Text color="accent" role="alert" style={styles.text}>
+        <Text color="danger" role="alert" style={styles.text}>
           {error ?? t(aiErrorKey(result?.error ?? null))}
         </Text>
       ) : result ? (

@@ -11,9 +11,12 @@ const picture = (page: Page, name: string) =>
 test('saves a recipe, finds it again, organizes several and sorts by kcal', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
+  await button(page, 'More').click();
   await button(page, 'Save for later').click();
-  await expect(button(page, 'Saved')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'More').click();
+  await expect(button(page, 'Saved')).toHaveAttribute('aria-selected', 'true');
   await picture(page, 'recipe-saved');
+  await page.keyboard.press('Escape');
   await button(page, 'Back').click();
 
   // A saved recipe is found from every library.

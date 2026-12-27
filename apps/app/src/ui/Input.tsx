@@ -55,7 +55,7 @@ export function Input({
           {
             backgroundColor: colors.surface,
             borderColor: error
-              ? colors.accent
+              ? colors.danger
               : focused
                 ? colors.ink
                 : check
@@ -107,7 +107,7 @@ export function Input({
         ) : null}
       </View>
       {error ? (
-        <Text variant="meta" color="accent" role="alert">
+        <Text variant="meta" color="danger" role="alert">
           {error}
         </Text>
       ) : null}

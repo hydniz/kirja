@@ -67,7 +67,7 @@ export function DataTransfer() {
         <Notice text={t('data.failed', { count: result.failed })} />
       ) : null}
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {code === 'validation_failed'
             ? t('data.wrongFile')
             : code === 'rate_limited'

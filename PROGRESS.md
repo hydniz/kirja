@@ -210,6 +210,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - A household owner sets up an account for someone, who scans a code and is signed in without typing. Steps are read aloud, kitchen words are explained, recipes print in large type
 - The first setup asks about type size, reminders and AI. The evening reminder and the hint about nutrients are on by default, settings with AI are marked, and each person can turn AI off
 - Tested: unit and server tests of the new parts, a browser run of each at phone size, and the browser tests for accounts, server, settings, AI, cooking and explanations. Not tested: phones, the native apps, a real voice, scanning the code with a camera, the complete browser round
+- The pages are calmer: one accent button per page, rare actions in menus, space instead of lines between rows. The accent can be chosen. Plan, recipe page, cook mode, cook log, editor and pantry were rebuilt for that
+- Tested: the unit tests of the app and the browser tests for recipes, cooking, plan, pantry, search, explanations and the simple view. Not tested: phones, the native apps, the complete browser round
 
 ## Next
 

@@ -280,7 +280,7 @@ function Review({
         />
       </View>
       {leaving.length > 0 ? (
-        <Text color="accent">
+        <Text color="danger">
           {t('pantry.leaves', { names: leaving.map(({ item }) => item.text).join(', ') })}
         </Text>
       ) : null}

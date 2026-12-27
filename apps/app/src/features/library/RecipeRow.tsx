@@ -60,7 +60,7 @@ export function RecipeRow({
       onLongPress={onLongPress}
       style={({ pressed }) => [
         styles.row,
-        { borderBottomColor: colors.line },
+        { borderBottomColor: colors.rowLine },
         isOpen && { backgroundColor: colors.chip },
         pressed && styles.pressed,
       ]}

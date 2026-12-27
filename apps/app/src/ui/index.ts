@@ -1,5 +1,6 @@
 export * from './BackButton';
 export * from './Button';
+export * from './CheckBox';
 export * from './Chip';
 export * from './Confirm';
 export * from './Field';

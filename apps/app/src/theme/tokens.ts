@@ -1,14 +1,21 @@
 /** Colors, spacing and type from docs/SPEC.md section 9 and the screens in docs/design. */
 
+import type { Accent, Display } from '@kirja/contracts';
+
 export interface Palette {
   bg: string;
   surface: string;
   ink: string;
   inkMuted: string;
   line: string;
+  /** Between the rows of a list. Space separates them, a line only for who wants more contrast. */
+  rowLine: string;
   accent: string;
   accentInk: string;
   accentSoft: string;
+  /** Errors, what runs out and removing. Stays red whatever accent someone chose. */
+  danger: string;
+  dangerInk: string;
   positive: string;
   positiveInk: string;
   positiveSoft: string;
@@ -46,15 +53,18 @@ export const placeholderTints = [
   ['#E9DFC4', '#6B5722'],
 ] as const;
 
-export const light: Palette = {
+const light: Palette = {
   bg: '#F7F3EC',
   surface: '#FFFDF9',
   ink: '#1F1B16',
   inkMuted: '#6B6258',
   line: '#E4DCCF',
+  rowLine: 'transparent',
   accent: '#B5462E',
   accentInk: '#FFFFFF',
   accentSoft: '#F7EAE3',
+  danger: '#B5462E',
+  dangerInk: '#FFFFFF',
   positive: '#4F6B3A',
   positiveInk: '#FFFFFF',
   positiveSoft: '#E3EAD9',
@@ -76,16 +86,19 @@ export const light: Palette = {
   onPhoto: '#FFFDF9',
 };
 
-export const dark: Palette = {
+const dark: Palette = {
   bg: '#161311',
   surface: '#1E1A17',
   ink: '#EFE8DE',
   inkMuted: '#A39889',
   line: '#2E2823',
+  rowLine: 'transparent',
   accent: '#D9694F',
   // White on this accent misses AA, so buttons carry dark text here.
   accentInk: '#161311',
   accentSoft: '#2E1D18',
+  danger: '#D9694F',
+  dangerInk: '#161311',
   positive: '#8DA872',
   positiveInk: '#161311',
   positiveSoft: '#263020',
@@ -108,29 +121,86 @@ export const dark: Palette = {
 };
 
 /** What the setting for more contrast changes. Texts reach 7 to 1, outlines 3 to 1. */
-export const lightContrast: Palette = {
+const lightContrast: Palette = {
   ...light,
   ink: '#0F0C09',
   inkMuted: '#443D35',
   line: '#8C8273',
+  rowLine: '#8C8273',
   lineStrong: '#6B6258',
   accent: '#8E2F1B',
+  danger: '#8E2F1B',
   positive: '#364D25',
   warningSoftInk: '#553505',
   dockMuted: '#EFE7DA',
   dockLine: '#8C8273',
 };
-export const darkContrast: Palette = {
+const darkContrast: Palette = {
   ...dark,
   ink: '#FFFFFF',
   inkMuted: '#D8CFC2',
   line: '#7D7266',
+  rowLine: '#7D7266',
   lineStrong: '#A39889',
   accent: '#F0907A',
+  danger: '#F0907A',
   positive: '#B4CE9A',
   dockMuted: '#EFE7DA',
   dockLine: '#8C8273',
 };
+
+type Shade = Pick<Palette, 'accent' | 'accentSoft'>;
+
+/** The accents one can choose, each for light and dark. The last two are for more contrast. */
+const shades: Record<Accent, Record<'light' | 'dark' | 'lightContrast' | 'darkContrast', Shade>> = {
+  red: {
+    light: { accent: '#B5462E', accentSoft: '#F7EAE3' },
+    dark: { accent: '#D9694F', accentSoft: '#2E1D18' },
+    lightContrast: { accent: '#8E2F1B', accentSoft: '#F7EAE3' },
+    darkContrast: { accent: '#F0907A', accentSoft: '#2E1D18' },
+  },
+  green: {
+    light: { accent: '#4F6B3A', accentSoft: '#EAF0E1' },
+    dark: { accent: '#8DA872', accentSoft: '#222A1B' },
+    lightContrast: { accent: '#364D25', accentSoft: '#EAF0E1' },
+    darkContrast: { accent: '#B4CE9A', accentSoft: '#222A1B' },
+  },
+  petrol: {
+    light: { accent: '#1F6A6A', accentSoft: '#E2EEEC' },
+    dark: { accent: '#5FAEAB', accentSoft: '#172826' },
+    lightContrast: { accent: '#0F4B4B', accentSoft: '#E2EEEC' },
+    darkContrast: { accent: '#8FD0CC', accentSoft: '#172826' },
+  },
+  blue: {
+    light: { accent: '#3B5B92', accentSoft: '#E7ECF4' },
+    dark: { accent: '#86A5DB', accentSoft: '#1B2230' },
+    lightContrast: { accent: '#263F6B', accentSoft: '#E7ECF4' },
+    darkContrast: { accent: '#B0C6EE', accentSoft: '#1B2230' },
+  },
+  violet: {
+    light: { accent: '#7A4370', accentSoft: '#F3E8F0' },
+    dark: { accent: '#C58BB8', accentSoft: '#2A1D27' },
+    lightContrast: { accent: '#582B50', accentSoft: '#F3E8F0' },
+    darkContrast: { accent: '#DDB0D3', accentSoft: '#2A1D27' },
+  },
+  brown: {
+    light: { accent: '#7A5230', accentSoft: '#F1E8DC' },
+    dark: { accent: '#C39A72', accentSoft: '#2A2119' },
+    lightContrast: { accent: '#56371C', accentSoft: '#F1E8DC' },
+    darkContrast: { accent: '#DDBB98', accentSoft: '#2A2119' },
+  },
+};
+
+/** The colors of a device. */
+export function paletteOf(
+  scheme: 'light' | 'dark',
+  { contrast, accent }: Pick<Display, 'contrast' | 'accent'>,
+): Palette {
+  const plain = { light, dark }[scheme];
+  const strong = { light: lightContrast, dark: darkContrast }[scheme];
+  const shade = shades[accent][contrast ? (`${scheme}Contrast` as const) : scheme];
+  return { ...(contrast ? strong : plain), ...shade };
+}
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const;
 export const radius = { control: 6, sheet: 10 } as const;

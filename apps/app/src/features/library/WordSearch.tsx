@@ -78,7 +78,7 @@ export function WordSearch() {
         onPress={() => void translate()}
       />
       {current?.status === 'failed' ? (
-        <Text variant="small" color="accent" role="alert">
+        <Text variant="small" color="danger" role="alert">
           {t(aiErrorKey(current.code))}
         </Text>
       ) : current?.status === 'nothing' ? (

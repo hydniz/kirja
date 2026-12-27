@@ -63,7 +63,7 @@ function Form({
       </Text>
       <Button
         size="large"
-        kind="strong"
+        kind="primary"
         label={t('recipe.convert')}
         disabled={factor === null}
         onPress={apply}

@@ -30,7 +30,7 @@ export function ExpiryButton({ name, value, onChange }: ExpiryButtonProps) {
         <ExpiryField value={value} isGuess={false} onChange={onChange} />
         <Button
           size="large"
-          kind="strong"
+          kind="primary"
           label={t('common.done')}
           onPress={() => setOpen(false)}
         />

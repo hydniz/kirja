@@ -25,9 +25,12 @@ export function Chip({ label, selected, onPress, single, suggested }: ChipProps)
       onPress={onPress}
       style={[
         styles.chip,
-        { borderColor: selected ? colors.ink : colors.line },
-        selected && { backgroundColor: colors.ink },
-        suggested && { borderStyle: 'dashed', borderColor: colors.lineStrong },
+        { borderColor: colors.rowLine, backgroundColor: selected ? colors.ink : colors.chip },
+        suggested && {
+          borderStyle: 'dashed',
+          borderColor: colors.lineStrong,
+          backgroundColor: 'transparent',
+        },
       ]}
     >
       <Reach y={4} />

@@ -169,7 +169,7 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
   const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
   return (
-    <View style={[styles.question, { borderBottomColor: colors.line }]}>
+    <View style={[styles.question, { borderBottomColor: colors.rowLine }]}>
       <Pressable
         role="button"
         aria-expanded={isOpen}

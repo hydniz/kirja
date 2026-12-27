@@ -40,7 +40,7 @@ export function PhotoRows<T extends PhotoItem>(props: PhotoRowsProps<T>) {
       renderItem={(photo, handle, index) => {
         const isCover = photo.mediaId === coverId;
         return (
-          <View style={[styles.row, { borderBottomColor: colors.line }]}>
+          <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
             <Photo
               mediaId={photo.mediaId}
               size="320"
@@ -54,7 +54,7 @@ export function PhotoRows<T extends PhotoItem>(props: PhotoRowsProps<T>) {
             </View>
             <IconButton
               icon={isCover ? 'star' : 'starOutline'}
-              kind={isCover ? 'strong' : 'quiet'}
+              kind={isCover ? 'selected' : 'quiet'}
               label={t(isCover ? 'photos.cover' : 'photos.makeCover')}
               aria-pressed={isCover}
               onPress={() => onCover(photo)}
@@ -83,7 +83,7 @@ function Status({ mediaId }: { mediaId: string }) {
   const reason = reasons.find((known) => known === photo.failure);
   return (
     <>
-      <Text variant="meta" color="accent">
+      <Text variant="meta" color="danger">
         {t(reason ? `photos.reasons.${reason}` : 'photos.failed')}
       </Text>
       {reason === 'file_missing' || reason === 'unsupported_image' ? null : (
@@ -149,12 +149,12 @@ export function AddPhotos({
       />
       <Webcam open={filming} onClose={() => setFilming(false)} onPhoto={(uri) => void add([uri])} />
       {denied ? (
-        <Text variant="meta" color="accent" role="alert">
+        <Text variant="meta" color="danger" role="alert">
           {t('photos.noCamera')}
         </Text>
       ) : null}
       {notAdded ? (
-        <Text variant="meta" color="accent" role="alert">
+        <Text variant="meta" color="danger" role="alert">
           {t('photos.notAdded')}
         </Text>
       ) : null}

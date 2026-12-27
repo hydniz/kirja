@@ -885,9 +885,6 @@
     "lastTime": "Last time: {{notes}}",
     "prepare": "Prepare",
     "finish": "Done",
-    "view": "View",
-    "oneStep": "Step",
-    "overview": "All",
     "back": "Back",
     "next": "Next",
     "begin": "Start",
@@ -965,7 +962,14 @@
     "readAloud": "Read aloud",
     "stopReading": "Stop",
     "readEvery": "Read every step",
-    "noVoice": "This device has no voice for this language. You can add one in the settings of the device, under text to speech."
+    "noVoice": "This device has no voice for this language. You can add one in the settings of the device, under text to speech.",
+    "more": "Say more",
+    "moreHint": "Day, servings, taste, who ate along and what was different",
+    "details": "In detail",
+    "oneByOne": "Step by step",
+    "allSteps": "All steps at once",
+    "finishNow": "Finish cooking",
+    "servings": "Servings"
   },
   "import": {
     "title": "Import",
@@ -1500,17 +1504,13 @@
         "title": "Step by step",
         "text": "Move with these buttons or by swiping. The screen stays on."
       },
-      "timer": {
-        "title": "Your own timers",
-        "text": "Timers from the recipe start right in the step. Here you set one of your own."
-      },
-      "finish": {
-        "title": "Finish",
-        "text": "At the end you note how it went. Next time you know what to change."
-      },
       "ask": {
         "title": "Questions while cooking",
         "text": "Too thick, too salty, something missing? Ask here, AI knows the recipe and the step you are on."
+      },
+      "more": {
+        "title": "There is more",
+        "text": "Change the servings, set a timer of your own or see all steps at once."
       }
     },
     "log": {
@@ -1518,13 +1518,9 @@
         "title": "How was it?",
         "text": "One rating is enough, everything else is optional. Good dishes come up again later in your recipes."
       },
-      "tasters": {
-        "title": "Who liked it?",
-        "text": "Kirja remembers who likes what and tells you when you plan."
-      },
-      "differences": {
-        "title": "What was different?",
-        "text": "Note what you changed. When you save, you can turn it into a new version."
+      "more": {
+        "title": "Say more",
+        "text": "Note who ate along and what was different. When you save, you can turn your changes into a new version."
       }
     },
     "plan": {
@@ -1540,13 +1536,9 @@
         "title": "Fill the shopping list",
         "text": "Puts what the planned dishes need on the list. What is in the pantry is taken into account."
       },
-      "leftovers": {
-        "title": "Leftovers, history, weeks",
-        "text": "Plan dishes with what needs using up, look at what you have had, or reuse a whole week."
-      },
-      "meal": {
-        "title": "Everything ready together",
-        "text": "When you cook several dishes, Kirja works out when to start what."
+      "more": {
+        "title": "There is more",
+        "text": "Plan leftovers, reuse a whole week or look at what you have had. The cook plan works out when to start what, so that everything is ready together."
       }
     },
     "leftovers": {
@@ -1624,7 +1616,7 @@
       },
       "cook": {
         "title": "What can I cook?",
-        "text": "Shows dishes that match your pantry."
+        "text": "This menu shows dishes that match your pantry."
       },
       "review": {
         "title": "A quick check",
@@ -1937,7 +1929,15 @@
     "calmHelp": "Undo stays until you close it. Everything that needs swiping or dragging otherwise gets a button.",
     "simple": "Simple view",
     "simpleHelp": "It starts with what there is to eat today, then recipes and shopping. Versions, prices, filters and more are hidden, but not gone. Only on this device.",
-    "easier": "Easier to read and use"
+    "easier": "Easier to read and use",
+    "accent": "Color",
+    "accentHelp": "The color of the most important button on a page and of whatever is chosen. Warnings and deleting always stay red.",
+    "red": "Red",
+    "green": "Green",
+    "petrol": "Teal",
+    "blue": "Blue",
+    "violet": "Violet",
+    "brown": "Brown"
   },
   "today": {
     "nothing": "Nothing is planned for today.",

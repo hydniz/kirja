@@ -57,14 +57,13 @@ function TaskNotice({ task }: { task: RecipeTask }) {
         <Text
           variant="small"
           role={failed ? 'alert' : 'status'}
-          color={failed ? 'accent' : isBusy ? 'inkMuted' : 'positive'}
+          color={failed ? 'danger' : isBusy ? 'inkMuted' : 'positive'}
         >
           {status}
         </Text>
       </View>
       {state?.status === 'done' ? (
         <Button
-          kind="strong"
           label={t('import.check')}
           onPress={() =>
             router.push({

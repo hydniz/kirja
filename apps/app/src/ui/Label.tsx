@@ -34,7 +34,7 @@ export function Label({
       {need ? (
         <Text
           variant="meta"
-          color={need === 'required' ? 'accent' : 'inkMuted'}
+          color={need === 'required' ? 'danger' : 'inkMuted'}
           style={styles.need}
         >
           {t(`common.${need}`)}

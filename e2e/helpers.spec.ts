@@ -139,6 +139,7 @@ test('wishes stand on top when planning, and the week goes on paper', async ({ p
   await picture(page, 'wishes');
   await page.keyboard.press('Escape');
 
+  await button(page, 'More').click();
   await button(page, 'Share the week').click();
   await page.waitForTimeout(400);
   await picture(page, 'week-send');

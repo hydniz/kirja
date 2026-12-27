@@ -48,7 +48,7 @@ function Form({ onClose }: { onClose: () => void }) {
         </View>
         <Button
           size="large"
-          kind="strong"
+          kind="primary"
           label={t('timers.start')}
           disabled={seconds <= 0}
           onPress={() => go(seconds)}

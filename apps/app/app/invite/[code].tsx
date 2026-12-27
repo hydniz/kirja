@@ -25,7 +25,7 @@ function Join({ code }: { code: string }) {
     <Screen title={t('invites.join')}>
       <Text variant="heading">{code}</Text>
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {error}
         </Text>
       ) : null}

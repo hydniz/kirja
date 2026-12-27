@@ -22,6 +22,7 @@ test('sends the shopping list as text and on paper', async ({ page }) => {
   await page.getByLabel('Add to the list').fill('2 onions');
   await page.keyboard.press('Enter');
   await expect(page.getByText('Flour', { exact: true })).toBeVisible();
+  await button(page, 'Lists').click();
   await button(page, 'Send list').click();
   await button(page, 'Copy as text').click();
   await expect(button(page, 'Copied')).toBeVisible();
@@ -51,6 +52,7 @@ test('shows the plan in a calendar and reminds of what expires', async ({ page, 
   await page.getByRole('dialog').getByRole('button', { name: /^Plan/ }).last().click();
   await expect(page.getByText(/^Pancakes planned for/)).toBeVisible();
   await page.goto('/plan');
+  await button(page, 'More').click();
   await button(page, 'In calendar').click();
   await picture(page, 'calendar-off');
   await button(page, 'Create link').click();
@@ -78,6 +80,13 @@ test('shows the plan in a calendar and reminds of what expires', async ({ page, 
   await expect(reminder).toBeChecked();
 });
 
+/** The days of this week that are over are folded, on a Monday there are none. */
+async function showPastDays(page: Page) {
+  await expect(page.getByText(/^about \d+ kcal per person$/).first()).toBeVisible();
+  const past = page.getByRole('button', { name: /^Mon\b.*dish/ });
+  if (await past.isVisible()) await past.click();
+}
+
 test('counts the kcal of a day and says what the plan lacks, until turned off', async ({
   page,
 }) => {
@@ -99,11 +108,13 @@ test('counts the kcal of a day and says what the plan lacks, until turned off', 
   }
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
   await button(page, 'Next week').click();
+  await button(page, 'More').click();
   await button(page, 'Copy week').click();
   await page
     .getByRole('dialog')
     .getByText(/Pancakes, Pancakes/)
     .click();
+  await showPastDays(page);
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
   await expect(page.getByText(/^Your planned dishes have had little .*fiber/)).toBeVisible();
   await page.waitForTimeout(500);
@@ -116,6 +127,7 @@ test('counts the kcal of a day and says what the plan lacks, until turned off', 
   await button(page, 'Hide').click();
   await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
   await page.reload();
+  await showPastDays(page);
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
   await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
 

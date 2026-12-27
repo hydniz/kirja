@@ -152,7 +152,7 @@ function OpenInvites({ householdId }: { householdId: string }) {
         </ListRow>
       ))}
       {error ? (
-        <Text color="accent" role="alert">
+        <Text color="danger" role="alert">
           {error}
         </Text>
       ) : null}
@@ -217,7 +217,7 @@ function MemberSheet({
             <NewStartCode key={member.id} householdId={member.householdId} userId={member.userId} />
           ) : null}
           {error ? (
-            <Text color="accent" role="alert">
+            <Text color="danger" role="alert">
               {error}
             </Text>
           ) : null}
@@ -242,7 +242,7 @@ function MemberSheet({
         }}
       >
         {error ? (
-          <Text color="accent" role="alert">
+          <Text color="danger" role="alert">
             {error}
           </Text>
         ) : null}

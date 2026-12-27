@@ -27,7 +27,7 @@ export function RecipeLanguages() {
         keyOf={(language) => language}
         onMove={(from, to) => save(moveItem(languages, from, to))}
         renderItem={(language, handle) => (
-          <View style={[styles.row, { borderBottomColor: colors.line }]}>
+          <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
             <Text style={styles.name}>{languageName(language, i18n.language)}</Text>
             {languages.length > 1 ? (
               <IconButton

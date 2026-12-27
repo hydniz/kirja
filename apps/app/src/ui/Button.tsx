@@ -7,7 +7,11 @@ import { Reach } from './Reach';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
-type Kind = 'primary' | 'strong' | 'outline' | 'quiet';
+/**
+ * `primary` is the one most important button of a page or sheet, everything else is `outline` or
+ * `quiet`. `selected` is a switch that is on, `inverse` a button on a dark bar.
+ */
+type Kind = 'primary' | 'selected' | 'inverse' | 'outline' | 'quiet';
 
 interface BaseProps extends Omit<PressableProps, 'children' | 'style'> {
   kind?: Kind;
@@ -32,7 +36,8 @@ type IconButtonProps = Omit<BaseProps, 'size'> & {
 
 const textColor: Record<Kind, keyof Palette> = {
   primary: 'accentInk',
-  strong: 'bg',
+  selected: 'accent',
+  inverse: 'bg',
   outline: 'ink',
   quiet: 'inkMuted',
 };
@@ -41,7 +46,8 @@ function useFrame(kind: Kind) {
   const { colors } = useTheme();
   return {
     primary: { backgroundColor: colors.accent, borderColor: colors.accent },
-    strong: { backgroundColor: colors.ink, borderColor: colors.ink },
+    selected: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    inverse: { backgroundColor: colors.ink, borderColor: colors.ink },
     outline: { backgroundColor: colors.surface, borderColor: colors.line },
     quiet: { backgroundColor: 'transparent', borderColor: 'transparent' },
   }[kind];

@@ -55,7 +55,7 @@ export function DishPicker({ recipes, wishes = [], onPick, before }: DishPickerP
     )
     .slice(0, SHOWN);
   const row = (recipe: RecipeSummary, wishedBy?: string) => (
-    <View key={recipe.id} style={[styles.row, { borderBottomColor: colors.line }]}>
+    <View key={recipe.id} style={[styles.row, { borderBottomColor: colors.rowLine }]}>
       {before?.(recipe)}
       <Pressable
         role="button"
@@ -114,7 +114,7 @@ export function DishPicker({ recipes, wishes = [], onPick, before }: DishPickerP
             return (
               <View
                 key={wish.recipeId}
-                style={[styles.unknown, { borderBottomColor: colors.line }]}
+                style={[styles.unknown, { borderBottomColor: colors.rowLine }]}
               >
                 <Text>{wish.title}</Text>
                 <Text variant="small" color="inkMuted">

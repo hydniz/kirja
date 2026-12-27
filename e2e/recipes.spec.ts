@@ -85,7 +85,9 @@ test('edits rows with the keyboard alone', async ({ page }) => {
   await expect(line(3)).toBeFocused();
   await page.keyboard.type('1 pinch salt');
   await expect(line(3)).toHaveValue('1 pinch salt');
-  await page.getByRole('button', { name: 'Move', exact: true }).nth(2).press('ArrowUp');
+  // On a phone only the row that is edited has buttons.
+  await expect(button(page, /^Move$/)).toHaveCount(1);
+  await button(page, /^Move$/).press('ArrowUp');
   await expect(line(2)).toHaveValue('1 pinch salt');
   await line(2).fill('');
   await line(2).press('Backspace');
@@ -96,6 +98,7 @@ test('drags a row to another place', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
   await button(page, 'Edit').click();
+  await page.getByLabel('Ingredient 1', { exact: true }).click();
   const handle = (await page
     .getByRole('button', { name: 'Move', exact: true })
     .first()

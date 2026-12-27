@@ -66,7 +66,7 @@ export default function LibrariesScreen() {
       before={<BackButton />}
       actions={
         <Button
-          kind="strong"
+          kind="primary"
           icon="plus"
           label={t('recipes.new')}
           onPress={() => setEditing(null)}
@@ -182,7 +182,7 @@ function Row({
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
       <Icon name={libraryIcons[library.kind]} color="inkMuted" />
       <View style={styles.name}>
         <Text>{library.name}</Text>

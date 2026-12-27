@@ -129,7 +129,6 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
       <View style={styles.end}>
         {recipe ? (
           <Button
-            kind="strong"
             label={t('plan.open')}
             onPress={() => {
               onClose();

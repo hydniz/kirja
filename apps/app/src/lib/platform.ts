@@ -11,3 +11,7 @@ export const platform: Platform = {
   newNodeId: () =>
     Array.from(getRandomBytes(6), (byte) => byte.toString(16).padStart(2, '0')).join(''),
 };
+
+/** There is a mouse, so something may appear only when it is pointed at. */
+export const canHover =
+  isWeb && typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;

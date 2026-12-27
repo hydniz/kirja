@@ -68,7 +68,7 @@ export function ListRow({
       {selected ? <Icon name="check" size={18} color="accent" /> : null}
     </>
   );
-  const frame = [styles.row, { borderBottomColor: colors.line }];
+  const frame = [styles.row, { borderBottomColor: colors.rowLine }];
   if (!onPress) return <View style={frame}>{content}</View>;
   return (
     <Pressable

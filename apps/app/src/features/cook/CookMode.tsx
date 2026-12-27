@@ -2,7 +2,6 @@ import type { Deviation, IngredientLine, Step, StepTimer } from '@kirja/contract
 import {
   applyDeviations,
   formatClock,
-  formatNumber,
   ingredientLines,
   remainingSec,
   type RecipeContent,
@@ -15,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useServerFeatures } from '@/features/ai/features';
 import type { RecipeData, RecipeView } from '@/features/recipes/queries';
 import { amountOf, IngredientList } from '@/features/recipes/IngredientList';
-import { round, stepFor } from '@/features/recipes/servings';
 import { StepList, StepText } from '@/features/recipes/StepList';
 import { useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useCloseSync } from '@/features/session/use-close-sync';
@@ -27,11 +25,12 @@ import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useStayAwake } from '@/lib/use-stay-awake';
-import { useSimpleView, useTheme } from '@/theme/theme';
+import { useSimpleView } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import { Button, IconButton, Notice, Spot, Stepper, Tabs, Text, useWideLayout } from '@/ui';
+import { Button, IconButton, Notice, Spot, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
-import { PrepList, prepTasks } from './PrepList';
+import { CookMenu } from './CookMenu';
+import { ovenTask, PrepTask } from './PrepTask';
 import { ReadAloud } from './ReadAloud';
 import { spokenStep } from './spoken-step';
 import { QuestionSheet } from './QuestionSheet';
@@ -54,8 +53,7 @@ interface CookModeProps {
 export function CookMode({ data, view, initial, basis }: CookModeProps) {
   useStayAwake(true);
   const isSimple = useSimpleView();
-  const isLarge = useTheme().scale > 1;
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const wide = useWideLayout();
   const settings = useSettings();
@@ -72,6 +70,7 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
   const [overview, setOverview] = useState(false);
   const [adjusting, setAdjusting] = useState<IngredientLine | null>(null);
   const [adjustingStep, setAdjustingStep] = useState<Step | null>(null);
+  const [menu, setMenu] = useState(false);
   const [manual, setManual] = useState(false);
   const [asking, setAsking] = useState(false);
   const features = useServerFeatures();
@@ -145,14 +144,15 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     }));
 
   const ovenMode = settings?.ovenMode ?? 'top_bottom';
-  const tasks = prepTasks(content, { amountFor, system, ovenMode, t });
-  // Without anything to chop or heat the ingredients take the place of the tasks.
-  const ingredientsAside = wide && (step !== null || overview || tasks.length > 0);
+  const oven = ovenTask(content, { system, ovenMode, t });
+  // Before the first step they are what the page is about.
+  const ingredientsAside = wide && (step !== null || overview);
 
   const ingredients = (
     <Spot name="cook.ingredients" style={styles.section}>
       <IngredientList
         groups={ingredientGroupsWithOmitted(view.content, content)}
+        hasBoxes
         checked={new Set(draft.checked)}
         onToggle={toggleChecked}
         onAdjust={
@@ -220,7 +220,7 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
                 key={timer.id}
                 size="large"
                 icon="clock"
-                kind={running ? 'strong' : undefined}
+                kind={running ? 'selected' : undefined}
                 label={`${timer.label || t('timers.new')}  ${formatClock(
                   running ? remainingSec(running, now) : seconds,
                 )}`}
@@ -244,10 +244,10 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     <View style={styles.section}>
       {lastNotes ? <Notice text={t('cook.lastTime', { notes: lastNotes })} /> : null}
       <Text variant="heading">{t('cook.prepare')}</Text>
-      {tasks.length > 0 ? (
-        <PrepList tasks={tasks} checked={new Set(draft.checked)} onToggle={toggleChecked} />
+      {oven ? (
+        <PrepTask {...oven} isDone={draft.checked.includes(oven.id)} onToggle={toggleChecked} />
       ) : null}
-      {ingredientsAside ? null : ingredients}
+      {ingredients}
     </View>
   );
 
@@ -259,64 +259,49 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     });
   }
 
-  const tools = isSimple ? null : (
-    <>
-      <Stepper
-        value={draft.servings}
-        min={stepFor(draft.servings, -1)}
-        max={999}
-        step={stepFor(draft.servings, 1)}
-        onChange={(servings) => setDraft({ ...draft, servings })}
-        text={formatNumber(round(draft.servings), i18n.language, true)}
-        decreaseLabel={t('recipe.decrease')}
-        increaseLabel={t('recipe.increase')}
-      />
-      <Spot name="cook.timer">
-        <IconButton icon="clock" label={t('timers.new')} onPress={() => setManual(true)} />
-      </Spot>
-      <Spot name="cook.finish">
-        <Button kind="strong" label={t('cook.finish')} onPress={finish} />
-      </Spot>
-    </>
-  );
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
         <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
-        <Text variant="bodyBold" numberOfLines={isLarge ? 2 : 1} style={styles.grow}>
+        <Text variant="bodyBold" numberOfLines={2} style={styles.grow}>
           {content.title}
         </Text>
-        {isLarge ? null : tools}
-      </View>
-      {isLarge && tools ? <View style={[styles.bar, styles.tools]}>{tools}</View> : null}
-      {isSimple ? null : (
-        <View style={styles.tabs}>
-          <View style={styles.grow}>
-            <Tabs
-              label={t('cook.view')}
-              value={overview ? 'all' : 'one'}
-              options={[
-                { value: 'one', label: t('cook.oneStep') },
-                { value: 'all', label: t('cook.overview') },
-              ]}
-              onChange={(value) => setOverview(value === 'all')}
+        {features?.ai && !isSimple ? (
+          <Spot name="cook.ask">
+            <IconButton
+              icon="question"
+              label={t('cook.ask')}
+              caption={t('common.ask')}
+              onPress={() => setAsking(true)}
             />
-          </View>
-          {features?.ai ? (
-            <Spot name="cook.ask">
-              <IconButton
-                icon="question"
-                label={t('cook.ask')}
-                caption={t('common.ask')}
-                onPress={() => setAsking(true)}
-              />
-            </Spot>
-          ) : null}
-        </View>
-      )}
+          </Spot>
+        ) : null}
+        {isSimple ? null : (
+          <Spot name="cook.more">
+            <IconButton
+              icon="more"
+              label={t('common.more')}
+              aria-haspopup="dialog"
+              onPress={() => setMenu(true)}
+            />
+          </Spot>
+        )}
+      </View>
       <View style={[styles.body, wide && styles.bodyWide]}>
-        {ingredientsAside ? <ScrollView style={styles.side}>{ingredients}</ScrollView> : null}
-        <ScrollView style={styles.grow} contentContainerStyle={styles.main}>
+        {ingredientsAside ? (
+          <ScrollView style={styles.side} contentContainerStyle={styles.sideContent}>
+            {ingredients}
+          </ScrollView>
+        ) : null}
+        <ScrollView
+          style={styles.grow}
+          contentContainerStyle={[
+            styles.main,
+            wide && styles.mainWide,
+            // A short step sits where one looks from the stove.
+            wide && step && !overview ? styles.centered : null,
+          ]}
+        >
           {overview ? (
             <StepList
               language={content.language}
@@ -332,29 +317,41 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
           )}
         </ScrollView>
       </View>
-      {overview ? null : (
-        <Spot name="cook.steps" style={styles.nav}>
-          <Button
-            size="large"
-            grow
-            icon="back"
-            label={t('cook.back')}
-            disabled={draft.step < 0}
-            onPress={() => go(draft.step - 1)}
-          />
-          {draft.step < steps.length - 1 ? (
+      <View style={ingredientsAside && styles.beside}>
+        {overview ? (
+          <View style={[styles.nav, wide && styles.navWide]}>
             <Button
               size="large"
               grow
-              kind="strong"
-              label={draft.step < 0 ? t('cook.begin') : t('cook.next')}
-              onPress={() => go(draft.step + 1)}
+              kind="primary"
+              label={t('cook.oneByOne')}
+              onPress={() => setOverview(false)}
             />
-          ) : (
-            <Button size="large" grow kind="strong" label={t('cook.finish')} onPress={finish} />
-          )}
-        </Spot>
-      )}
+          </View>
+        ) : (
+          <Spot name="cook.steps" style={wide ? { ...styles.nav, ...styles.navWide } : styles.nav}>
+            <Button
+              size="large"
+              grow
+              icon="back"
+              label={t('cook.back')}
+              disabled={draft.step < 0}
+              onPress={() => go(draft.step - 1)}
+            />
+            {draft.step < steps.length - 1 ? (
+              <Button
+                size="large"
+                grow
+                kind="primary"
+                label={draft.step < 0 ? t('cook.begin') : t('cook.next')}
+                onPress={() => go(draft.step + 1)}
+              />
+            ) : (
+              <Button size="large" grow kind="primary" label={t('cook.finish')} onPress={finish} />
+            )}
+          </Spot>
+        )}
+      </View>
       <View style={{ paddingBottom: insets.bottom }}>
         <TimerDock />
       </View>
@@ -394,6 +391,16 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
         content={content}
         servings={draft.servings}
         step={step && !overview ? { id: step.id, number: draft.step + 1 } : null}
+      />
+      <CookMenu
+        open={menu}
+        onClose={() => setMenu(false)}
+        servings={draft.servings}
+        onServings={(servings) => setDraft({ ...draft, servings })}
+        isOverview={overview}
+        onOverview={setOverview}
+        onTimer={() => setManual(true)}
+        onFinish={() => void finish()}
       />
       <ManualTimer open={manual} onClose={() => setManual(false)} />
     </View>
@@ -441,6 +448,9 @@ export function newDraft(
   };
 }
 
+/** Width of the ingredients next to the step. */
+const SIDE = 360;
+
 const styles = StyleSheet.create({
   page: { flex: 1 },
   grow: { flex: 1 },
@@ -451,19 +461,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
-  tools: { flexWrap: 'wrap' },
-  tabs: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
-    maxWidth: 480,
-  },
   body: { flex: 1 },
   bodyWide: { flexDirection: 'row', gap: space.xl, paddingHorizontal: space.lg },
-  side: { width: 360, flexGrow: 0 },
+  side: { width: SIDE, flexGrow: 0 },
+  // Below the step, not below the ingredients.
+  beside: { paddingLeft: SIDE + space.xl },
+  sideContent: { paddingVertical: space.lg },
   main: { padding: space.lg, gap: space.lg },
+  mainWide: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingVertical: space.xxl },
+  centered: { flexGrow: 1, justifyContent: 'center' },
   section: { gap: space.lg },
   stepView: { gap: space.xl },
   stepHead: { flexDirection: 'row', alignItems: 'center' },
@@ -474,4 +480,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
+  navWide: { width: '100%', maxWidth: 760, alignSelf: 'center' },
 });

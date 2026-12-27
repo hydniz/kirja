@@ -1,10 +1,5 @@
-import {
-  dark,
-  darkContrast,
-  light,
-  lightContrast,
-  type Palette,
-} from '../apps/app/src/theme/tokens';
+import { accents } from '../packages/contracts/src/display';
+import { paletteOf, type Palette } from '../apps/app/src/theme/tokens';
 
 /** Every text color on every background it is used on. WCAG AA asks for 4.5 to 1. */
 const pairs: [keyof Palette, keyof Palette][] = [
@@ -19,6 +14,9 @@ const pairs: [keyof Palette, keyof Palette][] = [
   ['accent', 'surface'],
   ['accent', 'accentSoft'],
   ['accentInk', 'accent'],
+  ['danger', 'bg'],
+  ['danger', 'surface'],
+  ['dangerInk', 'danger'],
   ['positive', 'bg'],
   ['positiveInk', 'positive'],
   ['positiveSoftInk', 'positiveSoft'],
@@ -62,12 +60,15 @@ function check(name: string, palette: Palette, wanted: typeof pairs, least: numb
     console.error(`${name}: ${pair.join(' on ')} has ${ratio.toFixed(2)}, needs ${least}`);
   }
 }
-for (const [name, palette] of Object.entries({ light, dark, lightContrast, darkContrast })) {
-  check(name, palette, pairs, 4.5);
-}
-for (const [name, palette] of Object.entries({ lightContrast, darkContrast })) {
-  check(name, palette, reading, 7);
-  check(name, palette, outlines, 3);
+for (const accent of accents) {
+  for (const scheme of ['light', 'dark'] as const) {
+    check(`${accent} ${scheme}`, paletteOf(scheme, { accent, contrast: false }), pairs, 4.5);
+    const strong = paletteOf(scheme, { accent, contrast: true });
+    const name = `${accent} ${scheme} with more contrast`;
+    check(name, strong, pairs, 4.5);
+    check(name, strong, reading, 7);
+    check(name, strong, outlines, 3);
+  }
 }
 if (failed) process.exit(1);
 console.log('contrast ok');

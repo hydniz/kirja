@@ -40,7 +40,7 @@ export default function TrashScreen() {
         {rows?.length === 0 ? <Text>{t('trash.empty')}</Text> : null}
         <View>
           {rows?.map((row) => (
-            <View key={row.id} style={[styles.row, { borderBottomColor: colors.line }]}>
+            <View key={row.id} style={[styles.row, { borderBottomColor: colors.rowLine }]}>
               <View style={styles.text}>
                 <Text variant="bodyBold">{row.title}</Text>
                 <Text variant="small" color="inkMuted">

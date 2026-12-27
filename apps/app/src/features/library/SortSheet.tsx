@@ -165,7 +165,7 @@ function Choice({
         <Button
           size="large"
           grow
-          kind="strong"
+          kind="primary"
           label={t('common.save')}
           disabled={!isChanged}
           onPress={() => void save()}

@@ -522,3 +522,15 @@ Messengers and browsers open links to show a preview. If opening the page used t
 ## Only voices of the device read aloud
 
 Some browsers offer voices that run on a server of their maker. They would receive every step of a recipe. Kirja leaves them out and says that a voice is missing when the device has none of its own.
+
+## The accent can change, red for warnings cannot
+
+Errors, food that runs out and removing used to share the tomato red of the most important button. With a choice of accents that would paint errors green or blue, so they have a color of their own. The accents are a fixed list and not a free choice, because each one is checked for contrast in light, dark and with stronger contrast. The choice belongs to the device like the other options of how Kirja looks.
+
+## Lines between rows are a color that is usually transparent
+
+Rows keep their size and code, only the color of their line is transparent. People who chose stronger contrast see the lines again. Nothing had to be laid out twice for that.
+
+## Hidden row buttons do not take taps
+
+In the editor the buttons of a row are only seen while it is edited or pointed at. Where there is no mouse, a hidden button could be hit by accident and delete an ingredient, so it does not react until it is visible.

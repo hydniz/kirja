@@ -62,12 +62,12 @@ function Row({ entry, onPress }: { entry: SuppliedStaple; onPress: () => void })
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        { borderTopColor: colors.line },
+        { borderTopColor: colors.rowLine },
         pressed && styles.pressed,
       ]}
     >
       <Text style={styles.grow}>{product.name}</Text>
-      <Text variant="small" color={supply === 'enough' ? 'inkMuted' : 'accent'}>
+      <Text variant="small" color={supply === 'enough' ? 'inkMuted' : 'danger'}>
         {t(`pantry.supply.${supply}`)}
       </Text>
     </Pressable>

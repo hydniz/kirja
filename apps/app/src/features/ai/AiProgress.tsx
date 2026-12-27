@@ -58,8 +58,8 @@ export function AiStatus({ task, done }: AiStatusProps) {
   if (task.error) {
     return (
       <View style={styles.row}>
-        <Icon name="warning" size={16} color="accent" />
-        <Text variant="small" color="accent" role="alert" style={styles.text}>
+        <Icon name="warning" size={16} color="danger" />
+        <Text variant="small" color="danger" role="alert" style={styles.text}>
           {t(aiErrorKey(task.error))}
         </Text>
       </View>

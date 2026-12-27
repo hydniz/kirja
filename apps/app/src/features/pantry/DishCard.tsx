@@ -23,7 +23,7 @@ export function DishCard({
   const { colors } = useTheme();
   const productText = useProductText();
   return (
-    <View style={[styles.card, { borderBottomColor: colors.line }]}>
+    <View style={[styles.card, { borderBottomColor: colors.rowLine }]}>
       <Pressable
         role="link"
         onPress={() =>

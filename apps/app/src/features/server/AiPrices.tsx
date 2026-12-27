@@ -67,12 +67,12 @@ export function AiPrices({ usage, change }: AiPricesProps) {
           </View>
         ))}
         {isWrong ? (
-          <Text color="accent" role="alert">
+          <Text color="danger" role="alert">
             {t('aiUsage.bothPrices')}
           </Text>
         ) : null}
         {error ? (
-          <Text color="accent" role="alert">
+          <Text color="danger" role="alert">
             {error}
           </Text>
         ) : null}

@@ -37,7 +37,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
         <Button
           size="large"
           grow
-          kind="strong"
+          kind="primary"
           icon="forward"
           label={t(isBegun ? 'cook.goOn' : 'cook.start')}
           onPress={() =>

@@ -28,13 +28,14 @@ import { useCookable, useIngredientFacts } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
 import { useMoney } from '@/features/totals/use-money';
 import { addPlanToList, takePlanFromList } from '@/features/shopping/store';
-import { formatDayLong, formatMoney } from '@/lib/format';
+import { formatDayLong, formatMoney, formatWeekday } from '@/lib/format';
 import { firstWeekday, useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
   Spot,
   Button,
+  Icon,
   IconButton,
   Notice,
   Screen,
@@ -57,6 +58,7 @@ import { energyOfDay, type DayEnergy } from './day-energy';
 import { NutrientHint } from './NutrientHint';
 import { SendWeek } from './SendWeek';
 import { SlotField } from './PlanDishSheet';
+import { PlanMenu } from './PlanMenu';
 import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
   conflictsOf,
@@ -93,12 +95,17 @@ export function PlanScreen() {
   const wishes = useWishes() ?? [];
   const [adding, setAdding] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'copy' | 'list' | 'calendar' | 'send' | null>(null);
+  const [sheet, setSheet] = useState<'menu' | 'copy' | 'list' | 'calendar' | 'send' | null>(null);
   const [notCounted, setNotCounted] = useState<string[]>([]);
   const [undo, setUndo] = useState<Undo | null>(null);
   const money = useMoney();
   const clearUndo = useCallback(() => setUndo(null), []);
   const open = meals?.find(({ entry }) => entry.id === openId) ?? null;
+  // What is over in the current week makes room for today.
+  const days = daysFrom(week, 7);
+  const past = week === thisWeek ? days.filter((date) => date < today) : [];
+  const [openPast, setOpenPast] = useState<string | null>(null);
+  const showsPast = openPast === week;
 
   const conflictsFor = ({ entry, version }: PlannedMeal) =>
     conflictsOf(
@@ -241,24 +248,17 @@ export function PlanScreen() {
             title={t('plan.title')}
             actions={
               <>
-                <IconButton
-                  icon="share"
-                  label={t('plan.send')}
-                  caption={t('common.send')}
-                  aria-haspopup="dialog"
-                  disabled={!meals || meals.length === 0}
-                  onPress={() => setSheet('send')}
-                />
-                <Spot name="plan.meal">
+                <Spot name="plan.more">
                   <IconButton
-                    icon="clock"
-                    label={t('meal.title')}
-                    onPress={() => router.push('/meal')}
+                    icon="more"
+                    label={t('common.more')}
+                    aria-haspopup="dialog"
+                    onPress={() => setSheet('menu')}
                   />
                 </Spot>
                 <Spot name="plan.list">
                   <Button
-                    kind="strong"
+                    kind="primary"
                     icon="shopping"
                     label={t('plan.toList')}
                     disabled={!shopper}
@@ -286,30 +286,6 @@ export function PlanScreen() {
                 <Button label={t('plan.today')} onPress={() => setChosen(null)} />
               )}
             </View>
-            <Spot name="plan.leftovers" style={styles.weekActions}>
-              <Button
-                icon="pantry"
-                label={t('plan.planLeftovers')}
-                onPress={() =>
-                  router.push({
-                    pathname: '/plan/leftovers',
-                    params: { date: week > today ? week : today },
-                  })
-                }
-              />
-              <Button
-                icon="history"
-                label={t('history.title')}
-                onPress={() => router.push('/plan/history')}
-              />
-              <Button icon="copy" label={t('plan.copyWeek')} onPress={() => setSheet('copy')} />
-              <Button
-                icon="link"
-                label={t('calendar.button')}
-                aria-haspopup="dialog"
-                onPress={() => setSheet('calendar')}
-              />
-            </Spot>
             {cost ? (
               <Text variant="small" color="inkMuted">
                 {t('plan.weekCost', {
@@ -330,10 +306,18 @@ export function PlanScreen() {
               </Notice>
             ) : null}
             <View>
-              {daysFrom(week, 7).map((date, index) => (
+              {past.length > 0 ? (
+                <PastDays
+                  dates={past}
+                  dishes={(meals ?? []).filter(({ entry }) => entry.date < today).length}
+                  isOpen={showsPast}
+                  onPress={() => setOpenPast(showsPast ? null : week)}
+                />
+              ) : null}
+              {(showsPast ? days : days.slice(past.length)).map((date) => (
                 <Day
                   key={date}
-                  isFirst={index === 0}
+                  isFirst={date === days[past.length]}
                   date={date}
                   today={today}
                   meals={(meals ?? []).filter(({ entry }) => entry.date === date)}
@@ -409,6 +393,13 @@ export function PlanScreen() {
           if (open) void repeat(open, dates, slot);
         }}
       />
+      <PlanMenu
+        open={sheet === 'menu'}
+        onClose={() => setSheet(null)}
+        date={week > today ? week : today}
+        canSend={(meals ?? []).length > 0}
+        onChoose={setSheet}
+      />
       <CalendarSheet open={sheet === 'calendar'} onClose={() => setSheet(null)} />
       <SendWeek
         open={sheet === 'send'}
@@ -429,6 +420,38 @@ export function PlanScreen() {
       />
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
     </DragBoard>
+  );
+}
+
+/** The days of this week that are over, in one row. */
+function PastDays({
+  dates,
+  dishes,
+  isOpen,
+  onPress,
+}: {
+  dates: readonly string[];
+  dishes: number;
+  isOpen: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const [from, to] = [formatWeekday(dates[0]!), formatWeekday(dates.at(-1)!)];
+  return (
+    <Pressable
+      role="button"
+      aria-expanded={isOpen}
+      onPress={onPress}
+      style={({ pressed }) => [styles.past, pressed && styles.pressed]}
+    >
+      <Icon name={isOpen ? 'chevronDown' : 'forward'} size={18} color="inkMuted" />
+      <Text color="inkMuted" style={styles.grow}>
+        {dates.length === 1 ? from : t('plan.range', { from, to })}
+      </Text>
+      <Text variant="small" color="inkMuted">
+        {dishes > 0 ? t('plan.dishes', { count: dishes }) : t('plan.empty')}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -526,7 +549,7 @@ function Day({
               {
                 label: t('common.remove'),
                 icon: 'trash',
-                tone: 'accent',
+                tone: 'danger',
                 onPress: () => on.onRemove(meal),
               },
             ]}
@@ -638,7 +661,7 @@ function Meal({
           </View>
         </Pressable>
         <IconButton
-          kind={isListed ? 'strong' : 'outline'}
+          kind={isListed ? 'selected' : 'outline'}
           icon="shopping"
           label={t(isListed ? 'plan.takeOff' : 'plan.putOn', { title })}
           caption={t('nav.shopping')}
@@ -658,7 +681,7 @@ const styles = StyleSheet.create({
   side: { width: 360, borderLeftWidth: 1 },
   grow: { flex: 1 },
   weekBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  weekActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  past: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   adding: { gap: space.lg },
   day: { borderTopWidth: 1, paddingBottom: space.sm, minHeight: 60 },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },

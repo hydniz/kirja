@@ -51,7 +51,7 @@ export function InviteCode({ householdId, publicUrl }: InviteCodeProps) {
 
   if (error)
     return (
-      <Text color="accent" role="alert">
+      <Text color="danger" role="alert">
         {error}
       </Text>
     );

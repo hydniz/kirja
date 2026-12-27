@@ -45,7 +45,7 @@ export function DuplicatesSheet({ open, own, nameOf, onClose }: DuplicatesSheetP
           onMerged={(takeBack) => setMerges((now) => [takeBack, ...now])}
         />
       ) : null}
-      <Button size="large" kind="strong" label={t('common.done')} onPress={close} />
+      <Button size="large" kind="primary" label={t('common.done')} onPress={close} />
     </Sheet>
   );
 }
@@ -121,7 +121,6 @@ function Pairs({
             </View>
             <View style={styles.buttons}>
               <Button
-                kind="strong"
                 label={t('catalog.merge')}
                 aria-label={`${name}: ${t('catalog.merge')}`}
                 disabled={busy}

@@ -45,7 +45,7 @@ export function AiUsage({ usage, onMonth }: AiUsageProps) {
             <Text variant="title">{costText(t, total, currency)}</Text>
             <Text color="inkMuted">{tokensText(t, total)}</Text>
             {isCurrent && limits.server !== null ? (
-              <Text color={used >= limits.server ? 'accent' : 'inkMuted'}>
+              <Text color={used >= limits.server ? 'danger' : 'inkMuted'}>
                 {t('aiUsage.ofLimit', { used: inUnit(used), limit: inUnit(limits.server) })}
               </Text>
             ) : null}
@@ -108,7 +108,7 @@ function Amount({ name, amount, currency }: { name: string; amount: AiAmount; cu
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View style={[styles.row, { borderBottomColor: colors.line }]}>
+    <View style={[styles.row, { borderBottomColor: colors.rowLine }]}>
       <View style={styles.name}>
         <Text>{name}</Text>
         <Text variant="small" color="inkMuted">

@@ -15,8 +15,12 @@ export interface TabsProps<T extends string> {
 export function Tabs<T extends string>({ label, options, value, onChange }: TabsProps<T>) {
   const { colors, scale } = useTheme();
   return (
-    <View role="radiogroup" aria-label={label} style={[styles.row, { borderColor: colors.line }]}>
-      {options.map((option, index) => {
+    <View
+      role="radiogroup"
+      aria-label={label}
+      style={[styles.row, { backgroundColor: colors.chip, borderColor: colors.rowLine }]}
+    >
+      {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable
@@ -24,11 +28,7 @@ export function Tabs<T extends string>({ label, options, value, onChange }: Tabs
             role="radio"
             aria-checked={selected}
             onPress={() => onChange(option.value)}
-            style={[
-              styles.option,
-              index > 0 && { borderLeftWidth: 1, borderLeftColor: colors.line },
-              selected && { backgroundColor: colors.ink },
-            ]}
+            style={[styles.option, selected && { backgroundColor: colors.ink }]}
           >
             <Text
               variant="small"
@@ -51,7 +51,8 @@ const styles = StyleSheet.create({
     minHeight: touch,
     borderWidth: 1,
     borderRadius: radius.control,
-    overflow: 'hidden',
+    padding: 2,
+    gap: 2,
   },
   text: { textAlign: 'center' },
   option: {
@@ -60,5 +61,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
     paddingVertical: 4,
+    borderRadius: radius.control - 2,
   },
 });

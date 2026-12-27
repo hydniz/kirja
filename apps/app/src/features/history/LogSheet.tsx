@@ -127,7 +127,7 @@ function Log({
       <View style={styles.end}>
         {hasRecipe ? (
           <Button
-            kind="strong"
+            kind="primary"
             label={t('plan.open')}
             onPress={() => {
               onClose();

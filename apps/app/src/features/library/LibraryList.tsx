@@ -212,7 +212,7 @@ const Row = memo(function Row(props: RowProps) {
     {
       label: t('recipes.archive'),
       icon: 'archive',
-      tone: 'accent',
+      tone: 'danger',
       onPress: () => props.onArchive(recipe, true),
     },
   ];
@@ -289,7 +289,7 @@ function Header() {
           </Pressable>
           <Spot name="library.new">
             <Button
-              kind="strong"
+              kind="primary"
               icon="plus"
               label={t('recipes.new')}
               aria-haspopup="dialog"
@@ -324,7 +324,7 @@ function Header() {
           <IconButton
             size="field"
             icon="filter"
-            kind={activeFilters > 0 ? 'strong' : 'outline'}
+            kind={activeFilters > 0 ? 'selected' : 'outline'}
             label={
               activeFilters > 0 ? t('filter.active', { count: activeFilters }) : t('filter.title')
             }
