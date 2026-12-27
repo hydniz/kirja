@@ -28,9 +28,45 @@ export const aiTasks = [
   'cooking_question',
 ] as const;
 export const aiTaskSchema = z.enum(aiTasks);
-/** In the settings of a person this stands for every AI feature. */
-export const ALL_AI_FEATURES = 'all';
 export type AiTask = z.infer<typeof aiTaskSchema>;
+
+/** What a person turns on or off together. A task belongs to exactly one group. */
+export const aiGroups = [
+  'import',
+  'recipes',
+  'translate',
+  'cooking',
+  'photos',
+  'ingredients',
+  'search',
+] as const;
+export type AiGroup = (typeof aiGroups)[number];
+
+export const aiGroupOf: Readonly<Record<AiTask, AiGroup>> = {
+  import_photo: 'import',
+  import_url: 'import',
+  import_text: 'import',
+  create_variant: 'recipes',
+  suggest_improvements: 'recipes',
+  tidy_recipe: 'recipes',
+  leftover_recipe: 'recipes',
+  infer_step_structure: 'recipes',
+  translate_recipe: 'translate',
+  cooking_question: 'cooking',
+  substitution: 'cooking',
+  pantry_photo: 'photos',
+  receipt_photo: 'photos',
+  food_photo: 'photos',
+  estimate_nutrition: 'ingredients',
+  enrich_ingredient: 'ingredients',
+  find_duplicates: 'ingredients',
+  search_words: 'search',
+};
+
+/** Among the groups a person turned off this stands for every AI feature. */
+export const ALL_AI_FEATURES = 'all';
+export const isAiGroupOn = (disabled: readonly string[], group: AiGroup): boolean =>
+  !disabled.includes(ALL_AI_FEATURES) && !disabled.includes(group);
 
 const confidence = z.enum(['high', 'low']).describe('Low when the source was hard to read');
 

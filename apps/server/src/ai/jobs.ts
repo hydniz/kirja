@@ -1,9 +1,10 @@
 import {
   AI_OFF_DETAILS,
-  ALL_AI_FEATURES,
+  aiGroupOf,
   aiInputSchemas,
   aiResultSchemas,
   aiTaskSchema,
+  isAiGroupOn,
   type AiInput,
   type AiJob,
   type AiTask,
@@ -83,7 +84,7 @@ export class AiJobs {
     if (!this.enabled && task !== 'import_url') {
       throw new ApiError('not_found', 'No AI provider is configured', AI_OFF_DETAILS);
     }
-    if (task !== 'import_url' && !(await this.isWanted(userId))) {
+    if (task !== 'import_url' && !(await this.isWanted(userId, task))) {
       throw new ApiError('forbidden', 'This person turned AI off');
     }
     const parsed = aiInputSchemas[task].safeParse(rawInput);
@@ -224,7 +225,7 @@ export class AiJobs {
       const fetched = await fetchPage(url);
       const draft = recipeFromJsonLd(fetched.html, language);
       if (draft) return { result: { ...draft, url: fetched.url }, model: null };
-      if (!this.deps.provider || !(await this.isWanted(job.userId))) {
+      if (!this.deps.provider || !(await this.isWanted(job.userId, task))) {
         throw new AiError('no_recipe_found', 'The page has no recipe data');
       }
       await this.requireQuota(job.userId, job.id);
@@ -270,12 +271,12 @@ export class AiJobs {
   }
 
   /** The apps hide what someone turned off, this also covers an app that has not heard of it yet. */
-  private async isWanted(userId: string): Promise<boolean> {
+  private async isWanted(userId: string, task: AiTask): Promise<boolean> {
     const [settings] = await this.deps.db
       .select({ disabled: userSettings.disabledAiFeatures })
       .from(userSettings)
       .where(eq(userSettings.id, userId));
-    return !settings?.disabled?.includes(ALL_AI_FEATURES);
+    return isAiGroupOn(settings?.disabled ?? [], aiGroupOf[task]);
   }
 
   async usage(userId: string) {

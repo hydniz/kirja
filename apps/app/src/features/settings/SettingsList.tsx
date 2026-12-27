@@ -36,6 +36,14 @@ function List() {
   const reminders = useReminderCount();
   const offer = useServerOffer();
   const features = useServerFeatures();
+  const groups = Object.values(features?.can ?? {});
+  const active = groups.filter(Boolean).length;
+  const aiState =
+    active === 0
+      ? t('common.off')
+      : active === groups.length
+        ? t('common.on')
+        : t('ai.groupsOn', { count: active, total: groups.length });
   const connection = useConnectionState();
   const deleted = useLive(['trash'], (orm) => loadTrash(orm))?.length ?? 0;
   return (
@@ -72,7 +80,7 @@ function List() {
             icon="document"
             label={t('ai.features')}
             detail={t('settings.aiDetail')}
-            value={t(features?.ai ? 'common.on' : 'common.off')}
+            value={aiState}
           />
         ) : null}
       </Spot>
@@ -88,7 +96,7 @@ function List() {
           icon="shopping"
           label={t('catalog.title')}
           detail={t('settings.catalogDetail')}
-          mark={<AiTag />}
+          mark={<AiTag group="ingredients" />}
         />
       </Group>
       <Spot name="settings.data">

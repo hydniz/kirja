@@ -59,7 +59,8 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
 
   // Without AI only entries with a name in common can be found, so the button waits for them.
   const canCompare =
-    (features?.ai === true && (own ?? []).length > 0) || duplicatePairs(own ?? []).length > 0;
+    (features?.can.ingredients === true && (own ?? []).length > 0) ||
+    duplicatePairs(own ?? []).length > 0;
 
   function remove(entry: Ingredient) {
     setTarget(null);
@@ -123,7 +124,7 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
                 aria-haspopup="dialog"
                 onPress={() => setComparing(true)}
               />
-              <AiTag />
+              <AiTag group="ingredients" />
             </View>
           ) : null}
         </Section>

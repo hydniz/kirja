@@ -12,7 +12,8 @@ export function Collapsed({
   children,
 }: {
   title: string;
-  count: number;
+  /** How much is in it. */
+  count: number | string;
   /** Shown while it is open. */
   action?: ReactNode;
   children: ReactNode;

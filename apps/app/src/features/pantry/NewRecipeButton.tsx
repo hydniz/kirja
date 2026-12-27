@@ -29,7 +29,7 @@ export function NewRecipeButton({
   const eating = (useTasters(useShopper()?.householdId ?? '') ?? []).filter((taster) =>
     tasterIds.includes(taster.id),
   );
-  if (!features?.ai) return null;
+  if (!features?.can.recipes) return null;
   return (
     <Spot name="pantry.newRecipe" style={styles.row}>
       <Button

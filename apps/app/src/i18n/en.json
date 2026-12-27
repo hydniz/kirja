@@ -449,8 +449,6 @@
     "lookHint": "You can change everything here later in the settings.",
     "reminders": "Should Kirja remind you?",
     "aiText": "Kirja can read recipes from photos, draft variants, translate and answer questions while cooking. For that your server sends what is needed to an AI provider the admin chose. Without AI everything else works the same.",
-    "aiYes": "Yes, use them",
-    "aiNo": "No, without AI",
     "aiLater": "You can change this any time in the settings under AI features."
   },
   "household": {
@@ -1115,9 +1113,41 @@
     "uses": "Uses AI",
     "features": "AI features",
     "use": "Use AI features",
-    "useOn": "Kirja can read recipes from photos for you, for example. It only does something when you start it. One exception: for new ingredients Kirja adds details such as the calories by itself.",
+    "useOn": "It only does something when you start it.",
     "useOff": "You see no buttons for AI, and nothing of yours goes to a provider. Everything else works as always.",
-    "whatFor": "What Kirja uses AI for"
+    "whatFor": "What for",
+    "groupsOn": "{{count}} of {{total}} on",
+    "groups": {
+      "import": {
+        "title": "Import recipes",
+        "detail": "From photos, PDFs, web pages and text"
+      },
+      "recipes": {
+        "title": "Adapt recipes",
+        "detail": "Variants, improvements, step order and recipes from leftovers"
+      },
+      "translate": {
+        "title": "Translate recipes",
+        "detail": "Into each of your languages"
+      },
+      "cooking": {
+        "title": "Help while cooking",
+        "detail": "Questions about a step and substitutes for ingredients"
+      },
+      "photos": {
+        "title": "Pantry from photos",
+        "detail": "Fridge, receipts and packages"
+      },
+      "ingredients": {
+        "title": "Ingredients and nutrition",
+        "detail": "Estimate nutrition, sort ingredients, find duplicates"
+      },
+      "search": {
+        "title": "Search in whole sentences",
+        "detail": "For example something quick without meat"
+      }
+    },
+    "useAuto": "One exception: for new ingredients Kirja adds details such as the calories by itself."
   },
   "nutrition": {
     "title": "Nutrition per serving",

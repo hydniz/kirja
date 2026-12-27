@@ -449,8 +449,6 @@
     "lookHint": "Alles hier kannst du später in den Einstellungen ändern.",
     "reminders": "Soll Kirja dich erinnern?",
     "aiText": "Kirja kann Rezepte aus Fotos lesen, Varianten entwerfen, übersetzen und Fragen beim Kochen beantworten. Dafür schickt dein Server das Nötige an einen KI-Anbieter, den der Admin gewählt hat. Ohne KI funktioniert alles andere genauso.",
-    "aiYes": "Ja, nutzen",
-    "aiNo": "Nein, ohne KI",
     "aiLater": "Du kannst das jederzeit in den Einstellungen unter KI-Funktionen ändern."
   },
   "household": {
@@ -1115,9 +1113,41 @@
     "uses": "Nutzt KI",
     "features": "KI-Funktionen",
     "use": "KI-Funktionen nutzen",
-    "useOn": "Kirja kann für dich zum Beispiel Rezepte aus Fotos lesen. Es passiert nur etwas, wenn du es startest. Ausnahme: Zu neuen Zutaten ergänzt Kirja Angaben wie die Kalorien von selbst.",
+    "useOn": "Es passiert nur etwas, wenn du es startest.",
     "useOff": "Du siehst keine Knöpfe für KI, und von dir geht nichts an einen Anbieter. Alles andere funktioniert wie immer.",
-    "whatFor": "Dafür nutzt Kirja KI"
+    "whatFor": "Wofür",
+    "groupsOn": "{{count}} von {{total}} an",
+    "groups": {
+      "import": {
+        "title": "Rezepte einlesen",
+        "detail": "Aus Fotos, PDFs, Webseiten und Text"
+      },
+      "recipes": {
+        "title": "Rezepte anpassen",
+        "detail": "Varianten, Verbesserungen, Abläufe und Rezepte aus Resten"
+      },
+      "translate": {
+        "title": "Rezepte übersetzen",
+        "detail": "In jede deiner Sprachen"
+      },
+      "cooking": {
+        "title": "Hilfe beim Kochen",
+        "detail": "Fragen zum Schritt und Ersatz für Zutaten"
+      },
+      "photos": {
+        "title": "Vorrat aus Fotos",
+        "detail": "Kühlschrank, Kassenbons und Packungen"
+      },
+      "ingredients": {
+        "title": "Zutaten und Nährwerte",
+        "detail": "Nährwerte schätzen, Zutaten einordnen, doppelte finden"
+      },
+      "search": {
+        "title": "Suche in ganzen Sätzen",
+        "detail": "Zum Beispiel etwas Schnelles ohne Fleisch"
+      }
+    },
+    "useAuto": "Ausnahme: Zu neuen Zutaten ergänzt Kirja Angaben wie die Kalorien von selbst."
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",

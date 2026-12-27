@@ -105,7 +105,7 @@ function IngredientForm({
           onChangeText={setSwap}
           onSubmitEditing={() => !isWrong && save()}
         />
-        {recipe && features?.ai && options.length === 0 ? (
+        {recipe && features?.can.cooking && options.length === 0 ? (
           <View style={styles.start}>
             <AiButton
               task={task}

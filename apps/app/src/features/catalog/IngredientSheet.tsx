@@ -325,7 +325,7 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
         maxLength={500}
         onChangeText={(aliases) => change({ aliases })}
       />
-      {features?.ai ? (
+      {features?.can.ingredients ? (
         <View style={styles.row}>
           <AiButton
             task={task}
@@ -339,7 +339,7 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
               <Tag kind="quiet" label={t('ai.draft')} />
             </>
           ) : null}
-          <AiTag />
+          <AiTag group="ingredients" />
         </View>
       ) : null}
       <AiStatus task={task} done={found ? t('catalog.filled') : null} />

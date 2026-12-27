@@ -69,7 +69,7 @@ export function CatalogEnricher() {
         ).filter((entry) => isBlank(entry) || lacksEnergy(entry))
       : [],
   );
-  const enabled = features?.ai ?? false;
+  const enabled = features?.can.ingredients ?? false;
 
   const describe = useEffectEvent(async (entry: Ingredient) => {
     const name = nameOf(entry);

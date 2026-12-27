@@ -215,6 +215,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Tested: the unit tests of the app and the browser tests for recipes, cooking, plan, pantry, search, explanations and the simple view. Not tested: phones, the native apps, the complete browser round
 - A round of fixes: the servings of the recipe page reach cook mode and the cook log, planned dishes show the current name of their recipe, dialogs have a close button and can be pulled down, notes survive closing a dialog, looking at an ingredient or timer in cook mode changes nothing, back works after a reload, moving, archiving and copying a week can be undone, wrong numbers in the editor are named
 - Tested: the unit tests of plan and history and the browser tests for cooking, everyday use, recipes, pantry, AI, explanations, settings and the simple view
+- AI is turned on or off as a whole or in seven groups, such as importing recipes or the pantry from photos, in the settings and folded in the first setup. The server refuses what a person turned off
+- Tested: unit and server tests of the groups, the browser tests for accounts, AI and the first setup
 
 ## Next
 

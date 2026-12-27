@@ -1,10 +1,10 @@
-import type { MetaResponse } from '@kirja/contracts';
+import type { AiGroup } from '@kirja/contracts';
 
 /**
  * What a tip needs besides being on the page. Whoever gets it later, for example because the server
  * offers AI from then on, sees the tip at that point.
  */
-type Need = keyof Omit<MetaResponse['features'], 'registration'> | 'admin';
+type Need = AiGroup | 'admin';
 
 interface Tip {
   id: string;
@@ -26,8 +26,8 @@ export const tours = {
     { id: 'search' },
     { id: 'new' },
     { id: 'row' },
-    { id: 'read', spot: 'library.new', needs: 'aiPhotoImport' },
-    { id: 'words', spot: 'library.search', needs: 'ai' },
+    { id: 'read', spot: 'library.new', needs: 'import' },
+    { id: 'words', spot: 'library.search', needs: 'search' },
   ],
   recipe: [
     { id: 'cook' },
@@ -35,20 +35,20 @@ export const tours = {
     { id: 'plan' },
     { id: 'versions' },
     { id: 'menu' },
-    { id: 'variants', spot: 'recipe.menu', needs: 'aiVariants' },
-    { id: 'nutrition', needs: 'aiNutrition' },
+    { id: 'variants', spot: 'recipe.menu', needs: 'recipes' },
+    { id: 'nutrition', needs: 'ingredients' },
   ],
-  editor: [{ id: 'ingredients' }, { id: 'steps' }, { id: 'structure', needs: 'ai' }],
-  import: [{ id: 'kinds' }, { id: 'photo', needs: 'aiPhotoImport' }],
-  review: [{ id: 'check', spot: 'editor.ingredients', needs: 'ai' }],
+  editor: [{ id: 'ingredients' }, { id: 'steps' }, { id: 'structure', needs: 'recipes' }],
+  import: [{ id: 'kinds' }, { id: 'photo', needs: 'import' }],
+  review: [{ id: 'check', spot: 'editor.ingredients', needs: 'import' }],
   versions: [{ id: 'best' }, { id: 'compare' }],
-  cook: [{ id: 'ingredients' }, { id: 'steps' }, { id: 'more' }, { id: 'ask', needs: 'ai' }],
+  cook: [{ id: 'ingredients' }, { id: 'steps' }, { id: 'more' }, { id: 'ask', needs: 'cooking' }],
   log: [{ id: 'rating' }, { id: 'more' }],
   plan: [{ id: 'add' }, { id: 'drag' }, { id: 'list' }, { id: 'more' }],
   leftovers: [
     { id: 'what' },
     { id: 'fits' },
-    { id: 'write', spot: 'pantry.newRecipe', needs: 'ai' },
+    { id: 'write', spot: 'pantry.newRecipe', needs: 'recipes' },
   ],
   history: [{ id: 'add' }, { id: 'eaters' }],
   meal: [{ id: 'dishes' }, { id: 'ready' }],
@@ -60,9 +60,9 @@ export const tours = {
     { id: 'staples' },
     { id: 'cook', spot: 'pantry.more' },
     { id: 'review' },
-    { id: 'scan', spot: 'pantry.more', needs: 'aiPhotoImport' },
+    { id: 'scan', spot: 'pantry.more', needs: 'photos' },
   ],
-  pantryCook: [{ id: 'fits' }, { id: 'write', spot: 'pantry.newRecipe', needs: 'ai' }],
+  pantryCook: [{ id: 'fits' }, { id: 'write', spot: 'pantry.newRecipe', needs: 'recipes' }],
   scan: [{ id: 'subject' }, { id: 'photos' }],
   catalog: [{ id: 'own' }],
   household: [{ id: 'invite' }, { id: 'tasters' }],

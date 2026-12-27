@@ -10,11 +10,13 @@ export interface SwitchProps {
   onChange: (value: boolean) => void;
   /** Puts the switch right behind its label, for use next to other things. */
   inline?: boolean;
+  /** A second line, for example what belongs to it. */
+  detail?: string;
   /** Explains it when someone asks for it. */
   help?: string;
 }
 
-export function Switch({ label, value, onChange, inline, help }: SwitchProps) {
+export function Switch({ label, value, onChange, inline, detail, help }: SwitchProps) {
   const { colors } = useTheme();
   const explained = useHelp(label, help);
   const control = (
@@ -24,9 +26,14 @@ export function Switch({ label, value, onChange, inline, help }: SwitchProps) {
       onPress={() => onChange(!value)}
       style={[styles.row, inline && styles.inline, help !== undefined && styles.label]}
     >
-      <Text variant={inline ? 'small' : 'body'} style={inline ? undefined : styles.label}>
-        {label}
-      </Text>
+      <View style={inline ? undefined : styles.label}>
+        <Text variant={inline ? 'small' : 'body'}>{label}</Text>
+        {detail ? (
+          <Text variant="small" color="inkMuted">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
       <View style={[styles.track, { backgroundColor: value ? colors.ink : colors.lineStrong }]}>
         <View style={[styles.knob, { backgroundColor: colors.surface }, value && styles.knobOn]} />
       </View>

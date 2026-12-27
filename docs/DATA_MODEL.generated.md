@@ -88,7 +88,7 @@ Settings of one user, the same on all devices. The id equals the user id.
 | `cooks`                  | integer |      | People cooking at the same time, for the cooking timeline.                    |
 | `timer_sound`            | text    |      | Sound of finished timers.                                                     |
 | `purchases_to_pantry`    | boolean |      | Put checked off items into the pantry.                                        |
-| `disabled_ai_features`   | jsonb   |      | AI features the user switched off.                                            |
+| `disabled_ai_features`   | jsonb   |      | Groups of AI features the user switched off, `all` for every one.             |
 | `seen_tips`              | jsonb   | yes  | Explanations of pages the user has read.                                      |
 | `nutrient_hints`         | boolean | yes  | Say so when the planned dishes bring little of a nutrient for weeks.          |
 

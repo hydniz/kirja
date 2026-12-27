@@ -409,6 +409,21 @@ describe('tasks', () => {
     expect(asked).toEqual([]);
   });
 
+  test('a group that was turned off is refused, the others go on', async () => {
+    const ben = await server.signUp('Ben');
+    const [settings] = await ben.rows('userSettings');
+    const hlc = ben.clock.next();
+    const fieldHlc = { ...settings!.fieldHlc, disabledAiFeatures: hlc };
+    await ben.save([
+      'userSettings',
+      { ...settings, disabledAiFeatures: ['cooking'], hlc, fieldHlc },
+    ]);
+    const question = { task: 'cooking_question', input: {} } as const;
+    expect(await ben.fails(api.startAiJob, { body: question as never })).toBe('forbidden');
+    answers = [() => draft()];
+    expect((await run('import_text', text, ben)).status).toBe('done');
+  });
+
   test('without AI only links with recipe data work', async () => {
     const plain = await createTestServer({}, null);
     const ben = await plain.signUp('Ben');

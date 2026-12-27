@@ -371,7 +371,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
             title={t('recipe.steps')}
             check={unsure('steps')}
             action={
-              features?.ai ? (
+              features?.can.recipes ? (
                 <Spot name="editor.structure">
                   <AiButton
                     task={structure}

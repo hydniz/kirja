@@ -38,7 +38,7 @@ export function WordSearch() {
       </View>
     );
   }
-  if (!features?.ai || !isSentence(text)) return null;
+  if (!features?.can.search || !isSentence(text)) return null;
 
   async function translate() {
     const used = new Set(inLibrary.flatMap((recipe) => recipe.categoryIds));

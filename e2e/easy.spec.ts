@@ -28,9 +28,11 @@ test('the first setup asks about type size, reminders and the AI features', asyn
   await expect(page.getByRole('heading', { name: 'Should Kirja remind you?' })).toBeVisible();
   await picture(page, 'wizard-reminders');
   await button(page, 'Next').click();
-  await expect(button(page, 'Done')).toBeDisabled();
-  await page.getByRole('radio', { name: /^No/ }).click();
   await picture(page, 'wizard-ai');
+  await button(page, /^What for/).click();
+  await page.getByRole('switch', { name: /^Import recipes/ }).click();
+  await expect(button(page, /^What for.*6 of 7 on/)).toBeVisible();
+  await picture(page, 'wizard-ai-groups');
   await button(page, 'Done').click();
   await expect(page.getByRole('heading', { name: 'My recipes' })).toBeVisible();
   await picture(page, 'large-recipes');
@@ -42,6 +44,10 @@ test('the first setup asks about type size, reminders and the AI features', asyn
   await page.goto('/settings/ai');
   await expect(page.getByRole('heading', { name: 'AI features' }).first()).toBeVisible();
   await picture(page, 'settings-ai');
+  await expect(page.getByRole('switch', { name: /^Import recipes/ })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: /^Pantry from photos/ })).toBeChecked();
+  await page.getByRole('switch', { name: 'Use AI features' }).click();
+  await expect(page.getByRole('switch')).toHaveCount(1);
 });
 
 test('the simple view shows today, the recipes and shopping, and nothing gets lost', async ({

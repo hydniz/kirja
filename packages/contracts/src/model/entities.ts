@@ -62,7 +62,10 @@ export const userSettings = defineEntity('user_settings', {
     cooks: f.integer('People cooking at the same time, for the cooking timeline'),
     timerSound: f.text('Sound of finished timers', 40),
     purchasesToPantry: f.boolean('Put checked off items into the pantry'),
-    disabledAiFeatures: f.json(z.array(z.string()), 'AI features the user switched off'),
+    disabledAiFeatures: f.json(
+      z.array(z.string()),
+      'Groups of AI features the user switched off, `all` for every one',
+    ),
     seenTips: f.nullable(
       f.json(z.array(z.string().max(60)).max(500), 'Explanations of pages the user has read'),
     ),

@@ -132,10 +132,12 @@ export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: Reci
           <>
             <ListRow label={t('recipe.variant')} icon="filter" onPress={() => next('variant')} />
             <ListRow label={t('recipe.translate')} icon="edit" onPress={() => go('translate')} />
-            {features?.ai && cooked.length > 0 ? (
+            {features?.can.recipes && cooked.length > 0 ? (
               <ListRow label={t('ai.suggest')} icon="document" onPress={suggest} />
             ) : null}
-            {features?.ai ? <ListRow label={t('ai.tidy')} icon="check" onPress={tidy} /> : null}
+            {features?.can.recipes ? (
+              <ListRow label={t('ai.tidy')} icon="check" onPress={tidy} />
+            ) : null}
             <ListRow label={t('recipe.photos')} icon="image" onPress={() => go('photos')} />
           </>
         ) : null}

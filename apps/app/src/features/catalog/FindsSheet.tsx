@@ -260,7 +260,7 @@ function Photos({ photos }: { photos: ReturnType<typeof useFoodPhotos> }) {
   const features = useServerFeatures();
   const [pages, setPages] = useState<Page[] | null>(null);
   const { pending } = photos;
-  if (!features?.aiPhotoImport) return null;
+  if (!features?.can.photos) return null;
   if (pages) {
     return (
       <View style={styles.photos}>

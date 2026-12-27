@@ -91,7 +91,7 @@ function Steps({
       onNext={isNew ? next : undefined}
       onScan={isNew ? () => setScanning(true) : undefined}
       onPhotos={
-        isNew && features?.aiPhotoImport
+        isNew && features?.can.photos
           ? (place) => {
               onClose();
               router.push({ pathname: '/pantry/scan', params: place ? { place } : {} });

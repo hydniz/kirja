@@ -187,21 +187,21 @@ Invariants: exactly one of `ownerUserId`, `householdId`, `collectionKey` is set,
 
 Settings of one user, the same on every device. The id equals the user id. Scope user, merged by row.
 
-| Field                 | Type | Null | Default        | Description                                  | Example         |
-| --------------------- | ---- | ---- | -------------- | -------------------------------------------- | --------------- |
-| `userId`              | text | no   |                | The user                                     |                 |
-| `recipeLanguages`     | json | no   | UI language    | Languages the user reads recipes in, ordered | `["de","en"]`   |
-| `units`               | enum | no   | `"metric"`     | `metric` or `imperial`                       | `"metric"`      |
-| `ovenMode`            | enum | no   | `"top_bottom"` | Oven temperatures are converted to this      | `"fan"`         |
-| `defaultLibraryId`    | text | yes  | personal       | Where new recipes go                         |                 |
-| `activeHouseholdId`   | text | yes  | first one      | Household shown at the moment                |                 |
-| `showCollectionInAll` | bool | no   | true           | Collection appears under "All"               | `true`          |
-| `burners`             | int  | no   | 4              | For the cooking timeline                     | `4`             |
-| `ovens`               | int  | no   | 1              | For the cooking timeline                     | `1`             |
-| `cooks`               | int  | no   | 1              | People cooking at the same time              | `1`             |
-| `timerSound`          | text | no   | `"bell"`       | Sound of finished timers                     | `"bell"`        |
-| `purchasesToPantry`   | bool | no   | true           | Checked off items go into the pantry         | `true`          |
-| `disabledAiFeatures`  | json | no   | `[]`           | AI features switched off                     | `["nutrition"]` |
+| Field                 | Type | Null | Default        | Description                                             | Example       |
+| --------------------- | ---- | ---- | -------------- | ------------------------------------------------------- | ------------- |
+| `userId`              | text | no   |                | The user                                                |               |
+| `recipeLanguages`     | json | no   | UI language    | Languages the user reads recipes in, ordered            | `["de","en"]` |
+| `units`               | enum | no   | `"metric"`     | `metric` or `imperial`                                  | `"metric"`    |
+| `ovenMode`            | enum | no   | `"top_bottom"` | Oven temperatures are converted to this                 | `"fan"`       |
+| `defaultLibraryId`    | text | yes  | personal       | Where new recipes go                                    |               |
+| `activeHouseholdId`   | text | yes  | first one      | Household shown at the moment                           |               |
+| `showCollectionInAll` | bool | no   | true           | Collection appears under "All"                          | `true`        |
+| `burners`             | int  | no   | 4              | For the cooking timeline                                | `4`           |
+| `ovens`               | int  | no   | 1              | For the cooking timeline                                | `1`           |
+| `cooks`               | int  | no   | 1              | People cooking at the same time                         | `1`           |
+| `timerSound`          | text | no   | `"bell"`       | Sound of finished timers                                | `"bell"`      |
+| `purchasesToPantry`   | bool | no   | true           | Checked off items go into the pantry                    | `true`        |
+| `disabledAiFeatures`  | json | no   | `[]`           | Groups of AI features switched off, `all` for every one | `["photos"]`  |
 
 ### tasters
 

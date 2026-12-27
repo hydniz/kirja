@@ -164,7 +164,7 @@ export function PantryScreen() {
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       <Sheet open={menu} onClose={() => setMenu(false)} title={t('pantry.title')}>
         <ListRow icon="recipes" label={t('pantry.cook')} onPress={() => go('/pantry/cook')} />
-        {features?.aiPhotoImport ? (
+        {features?.can.photos ? (
           <ListRow icon="camera" label={t('pantry.scan')} onPress={() => go('/pantry/scan')} />
         ) : null}
       </Sheet>

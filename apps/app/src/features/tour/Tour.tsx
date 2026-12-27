@@ -55,7 +55,7 @@ function Guide({ page, spots }: { page: TourPage; spots: Spots }) {
       ? tipsOf(page).filter(
           ({ key, needs }) =>
             !seen.has(key) &&
-            (needs === undefined || (needs === 'admin' ? isAdmin : features?.[needs])),
+            (needs === undefined || (needs === 'admin' ? isAdmin : features?.can[needs])),
         )
       : [];
 

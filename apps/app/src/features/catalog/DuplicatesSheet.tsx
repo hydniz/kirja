@@ -81,7 +81,7 @@ function Pairs({
   const task = useAiTask('find_duplicates');
   const [apart, setApart] = useState(keptApart);
   const [busy, setBusy] = useState(false);
-  const isAsking = features?.ai === true && asked.names.length > 0;
+  const isAsking = features?.can.ingredients === true && asked.names.length > 0;
 
   const search = useEffectEvent(() => void task.start(asked));
   useEffect(() => {

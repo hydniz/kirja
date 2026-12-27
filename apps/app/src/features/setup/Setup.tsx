@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { useServerOffer, wantsAi } from '@/features/ai/features';
+import { AiSwitches } from '@/features/ai/AiSwitches';
+import { useServerOffer } from '@/features/ai/features';
 import { InviteCode } from '@/features/household/InviteSheet';
 import { TasterList } from '@/features/household/TasterList';
 import { useActiveHousehold, useIsOwner, useMembers } from '@/features/household/use-household';
@@ -15,9 +16,8 @@ import { useReminderTime } from '@/features/reminders/reminder-times';
 import { askForNotifications } from '@/features/timers/notify';
 import { OvenField, UnitsField } from '@/features/settings/CookingPreferences';
 import { DisplayOfDevice } from '@/features/settings/DisplayOptions';
-import { useChangeSettings } from '@/features/settings/use-settings';
 import { space } from '@/theme/tokens';
-import { Button, Input, Screen, Section, Tabs, Text } from '@/ui';
+import { Button, Input, Screen, Section, Text } from '@/ui';
 
 type Step = 'look' | 'server' | 'kitchen' | 'reminders' | 'devices' | 'ai';
 
@@ -38,8 +38,6 @@ export function Setup() {
   const [name, setName] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const offer = useServerOffer();
-  const change = useChangeSettings();
-  const [usesAi, setUsesAi] = useState<boolean | null>(null);
   const reminds = [useReminderTime('ahead'), useReminderTime('expiry')].some(
     (time) => time !== null,
   );
@@ -63,7 +61,6 @@ export function Setup() {
     }
     // Browsers and phones only ask after a tap.
     if (step === 'reminders' && reminds) void askForNotifications();
-    if (step === 'ai' && usesAi !== null) await change({ disabledAiFeatures: wantsAi(usesAi) });
     if (isLast) await runtime.finishSetup();
     else setIndex(index + 1);
   }
@@ -131,15 +128,7 @@ export function Setup() {
         {step === 'ai' && offer?.ai ? (
           <>
             <Text>{t('setup.aiText')}</Text>
-            <Tabs
-              label={t('setup.ai')}
-              value={usesAi === null ? null : usesAi ? 'yes' : 'no'}
-              options={[
-                { value: 'yes', label: t('setup.aiYes') },
-                { value: 'no', label: t('setup.aiNo') },
-              ]}
-              onChange={(answer) => setUsesAi(answer === 'yes')}
-            />
+            <AiSwitches isCollapsed />
             <Text color="inkMuted">{t('setup.aiLater')}</Text>
           </>
         ) : null}
@@ -151,7 +140,6 @@ export function Setup() {
             size="large"
             grow
             kind="primary"
-            disabled={step === 'ai' && offer?.ai === true && usesAi === null}
             label={t(isLast ? 'setup.done' : 'setup.next')}
             onPress={() => void next()}
           />

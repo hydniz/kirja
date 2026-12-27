@@ -278,7 +278,7 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
         <Text variant="bodyBold" numberOfLines={2} style={styles.grow}>
           {content.title}
         </Text>
-        {features?.ai && !isSimple ? (
+        {features?.can.cooking && !isSimple ? (
           <Spot name="cook.ask">
             <IconButton
               icon="question"

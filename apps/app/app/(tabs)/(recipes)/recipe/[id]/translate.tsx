@@ -124,7 +124,7 @@ function Translate({
         />
       }
     >
-      {features?.ai ? (
+      {features?.can.translate ? (
         <View style={styles.known}>
           <AiButton
             task={task}

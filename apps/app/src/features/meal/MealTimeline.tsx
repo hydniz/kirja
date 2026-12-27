@@ -399,7 +399,7 @@ function MissingTimes({ meal, view }: { meal: Meal; view: MealView }) {
   const features = useServerFeatures();
   const { start, busy, error } = useEstimates();
   const open = [...view.running, ...view.planned].filter(({ plan }) => plan.isEstimated);
-  if (open.length === 0 || !features?.ai) return null;
+  if (open.length === 0 || !features?.can.recipes) return null;
   const dishIds = new Set(open.map(({ dish }) => dish.id));
   return (
     <Notice

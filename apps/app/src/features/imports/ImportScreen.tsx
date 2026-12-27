@@ -94,7 +94,7 @@ export function ImportScreen({ initial, shared }: { initial: ImportKind; shared:
       ) : null}
       {shown === 'url' ? <UrlForm text={links} onChange={setLinks} /> : null}
       {shown === 'text' ? (
-        <TextForm ai={features?.ai ?? false} text={text} onChange={setText} />
+        <TextForm ai={features?.can.import ?? false} text={text} onChange={setText} />
       ) : null}
       <ImportList />
     </Screen>
