@@ -1,6 +1,21 @@
-import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ComponentRef,
+  type Ref,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type BlurEvent,
+  type TextInputProps,
+} from 'react-native';
 import { useTheme, useType } from '@/theme/theme';
 import { radius, space, touch } from '@/theme/tokens';
 import { Icon, type IconName } from './Icon';
@@ -9,7 +24,9 @@ import { Text } from './Text';
 
 export type InputHandle = ComponentRef<typeof TextInput>;
 
-export interface InputProps extends Omit<TextInputProps, 'style'> {
+export interface InputProps extends Omit<TextInputProps, 'style' | 'onBlur'> {
+  /** Without an event when the field disappears while someone types in it. */
+  onBlur?: (event?: BlurEvent) => void;
   label: string;
   ref?: Ref<InputHandle>;
   /** Search fields show the label as placeholder and to screen readers only. */
@@ -46,6 +63,11 @@ export function Input({
   const input = useRef<InputHandle>(null);
   useImperativeHandle(ref, () => input.current!);
   const [focused, setFocused] = useState(false);
+  // A dialog that closes takes the field away without a blur, what was typed counts all the same.
+  const leave = useEffectEvent(() => {
+    if (focused) props.onBlur?.();
+  });
+  useEffect(() => () => leave(), []);
   return (
     <View style={styles.field}>
       {hideLabel ? null : <Label text={label} need={need} check={check} help={help} />}

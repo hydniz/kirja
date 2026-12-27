@@ -12,7 +12,7 @@ import { useToday } from '@/lib/week';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Notice, Sheet, Stepper } from '@/ui';
 import { DayPicker } from './DayPicker';
-import { loadVersions } from './dishes';
+import { loadVersions, withTitles } from './dishes';
 import { loadPlan, planDish } from './store';
 import { useShopper, useUsualTasters } from './use-plan';
 
@@ -137,10 +137,17 @@ interface SlotFieldProps {
 export function SlotField({ value, onChange, dates, except }: SlotFieldProps) {
   const { t } = useTranslation();
   const shopper = useShopper();
-  const householdId = shopper?.householdId;
   const days = [...dates].sort();
-  const entries = useLive(['slots', householdId, ...days], async (orm) =>
-    householdId && days.length > 0 ? loadPlan(orm, householdId, days[0]!, days.at(-1)!) : [],
+  const entries = useLive(
+    ['slots', shopper?.householdId, shopper?.language, ...days],
+    async (orm) =>
+      shopper && days.length > 0
+        ? withTitles(
+            orm,
+            await loadPlan(orm, shopper.householdId, days[0]!, days.at(-1)!),
+            shopper.language,
+          )
+        : [],
   );
   const taken = takenBy(entries ?? [], days, value, except);
   return (

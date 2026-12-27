@@ -1,22 +1,20 @@
 import { withTour } from '@/features/tour/Tour';
 import { useLocalSearchParams } from 'expo-router';
-import { I18nextProvider, useTranslation } from 'react-i18next';
+import { I18nextProvider } from 'react-i18next';
 import { CookMode, newDraft } from '@/features/cook/CookMode';
 import { draftOf } from '@/features/cook/draft';
 import { useDrafts } from '@/features/cook/use-draft';
 import { viewRecipe } from '@/features/recipes/queries';
-import { Centered } from '@/features/recipes/RecipePage';
+import { RecipeGone } from '@/features/recipes/RecipePage';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { useSettings } from '@/features/settings/use-settings';
 import { recipeTexts } from '@/i18n';
-import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; version?: string; servings?: string; step?: string; at?: string };
 
 export default withTour('cook', CookScreen);
 
 function CookScreen() {
-  const { t } = useTranslation();
   const { id, version, servings, step, at } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const settings = useSettings();
@@ -33,13 +31,7 @@ function CookScreen() {
       settings.recipeLanguages,
     );
   if (!data || !view) {
-    return (
-      <Screen title="" before={<BackButton />}>
-        <Centered>
-          <Text color="inkMuted">{t('recipe.gone')}</Text>
-        </Centered>
-      </Screen>
-    );
+    return <RecipeGone />;
   }
   const wanted = Number(servings);
   const fresh = newDraft(view, wanted > 0 ? wanted : view.version.servings, previous);

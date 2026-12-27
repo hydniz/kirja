@@ -19,9 +19,10 @@ test('sends the shopping list as text and on paper', async ({ page }) => {
   await button(page, 'Add to shopping list').click();
   await expect(page.getByText('On the shopping list')).toBeVisible();
   await page.goto('/shopping');
+  await expect(page.getByText('Flour', { exact: true })).toBeVisible();
   await page.getByLabel('Add to the list').fill('2 onions');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Flour', { exact: true })).toBeVisible();
+  await expect(page.getByText('Onion', { exact: true })).toBeVisible();
   await button(page, 'Lists').click();
   await button(page, 'Send list').click();
   await button(page, 'Copy as text').click();

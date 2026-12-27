@@ -19,7 +19,7 @@ import {
 } from '@/features/catalog/store';
 import * as staples from '@/features/pantry/staples';
 import * as pantry from '@/features/pantry/store';
-import { loadCatalog } from '@/features/plan/dishes';
+import { loadCatalog, withTitles } from '@/features/plan/dishes';
 import * as plan from '@/features/plan/store';
 import * as recipes from '@/features/recipes/store';
 import * as shopping from '@/features/shopping/store';
@@ -179,6 +179,31 @@ describe('plan and list', () => {
     await plan.copyWeek(anna.db, shopper, '2030-05-06', '2030-05-13');
     const next = await plan.loadPlan(anna.db.orm, shopper.householdId, '2030-05-13', '2030-05-19');
     expect(next.map((entry) => entry.date)).toEqual(['2030-05-15']);
+  });
+
+  test('leftovers stay leftovers in a copied week', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    await planned(pancakes.recipeId, { date: '2030-05-08' });
+    await planned(pancakes.recipeId, { date: '2030-05-09', isLeftoverMeal: true });
+    const ids = await plan.copyWeek(anna.db, shopper, '2030-05-06', '2030-05-13');
+    expect(ids).toHaveLength(2);
+    const next = await plan.loadPlan(anna.db.orm, shopper.householdId, '2030-05-13', '2030-05-19');
+    expect(next.map((entry) => entry.isLeftoverMeal)).toEqual([false, true]);
+  });
+
+  test('a planned dish goes by the name its recipe has now', async () => {
+    const pancakes = await create('Pancakes', [line('Flour', 200, 'g')]);
+    await planned(pancakes.recipeId, { date: '2030-05-08', recipeTitle: 'An old name' });
+    const entries = await plan.loadPlan(
+      anna.db.orm,
+      shopper.householdId,
+      '2030-05-08',
+      '2030-05-08',
+    );
+    const shown = await withTitles(anna.db.orm, entries, 'en');
+    expect(shown.map((entry) => entry.recipeTitle)).toEqual(['Pancakes']);
+    const gone = await withTitles(anna.db.orm, [{ ...entries[0]!, recipeId: 'elsewhere' }], 'en');
+    expect(gone[0]!.recipeTitle).toBe('An old name');
   });
 
   test('puts a single recipe on the list and takes it off again', async () => {

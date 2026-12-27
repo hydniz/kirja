@@ -2,12 +2,13 @@ import {
   detectLanguage,
   ingredientToText,
   normalize,
+  parseAmountInput,
   sourcesOf,
   suggestCategories,
   waitingMinutes,
   type RecipeContent,
 } from '@kirja/core';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,6 +38,7 @@ import {
   Tag,
   Text,
   useSpotScroller,
+  type InputHandle,
 } from '@/ui';
 import { LanguagePicker } from '../LanguagePicker';
 import { languageName } from '../languages';
@@ -125,8 +127,11 @@ export function RecipeEditor(props: RecipeEditorProps) {
   const sourceHints = known
     .filter((name) => name !== source && normalize(name).startsWith(normalize(source)))
     .slice(0, SOURCE_HINTS);
+  const badServings = !parseAmountInput(draft.servings);
   const [saving, setSaving] = useState(false);
   const [titleMissing, setTitleMissing] = useState(false);
+  const titleField = useRef<InputHandle>(null);
+  const servingsField = useRef<InputHandle>(null);
   const [sheet, setSheet] = useState<'categories' | 'library' | 'language' | 'pan' | null>(null);
   const [openStep, setOpenStep] = useState<string | null>(null);
   const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }));
@@ -188,7 +193,11 @@ export function RecipeEditor(props: RecipeEditorProps) {
     : [];
 
   async function save(isWanted = false) {
-    if (content.title === '') return setTitleMissing(true);
+    if (content.title === '') {
+      setTitleMissing(true);
+      return titleField.current?.focus();
+    }
+    if (badServings) return servingsField.current?.focus();
     if (doubled && !isWanted) return setAsking(true);
     setAsking(false);
     setSaving(true);
@@ -252,6 +261,7 @@ export function RecipeEditor(props: RecipeEditorProps) {
         >
           {review && !split ? review.source : null}
           <Input
+            ref={titleField}
             label={t('edit.title')}
             check={unsure('title')}
             need="required"
@@ -270,10 +280,12 @@ export function RecipeEditor(props: RecipeEditorProps) {
           <View style={styles.row}>
             <View style={styles.small}>
               <Input
+                ref={servingsField}
                 label={t('edit.servings')}
                 check={unsure('servings')}
                 need="required"
                 value={draft.servings}
+                error={badServings ? t('edit.servingsBad') : undefined}
                 inputMode="decimal"
                 onChangeText={(servings) => change({ servings })}
               />
@@ -557,6 +569,11 @@ export function RecipeEditor(props: RecipeEditorProps) {
                     need="optional"
                     value={draft.times[key]}
                     placeholder={calculated[key]}
+                    error={
+                      draft.times[key].trim() !== '' && parseAmountInput(draft.times[key]) === null
+                        ? t('edit.minutesBad')
+                        : undefined
+                    }
                     inputMode="numeric"
                     onChangeText={(text) => change({ times: { ...draft.times, [key]: text } })}
                   />

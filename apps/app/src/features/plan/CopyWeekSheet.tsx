@@ -7,6 +7,7 @@ import { formatDateOnly } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Sheet, Text } from '@/ui';
+import { withTitles } from './dishes';
 import { copyWeek, loadPlan } from './store';
 import { useShopper } from './use-plan';
 
@@ -17,16 +18,23 @@ interface CopyWeekSheetProps {
   onClose: () => void;
   /** First day of the week the dishes go to. */
   week: string;
+  onCopied: (ids: string[]) => void;
 }
 
 /** Fills a week with the dishes of an earlier one. */
-export function CopyWeekSheet({ open, onClose, week }: CopyWeekSheetProps) {
+export function CopyWeekSheet({ open, onClose, week, onCopied }: CopyWeekSheetProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { db } = useApp();
   const shopper = useShopper();
-  const entries = useLive(['past', shopper?.householdId, week], async (orm) =>
-    shopper ? loadPlan(orm, shopper.householdId, addDays(week, -7 * WEEKS), addDays(week, -1)) : [],
+  const entries = useLive(['past', shopper?.householdId, shopper?.language, week], async (orm) =>
+    shopper
+      ? withTitles(
+          orm,
+          await loadPlan(orm, shopper.householdId, addDays(week, -7 * WEEKS), addDays(week, -1)),
+          shopper.language,
+        )
+      : [],
   );
   const weeks = Array.from({ length: WEEKS }, (_, i) => addDays(week, -7 * (i + 1)))
     .map((from) => ({
@@ -44,7 +52,7 @@ export function CopyWeekSheet({ open, onClose, week }: CopyWeekSheetProps) {
           key={from}
           role="button"
           onPress={() => {
-            if (shopper) void copyWeek(db, shopper, from, week);
+            if (shopper) void copyWeek(db, shopper, from, week).then(onCopied);
             onClose();
           }}
           style={({ pressed }) => [

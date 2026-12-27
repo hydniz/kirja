@@ -16,6 +16,7 @@ import {
   copyRecipe,
   deleteRecipes,
   moveRecipes,
+  returnRecipes,
   restoreRecipes,
   saveForLater,
 } from '@/features/recipes/store';
@@ -66,7 +67,7 @@ function List() {
   const shopper = useShopper();
   const { recipes, untimed, library, libraries, inLibrary, selection, toggleSelected, isArchive } =
     useLibrary();
-  const { undo, setUndo, sort, costs } = useLibrary();
+  const { undo, setUndo, sort, costs, activeFilters, resetFilter } = useLibrary();
   const clearUndo = useCallback(() => setUndo(null), [setUndo]);
   const [moving, setMoving] = useState<RecipeSummary | null>(null);
   const [planning, setPlanning] = useState<DishToPlan | null>(null);
@@ -121,15 +122,20 @@ function List() {
         }}
         ListHeaderComponent={<Header />}
         ListEmptyComponent={
-          <Text color="inkMuted" style={styles.empty}>
-            {t(
-              inLibrary.length > 0
-                ? 'recipes.nothingFound'
-                : library !== null
-                  ? 'recipes.emptyLibrary'
-                  : 'recipes.empty',
-            )}
-          </Text>
+          <View style={styles.nothing}>
+            <Text color="inkMuted">
+              {t(
+                inLibrary.length > 0
+                  ? 'recipes.nothingFound'
+                  : library !== null
+                    ? 'recipes.emptyLibrary'
+                    : 'recipes.empty',
+              )}
+            </Text>
+            {inLibrary.length > 0 && activeFilters > 0 ? (
+              <Button label={t('recipes.resetFilters')} onPress={resetFilter} />
+            ) : null}
+          </View>
         }
         ListFooterComponent={
           untimed > 0 || unknown > 0 ? (
@@ -162,7 +168,13 @@ function List() {
         title={t('recipes.moveTo')}
         except={moving?.libraryId}
         onPick={(target) => {
-          if (moving) void moveRecipes(db, [moving.id], target.id);
+          if (moving) {
+            void moveRecipes(db, [moving.id], target.id);
+            setUndo({
+              message: t('recipes.moved', { count: 1, library: target.name }),
+              undo: () => void returnRecipes(db, [moving]),
+            });
+          }
           setMoving(null);
         }}
       />
@@ -498,7 +510,8 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
   const ids = [...selection];
   const chosen = [...all, ...archived].filter(({ id }) => selection.has(id));
   const writable = new Set(libraries.filter(isWritable).map(({ id }) => id));
-  const own = chosen.filter((recipe) => writable.has(recipe.libraryId)).map(({ id }) => id);
+  const ownRecipes = chosen.filter((recipe) => writable.has(recipe.libraryId));
+  const own = ownRecipes.map(({ id }) => id);
   const areSaved = chosen.length > 0 && chosen.every((recipe) => recipe.isSaved);
   const disabled = ids.length === 0;
   const finish = () => {
@@ -520,7 +533,7 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
         <Button
           grow
           label={t('common.move')}
-          disabled={disabled}
+          disabled={own.length === 0}
           onPress={() => setAction('move')}
         />
       )}
@@ -556,12 +569,21 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
           }
         />
         <ListRow icon="copy" label={t('recipes.copy')} onPress={() => setAction('copy')} />
-        {readOnly ? null : (
+        {own.length === 0 ? null : (
           <>
             <ListRow
               icon={isArchive ? 'back' : 'archive'}
               label={t(isArchive ? 'recipes.restore' : 'recipes.archive')}
-              onPress={() => void archiveRecipes(db, ids, !isArchive).then(finish)}
+              onPress={() => {
+                void archiveRecipes(db, own, !isArchive);
+                setUndo({
+                  message: t(isArchive ? 'recipes.restoredMany' : 'recipes.archivedMany', {
+                    count: own.length,
+                  }),
+                  undo: () => void archiveRecipes(db, own, isArchive),
+                });
+                finish();
+              }}
             />
             <ListRow icon="trash" label={t('common.delete')} onPress={() => setAction('delete')} />
           </>
@@ -581,8 +603,13 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
         onPick={(target) => {
           const author = { userId: user.id, householdId: household?.id ?? null };
           void (async () => {
-            if (action === 'move') await moveRecipes(db, ids, target.id);
-            else for (const id of ids) await copyRecipe(db, author, id, target.id);
+            if (action === 'move') {
+              await moveRecipes(db, own, target.id);
+              setUndo({
+                message: t('recipes.moved', { count: own.length, library: target.name }),
+                undo: () => void returnRecipes(db, ownRecipes),
+              });
+            } else for (const id of ids) await copyRecipe(db, author, id, target.id);
             finish();
           })();
         }}
@@ -590,14 +617,14 @@ function SelectionBar({ selection }: { selection: ReadonlySet<string> }) {
       <Confirm
         open={action === 'delete'}
         onClose={() => setAction(null)}
-        title={t('recipes.deleteTitle', { count: ids.length })}
+        title={t('recipes.deleteTitle', { count: own.length })}
         text={t('recipes.deleteText')}
         action={t('common.delete')}
         onConfirm={async () => {
-          await deleteRecipes(db, ids);
+          await deleteRecipes(db, own);
           setUndo({
-            message: t('recipes.deleted', { count: ids.length }),
-            undo: () => void restoreRecipes(db, ids),
+            message: t('recipes.deleted', { count: own.length }),
+            undo: () => void restoreRecipes(db, own),
           });
           finish();
         }}
@@ -638,6 +665,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xs,
   },
   empty: { padding: space.xl },
+  nothing: { alignItems: 'flex-start', gap: space.md, padding: space.xl },
   bar: {
     flexDirection: 'row',
     gap: space.sm,

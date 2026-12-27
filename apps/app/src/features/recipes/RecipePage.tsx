@@ -11,7 +11,7 @@ import {
   type DietWarning,
 } from '@kirja/core';
 import { router } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -42,6 +42,7 @@ import {
   Reach,
   IconButton,
   Notice,
+  Screen,
   Section,
   Spot,
   Stepper,
@@ -210,7 +211,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               onLanguage={(language) => onSelect({ language })}
             />
             {content.description ? <Text>{content.description}</Text> : null}
-            <CookActions data={data} view={view} />
+            <CookActions data={data} view={view} servings={scale.factor === 1 ? null : servings} />
             {isSimple ? null : <RecipeTaskNotices recipeId={recipe.id} />}
           </View>
 
@@ -613,8 +614,17 @@ function Source({
   );
 }
 
-export function Centered({ children }: { children: ReactNode }) {
-  return <View style={styles.centered}>{children}</View>;
+/** Instead of a recipe that was deleted or never came to this device. */
+export function RecipeGone() {
+  const { t } = useTranslation();
+  return (
+    <Screen title={t('recipe.goneTitle')} before={<BackButton />}>
+      <Text color="inkMuted">{t('recipe.gone')}</Text>
+      <View style={styles.bare}>
+        <Button label={t('notFound.home')} onPress={() => router.replace('/')} />
+      </View>
+    </Screen>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -673,5 +683,5 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.control,
   },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  bare: { flexDirection: 'row' },
 });

@@ -1,4 +1,4 @@
-import type { Deviation, IngredientLine, Step } from '@kirja/contracts';
+import type { Deviation, IngredientLine, Quantity, Step } from '@kirja/contracts';
 import { formatNumber, mapQuantity, parseNumber, type RecipeContent } from '@kirja/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,12 +11,8 @@ import { platform } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Input, Sheet, Text } from '@/ui';
 
-const upper = (line: IngredientLine) =>
-  line.quantity === null
-    ? null
-    : typeof line.quantity === 'number'
-      ? line.quantity
-      : line.quantity.max;
+const upper = (quantity: Quantity | null) =>
+  quantity === null || typeof quantity === 'number' ? quantity : quantity.max;
 
 interface IngredientSheetProps {
   /** The line as the version has it. */
@@ -50,11 +46,20 @@ function IngredientForm({
   const features = useServerFeatures();
   const task = useAiTask('substitution');
   const options = task.result?.options ?? [];
-  const shown = upper(line);
-  const [amount, setAmount] = useState(
-    shown === null ? '' : formatNumber(shown * factor, language, true),
-  );
-  const [swap, setSwap] = useState('');
+  const shown = upper(line.quantity);
+  const inRecipe = shown === null ? '' : formatNumber(shown * factor, language, true);
+  // What was changed before is what the fields go on with.
+  const [before] = useState(() => {
+    const to = current?.to as { quantity?: Quantity | null; displayName?: string } | null;
+    const changed = current?.kind === 'quantity_change' ? upper(to?.quantity ?? null) : null;
+    return {
+      amount: changed === null ? inRecipe : formatNumber(changed * factor, language, true),
+      swap: current?.kind === 'substitution' ? (to?.displayName ?? '') : '',
+    };
+  });
+  const [amount, setAmount] = useState(before.amount);
+  const [swap, setSwap] = useState(before.swap);
+  const isWrong = shown !== null && amount.trim() !== '' && parseNumber(amount) === null;
   const base = {
     id: current?.id ?? platform.newId(),
     targetId: line.id,
@@ -66,12 +71,21 @@ function IngredientForm({
     onChange(deviation);
     onClose();
   };
-  const changedAmount = () => {
+  /** Notes only what is different, so that a look at an ingredient changes nothing. */
+  function save() {
+    const name = swap.trim();
+    if (name === before.swap && amount === before.amount) return onClose();
+    if (name) {
+      const to = { displayName: name, quantity: null, unit: null };
+      return done({ ...base, kind: 'substitution', from, to });
+    }
     const value = parseNumber(amount);
-    if (value === null || shown === null) return null;
-    const quantity = mapQuantity(line.quantity!, (part) => (part / shown) * (value / factor));
-    return { ...base, kind: 'quantity_change' as const, from, to: { quantity, unit: line.unit } };
-  };
+    if (value === null || shown === null || amount === inRecipe) return done(null);
+    const quantity = shown
+      ? mapQuantity(line.quantity!, (part) => (part / shown) * (value / factor))
+      : value / factor;
+    done({ ...base, kind: 'quantity_change', from, to: { quantity, unit: line.unit } });
+  }
   return (
     <Sheet open onClose={onClose} title={line.displayName}>
       <View style={styles.form}>
@@ -81,25 +95,15 @@ function IngredientForm({
             value={amount}
             inputMode="decimal"
             onChangeText={setAmount}
-            onSubmitEditing={() => {
-              const deviation = changedAmount();
-              if (deviation) done(deviation);
-            }}
+            error={isWrong ? t('cook.badNumber') : undefined}
+            onSubmitEditing={() => !isWrong && save()}
           />
         )}
         <Input
           label={t('cook.swap')}
           value={swap}
           onChangeText={setSwap}
-          onSubmitEditing={() =>
-            swap.trim() &&
-            done({
-              ...base,
-              kind: 'substitution',
-              from,
-              to: { displayName: swap.trim(), quantity: null, unit: null },
-            })
-          }
+          onSubmitEditing={() => !isWrong && save()}
         />
         {recipe && features?.ai && options.length === 0 ? (
           <View style={styles.start}>
@@ -138,24 +142,7 @@ function IngredientForm({
             onPress={() => done({ ...base, kind: 'omission', from, to: null })}
           />
           {current ? <Button grow label={t('cook.reset')} onPress={() => done(null)} /> : null}
-          <Button
-            grow
-            kind="primary"
-            label={t('common.save')}
-            onPress={() => {
-              if (swap.trim()) {
-                return done({
-                  ...base,
-                  kind: 'substitution',
-                  from,
-                  to: { displayName: swap.trim(), quantity: null, unit: null },
-                });
-              }
-              const deviation = changedAmount();
-              if (deviation) done(deviation);
-              else onClose();
-            }}
-          />
+          <Button grow kind="primary" label={t('common.save')} disabled={isWrong} onPress={save} />
         </View>
       </View>
     </Sheet>
@@ -175,18 +162,15 @@ export function StepAdjustSheet({ step, ...props }: StepSheetProps) {
 }
 
 function StepForm({ step, deviations, onClose, onChange }: StepSheetProps & { step: Step }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const minutesOf = (timerId: string, seconds: number) => {
     const changed = deviations.find(
       (item) => item.kind === 'time_change' && item.timerId === timerId,
     );
-    return String(
-      Math.round(
-        ((changed?.to as { durationSec: number } | undefined)?.durationSec ?? seconds) / 60,
-      ),
-    );
+    const shown = (changed?.to as { durationSec: number } | undefined)?.durationSec ?? seconds;
+    return formatNumber(shown / 60, i18n.language, false);
   };
-  const [minutes, setMinutes] = useState(() =>
+  const [initial] = useState(() =>
     Object.fromEntries(
       step.timers.map((timer) => [
         timer.id,
@@ -194,6 +178,7 @@ function StepForm({ step, deviations, onClose, onChange }: StepSheetProps & { st
       ]),
     ),
   );
+  const [minutes, setMinutes] = useState(initial);
   const changedDegrees = deviations.find((item) => item.kind === 'temperature_change');
   const [degrees, setDegrees] = useState(
     step.temperature
@@ -206,9 +191,16 @@ function StepForm({ step, deviations, onClose, onChange }: StepSheetProps & { st
   function save() {
     const next: Deviation[] = [];
     for (const timer of step.timers) {
+      if (minutes[timer.id] === initial[timer.id]) {
+        // 100 seconds are 1.67 minutes, a time nobody touched is not read back from that.
+        next.push(
+          ...deviations.filter((item) => item.kind === 'time_change' && item.timerId === timer.id),
+        );
+        continue;
+      }
       const value = parseNumber(minutes[timer.id] ?? '');
       const seconds = timer.maxDurationSec ?? timer.durationSec;
-      if (value === null || Math.round(value * 60) === seconds) continue;
+      if (!value || Math.round(value * 60) === seconds) continue;
       next.push({
         id: platform.newId(),
         kind: 'time_change',

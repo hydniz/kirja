@@ -110,6 +110,8 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
     notes.trim() !== '' ||
     photoIds.length > 0 ||
     deviations.length > 0 ||
+    guest.trim() !== '' ||
+    freeText.trim() !== '' ||
     Object.keys(verdicts).length > (known?.tasterIds?.length ?? 0) ||
     Object.values(verdicts).some((verdict) => verdict !== 'neutral');
   const { leave, ...guard } = useLeaveGuard(isDirty);
@@ -124,9 +126,33 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
   const uses = usePantryUse(after, servings / version.servings);
   const [deducting, setDeducting] = useState(true);
 
+  const needsName = changes.length > 0 && keep === 'variant' && variantName.trim() === '';
+  const [nameMissing, setNameMissing] = useState(false);
+  const written = (note: string): Deviation => ({
+    id: platform.newId(),
+    kind: 'free_text',
+    targetId: null,
+    timerId: null,
+    from: null,
+    to: null,
+    note,
+  });
+
   async function save() {
+    if (needsName) return setNameMissing(true);
     setBusy(true);
     try {
+      // What stands in a field counts, also without a tap on "Add".
+      const allDeviations = freeText.trim()
+        ? [...deviations, written(freeText.trim())]
+        : deviations;
+      const allVerdicts = { ...verdicts };
+      if (guest.trim() && household) {
+        allVerdicts[(await addGuest(db, household.id, guest.trim())).id] = 'neutral';
+        // Nobody is added twice when saving has to be tried again.
+        setVerdicts(allVerdicts);
+        setGuest('');
+      }
       let recipeId = recipe.id;
       let versionId = version.id;
       let variantId = variant.id;
@@ -177,7 +203,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
         // Nobody asks for the time of an earlier day, noon is never on the wrong date.
         finishedAt: isToday ? Date.now() : new Date(`${date}T12:00:00`).getTime(),
         activeSeconds: draft && draft.activeSeconds > 0 ? draft.activeSeconds : null,
-        deviations,
+        deviations: allDeviations,
         ratingOverall: overall,
         ratingTaste: taste,
         effort,
@@ -185,7 +211,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
         cookAgain: again,
         notes: notes.trim(),
         photoIds,
-        feedback: Object.entries(verdicts).map(([tasterId, verdict]) => ({
+        feedback: Object.entries(allVerdicts).map(([tasterId, verdict]) => ({
           tasterId,
           verdict,
           note: null,
@@ -259,13 +285,22 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           {photoIds.length > 0 ? (
             <View style={styles.row}>
               {photoIds.map((mediaId) => (
-                <Photo
-                  key={mediaId}
-                  mediaId={mediaId}
-                  size="320"
-                  title={view.content.title}
-                  style={styles.photo}
-                />
+                <View key={mediaId}>
+                  <Photo
+                    mediaId={mediaId}
+                    size="320"
+                    title={view.content.title}
+                    style={styles.photo}
+                  />
+                  <View style={styles.removePhoto}>
+                    <IconButton
+                      icon="close"
+                      label={t('cook.removePhoto')}
+                      caption={null}
+                      onPress={() => setPhotoIds(photoIds.filter((id) => id !== mediaId))}
+                    />
+                  </View>
+                </View>
               ))}
             </View>
           ) : null}
@@ -457,18 +492,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
                   label={t('common.add')}
                   disabled={!freeText.trim()}
                   onPress={() => {
-                    setDeviations([
-                      ...deviations,
-                      {
-                        id: platform.newId(),
-                        kind: 'free_text',
-                        targetId: null,
-                        timerId: null,
-                        from: null,
-                        to: null,
-                        note: freeText.trim(),
-                      },
-                    ]);
+                    setDeviations([...deviations, written(freeText.trim())]);
                     setFreeText('');
                   }}
                 />
@@ -508,6 +532,8 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
             {keep === 'variant' ? (
               <Input
                 label={t('cook.variantName')}
+                need="required"
+                error={nameMissing && needsName ? t('cook.variantNameMissing') : undefined}
                 value={variantName}
                 onChangeText={setVariantName}
               />
@@ -575,5 +601,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   grow: { flex: 1 },
   taster: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 44 },
-  photo: { width: 96, height: 96, borderRadius: 8 },
+  photo: { width: 112, height: 112, borderRadius: 8 },
+  removePhoto: { position: 'absolute', top: space.xs, right: space.xs },
 });

@@ -8,6 +8,7 @@ import { firstWeekday, useToday } from '@/lib/week';
 import { useTheme } from '@/theme/theme';
 import { radius, space, touch } from '@/theme/tokens';
 import { Icon, IconButton, Label, Text } from '@/ui';
+import { withTitles } from './dishes';
 import { loadPlan } from './store';
 import { useShopper } from './use-plan';
 
@@ -50,9 +51,16 @@ export function DayPicker({ label, value, multiple, start, onPick }: DayPickerPr
     const first = startOfWeek(value[0] ?? start ?? today, firstWeekday());
     return first > thisWeek ? first : thisWeek;
   });
-  const householdId = shopper?.householdId;
-  const entries = useLive(['weekTitles', householdId, week], async (orm) =>
-    householdId ? loadPlan(orm, householdId, week, addDays(week, 6)) : [],
+  const entries = useLive(
+    ['weekTitles', shopper?.householdId, shopper?.language, week],
+    async (orm) =>
+      shopper
+        ? withTitles(
+            orm,
+            await loadPlan(orm, shopper.householdId, week, addDays(week, 6)),
+            shopper.language,
+          )
+        : [],
   );
   const elsewhere = value.filter((date) => date < week || date > addDays(week, 6));
   return (

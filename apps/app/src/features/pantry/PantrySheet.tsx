@@ -117,13 +117,14 @@ interface Draft {
   isStaple?: boolean;
 }
 
+const writeNumber = (quantity: number, language: string) =>
+  new Intl.NumberFormat(language, { maximumFractionDigits: 3, useGrouping: false }).format(
+    quantity,
+  );
+
 function draftOf(target: PantryTarget, scanned: ScannedPackage | null, language: string): Draft {
   const written = (quantity: number | null) =>
-    quantity === null
-      ? ''
-      : new Intl.NumberFormat(language, { maximumFractionDigits: 3, useGrouping: false }).format(
-          quantity,
-        );
+    quantity === null ? '' : writeNumber(quantity, language);
   if (target.kind === 'new') {
     const { name = '', quantity = null, unit = null } = scanned?.product ?? {};
     return {
@@ -205,7 +206,7 @@ function Form(props: FormProps) {
     if (!inName) return;
     change({
       text: inName.name,
-      amount: String(upperEnd(inName.quantity!)),
+      amount: writeNumber(upperEnd(inName.quantity!), language),
       unit: inName.unit ?? draft.unit,
     });
   }
@@ -293,7 +294,7 @@ function Form(props: FormProps) {
         <View style={styles.number}>
           <Input
             label={t('shopping.amount')}
-            value={inName ? String(upperEnd(inName.quantity!)) : draft.amount}
+            value={inName ? writeNumber(upperEnd(inName.quantity!), language) : draft.amount}
             inputMode="decimal"
             maxLength={12}
             selectTextOnFocus

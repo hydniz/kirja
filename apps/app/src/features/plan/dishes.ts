@@ -101,6 +101,23 @@ export type PlannedDish = Pick<
   'id' | 'recipeId' | 'variantId' | 'versionId' | 'recipeTitle' | 'servings'
 >;
 
+/**
+ * Plan entries with the title their recipe has now, in the language of the app. The one they were
+ * planned with stays for recipes that are not on this device.
+ */
+export async function withTitles<E extends PlannedDish>(
+  orm: Orm,
+  entries: readonly E[],
+  language: string,
+): Promise<E[]> {
+  const versions = await loadVersions(orm, entries);
+  const shown = await inLanguage(orm, [...new Set(versions.values())], language);
+  return entries.map((entry) => {
+    const title = shown.get(versions.get(entry)?.id ?? '')?.title;
+    return title ? { ...entry, recipeTitle: title } : entry;
+  });
+}
+
 /** Plan entries as dishes with their ingredients. `unknown` cannot be read on this device. */
 export async function loadDishes<E extends PlannedDish>(
   orm: Orm,
@@ -122,7 +139,7 @@ export async function loadDishes<E extends PlannedDish>(
       planEntryId: entry.id,
       recipeId: entry.recipeId,
       versionId: content.id,
-      title: entry.recipeTitle,
+      title: content.title,
       factor: entry.servings / content.servings,
       lines: content.ingredientGroups.flatMap((group) => group.items),
     });

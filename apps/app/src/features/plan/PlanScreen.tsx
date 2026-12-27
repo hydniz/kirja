@@ -300,11 +300,6 @@ export function PlanScreen() {
                 <Button label={t('meal.open')} onPress={() => router.push('/meal')} />
               </Notice>
             ) : null}
-            {notCounted.length > 0 ? (
-              <Notice text={t('plan.notCounted', { titles: notCounted.join(', ') })}>
-                <Button label={t('common.ok')} onPress={() => setNotCounted([])} />
-              </Notice>
-            ) : null}
             <View>
               {past.length > 0 ? (
                 <PastDays
@@ -407,7 +402,19 @@ export function PlanScreen() {
         week={week}
         meals={meals ?? []}
       />
-      <CopyWeekSheet open={sheet === 'copy'} onClose={() => setSheet(null)} week={week} />
+      <CopyWeekSheet
+        open={sheet === 'copy'}
+        onClose={() => setSheet(null)}
+        week={week}
+        onCopied={(ids) =>
+          setUndo({
+            message: t('plan.copied', { count: ids.length }),
+            undo: () => {
+              for (const id of ids) void (shopper && removeEntry(db, shopper, id));
+            },
+          })
+        }
+      />
       <ListSheet
         open={sheet === 'list'}
         onClose={() => setSheet(null)}
@@ -418,6 +425,21 @@ export function PlanScreen() {
           if (unknown.length === 0) router.navigate('/shopping');
         }}
       />
+      <Sheet
+        open={notCounted.length > 0}
+        onClose={() => setNotCounted([])}
+        title={t('plan.notCountedTitle')}
+      >
+        <View style={styles.adding}>
+          <Text>{t('plan.notCounted', { titles: notCounted.join(', ') })}</Text>
+          <Button
+            size="large"
+            kind="primary"
+            label={t('common.ok')}
+            onPress={() => setNotCounted([])}
+          />
+        </View>
+      </Sheet>
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
     </DragBoard>
   );

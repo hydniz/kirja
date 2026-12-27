@@ -93,7 +93,14 @@
     "unpriced_other": "{{count}} recipes are at the end because too many prices are missing.",
     "noKcal_one": "{{count}} recipe is at the end because too many kcal are missing.",
     "noKcal_other": "{{count}} recipes are at the end because too many kcal are missing.",
-    "corrected": "No exact matches. Here is what is spelled alike."
+    "corrected": "No exact matches. Here is what is spelled alike.",
+    "moved_one": "{{count}} recipe moved to {{library}}",
+    "moved_other": "{{count}} recipes moved to {{library}}",
+    "archivedMany_one": "{{count}} recipe archived",
+    "archivedMany_other": "{{count}} recipes archived",
+    "restoredMany_one": "{{count}} recipe restored",
+    "restoredMany_other": "{{count}} recipes restored",
+    "resetFilters": "Reset filters"
   },
   "plan": {
     "title": "Plan",
@@ -170,7 +177,10 @@
     "wishHidden": "Wished for by {{names}}. The recipe is not visible to you.",
     "send": "Share the week",
     "sendTitle": "Meal plan {{range}}",
-    "sendHint": "All dishes of this week, for the fridge or for people without Kirja."
+    "sendHint": "All dishes of this week, for the fridge or for people without Kirja.",
+    "notCountedTitle": "Recipe missing on this device",
+    "copied_one": "{{count}} dish copied",
+    "copied_other": "{{count}} dishes copied"
   },
   "shopping": {
     "title": "Shopping",
@@ -726,7 +736,8 @@
     "badAmount": "Write an amount that fits the ingredient, for example 300 g.",
     "convert": "Convert",
     "changeAmount": "Change the amount of {{name}}",
-    "printLarge": "Print large"
+    "printLarge": "Print large",
+    "goneTitle": "Recipe not found"
   },
   "pan": {
     "title": "Pan",
@@ -794,7 +805,9 @@
     "openSimilar": "View",
     "notSimilar": "It is different",
     "saveTwice": "Save the recipe twice?",
-    "saveAnyway": "Save anyway"
+    "saveAnyway": "Save anyway",
+    "servingsBad": "A number, for example 4",
+    "minutesBad": "Only minutes, for example 90"
   },
   "equipment": {
     "oven": "Oven",
@@ -973,7 +986,10 @@
     "oneByOne": "Step by step",
     "allSteps": "All steps at once",
     "finishNow": "Finish cooking",
-    "servings": "Servings"
+    "servings": "Servings",
+    "badNumber": "Only a number, for example 200",
+    "removePhoto": "Remove photo",
+    "variantNameMissing": "The variant needs a name."
   },
   "import": {
     "title": "Import",

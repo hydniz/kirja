@@ -119,9 +119,10 @@ export async function loadMeals(
   return entries.map((entry) => {
     const version = versions.get(entry);
     const recipe = rows.find((row) => row.id === entry.recipeId);
+    const content = (version && shown.get(version.id)) ?? null;
     return {
-      entry,
-      version: (version && shown.get(version.id)) ?? null,
+      entry: content ? { ...entry, recipeTitle: content.title } : entry,
+      version: content,
       coverMediaId: recipe?.coverMediaId ?? null,
       library: recipe ? { id: recipe.libraryId, kind: recipe.kind } : null,
       isListed: listed.has(entry.id),

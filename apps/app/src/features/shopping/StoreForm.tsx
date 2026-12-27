@@ -1,10 +1,10 @@
 import type { Store } from '@kirja/contracts';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
+import { goBack } from '@/lib/go-back';
 import { useTheme } from '@/theme/theme';
 import { Spot, BackButton, Button, Field, Input, moveItem, Screen, SortableList, Text } from '@/ui';
 import { chooseStore, deleteStore, saveStore } from './store';
@@ -41,7 +41,7 @@ export function StoreForm({ store, listId, learned }: StoreFormProps) {
             const values = { name: name.trim(), aisleOrder: order };
             const id = await saveStore(db, shopper.householdId, store?.id ?? null, values);
             if (!store) await chooseStore(db, shopper.householdId, listId, id);
-            router.back();
+            goBack('/shopping');
           }}
         />
       }
@@ -66,7 +66,7 @@ export function StoreForm({ store, listId, learned }: StoreFormProps) {
         <Button
           icon="trash"
           label={t('shopping.deleteStore')}
-          onPress={() => void deleteStore(db, store.id).then(() => router.back())}
+          onPress={() => void deleteStore(db, store.id).then(() => goBack('/shopping'))}
         />
       ) : null}
     </Screen>

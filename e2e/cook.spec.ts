@@ -73,3 +73,27 @@ test('the menu of cook mode has the rest, the cook log asks for more only when w
   await page.getByRole('radio', { name: 'Yesterday' }).click();
   await expect(page.getByText(/^Yesterday, \d+ servings$/)).toBeVisible();
 });
+
+test('the servings of the recipe page count in cook mode and in the cook log', async ({ page }) => {
+  await signUp(page, 'Cook', 'en');
+  await writePancakes(page);
+  const servings = page.getByText(/^\d+ servings$/).filter({ visible: true });
+  const before = Number.parseInt((await servings.first().textContent())!, 10);
+  const wanted = `${before + 1} servings`;
+  await button(page, 'Increase amount').first().click();
+  await expect(servings.first()).toHaveText(wanted);
+  await button(page, 'Cooked it').click();
+  await expect(page.getByText(`Today, ${wanted}`)).toBeVisible();
+  await page.goBack();
+  // Leaving the recipe by a direct link must not end in a page that cannot be closed.
+  await button(page, 'Cook').first().click();
+  await button(page, 'More').click();
+  await expect(dialog(page).getByText(String(before + 1), { exact: true })).toBeVisible();
+  await dialog(page).getByRole('button', { name: 'Close' }).click();
+  await expect(dialog(page)).toBeHidden();
+  const cooking = page.url();
+  await page.goto('about:blank');
+  await page.goto(cooking);
+  await button(page, 'Close').click();
+  await expect(page.getByRole('heading', { name: 'Pancakes' }).first()).toBeVisible();
+});

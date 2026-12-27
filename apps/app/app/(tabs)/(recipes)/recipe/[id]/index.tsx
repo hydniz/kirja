@@ -1,19 +1,17 @@
 import { withTour } from '@/features/tour/Tour';
 import { router, useLocalSearchParams } from 'expo-router';
-import { I18nextProvider, useTranslation } from 'react-i18next';
-import { Centered, RecipePage } from '@/features/recipes/RecipePage';
+import { I18nextProvider } from 'react-i18next';
+import { RecipeGone, RecipePage } from '@/features/recipes/RecipePage';
 import { viewRecipe } from '@/features/recipes/queries';
 import { useRecipe } from '@/features/recipes/use-recipe';
 import { useSettings } from '@/features/settings/use-settings';
 import { recipeTexts } from '@/i18n';
-import { BackButton, Screen, Text } from '@/ui';
 
 type Params = { id: string; variant?: string; version?: string; language?: string };
 
 export default withTour('recipe', RecipeScreen);
 
 function RecipeScreen() {
-  const { t } = useTranslation();
   const { id, variant, version, language } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const settings = useSettings();
@@ -26,13 +24,7 @@ function RecipeScreen() {
       settings.recipeLanguages,
     );
   if (!data || !view) {
-    return (
-      <Screen title="" before={<BackButton />}>
-        <Centered>
-          <Text color="inkMuted">{t('recipe.gone')}</Text>
-        </Centered>
-      </Screen>
-    );
+    return <RecipeGone />;
   }
   return (
     <I18nextProvider i18n={recipeTexts(view.content.language)}>

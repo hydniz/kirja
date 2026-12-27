@@ -213,6 +213,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The pages are calmer: one accent button per page, rare actions in menus, space instead of lines between rows. The accent can be chosen. Plan, recipe page, cook mode, cook log, editor and pantry were rebuilt for that
 - What to use up soon starts with the time left, dishes that fit are described in text, days and leftovers are chosen with check boxes, aisles in a list
 - Tested: the unit tests of the app and the browser tests for recipes, cooking, plan, pantry, search, explanations and the simple view. Not tested: phones, the native apps, the complete browser round
+- A round of fixes: the servings of the recipe page reach cook mode and the cook log, planned dishes show the current name of their recipe, dialogs have a close button and can be pulled down, notes survive closing a dialog, looking at an ingredient or timer in cook mode changes nothing, back works after a reload, moving, archiving and copying a week can be undone, wrong numbers in the editor are named
+- Tested: the unit tests of plan and history and the browser tests for cooking, everyday use, recipes, pantry, AI, explanations, settings and the simple view
 
 ## Next
 

@@ -9,6 +9,7 @@ import { viewRecipe, type RecipeData } from '@/features/recipes/queries';
 import { addCategories, createVariant, saveVersion } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
+import { goBack } from '@/lib/go-back';
 import { platform } from '@/lib/platform';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
@@ -201,7 +202,7 @@ export function ChangeReview(props: ChangeReviewProps) {
           label={t('ai.discard')}
           onPress={() => {
             store.remove(task.id);
-            router.back();
+            goBack({ pathname: '/recipe/[id]', params: { id: data.recipe.id } });
           }}
         />
         <Button

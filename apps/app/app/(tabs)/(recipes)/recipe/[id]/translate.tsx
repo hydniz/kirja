@@ -1,5 +1,6 @@
 import type { AiResult, RecipeVersion } from '@kirja/contracts';
 import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '@/lib/go-back';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -47,7 +48,7 @@ export default function TranslateScreen() {
           open
           title={t('translate.to')}
           except={[view.version.language]}
-          onClose={() => router.back()}
+          onClose={() => goBack(`/recipe/${id}`)}
           onPick={(code) => router.setParams({ language: code })}
         />
       </Screen>

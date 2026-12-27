@@ -3,7 +3,7 @@ import { bySlot, dayOf } from '@kirja/core';
 import { and, asc, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm';
 import type { LocalDatabase, Orm } from '@/data/database';
 import { tables } from '@/data/tables';
-import { inLanguage } from '@/features/plan/dishes';
+import { inLanguage, withTitles } from '@/features/plan/dishes';
 import { loadPlan } from '@/features/plan/store';
 import type { Shopper } from '@/features/shopping/store';
 
@@ -89,7 +89,7 @@ export async function loadHistory(
       .orderBy(asc(sessionMedia.sortOrder)),
     // Guests who were removed since still ate along.
     orm.select({ id: tasters.id, name: tasters.name }).from(tasters),
-    loadPlan(orm, householdId, from, today),
+    loadPlan(orm, householdId, from, today).then((entries) => withTitles(orm, entries, language)),
   ]);
   const shown = await inLanguage(orm, versions as RecipeVersion[], language);
 

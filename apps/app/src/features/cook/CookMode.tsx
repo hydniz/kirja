@@ -22,6 +22,7 @@ import { dishColorCount } from '@/features/timers/colors';
 import { ManualTimer } from '@/features/timers/ManualTimer';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
+import { goBack } from '@/lib/go-back';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
 import { useStayAwake } from '@/lib/use-stay-awake';
@@ -109,9 +110,16 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     }),
   );
 
+  /** Two timers of a step without names are told apart by a number. */
+  function timerName(timer: StepTimer, from: Step) {
+    if (timer.label) return timer.label;
+    const unnamed = from.timers.filter((other) => !other.label);
+    const place = unnamed.findIndex((other) => other.id === timer.id);
+    return unnamed.length > 1 ? `${content.title} ${place + 1}` : content.title;
+  }
   function startTimer(timer: StepTimer, from: Step) {
     void start({
-      label: timer.label || content.title,
+      label: timerName(timer, from),
       durationSec: timer.maxDurationSec ?? timer.durationSec,
       rangeMinSec: timer.maxDurationSec ? timer.durationSec : null,
       colorKey: colorOf(recipe.id),
@@ -213,7 +221,7 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
             const running = stepTimerOf(timers, {
               recipeId: recipe.id,
               stepId: step.id,
-              label: timer.label || content.title,
+              label: timerName(timer, step),
             });
             return (
               <Button
@@ -262,7 +270,11 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
-        <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
+        <IconButton
+          icon="close"
+          label={t('common.close')}
+          onPress={() => goBack({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+        />
         <Text variant="bodyBold" numberOfLines={2} style={styles.grow}>
           {content.title}
         </Text>

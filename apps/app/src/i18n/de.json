@@ -93,7 +93,14 @@
     "unpriced_other": "{{count}} Rezepte stehen am Ende, weil zu viele Preise fehlen.",
     "noKcal_one": "{{count}} Rezept steht am Ende, weil zu viele kcal fehlen.",
     "noKcal_other": "{{count}} Rezepte stehen am Ende, weil zu viele kcal fehlen.",
-    "corrected": "Keine genauen Treffer. Hier ist, was ähnlich geschrieben wird."
+    "corrected": "Keine genauen Treffer. Hier ist, was ähnlich geschrieben wird.",
+    "moved_one": "{{count}} Rezept nach {{library}} verschoben",
+    "moved_other": "{{count}} Rezepte nach {{library}} verschoben",
+    "archivedMany_one": "{{count}} Rezept archiviert",
+    "archivedMany_other": "{{count}} Rezepte archiviert",
+    "restoredMany_one": "{{count}} Rezept zurückgeholt",
+    "restoredMany_other": "{{count}} Rezepte zurückgeholt",
+    "resetFilters": "Filter zurücksetzen"
   },
   "plan": {
     "title": "Plan",
@@ -170,7 +177,10 @@
     "wishHidden": "Gewünscht von {{names}}. Bei dir ist das Rezept nicht zu sehen.",
     "send": "Woche teilen",
     "sendTitle": "Essensplan {{range}}",
-    "sendHint": "Alle Gerichte dieser Woche, für den Kühlschrank oder für Leute ohne Kirja."
+    "sendHint": "Alle Gerichte dieser Woche, für den Kühlschrank oder für Leute ohne Kirja.",
+    "notCountedTitle": "Rezept fehlt auf diesem Gerät",
+    "copied_one": "{{count}} Gericht übernommen",
+    "copied_other": "{{count}} Gerichte übernommen"
   },
   "shopping": {
     "title": "Einkauf",
@@ -726,7 +736,8 @@
     "badAmount": "Schreib eine Menge, die zur Zutat passt, zum Beispiel 300 g.",
     "convert": "Umrechnen",
     "changeAmount": "Menge von {{name}} ändern",
-    "printLarge": "Groß drucken"
+    "printLarge": "Groß drucken",
+    "goneTitle": "Rezept nicht gefunden"
   },
   "pan": {
     "title": "Form",
@@ -794,7 +805,9 @@
     "openSimilar": "Ansehen",
     "notSimilar": "Ist ein anderes",
     "saveTwice": "Rezept doppelt speichern?",
-    "saveAnyway": "Trotzdem speichern"
+    "saveAnyway": "Trotzdem speichern",
+    "servingsBad": "Eine Zahl, zum Beispiel 4",
+    "minutesBad": "Nur Minuten, zum Beispiel 90"
   },
   "equipment": {
     "oven": "Ofen",
@@ -973,7 +986,10 @@
     "oneByOne": "Schritt für Schritt",
     "allSteps": "Alle Schritte auf einmal",
     "finishNow": "Kochen beenden",
-    "servings": "Portionen"
+    "servings": "Portionen",
+    "badNumber": "Nur eine Zahl, zum Beispiel 200",
+    "removePhoto": "Foto entfernen",
+    "variantNameMissing": "Die Variante braucht einen Namen."
   },
   "import": {
     "title": "Importieren",

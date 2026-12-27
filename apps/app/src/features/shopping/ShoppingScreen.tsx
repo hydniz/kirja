@@ -53,6 +53,7 @@ export function ShoppingScreen() {
   const { t } = useTranslation();
   const { colors, display } = useTheme();
   const { calm: isPatient, simple: isSimple } = display;
+  const isRoomy = isSimple || isPatient;
   const staysFor = STAYS_FOR[isPatient ? 'calm' : 'usually'];
   const { db } = useApp();
   const shopper = useShopper();
@@ -232,21 +233,32 @@ export function ShoppingScreen() {
               input.current?.focus();
             }}
           />
-          <Input
-            ref={input}
-            label={t('shopping.addItem')}
-            hideLabel
-            icon="plus"
-            value={text}
-            onChangeText={setText}
-            submitBehavior="submit"
-            returnKeyType="done"
-            maxLength={200}
-            onSubmitEditing={add}
-          />
-          {(isSimple || isPatient) && text.trim() !== '' ? (
-            <Button size="large" kind="primary" label={t('common.add')} onPress={add} />
-          ) : null}
+          <View style={isRoomy ? styles.adding : styles.addRow}>
+            <View style={!isRoomy && styles.grow}>
+              <Input
+                ref={input}
+                label={t('shopping.addItem')}
+                hideLabel
+                icon="plus"
+                // Without a household there is no list yet, what is typed would go nowhere.
+                editable={shopper !== null}
+                value={text}
+                onChangeText={setText}
+                submitBehavior="submit"
+                returnKeyType="done"
+                maxLength={200}
+                onSubmitEditing={add}
+              />
+            </View>
+            {text.trim() !== '' ? (
+              <Button
+                size={isRoomy ? 'large' : undefined}
+                kind="primary"
+                label={t('common.add')}
+                onPress={add}
+              />
+            ) : null}
+          </View>
         </Spot>
       </View>
       <ItemSheet
@@ -419,6 +431,7 @@ function SendShopping({
 
 const styles = StyleSheet.create({
   adding: { gap: space.sm },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   answers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   page: { flex: 1 },
   grow: { flex: 1 },

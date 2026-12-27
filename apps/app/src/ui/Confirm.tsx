@@ -32,7 +32,7 @@ export function Confirm({
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   return (
-    <Sheet open={open} onClose={onClose} title={title}>
+    <Sheet isQuestion open={open} onClose={onClose} title={title}>
       <View style={styles.content}>
         {text ? <Text color="inkMuted">{text}</Text> : null}
         {children}

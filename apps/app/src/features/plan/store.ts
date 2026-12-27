@@ -139,17 +139,18 @@ export async function repeatEntry(
   return ids;
 }
 
-/** Copies a week to another one, every dish to the same day of the week. */
+/** Copies a week to another one, every dish to the same day of the week. Returns the new entries. */
 export function copyWeek(
   db: LocalDatabase,
   shopper: Shopper,
   from: string,
   to: string,
-): Promise<number> {
+): Promise<string[]> {
   return db.write(async (tx) => {
+    const ids: string[] = [];
     const entries = await loadPlan(tx.orm, shopper.householdId, from, addDays(from, 6));
     for (const entry of entries) {
-      await tx.insert('mealPlanEntries', {
+      const { id } = await tx.insert('mealPlanEntries', {
         householdId: shopper.householdId,
         date: addDays(to, daysUntil(entry.date, from)),
         slot: entry.slot,
@@ -160,9 +161,10 @@ export function copyWeek(
         servings: entry.servings,
         tasterIds: entry.tasterIds,
         note: entry.note,
-        isLeftoverMeal: false,
+        isLeftoverMeal: entry.isLeftoverMeal,
       });
+      ids.push(id);
     }
-    return entries.length;
+    return ids;
   });
 }

@@ -5,23 +5,46 @@ import { StyleSheet, View } from 'react-native';
 import type { RecipeData, RecipeView } from '@/features/recipes/queries';
 import { contentOf, saveVersion } from '@/features/recipes/store';
 import { useAuthor } from '@/features/recipes/use-recipe';
-import { useApp } from '@/features/session/AppProvider';
+import { useApp, useUser } from '@/features/session/AppProvider';
 import { platform } from '@/lib/platform';
 import { useSimpleView } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import { Button, Notice, Spot } from '@/ui';
 import { describeDeviation } from './describe';
+import { draftOf, saveDraft } from './draft';
 import { useDrafts } from './use-draft';
 
 /** Start cooking, log a dish cooked without the app, and changes made again and again. */
-export function CookActions({ data, view }: { data: RecipeData; view: RecipeView }) {
+export function CookActions({
+  data,
+  view,
+  servings,
+}: {
+  data: RecipeData;
+  view: RecipeView;
+  /** As chosen on the page, null as long as nobody changed them. */
+  servings: number | null;
+}) {
   const { t } = useTranslation();
   const { db } = useApp();
   const author = useAuthor();
   const isSimple = useSimpleView();
   const { recipe, library } = data;
   const { version } = view;
-  const isBegun = useDrafts(recipe.id)?.some((draft) => draft.versionId === version.id) ?? false;
+  const { id: userId } = useUser();
+  const begun = useDrafts(recipe.id)?.find((draft) => draft.versionId === version.id);
+  const params = {
+    id: recipe.id,
+    version: version.id,
+    ...(servings === null ? {} : { servings: String(servings) }),
+  };
+  async function cook() {
+    // Cook mode goes on with what it stored, so another amount has to be in there.
+    if (begun && servings !== null) {
+      await saveDraft(db, userId, { ...draftOf(begun), servings }, true);
+    }
+    router.push({ pathname: '/cook/[id]', params });
+  }
   const repeated =
     library.kind === 'collection'
       ? []
@@ -39,22 +62,15 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
           grow
           kind="primary"
           icon="forward"
-          label={t(isBegun ? 'cook.goOn' : 'cook.start')}
-          onPress={() =>
-            router.push({ pathname: '/cook/[id]', params: { id: recipe.id, version: version.id } })
-          }
+          label={t(begun ? 'cook.goOn' : 'cook.start')}
+          onPress={() => void cook()}
         />
         {isSimple ? null : (
           <Button
             size="large"
             grow
             label={t('cook.cooked')}
-            onPress={() =>
-              router.push({
-                pathname: '/recipe/[id]/log',
-                params: { id: recipe.id, version: version.id },
-              })
-            }
+            onPress={() => router.push({ pathname: '/recipe/[id]/log', params })}
           />
         )}
       </Spot>

@@ -531,6 +531,16 @@ export function moveRecipes(db: LocalDatabase, ids: readonly string[], libraryId
   });
 }
 
+/** Puts recipes back to the libraries they were in before. */
+export function returnRecipes(
+  db: LocalDatabase,
+  before: readonly { id: string; libraryId: string }[],
+) {
+  return db.write(async (tx) => {
+    for (const { id, libraryId } of before) await tx.update('recipes', id, { libraryId });
+  });
+}
+
 /** Archived recipes leave the lists and wait in the archive until they are restored. */
 export function archiveRecipes(db: LocalDatabase, ids: readonly string[], archive: boolean) {
   return db.write(async (tx) => {

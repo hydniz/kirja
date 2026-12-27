@@ -18,6 +18,7 @@ import { aiErrorKey } from '@/features/ai/error-codes';
 import { dishColor } from '@/features/timers/colors';
 import { TimerDock } from '@/features/timers/TimerDock';
 import { useTimers } from '@/features/timers/TimerProvider';
+import { goBack } from '@/lib/go-back';
 import { formatDayLong } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
 import { useStayAwake } from '@/lib/use-stay-awake';
@@ -187,7 +188,7 @@ export function MealTimeline({ meal }: { meal: Meal }) {
               label={t('meal.end')}
               onPress={() => {
                 actions.end();
-                router.back();
+                goBack('/plan');
               }}
             />
           ) : isPaused ? (
@@ -240,7 +241,7 @@ export function MealTimeline({ meal }: { meal: Meal }) {
         onConfirm={() => {
           setSheet(null);
           actions.end();
-          router.back();
+          goBack('/plan');
         }}
       />
     </View>
