@@ -137,7 +137,11 @@ test('wishes stand on top when planning, and the week goes on paper', async ({ p
     .click();
   await expect(page.getByText('Wished for by Noah').first()).toBeVisible();
   await picture(page, 'wishes');
-  await page.keyboard.press('Escape');
+  // A dialog listens to the key only once it has slid in.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden({ timeout: 1000 });
+  }).toPass();
 
   await button(page, 'More').click();
   await button(page, 'Share the week').click();

@@ -101,6 +101,8 @@ test('the servings of the recipe page count in cook mode and in the cook log', a
   await page.goBack();
   // Leaving the recipe by a direct link must not end in a page that cannot be closed.
   await button(page, 'Cook').first().click();
+  // The recipe page has such a menu too, and it is still there for a moment.
+  await expect(button(page, 'Start')).toBeVisible();
   await button(page, 'More').click();
   await expect(dialog(page).getByText(String(before + 1), { exact: true })).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Close' }).click();
