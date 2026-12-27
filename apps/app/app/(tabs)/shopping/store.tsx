@@ -8,9 +8,21 @@ const nothingChecked = {};
 export default withTour('store', StoreScreen);
 
 function StoreScreen() {
-  const { id, list } = useLocalSearchParams<{ id?: string; list?: string }>();
+  const { id, list, order } = useLocalSearchParams<{
+    id?: string;
+    list?: string;
+    /** Aisles as they were walked through, for a new store. */
+    order?: string;
+  }>();
   const shopping = useShopping(list ?? null, nothingChecked);
   if (!shopping) return null;
   const store = shopping.stores.find((row) => row.id === id) ?? null;
-  return <StoreForm key={store?.id ?? 'new'} store={store} listId={list ?? null} />;
+  return (
+    <StoreForm
+      key={store?.id ?? 'new'}
+      store={store}
+      listId={list ?? null}
+      learned={order?.split(',')}
+    />
+  );
 }

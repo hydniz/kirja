@@ -30,6 +30,7 @@ import { useShopper } from '@/features/plan/use-plan';
 import { TotalsPanel } from '@/features/totals/TotalsPanel';
 import { addRecipeToList, removeRecipeFromList } from '@/features/shopping/store';
 import { formatDate, formatDayLong } from '@/lib/format';
+import { useStayAwake } from '@/lib/use-stay-awake';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
@@ -50,6 +51,7 @@ import {
   useSpotScroller,
   type Undo,
 } from '@/ui';
+import { AmountSheet } from './AmountSheet';
 import { Gallery } from './Gallery';
 import { amountOf, IngredientList } from './IngredientList';
 import { languageName } from './languages';
@@ -69,6 +71,7 @@ interface RecipePageProps {
 }
 
 export function RecipePage({ data, view, onSelect }: RecipePageProps) {
+  useStayAwake();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const split = useSplitLayout();
@@ -83,6 +86,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
   const [menu, setMenu] = useState(false);
   const [choosingPan, setChoosingPan] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const [measuring, setMeasuring] = useState<IngredientLine | null>(null);
   const shopper = useShopper();
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
@@ -256,7 +260,15 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
                   min={stepFor(servings, -1)}
                   max={999}
                   step={stepFor(servings, 1)}
-                  onChange={(value) => setScale({ factor: value / version.servings, pan: null })}
+                  // From 5½ servings on, as another amount may lead to, the next step is 6.
+                  onChange={(value) =>
+                    setScale({
+                      factor:
+                        (Number.isInteger(servings * 2) ? value : Math.round(value)) /
+                        version.servings,
+                      pan: null,
+                    })
+                  }
                   text={servingsText}
                   decreaseLabel={t('recipe.decrease')}
                   increaseLabel={t('recipe.increase')}
@@ -271,6 +283,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
               <IngredientList
                 groups={content.ingredientGroups}
                 checked={checked}
+                onAmount={setMeasuring}
                 onToggle={(id) => {
                   const next = new Set(checked);
                   if (!next.delete(id)) next.add(id);
@@ -306,6 +319,12 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
             scans={photos.filter((photo) => photo.role === 'source_scan')}
           />
         </View>
+        <AmountSheet
+          line={measuring}
+          options={options}
+          onClose={() => setMeasuring(null)}
+          onChange={(factor) => setScale({ factor, pan: null })}
+        />
         {version.pan ? (
           <PanSheet
             open={choosingPan}
@@ -328,6 +347,7 @@ export function RecipePage({ data, view, onSelect }: RecipePageProps) {
           data={data}
           view={view}
           onSelect={onSelect}
+          onUndo={setUndo}
         />
         <PlanDishSheet
           dish={

@@ -1,5 +1,5 @@
 import type { Pan, Quantity, Unit } from '@kirja/contracts';
-import { mapQuantity } from './numbers';
+import { mapQuantity, upperEnd } from './numbers';
 import {
   convert,
   tidy,
@@ -113,3 +113,27 @@ export function panArea(pan: Pan): number {
 
 /** The height of the cake stays the same, so amounts follow the area. */
 export const panFactor = (from: Pan, to: Pan): number => panArea(to) / panArea(from);
+
+/**
+ * What the recipe has to be multiplied with so that `wanted` of one ingredient is what it takes.
+ * Null when the two cannot be compared, such as grams of something counted in pieces.
+ */
+export function factorFor(
+  amount: Amount,
+  wanted: Amount,
+  { densityGPerMl }: ConversionHints = {},
+): number | null {
+  const ratio = (to: Quantity, from: Quantity) => {
+    const factor = upperEnd(to) / upperEnd(from);
+    return Number.isFinite(factor) && factor > 0 ? factor : null;
+  };
+  if (amount.unit === wanted.unit) return ratio(wanted.quantity, amount.quantity);
+  const from = toBase(amount);
+  const to = toBase(wanted);
+  if (!from || !to) return null;
+  if (from.kind === to.kind) return ratio(to.quantity, from.quantity);
+  if (!densityGPerMl) return null;
+  const grams = ({ kind, quantity }: typeof from) =>
+    kind === 'mass' ? quantity : mapQuantity(quantity, (ml) => ml * densityGPerMl);
+  return ratio(grams(to), grams(from));
+}

@@ -26,7 +26,7 @@ import {
   textsOf,
   type TranslatedTexts,
 } from '@kirja/core';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, ne } from 'drizzle-orm';
 import type { LocalDatabase, Orm, Writer } from '@/data/database';
 import { localMedia } from '@/data/schema';
 import { tables } from '@/data/tables';
@@ -550,6 +550,39 @@ export function restoreRecipes(db: LocalDatabase, ids: readonly string[]) {
   return db.write(async (tx) => {
     for (const id of ids) await tx.update('recipes', id, { deletedAt: null });
   });
+}
+
+/** How long deleted recipes are offered to be brought back. */
+export const TRASH_DAYS = 30;
+
+export interface DeletedRecipe {
+  id: string;
+  title: string;
+  library: string;
+  deletedAt: number;
+}
+
+/** Recipes deleted lately that their reader may bring back, the last one first. */
+export async function loadTrash(orm: Orm, now = Date.now()): Promise<DeletedRecipe[]> {
+  const { recipes, libraries } = tables;
+  const rows = await orm
+    .select({
+      id: recipes.id,
+      title: recipes.titleCache,
+      library: libraries.name,
+      deletedAt: recipes.deletedAt,
+    })
+    .from(recipes)
+    .innerJoin(libraries, eq(libraries.id, recipes.libraryId))
+    .where(
+      and(
+        gt(recipes.deletedAt, now - TRASH_DAYS * 24 * 60 * 60 * 1000),
+        ne(libraries.kind, 'collection'),
+        isNull(libraries.deletedAt),
+      ),
+    )
+    .orderBy(desc(recipes.deletedAt));
+  return rows.map((row) => ({ ...row, deletedAt: row.deletedAt! }));
 }
 
 /** Puts a recipe on the reader's own list or takes it off. */

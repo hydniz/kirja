@@ -11,7 +11,7 @@ Kirja (Finnish for "book") is a recipe and cooking journal you host yourself. Yo
 ## What it does
 
 - **Recipes with a history.** Every change becomes a version you can compare and go back to. Variants, such as a vegan one, live next to the original.
-- **Cook mode.** One step at a time in large type, with timers that ring on the lock screen. Change an amount while cooking and Kirja remembers it.
+- **Cook mode.** One step at a time in large type, with timers that ring on the lock screen. Change an amount while cooking and Kirja remembers it. Start on the phone and go on with the tablet.
 - **Cooking journal.** Rate a dish, note who ate it and what you would do differently. The history shows what was on the table on which day.
 - **Several dishes at once.** Say when you want to eat, and Kirja works out when to start what, with your burners and ovens in mind.
 - **Week plan, shopping and pantry.** A plan turns into a shopping list by aisle, without what is already at home. What you buy goes into the pantry, with a date you can expect. Scan a barcode or take a photo instead of typing.

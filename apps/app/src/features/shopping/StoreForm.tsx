@@ -15,16 +15,18 @@ interface StoreFormProps {
   store: Store | null;
   /** The list a new store is used for, null for the main one. */
   listId: string | null;
+  /** Where a new one starts, the usual order when left out. */
+  learned?: readonly string[];
 }
 
 /** A store and the way through its aisles. */
-export function StoreForm({ store, listId }: StoreFormProps) {
+export function StoreForm({ store, listId, learned }: StoreFormProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { db } = useApp();
   const shopper = useShopper();
   const [name, setName] = useState(store?.name ?? '');
-  const [order, setOrder] = useState(() => completeOrder(store?.aisleOrder ?? []));
+  const [order, setOrder] = useState(() => completeOrder(store?.aisleOrder ?? learned ?? []));
   return (
     <Screen
       title={store?.name ?? t('shopping.newStore')}

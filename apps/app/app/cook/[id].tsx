@@ -2,7 +2,8 @@ import { withTour } from '@/features/tour/Tour';
 import { useLocalSearchParams } from 'expo-router';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { CookMode, newDraft } from '@/features/cook/CookMode';
-import { readDraft } from '@/features/cook/draft';
+import { draftOf } from '@/features/cook/draft';
+import { useDrafts } from '@/features/cook/use-draft';
 import { viewRecipe } from '@/features/recipes/queries';
 import { Centered } from '@/features/recipes/RecipePage';
 import { useRecipe } from '@/features/recipes/use-recipe';
@@ -19,9 +20,11 @@ function CookScreen() {
   const { id, version, servings, step, at } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const settings = useSettings();
-  // Read on every render: coming back from a timer has to see what cook mode stored since.
-  const previous = readDraft(id);
-  if (data === undefined || !settings) return null;
+  // Coming back from a timer goes on with what cook mode stored since.
+  const drafts = useDrafts(id);
+  if (data === undefined || !settings || !drafts) return null;
+  const row = version ? drafts.find((item) => item.versionId === version) : drafts[0];
+  const previous = row ? draftOf(row) : null;
   const view =
     data &&
     viewRecipe(
@@ -44,7 +47,13 @@ function CookScreen() {
   const draft = stepIndex < 0 ? fresh : { ...fresh, step: stepIndex };
   return (
     <I18nextProvider i18n={recipeTexts(view.content.language)}>
-      <CookMode key={`${draft.versionId}/${at ?? ''}`} data={data} view={view} initial={draft} />
+      <CookMode
+        key={`${draft.versionId}/${at ?? ''}`}
+        data={data}
+        view={view}
+        initial={draft}
+        basis={row?.hlc ?? null}
+      />
     </I18nextProvider>
   );
 }

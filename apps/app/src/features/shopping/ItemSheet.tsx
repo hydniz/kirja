@@ -8,7 +8,7 @@ import { useApp } from '@/features/session/AppProvider';
 import { readAmount, useAmountText, type CountedAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
 import { Button, Chip, Field, Input, ListRow, Sheet, Switch } from '@/ui';
-import { boughtOf, changeAmount, changeBought, setAisle, setIgnorePantry } from './store';
+import { boughtOf, changeAmount, changeBought, setAisle, setIgnorePantry, setNote } from './store';
 import type { ListedItem } from './use-shopping';
 
 interface ItemSheetProps {
@@ -57,6 +57,7 @@ function Details({ entry, onClose, onRemove }: ItemSheetProps & { entry: ListedI
           onChange={(amount) => void changeAmount(db, item, amount)}
         />
       ) : null}
+      <NoteField value={item.note ?? ''} onChange={(note) => void setNote(db, item.id, note)} />
       {typed ? null : (
         <Field label={t('shopping.for')}>
           <View>
@@ -100,6 +101,28 @@ function Details({ entry, onClose, onRemove }: ItemSheetProps & { entry: ListedI
       </Field>
       <Button size="large" icon="trash" label={t('common.remove')} onPress={onRemove} />
     </View>
+  );
+}
+
+/** Which one to take, for whoever stands in front of the shelf. */
+function NoteField({ value, onChange }: { value: string; onChange: (note: string) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(value);
+  const [saved, setSaved] = useState(value);
+  return (
+    <Input
+      label={t('shopping.note')}
+      placeholder={t('shopping.noteExample')}
+      value={text}
+      maxLength={200}
+      returnKeyType="done"
+      onChangeText={setText}
+      onBlur={() => {
+        if (text === saved) return;
+        setSaved(text);
+        onChange(text);
+      }}
+    />
   );
 }
 

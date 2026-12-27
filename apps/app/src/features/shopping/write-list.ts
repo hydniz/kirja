@@ -80,6 +80,8 @@ export async function writeList(
       checkedAt: null,
       checkedBy: null,
       pantryItemId: null,
+      note: line.note?.slice(0, 200) ?? null,
+      storeId: null,
     });
   }
   for (const { id, line } of update) {
@@ -88,6 +90,7 @@ export async function writeList(
       unit: line.unit,
       sources: line.sources,
       manual: isAllTyped(line),
+      ...(line.note ? { note: line.note.slice(0, 200) } : {}),
     });
   }
   for (const id of remove) await tx.remove('shoppingItems', id);

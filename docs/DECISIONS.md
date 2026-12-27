@@ -494,3 +494,15 @@ Many PDF files of recipes are scans without any text, and in the others columns 
 ## The evening before is a matter of hours
 
 A dish needs the evening before when its waiting times add up to more than fits between getting up and the meal: one hour for breakfast, three for lunch, six for dinner. Words such as "am Vortag" or "the day before" count as well. Only meat, fish, dairy and bread have to thaw, peas and spinach go into the pan frozen. The rule was tried on the collection: 12 of 99 recipes are found, from soaked beans to sourdough.
+
+## A wish is done when the plan says so
+
+A wish has no state of its own. It is open as long as the dish was neither planned nor cooked after someone asked for it. Taking the dish off the plan again therefore brings the wish back, and two devices cannot disagree about it. The title is stored with the wish, because the recipe may be private to the person who wishes for it.
+
+## Cook mode keeps its progress in the synced data
+
+Progress used to live on the device only. It is now a row that belongs to the person, and the last change counts. A look at a recipe creates nothing, only a first step does. The measured time is noted along with other changes, not every few seconds, otherwise cooking would send hundreds of changes. A device that sees the row disappear leaves cook mode, because the dish was logged elsewhere.
+
+## The way through a store is learned from check marks
+
+Every check mark has a time and a person already, only the store was missing. Marks of one person with less than half an hour between them are one trip. A trip counts when it lasted at least two minutes and touched three aisles, so checking everything off at home teaches nothing. Two aisles change places only when two more trips went the other way round. It stays an offer, because a list that sorts itself is confusing in the middle of shopping.

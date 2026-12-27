@@ -41,6 +41,8 @@ const item = (device: TestDevice, text: string) =>
     manual: true,
     ignorePantry: false,
     pantryItemId: null,
+    note: null,
+    storeId: null,
     checkedAt: null,
     checkedBy: null,
   });

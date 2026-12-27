@@ -8,10 +8,13 @@ import { isWritable } from '@/features/library/use-libraries';
 import { useServerFeatures } from '@/features/ai/features';
 import { useStartRecipeTask } from '@/features/ai/start-recipe-task';
 import { describeDeviation } from '@/features/cook/describe';
+import { useMembers } from '@/features/household/use-household';
+import { useShopper, useWishes } from '@/features/plan/use-plan';
+import { wishFor } from '@/features/plan/wishes';
 import { useApp } from '@/features/session/AppProvider';
 import { isWeb } from '@/lib/platform';
 import { shareFile, shareText } from '@/lib/share';
-import { Confirm, ListRow, Sheet } from '@/ui';
+import { Confirm, ListRow, Sheet, type Undo } from '@/ui';
 import type { RecipeData, RecipeView } from './queries';
 import { copyRecipe, deleteRecipes, moveRecipes, restoreRecipes } from './store';
 import { useAuthor, useOwnCopy } from './use-recipe';
@@ -24,6 +27,7 @@ interface RecipeMenuProps {
   data: RecipeData;
   view: RecipeView;
   onSelect: (selection: { variant?: string; version?: string }) => void;
+  onUndo: (undo: Undo) => void;
 }
 
 type Follow = 'move' | 'copy' | 'delete' | 'newVariant' | 'variant' | 'link';
@@ -38,7 +42,7 @@ const fileName = (title: string) =>
   }.md`;
 
 /** Everything one can do with a recipe that is not needed every time. */
-export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuProps) {
+export function RecipeMenu({ open, onClose, data, view, onSelect, onUndo }: RecipeMenuProps) {
   const { t } = useTranslation();
   const { db } = useApp();
   const author = useAuthor();
@@ -51,6 +55,10 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   const writable = isWritable(library);
   const features = useServerFeatures();
   const start = useStartRecipeTask();
+  const shopper = useShopper();
+  // Who lives alone has nobody to tell.
+  const isShared = (useMembers(shopper?.householdId ?? '')?.length ?? 0) > 1;
+  const isWished = useWishes()?.some((wish) => wish.isMine && wish.recipeId === recipe.id) ?? false;
   const cooked = data.sessions.filter((session) => session.variantId === variant.id);
 
   function suggest() {
@@ -61,6 +69,18 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
       (session) =>
         session.deviations.map((deviation) => describeDeviation(deviation, t, content.language)),
     );
+  }
+
+  function wish() {
+    if (!shopper) return;
+    const save = (value: boolean) =>
+      void wishFor(db, shopper, { id: recipe.id, title: content.title }, value);
+    onClose();
+    save(!isWished);
+    onUndo({
+      message: t(isWished ? 'plan.wishTaken' : 'plan.wished'),
+      undo: () => save(isWished),
+    });
   }
 
   function tidy() {
@@ -83,6 +103,14 @@ export function RecipeMenu({ open, onClose, data, view, onSelect }: RecipeMenuPr
   return (
     <>
       <Sheet open={open} onClose={onClose} title={content.title}>
+        {isShared ? (
+          <ListRow
+            label={t(isWished ? 'plan.takeWish' : 'plan.wish')}
+            icon="heart"
+            selected={isWished}
+            onPress={wish}
+          />
+        ) : null}
         <ListRow label={t('recipe.newVariant')} icon="plus" onPress={() => next('newVariant')} />
         {writable ? (
           <>

@@ -20,10 +20,10 @@ test('every topic has its page, and a question mark explains a setting', async (
   await help.click();
   await expect(text).toBeHidden();
 
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: /^Reminders/ }).click();
   await page.getByRole('switch', { name: 'Remind on the evening before' }).click();
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Reminders.*1 on/ })).toBeVisible();
 });
 
@@ -39,5 +39,5 @@ test('on wide screens the topics stay next to the open page', async ({ page }) =
     'aria-current',
     'page',
   );
-  await expect(page.getByRole('button', { name: 'Back' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeHidden();
 });

@@ -18,7 +18,7 @@ import { loadAccess, visibleRows } from '../policy';
 type AnyRow = Record<string, unknown>;
 
 /** What every server has of its own or what only matters for the moment. */
-const leftOut: readonly EntityKey[] = ['menus', 'timers'];
+const leftOut: readonly EntityKey[] = ['menus', 'timers', 'cookDrafts', 'mealWishes'];
 
 const keyByTable = new Map(entityKeys.map((key) => [entityByKey(key).name, key]));
 

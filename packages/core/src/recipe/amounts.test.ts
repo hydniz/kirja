@@ -1,7 +1,7 @@
 import type { Quantity, Unit } from '@kirja/contracts';
 import { describe, expect, it } from 'vitest';
 import { formatNumber, formatQuantity, parseNumber, parseQuantity } from './numbers';
-import { panFactor, scaleAmount, type ScaleOptions } from './scale';
+import { factorFor, panFactor, scaleAmount, type ScaleOptions } from './scale';
 import { convert, formatAmount, units } from './units';
 
 describe('numbers', () => {
@@ -109,6 +109,19 @@ describe('scaling', () => {
   });
 
   it('leaves unscaled amounts as written', () => expect(show(21, 'g', {})).toBe('21 g'));
+
+  it('follows the amount of one ingredient', () => {
+    const flour = { quantity: 500, unit: 'g' } as const;
+    expect(factorFor(flour, { quantity: 300, unit: 'g' })).toBe(0.6);
+    expect(factorFor(flour, { quantity: 1, unit: 'kg' })).toBe(2);
+    expect(factorFor(flour, { quantity: 1000, unit: 'ml' }, { densityGPerMl: 0.6 })).toBe(1.2);
+    expect(factorFor(flour, { quantity: 1000, unit: 'ml' })).toBeNull();
+    expect(factorFor(flour, { quantity: 3, unit: null })).toBeNull();
+    expect(factorFor(flour, { quantity: 0, unit: 'g' })).toBeNull();
+    expect(factorFor({ quantity: 2, unit: null }, { quantity: 3, unit: null })).toBe(1.5);
+    const cloves = { quantity: { min: 2, max: 4 }, unit: 'clove' } as const;
+    expect(factorFor(cloves, { quantity: 2, unit: 'clove' })).toBe(0.5);
+  });
 
   it('follows the area of the pan', () => {
     expect(

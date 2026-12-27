@@ -33,6 +33,7 @@ import {
   Reach,
   IconButton,
   Input,
+  Notice,
   ListRow,
   Sheet,
   Spot,
@@ -42,6 +43,7 @@ import {
   UndoBar,
   type InputHandle,
 } from '@/ui';
+import { useCookingElsewhere } from '@/features/cook/use-draft';
 import { FilterSheet } from './FilterSheet';
 import { useLibrary } from './LibraryProvider';
 import { LibraryPicker, LibrarySwitcher } from './LibrarySheets';
@@ -246,6 +248,7 @@ function Header() {
   const [switching, setSwitching] = useState(false);
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
+  const elsewhere = useCookingElsewhere();
   const isFiltered =
     activeFilters > 0 || filter.savedOnly || filter.search !== '' || filter.categoryIds.length > 0;
   return (
@@ -324,7 +327,27 @@ function Header() {
         onPick={(search) => changeFilter({ search })}
       />
       <WordSearch />
+      {state.isCorrected ? (
+        <Text variant="small" color="inkMuted" role="status" style={styles.inset}>
+          {t('recipes.corrected')}
+        </Text>
+      ) : null}
       <CategoryChips />
+      {elsewhere && !isFiltered && !selection ? (
+        <View style={styles.inset}>
+          <Notice text={t('cook.elsewhere', { title: elsewhere.title })}>
+            <Button
+              label={t('cook.goOn')}
+              onPress={() =>
+                router.push({
+                  pathname: '/cook/[id]',
+                  params: { id: elsewhere.recipeId, version: elsewhere.versionId },
+                })
+              }
+            />
+          </Notice>
+        </View>
+      ) : null}
       {isFiltered || selection ? null : <CookAgain />}
       <View style={styles.listHeader}>
         <Text variant="overline" color="inkMuted" role="heading" aria-level={2} style={styles.grow}>
@@ -584,6 +607,7 @@ const styles = StyleSheet.create({
   switcher: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
   libraryName: { flexShrink: 1, paddingTop: 4, fontSize: 27 },
+  inset: { marginHorizontal: space.xl },
   searchRow: { flexDirection: 'row', gap: space.sm, marginHorizontal: space.xl },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.sm, paddingHorizontal: space.xl },

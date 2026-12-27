@@ -22,9 +22,11 @@ test('writes a recipe from pasted text and scales it', async ({ page }) => {
   await expect(shown(page, '5 servings')).toBeVisible();
   // Units are a setting, the recipe page follows it.
   await back(page);
-  await button(page, 'Settings').click();
+  await expect(page.getByRole('heading', { name: 'My recipes' })).toBeVisible();
+  await page.goto('/settings/cooking');
   await page.getByRole('radio', { name: 'Imperial' }).click();
-  await page.goBack();
+  await page.waitForTimeout(500);
+  await page.goto('/');
   await page.getByText('Pancakes').first().click();
   await expect(shown(page, '250 g')).toBeHidden();
 
@@ -331,7 +333,8 @@ test('works offline and catches up later', async ({ page, context }) => {
   await writePancakes(page);
   await back(page);
   await button(page, 'Settings').click();
-  await expect(page.getByText(/changes? waiting/)).toBeVisible();
+  await button(page, /^Connection/).click();
+  await expect(page.getByText(/changes? waiting/).last()).toBeVisible();
   await context.setOffline(false);
   await expect(page.getByText(/changes? waiting/)).toBeHidden();
   await page.reload();

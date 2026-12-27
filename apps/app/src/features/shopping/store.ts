@@ -123,11 +123,13 @@ export function addTyped(
       .map((line) => line.trim())
       .filter(Boolean)
       .map((line): Need => {
-        const { quantity, unit, name } = parseIngredient(line, shopper.language);
+        const { quantity, unit, name, preparation, note } = parseIngredient(line, shopper.language);
         const wanted = (name || line).slice(0, 200);
         return {
           product: catalog.find(wanted),
           source: typedSource(quantity === null ? null : upperEnd(quantity), unit),
+          // "Milch, laktosefrei" is milk, but not any milk.
+          note: [preparation, note].filter(Boolean).join(', ') || null,
         };
       });
     const target = listId ?? (await mainList(tx, shopper.householdId)).id;
@@ -160,8 +162,17 @@ export function checkOff(
         ? { boughtQuantity: null, boughtUnit: null }
         : { boughtQuantity: bought.quantity, boughtUnit: bought.unit }),
       pantryItemId: toPantry ? await putAway(tx, shopper, item, bought) : null,
+      storeId: await storeOf(tx.orm, item.listId),
     });
   });
+}
+
+async function storeOf(orm: Orm, listId: string): Promise<string | null> {
+  const [list] = await orm
+    .select({ storeId: shoppingLists.storeId })
+    .from(shoppingLists)
+    .where(eq(shoppingLists.id, listId));
+  return list?.storeId ?? null;
 }
 
 /** The amount that went into the bag, the needed one unless it was corrected. */
@@ -182,6 +193,7 @@ export function uncheck(db: LocalDatabase, itemId: string): Promise<void> {
       boughtQuantity: null,
       boughtUnit: null,
       pantryItemId: null,
+      storeId: null,
     });
   });
 }
@@ -224,6 +236,9 @@ export function changeAmount(
     }),
   );
 }
+
+export const setNote = (db: LocalDatabase, itemId: string, note: string) =>
+  db.write((tx) => tx.update('shoppingItems', itemId, { note: note.trim().slice(0, 200) || null }));
 
 export const setIgnorePantry = (db: LocalDatabase, itemId: string, ignorePantry: boolean) =>
   db.write((tx) => tx.update('shoppingItems', itemId, { ignorePantry }));

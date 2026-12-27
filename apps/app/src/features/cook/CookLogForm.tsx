@@ -195,7 +195,7 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
           uses.map((use) => ({ id: use.item.id, taken: use.taken })),
         );
       }
-      clearDraft(recipe.id);
+      await clearDraft(db, recipe.id);
       leave(() => {
         router.replace({ pathname: '/recipe/[id]', params: { id: recipeId } });
         if (backToHistory) router.navigate('/plan/history');

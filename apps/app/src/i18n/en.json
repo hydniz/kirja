@@ -62,7 +62,7 @@
     "copy": "Copy",
     "deleteTitle_one": "Delete {{count}} recipe",
     "deleteTitle_other": "Delete {{count}} recipes",
-    "deleteText": "With all variants, versions and cook logs.",
+    "deleteText": "With all variants, versions and cook logs. For 30 days you can bring this back from the trash in the settings.",
     "archive": "Archive",
     "restore": "Restore",
     "archived": "{{title}} archived",
@@ -84,7 +84,8 @@
     "unpriced_one": "{{count}} recipe is at the end because too many prices are missing.",
     "unpriced_other": "{{count}} recipes are at the end because too many prices are missing.",
     "noKcal_one": "{{count}} recipe is at the end because too many kcal are missing.",
-    "noKcal_other": "{{count}} recipes are at the end because too many kcal are missing."
+    "noKcal_other": "{{count}} recipes are at the end because too many kcal are missing.",
+    "corrected": "No exact matches. Here is what is spelled alike."
   },
   "plan": {
     "title": "Plan",
@@ -150,7 +151,18 @@
     "atMeal": "{{meal}}: {{dishes}}",
     "kcal": "about {{kcal}} kcal",
     "kcalAtLeast": "from {{kcal}} kcal",
-    "kcalPerPerson": "{{amount}} per person"
+    "kcalPerPerson": "{{amount}} per person",
+    "wish": "Wish for it",
+    "takeWish": "Take the wish back",
+    "wished": "Your wish is now on top when planning.",
+    "wishTaken": "Wish taken back.",
+    "wishes": "Wishes",
+    "otherDishes": "More recipes",
+    "wishedBy": "Wished for by {{names}}",
+    "wishHidden": "Wished for by {{names}}. The recipe is not visible to you.",
+    "send": "Share the week",
+    "sendTitle": "Meal plan {{range}}",
+    "sendHint": "All dishes of this week, for the fridge or for people without Kirja."
   },
   "shopping": {
     "title": "Shopping",
@@ -182,9 +194,12 @@
     "deleteStore": "Delete store",
     "send": "Send list",
     "sendHint": "Only what is still to buy, sorted by aisle. Also works for people without Kirja.",
-    "sendText": "Share as text",
-    "copyText": "Copy as text",
-    "print": "Print"
+    "walk": "You walk through the store in another order than your list.",
+    "walkSort": "Sort like that",
+    "walkSorted": "The list now follows your way.",
+    "note": "Note",
+    "noteExample": "For example lactose-free",
+    "walkKeep": "Keep it"
   },
   "pantry": {
     "title": "Pantry",
@@ -328,7 +343,8 @@
     "currencyHelp": "Is already chosen for new prices. For sums, Kirja converts prices in other currencies into this one.",
     "kitchenHelp": "Kirja plans with this when you cook several dishes at once: what can happen together and what has to wait.",
     "ovenHelp": "Recipes show the temperature for this setting. A fan oven needs about 20 °C less than top and bottom heat, Kirja converts it.",
-    "timerSoundHelp": "This is how a finished timer sounds. When you choose a sound, it plays once."
+    "timerSoundHelp": "This is how a finished timer sounds. When you choose a sound, it plays once.",
+    "trashDetail": "Bring back deleted recipes"
   },
   "notFound": {
     "title": "Page not found",
@@ -681,7 +697,12 @@
     "print": "Print",
     "save": "Save for later",
     "saved": "Saved",
-    "unsave": "Remove from saved"
+    "unsave": "Remove from saved",
+    "haveAmount": "This is how much you have",
+    "haveAmountHint": "All other amounts and the servings follow it.",
+    "badAmount": "Write an amount that fits the ingredient, for example 300 g.",
+    "convert": "Convert",
+    "changeAmount": "Change the amount of {{name}}"
   },
   "pan": {
     "title": "Pan",
@@ -917,7 +938,9 @@
       "failed": "Speech recognition does not work right now"
     },
     "suggestingSwap": "Looking for a replacement",
-    "noSwap": "No good replacement found."
+    "noSwap": "No good replacement found.",
+    "goOn": "Continue cooking",
+    "elsewhere": "You are cooking {{title}} on another device right now."
   },
   "import": {
     "title": "Import",
@@ -1374,7 +1397,7 @@
       },
       "servings": {
         "title": "Adjust amounts",
-        "text": "Set the servings and all amounts follow. The shopping button puts the ingredients on your list."
+        "text": "Set the servings and all amounts follow. If you only have so much of one ingredient, tap its amount. The cart puts the ingredients on your list."
       },
       "plan": {
         "title": "Add to the plan",
@@ -1675,7 +1698,7 @@
     "offline": "Does Kirja work without a connection?",
     "offlineAnswer": "Yes. Recipes, plan and lists are on the device. Changes go to the server once it can be reached again. Only imports from web pages, AI and the server settings need a connection.",
     "deleted": "I changed something by mistake",
-    "deletedAnswer": "Right afterwards you can undo most things at the bottom. For recipes, every earlier state is kept under Versions.",
+    "deletedAnswer": "Right afterwards you can undo many things at the bottom. For recipes every earlier state is kept under versions. Deleted recipes can be brought back from the trash in the settings for 30 days.",
     "warning": "Why does Kirja warn me about a dish?",
     "warningAnswer": "An ingredient does not fit the diet or dislikes of someone who eats along. Tap the warning to see the reason. You can change both in the household.",
     "ai": "What happens to my data with AI?",
@@ -1853,5 +1876,18 @@
     "unknown": "Nobody knows this package yet. Enter what it is, and Kirja knows it next time.",
     "source": "Data from Open Food Facts.",
     "kcal": "{{count}} kcal per 100 {{unit}}."
+  },
+  "send": {
+    "text": "Share as text",
+    "copy": "Copy as text",
+    "print": "Print"
+  },
+  "trash": {
+    "title": "Trash",
+    "text_one": "Deleted recipes stay here for {{count}} day, with all photos and versions.",
+    "text_other": "Deleted recipes stay here for {{count}} days, with all photos and versions.",
+    "empty": "There is nothing here right now.",
+    "detail": "Deleted on {{date}}, {{library}}",
+    "restore": "Bring back {{title}}"
   }
 }

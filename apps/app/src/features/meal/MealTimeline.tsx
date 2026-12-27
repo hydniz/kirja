@@ -8,7 +8,6 @@ import {
   remainingSec,
   type ScheduleWarning,
 } from '@kirja/core';
-import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +20,7 @@ import { TimerDock } from '@/features/timers/TimerDock';
 import { useTimers } from '@/features/timers/TimerProvider';
 import { formatDayLong } from '@/lib/format';
 import { useNow } from '@/lib/use-now';
+import { useStayAwake } from '@/lib/use-stay-awake';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
@@ -47,7 +47,7 @@ import { isCounting, nextAction, type MealSlot, type MealView, type NextAction }
 
 /** All dishes of a meal on one line of time, with what to do next at the bottom. */
 export function MealTimeline({ meal }: { meal: Meal }) {
-  useKeepAwake();
+  useStayAwake(true);
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();

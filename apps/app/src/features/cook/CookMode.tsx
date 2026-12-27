@@ -7,11 +7,10 @@ import {
   remainingSec,
   type RecipeContent,
 } from '@kirja/core';
-import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
+import { PanResponder, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useServerFeatures } from '@/features/ai/features';
 import type { RecipeData, RecipeView } from '@/features/recipes/queries';
@@ -19,6 +18,7 @@ import { amountOf, IngredientList } from '@/features/recipes/IngredientList';
 import { round, stepFor } from '@/features/recipes/servings';
 import { StepList, StepText } from '@/features/recipes/StepList';
 import { useIngredientFacts } from '@/features/recipes/use-recipe';
+import { useCloseSync } from '@/features/session/use-close-sync';
 import { useSettings } from '@/features/settings/use-settings';
 import { dishColorCount } from '@/features/timers/colors';
 import { ManualTimer } from '@/features/timers/ManualTimer';
@@ -26,14 +26,14 @@ import { TimerDock } from '@/features/timers/TimerDock';
 import { stepTimerOf, useTimers } from '@/features/timers/TimerProvider';
 import { platform } from '@/lib/platform';
 import { useShortcut } from '@/lib/use-shortcut';
+import { useStayAwake } from '@/lib/use-stay-awake';
 import { space } from '@/theme/tokens';
 import { Button, IconButton, Notice, Spot, Stepper, Tabs, Text, useWideLayout } from '@/ui';
 import { IngredientSheet, StepAdjustSheet } from './AdjustSheets';
 import { PrepList, prepTasks } from './PrepList';
 import { QuestionSheet } from './QuestionSheet';
-import { clearDraft, writeDraft, type CookDraft } from './draft';
-
-const TICK = 5;
+import type { CookDraft } from './draft';
+import { useCookProgress } from './use-draft';
 
 /** The same dish keeps its color across timers. */
 const colorOf = (recipeId: string) =>
@@ -43,18 +43,27 @@ interface CookModeProps {
   data: RecipeData;
   view: RecipeView;
   initial: CookDraft;
+  /** Stamp of the stored draft it goes on with. */
+  basis: string | null;
 }
 
 /** Full screen, awake, large type: the recipe while cooking. */
-export function CookMode({ data, view, initial }: CookModeProps) {
-  useKeepAwake();
+export function CookMode({ data, view, initial, basis }: CookModeProps) {
+  useStayAwake(true);
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const wide = useWideLayout();
   const settings = useSettings();
   const factsOf = useIngredientFacts();
   const { start, timers, now } = useTimers();
-  const [draft, setDraft] = useState(initial);
+  useCloseSync();
+  const {
+    draft,
+    setDraft,
+    finish: keep,
+  } = useCookProgress(initial, basis, () =>
+    router.replace({ pathname: '/recipe/[id]', params: { id: initial.recipeId } }),
+  );
   const [overview, setOverview] = useState(false);
   const [adjusting, setAdjusting] = useState<IngredientLine | null>(null);
   const [adjustingStep, setAdjustingStep] = useState<Step | null>(null);
@@ -63,20 +72,6 @@ export function CookMode({ data, view, initial }: CookModeProps) {
   const features = useServerFeatures();
   const { recipe } = data;
   const { version } = view;
-
-  useEffect(() => writeDraft(draft), [draft]);
-
-  // Active time counts while the app is in front.
-  useEffect(() => {
-    const tick = setInterval(() => {
-      const visible =
-        AppState.currentState === 'active' &&
-        (typeof document === 'undefined' || document.visibilityState === 'visible');
-      if (visible)
-        setDraft((current) => ({ ...current, activeSeconds: current.activeSeconds + TICK }));
-    }, TICK * 1000);
-    return () => clearInterval(tick);
-  }, []);
 
   const factor = draft.servings / version.servings;
   const content = useMemo(
@@ -233,11 +228,13 @@ export function CookMode({ data, view, initial }: CookModeProps) {
     </View>
   );
 
-  const finish = () =>
+  async function finish() {
+    await keep();
     router.replace({
       pathname: '/recipe/[id]/log',
       params: { id: recipe.id, version: version.id, cooked: '1' },
     });
+  }
 
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
@@ -393,7 +390,6 @@ export function newDraft(
   previous: CookDraft | null,
 ): CookDraft {
   if (previous && previous.versionId === view.version.id) return previous;
-  if (previous) clearDraft(previous.recipeId);
   return {
     recipeId: view.version.recipeId,
     variantId: view.variant.id,

@@ -38,6 +38,8 @@ interface IngredientListProps extends AmountOptions {
   onToggle: (lineId: string) => void;
   /** Cook mode: change, swap or skip an ingredient. */
   onAdjust?: (line: IngredientLine) => void;
+  /** Recipe page: a tap on an amount scales the recipe by it. */
+  onAmount?: (line: IngredientLine) => void;
 }
 
 export function IngredientList({
@@ -45,6 +47,7 @@ export function IngredientList({
   checked,
   onToggle,
   onAdjust,
+  onAmount,
   ...options
 }: IngredientListProps) {
   return (
@@ -70,6 +73,7 @@ export function IngredientList({
               isChecked={checked.has(line.id)}
               onToggle={() => onToggle(line.id)}
               onAdjust={onAdjust && (() => onAdjust(line))}
+              onAmount={onAmount && (() => onAmount(line))}
             />
           ))}
         </View>
@@ -84,12 +88,14 @@ function Row({
   isChecked,
   onToggle,
   onAdjust,
+  onAmount,
 }: {
   line: IngredientLine;
   options: AmountOptions;
   isChecked: boolean;
   onToggle: () => void;
   onAdjust?: () => void;
+  onAmount?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -108,13 +114,27 @@ function Row({
       style={[styles.row, { borderBottomColor: colors.line }]}
     >
       <View style={styles.amount}>
-        <Text
-          color={color}
-          onPress={exact ? () => setShowExact(!showExact) : undefined}
-          style={[exact !== null && styles.rounded, struck]}
-        >
-          {text}
-        </Text>
+        {onAmount && text ? (
+          <Pressable
+            role="button"
+            aria-label={t('recipe.changeAmount', { name: line.displayName })}
+            aria-haspopup="dialog"
+            onPress={onAmount}
+            style={styles.change}
+          >
+            <Text color={color} style={[styles.rounded, struck]}>
+              {text}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text
+            color={color}
+            onPress={exact ? () => setShowExact(!showExact) : undefined}
+            style={[exact !== null && styles.rounded, struck]}
+          >
+            {text}
+          </Text>
+        )}
         {showExact && exact ? (
           <Text variant="meta" color="inkMuted">
             {t('recipe.exactly', { amount: exact })}
@@ -158,6 +178,8 @@ const styles = StyleSheet.create({
   },
   amount: { width: 92 },
   name: { flex: 1 },
+  // The whole row can be tapped, not only the letters.
+  change: { marginVertical: -10, paddingVertical: 10, alignItems: 'flex-start' },
   // The button is as high as a row, the padding would push it below the first line.
   adjust: { marginVertical: -10 },
   checked: { textDecorationLine: 'line-through' },

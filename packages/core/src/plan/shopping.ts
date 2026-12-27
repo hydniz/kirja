@@ -38,6 +38,8 @@ export interface Dish {
 export interface Need {
   product: Product;
   source: ShoppingSource;
+  /** What to look for, typed in together with the name. */
+  note?: string | null;
 }
 
 /** Comes out of the tap. */
@@ -79,6 +81,7 @@ export interface ShoppingLine {
   quantity: number | null;
   unit: Unit | null;
   sources: ShoppingSource[];
+  note: string | null;
 }
 
 /**
@@ -95,12 +98,19 @@ export function combine(needs: readonly Need[]): ShoppingLine[] {
 
 function combineProduct(needs: Need[]): ShoppingLine[] {
   const product = needs.find((need) => need.product.ingredientId)?.product ?? needs[0]!.product;
+  const notesOf = (sources: readonly ShoppingSource[]) =>
+    [
+      ...new Set(
+        needs.flatMap(({ source, note }) => (note && sources.includes(source) ? note : [])),
+      ),
+    ].join(', ') || null;
   const measured = needs.flatMap(({ source }) =>
     source.quantity === null ? [] : [{ source, measure: toMeasure(source.quantity, source.unit) }],
   );
   const uncounted = needs.filter(({ source }) => source.quantity === null).map((n) => n.source);
   if (measured.length === 0) {
-    return [{ product, kind: null, quantity: null, unit: null, sources: uncounted }];
+    const note = notesOf(uncounted);
+    return [{ product, kind: null, quantity: null, unit: null, sources: uncounted, note }];
   }
   const kinds = [...new Set(measured.map(({ measure }) => measure.kind))];
   const target = targetKind(kinds, product);
@@ -115,13 +125,15 @@ function combineProduct(needs: Need[]): ShoppingLine[] {
   }
   return [...lines].map(([kind, { value, sources }], index) => {
     const unit = commonUnit(sources, kind);
+    // "Salt to taste" goes along with the salt that has an amount.
+    const all = index === 0 ? [...sources, ...uncounted] : sources;
     return {
       product,
       kind,
       quantity: cleanSum(value / toMeasure(1, unit).value),
       unit,
-      // "Salt to taste" goes along with the salt that has an amount.
-      sources: index === 0 ? [...sources, ...uncounted] : sources,
+      sources: all,
+      note: notesOf(all),
     };
   });
 }

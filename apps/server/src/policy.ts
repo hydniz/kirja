@@ -186,7 +186,7 @@ export async function requireWrite(
     case 'user':
       if (next.userId !== access.userId) throw deny('Belongs to someone else');
       if (key === 'userSettings' && next.id !== access.userId) throw deny('Wrong id');
-      if (key === 'bookmarks' && !current) {
+      if ((key === 'bookmarks' || key === 'cookDrafts') && !current) {
         if (!(await canSee(tx, access, 'recipes', String(next.recipeId)))) {
           throw deny('Recipe is not visible');
         }
@@ -201,6 +201,12 @@ export async function requireWrite(
         return;
       }
       if (!isMember(access, next.householdId)) throw deny('Not a member of this household');
+      if (key === 'mealWishes' && !current) {
+        if (next.userId !== access.userId) throw deny('Nobody wishes for someone else');
+        if (!(await canSee(tx, access, 'recipes', String(next.recipeId)))) {
+          throw deny('Recipe is not visible');
+        }
+      }
       return;
 
     case 'library':

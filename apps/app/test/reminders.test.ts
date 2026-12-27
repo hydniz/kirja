@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { aheadAlarms } from '@/features/reminders/ahead-alarms';
 import { expiryAlarms } from '@/features/reminders/expiry-alarms';
-import { listText } from '@/features/shopping/send-list';
+import { listText } from '@/features/send/send-list';
 
 const words = {
   title: 'Use up soon',
@@ -38,12 +38,25 @@ describe('reminders before something expires', () => {
 test('a shopping list as text', () => {
   const text = listText({
     title: 'Einkaufsliste',
+    isChecklist: true,
     groups: [
       { name: 'Obst und Gemüse', items: [{ text: 'Zwiebeln', amount: '3' }] },
       { name: 'Kühlregal', items: [{ text: 'Milch', amount: '' }] },
     ],
   });
   expect(text).toBe('Einkaufsliste\n\nObst und Gemüse\n- 3 Zwiebeln\n\nKühlregal\n- Milch');
+});
+
+test('the plan of a week as text, without days nobody planned for', () => {
+  const text = listText({
+    title: 'Essensplan',
+    isChecklist: false,
+    groups: [
+      { name: 'Montag', items: [] },
+      { name: 'Dienstag', items: [{ label: 'Abend', text: 'Lasagne', amount: '4 Portionen' }] },
+    ],
+  });
+  expect(text).toBe('Essensplan\n\nDienstag\n- Abend: Lasagne, 4 Portionen');
 });
 
 test('one reminder on the evening before, also about several dishes', () => {

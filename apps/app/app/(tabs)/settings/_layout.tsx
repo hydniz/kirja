@@ -22,6 +22,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="catalog" />
       <Stack.Screen name="connection" />
       <Stack.Screen name="data" />
+      <Stack.Screen name="trash" />
       <Stack.Screen name="help" />
       <Stack.Protected guard={user?.isAdmin ?? false}>
         <Stack.Screen name="users" />

@@ -19,6 +19,7 @@ import { useUser } from '@/features/session/AppProvider';
 import { listedEntries, type Shopper } from '@/features/shopping/store';
 import { inLanguage, loadVersions } from './dishes';
 import { loadPlan } from './store';
+import { loadWishes, type Wish } from './wishes';
 
 /** Who plans and shops for which household. Null until the household is known. */
 export function useShopper(): Shopper | null {
@@ -67,6 +68,14 @@ export function useCatalog(): ProductCatalog | undefined {
   );
   const language = textLanguage(shopper?.language ?? 'en');
   return useMemo(() => rows && new ProductCatalog(rows, language), [rows, language]);
+}
+
+/** What the household would like to eat and nobody has planned yet. */
+export function useWishes(): Wish[] | undefined {
+  const shopper = useShopper();
+  return useLive(['wishes', shopper?.householdId, shopper?.userId], async (orm) =>
+    shopper ? loadWishes(orm, shopper) : [],
+  );
 }
 
 export interface PlannedMeal {

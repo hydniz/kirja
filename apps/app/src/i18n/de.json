@@ -62,7 +62,7 @@
     "copy": "Kopieren",
     "deleteTitle_one": "{{count}} Rezept löschen",
     "deleteTitle_other": "{{count}} Rezepte löschen",
-    "deleteText": "Mit allen Varianten, Versionen und Kochlogs.",
+    "deleteText": "Mit allen Varianten, Versionen und Kochlogs. 30 Tage lang holst du das in den Einstellungen aus dem Papierkorb zurück.",
     "archive": "Archivieren",
     "restore": "Zurückholen",
     "archived": "{{title}} archiviert",
@@ -84,7 +84,8 @@
     "unpriced_one": "{{count}} Rezept steht am Ende, weil zu viele Preise fehlen.",
     "unpriced_other": "{{count}} Rezepte stehen am Ende, weil zu viele Preise fehlen.",
     "noKcal_one": "{{count}} Rezept steht am Ende, weil zu viele kcal fehlen.",
-    "noKcal_other": "{{count}} Rezepte stehen am Ende, weil zu viele kcal fehlen."
+    "noKcal_other": "{{count}} Rezepte stehen am Ende, weil zu viele kcal fehlen.",
+    "corrected": "Keine genauen Treffer. Hier ist, was ähnlich geschrieben wird."
   },
   "plan": {
     "title": "Plan",
@@ -150,7 +151,18 @@
     "atMeal": "{{meal}}: {{dishes}}",
     "kcal": "ca. {{kcal}} kcal",
     "kcalAtLeast": "ab {{kcal}} kcal",
-    "kcalPerPerson": "{{amount}} pro Person"
+    "kcalPerPerson": "{{amount}} pro Person",
+    "wish": "Wünschen",
+    "takeWish": "Wunsch zurücknehmen",
+    "wished": "Dein Wunsch steht jetzt beim Planen ganz oben.",
+    "wishTaken": "Wunsch zurückgenommen.",
+    "wishes": "Wünsche",
+    "otherDishes": "Weitere Rezepte",
+    "wishedBy": "Gewünscht von {{names}}",
+    "wishHidden": "Gewünscht von {{names}}. Bei dir ist das Rezept nicht zu sehen.",
+    "send": "Woche teilen",
+    "sendTitle": "Essensplan {{range}}",
+    "sendHint": "Alle Gerichte dieser Woche, für den Kühlschrank oder für Leute ohne Kirja."
   },
   "shopping": {
     "title": "Einkauf",
@@ -182,9 +194,12 @@
     "deleteStore": "Laden löschen",
     "send": "Liste verschicken",
     "sendHint": "Nur was noch zu kaufen ist, nach Regalen sortiert. Geht auch an Leute ohne Kirja.",
-    "sendText": "Als Text teilen",
-    "copyText": "Als Text kopieren",
-    "print": "Drucken"
+    "walk": "Du gehst im Laden anders durch die Regale als deine Liste.",
+    "walkSort": "So sortieren",
+    "walkSorted": "Die Liste folgt jetzt deinem Weg.",
+    "note": "Notiz",
+    "noteExample": "Zum Beispiel laktosefrei",
+    "walkKeep": "So lassen"
   },
   "pantry": {
     "title": "Vorrat",
@@ -328,7 +343,8 @@
     "currencyHelp": "Ist bei neuen Preisen schon ausgewählt. Preise in anderen Währungen rechnet Kirja für Summen in diese um.",
     "kitchenHelp": "Damit plant Kirja, wenn du mehrere Gerichte auf einmal kochst: was gleichzeitig geht und was warten muss.",
     "ovenHelp": "Rezepte zeigen die Temperatur für diese Einstellung. Umluft braucht etwa 20 °C weniger als Ober-/Unterhitze, das rechnet Kirja um.",
-    "timerSoundHelp": "So klingt ein Timer, der abgelaufen ist. Wählst du einen Ton aus, hörst du ihn einmal."
+    "timerSoundHelp": "So klingt ein Timer, der abgelaufen ist. Wählst du einen Ton aus, hörst du ihn einmal.",
+    "trashDetail": "Gelöschte Rezepte zurückholen"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -681,7 +697,12 @@
     "print": "Drucken",
     "save": "Merken",
     "saved": "Gemerkt",
-    "unsave": "Nicht mehr merken"
+    "unsave": "Nicht mehr merken",
+    "haveAmount": "So viel hast du",
+    "haveAmountHint": "Alle anderen Mengen und die Portionen richten sich danach.",
+    "badAmount": "Schreib eine Menge, die zur Zutat passt, zum Beispiel 300 g.",
+    "convert": "Umrechnen",
+    "changeAmount": "Menge von {{name}} ändern"
   },
   "pan": {
     "title": "Form",
@@ -917,7 +938,9 @@
       "failed": "Spracherkennung geht gerade nicht"
     },
     "suggestingSwap": "Ersatz wird gesucht",
-    "noSwap": "Kein passender Ersatz gefunden."
+    "noSwap": "Kein passender Ersatz gefunden.",
+    "goOn": "Weiterkochen",
+    "elsewhere": "{{title}} kochst du gerade auf einem anderen Gerät."
   },
   "import": {
     "title": "Importieren",
@@ -1374,7 +1397,7 @@
       },
       "servings": {
         "title": "Mengen anpassen",
-        "text": "Stell die Portionen ein, alle Mengen rechnen mit. Der Einkaufswagen setzt die Zutaten auf deine Liste."
+        "text": "Stell die Portionen ein, alle Mengen rechnen mit. Hast du von einer Zutat nur einen Rest, tipp auf ihre Menge. Der Einkaufswagen setzt die Zutaten auf deine Liste."
       },
       "plan": {
         "title": "In den Plan",
@@ -1675,7 +1698,7 @@
     "offline": "Geht Kirja ohne Internet?",
     "offlineAnswer": "Ja. Rezepte, Plan und Listen liegen auf dem Gerät. Änderungen gehen an den Server, sobald er wieder erreichbar ist. Nur Importe von Webseiten, KI und die Einstellungen des Servers brauchen eine Verbindung.",
     "deleted": "Ich habe etwas falsch geändert",
-    "deletedAnswer": "Direkt danach kannst du vieles unten rückgängig machen. Bei Rezepten bleibt jede frühere Fassung unter Versionen erhalten.",
+    "deletedAnswer": "Direkt danach kannst du vieles unten rückgängig machen. Bei Rezepten bleibt jede frühere Fassung unter Versionen erhalten. Gelöschte Rezepte holst du 30 Tage lang in den Einstellungen aus dem Papierkorb zurück.",
     "warning": "Warum warnt Kirja bei einem Gericht?",
     "warningAnswer": "Eine Zutat passt nicht zur Ernährung oder zu den Abneigungen von jemandem, der mitisst. Tipp auf die Warnung, um den Grund zu sehen. Ändern kannst du beides beim Haushalt.",
     "ai": "Was passiert mit meinen Daten bei KI?",
@@ -1853,5 +1876,18 @@
     "unknown": "Diese Packung kennt noch niemand. Trag ein, was es ist, dann kennt Kirja sie beim nächsten Mal.",
     "source": "Angaben von Open Food Facts.",
     "kcal": "{{count}} kcal je 100 {{unit}}."
+  },
+  "send": {
+    "text": "Als Text teilen",
+    "copy": "Als Text kopieren",
+    "print": "Drucken"
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "text_one": "Gelöschte Rezepte stehen hier noch {{count}} Tag, mit allen Fotos und Versionen.",
+    "text_other": "Gelöschte Rezepte stehen hier noch {{count}} Tage, mit allen Fotos und Versionen.",
+    "empty": "Hier ist gerade nichts.",
+    "detail": "Gelöscht am {{date}}, {{library}}",
+    "restore": "{{title}} zurückholen"
   }
 }

@@ -1,7 +1,7 @@
 import type { IngredientLine, ShoppingItem, Unit } from '@kirja/contracts';
 import { describe, expect, test } from 'vitest';
 import { leftoversOf, rankCookable, rankForLeftovers, type Candidate } from './leftovers';
-import { containsWords, suggestNames } from '../text';
+import { containsWords, correctSearch, suggestNames } from '../text';
 import { convertMeasure, nameWithAmount, ProductCatalog, toMeasure } from './products';
 import {
   combine,
@@ -114,6 +114,20 @@ describe('spelling', () => {
     expect(containsWords('curry mit basmati reis', 'Basmatireis')).toBe(true);
     expect(containsWords('curry mit basmatireis', 'basmati reis')).toBe(true);
     expect(containsWords('zwei salate', 'eis')).toBe(false);
+  });
+
+  test('forgives typing errors in a search', () => {
+    const texts = ['gefuellte zucchini mit feta', 'spaghetti mit brokkoli', 'tomatensuppe'];
+    expect(correctSearch('Zuchini', texts)).toBe('zucchini');
+    expect(correctSearch('zuchin', texts)).toBe('zucchin');
+    expect(correctSearch('Spagetti Brokoli', texts)).toBe('spaghetti brokkoli');
+    expect(correctSearch('Tomatensupep', texts)).toBe('tomatensuppe');
+    // Known words need no help, short and strange ones get none.
+    expect(correctSearch('zucchini tomatensuppe', texts)).toBeNull();
+    expect(correctSearch('fet', texts)).toBeNull();
+    expect(correctSearch('fex', texts)).toBeNull();
+    expect(correctSearch('Schokolade', texts)).toBeNull();
+    expect(correctSearch('', texts)).toBeNull();
   });
 
   test('suggests names until one is complete', () => {

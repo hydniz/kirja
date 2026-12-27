@@ -1,13 +1,16 @@
 import type { Product } from '@kirja/core';
-import { useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useApp } from '@/features/session/AppProvider';
+import { SendSheet } from '@/features/send/SendSheet';
+import { useCloseSync } from '@/features/session/use-close-sync';
 import { useSettings } from '@/features/settings/use-settings';
 import { readAmount, useAmountText, type CountedAmount } from '@/lib/amount';
 import { IngredientSuggestions } from '@/features/catalog/IngredientSuggestions';
 import { useShopper } from '@/features/plan/use-plan';
+import { useStayAwake } from '@/lib/use-stay-awake';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
 import {
@@ -17,6 +20,7 @@ import {
   Icon,
   IconButton,
   Input,
+  Notice,
   Screen,
   Text,
   UndoBar,
@@ -25,7 +29,6 @@ import {
 } from '@/ui';
 import { ItemSheet } from './ItemSheet';
 import { ListsSheet } from './ListsSheet';
-import { SendSheet } from './SendSheet';
 import {
   addTyped,
   boughtOf,
@@ -33,28 +36,30 @@ import {
   checkOff,
   removeItems,
   restoreItems,
+  saveStore,
   uncheck,
   type Purchase,
 } from './store';
 import { SwipeItem } from './SwipeItem';
-import { useShopping, type JustChecked, type ListedItem } from './use-shopping';
-
-/** While someone looks at the list, others may be checking things off in the store. */
-const SYNC_EVERY_MS = 5000;
+import { useListToSend } from './use-list-to-send';
+import { useLearnedOrder } from './use-learned-order';
+import { useShopping, type Shopping, type JustChecked, type ListedItem } from './use-shopping';
 
 /** How long checked items stay in their place after the last one. */
 const STAYS_FOR = 5000;
 
 export function ShoppingScreen() {
+  useStayAwake();
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { db, sync } = useApp();
+  const { db } = useApp();
   const shopper = useShopper();
   const toPantry = useSettings()?.purchasesToPantry ?? true;
   const [listId, setListId] = useState<string | null>(null);
   const [just, setJust] = useState<JustChecked>({});
   const [correcting, setCorrecting] = useState(false);
   const shopping = useShopping(listId, just);
+  const learned = useLearnedOrder(shopping);
   const [text, setText] = useState('');
   const input = useRef<InputHandle>(null);
   const [choosing, setChoosing] = useState(false);
@@ -63,13 +68,7 @@ export function ShoppingScreen() {
   const [undo, setUndo] = useState<Undo | null>(null);
   const clearUndo = useCallback(() => setUndo(null), []);
 
-  useFocusEffect(
-    useCallback(() => {
-      sync.request(0);
-      const timer = setInterval(() => sync.request(0), SYNC_EVERY_MS);
-      return () => clearInterval(timer);
-    }, [sync]),
-  );
+  useCloseSync();
 
   useEffect(() => {
     if (correcting || Object.keys(just).length === 0) return;
@@ -94,6 +93,22 @@ export function ShoppingScreen() {
     setOpenId(null);
     void removeItems(db, ids);
     setUndo({ message, undo: () => void restoreItems(db, ids) });
+  }
+
+  function sortAsWalked() {
+    if (!shopper || !learned) return;
+    const { store, order } = learned;
+    if (!store) {
+      router.push({
+        pathname: '/shopping/store',
+        params: { order: order.join(), ...(shopping?.list ? { list: shopping.list.id } : {}) },
+      });
+      return;
+    }
+    const before = { name: store.name, aisleOrder: store.aisleOrder };
+    const save = (values: typeof before) => saveStore(db, shopper.householdId, store.id, values);
+    void save({ ...before, aisleOrder: order });
+    setUndo({ message: t('shopping.walkSorted'), undo: () => void save(before) });
   }
 
   const all = shopping
@@ -160,6 +175,14 @@ export function ShoppingScreen() {
         >
           {shopping && all.length === 0 ? (
             <Text color="inkMuted">{t('shopping.empty')}</Text>
+          ) : null}
+          {learned && Object.keys(just).length === 0 ? (
+            <Notice text={t('shopping.walk')}>
+              <View style={styles.answers}>
+                <Button label={t('shopping.walkSort')} onPress={sortAsWalked} />
+                <Button kind="quiet" label={t('shopping.walkKeep')} onPress={learned.decline} />
+              </View>
+            </Notice>
           ) : null}
           {shopping?.groups.map(({ aisle, items }) => (
             <View key={aisle}>
@@ -232,7 +255,7 @@ export function ShoppingScreen() {
         onRemove={() => open && remove([open], t('plan.removed', { title: open.item.text }))}
       />
       {shopping ? (
-        <SendSheet open={sending} onClose={() => setSending(false)} shopping={shopping} />
+        <SendShopping open={sending} onClose={() => setSending(false)} shopping={shopping} />
       ) : null}
       <ListsSheet
         open={choosing}
@@ -295,6 +318,11 @@ function ItemRow({
           <Text color={isDone ? 'inkMuted' : 'ink'} style={isDone && styles.struck}>
             {item.text}
           </Text>
+          {item.note ? (
+            <Text variant="small" color={isDone ? 'inkMuted' : 'ink'}>
+              {item.note}
+            </Text>
+          ) : null}
           {titles.length > 0 ? (
             <Text variant="meta" color="inkMuted" numberOfLines={1}>
               {titles.join(', ')}
@@ -366,7 +394,27 @@ function BoughtField({
   );
 }
 
+function SendShopping({
+  shopping,
+  ...sheet
+}: {
+  open: boolean;
+  onClose: () => void;
+  shopping: Shopping;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SendSheet
+      {...sheet}
+      title={t('shopping.send')}
+      hint={t('shopping.sendHint')}
+      list={useListToSend(shopping)}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  answers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   page: { flex: 1 },
   grow: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, minHeight: 60 },

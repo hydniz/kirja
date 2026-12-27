@@ -10,6 +10,7 @@ import { platform } from '@/lib/platform';
 import { space } from '@/theme/tokens';
 import { Button, Notice, Spot } from '@/ui';
 import { describeDeviation } from './describe';
+import { useDrafts } from './use-draft';
 
 /** Start cooking, log a dish cooked without the app, and changes made again and again. */
 export function CookActions({ data, view }: { data: RecipeData; view: RecipeView }) {
@@ -18,6 +19,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
   const author = useAuthor();
   const { recipe, library } = data;
   const { version } = view;
+  const isBegun = useDrafts(recipe.id)?.some((draft) => draft.versionId === version.id) ?? false;
   const repeated =
     library.kind === 'collection'
       ? []
@@ -35,7 +37,7 @@ export function CookActions({ data, view }: { data: RecipeData; view: RecipeView
           grow
           kind="strong"
           icon="forward"
-          label={t('cook.start')}
+          label={t(isBegun ? 'cook.goOn' : 'cook.start')}
           onPress={() =>
             router.push({ pathname: '/cook/[id]', params: { id: recipe.id, version: version.id } })
           }

@@ -201,6 +201,11 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Tested: unit, server and script tests of the new parts, their browser tests at phone size, scanning with a filmed barcode in Chrome. Not tested: a real ntfy, Gotify, Discord or Slack, a second place over ssh, the scripts with a running Postgres container, the image with the PDF programs, phones, the native apps, the complete browser round
 - The settings are sorted by topic, each with its own page, and stay next to the open page on wide screens. The server page is a list that says how each part is going. A question mark explains a setting in place, explanations and help page follow the new order
 - Tested: the browser tests that touch the settings, in German and English, at phone size and on a wide screen. Not tested: phones, the native apps, the complete browser round
+- A tap on an amount scales a recipe by what is there of one ingredient. A search without a match shows what is spelled alike. The screen stays on for recipes and the shopping list
+- Items on the shopping list can have a note, and the list offers to follow the way people really take through the store
+- Everyone in a household can wish for a dish, wishes stand on top when planning. The week can be printed or sent as text
+- Cook mode goes on at the same step on another device. Deleted recipes wait in a trash for 30 days
+- Tested: unit and server tests of the new parts, a browser run of each at phone size, and the browser tests for recipes, cooking, search, settings and explanations. Not tested: phones, the native apps, the complete browser round
 
 ## Next
 

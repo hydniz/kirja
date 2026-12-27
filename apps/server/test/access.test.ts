@@ -169,6 +169,28 @@ test('people save what they see, and nobody else learns of it', async () => {
   expect(await anna.rows('bookmarks')).toEqual([]);
 });
 
+test('members wish for themselves, and only for what they see', async () => {
+  const secret = recipeRows(anna, (await anna.library('personal')).id, 'Hidden wish');
+  const ours = recipeRows(anna, (await anna.library('household')).id, 'Wanted');
+  await anna.save(...secret.all, ...ours.all);
+  const push = async (device: TestDevice, userId: string, recipeId: string) => {
+    const [result] = await device.push([
+      'mealWishes',
+      {
+        ...{ id: id(), createdAt: 1, updatedAt: 1, hlc: device.clock.next(), fieldHlc: null },
+        ...{ deletedAt: null, serverRev: 0, householdId, userId, recipeId, recipeTitle: 'Dish' },
+      },
+    ]);
+    return result!.status;
+  };
+  expect(await push(ben, ben.userId, ours.recipe.id)).toBe('accepted');
+  expect(await push(ben, anna.userId, ours.recipe.id)).toBe('rejected');
+  expect(await push(ben, ben.userId, secret.recipe.id)).toBe('rejected');
+  expect(await push(eve, eve.userId, ours.recipe.id)).toBe('rejected');
+  expect(await anna.rows('mealWishes')).toHaveLength(1);
+  expect(await eve.rows('mealWishes')).toEqual([]);
+});
+
 describe('households', () => {
   test('a new member sees everything that was there before', async () => {
     const carl = await server.signUp('Carl');

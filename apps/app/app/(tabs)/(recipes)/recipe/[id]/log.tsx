@@ -1,10 +1,11 @@
 import { withTour } from '@/features/tour/Tour';
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CookLogForm } from '@/features/cook/CookLogForm';
-import { readDraft } from '@/features/cook/draft';
+import { draftOf, loadDrafts, type CookDraft } from '@/features/cook/draft';
 import { viewRecipe } from '@/features/recipes/queries';
 import { useRecipe } from '@/features/recipes/use-recipe';
+import { useApp } from '@/features/session/AppProvider';
 import { useSettings } from '@/features/settings/use-settings';
 
 type Params = {
@@ -27,8 +28,17 @@ function LogScreen() {
     useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const settings = useSettings();
-  const [draft] = useState(() => (cooked ? readDraft(id) : null));
-  if (!data || !settings) return null;
+  const { db } = useApp();
+  // Read once: saving the log removes it while this page is still there.
+  const [draft, setDraft] = useState<CookDraft | null | undefined>(cooked ? undefined : null);
+  useEffect(() => {
+    if (!cooked) return;
+    void loadDrafts(db.orm, id).then((rows) => {
+      const row = rows.find((item) => !version || item.versionId === version);
+      setDraft(row ? draftOf(row) : null);
+    });
+  }, [db, id, version, cooked]);
+  if (!data || !settings || draft === undefined) return null;
   const view = viewRecipe(
     data,
     {

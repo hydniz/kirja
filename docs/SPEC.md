@@ -520,6 +520,8 @@ Each item gets its own module and a thorough test suite.
 - **Sorting** also by time, price and calories of a serving. Recipes with too many unknown ingredients come last, and the list says how many. *(Added by the owner on 2026-12-26.)*
 - **Several at once**: chosen recipes get categories, meals and tags together, or are moved, marked, copied, archived or deleted. *(Added by the owner on 2026-12-26.)*
 - The search is emptied with one tap. A deleted recipe can be brought back with the undo bar. *(Added by the owner on 2026-12-26.)*
+- **Typing errors**: when nothing matches a search, the list shows what is spelled alike and says so. *(Added by the owner on 2026-12-27.)*
+- **Trash**: a page in the settings lists the recipes deleted in the last 30 days and brings them back with photos and versions. *(Added by the owner on 2026-12-27.)*
 
 ### 5.3 Recipe detail
 
@@ -535,6 +537,8 @@ Each item gets its own module and a thorough test suite.
 - Actions: **Cook**, Plan, Add to shopping list, Create variant, Edit, Share/Export.
 - Suggestion cards when relevant: repeated-deviation suggestion, diet consistency warning, "AI suggestions available".
 - A photo opens on the whole screen and can be enlarged with two fingers, a double tap, the wheel or the keyboard. *(Added by the owner on 2026-12-26.)*
+- **Scaling by an ingredient**: a tap on an amount asks how much of it there is, and all other amounts and the servings follow. *(Added by the owner on 2026-12-27.)*
+- The screen stays on while a recipe or the shopping list is open, for an hour at most after the page was last opened. *(Added by the owner on 2026-12-27.)*
 
 ### 5.4 Recipe editor
 
@@ -562,6 +566,7 @@ Each item gets its own module and a thorough test suite.
 - iPad landscape / desktop: ingredients left, steps right, timers bottom.
 - Optional (Could): hands-free voice commands ("weiter", "Timer starten") if a reliable cross-platform approach exists; otherwise skip and note it.
 - **A question while cooking**: with AI, one question about the current step, answered in at most three sentences. There is no conversation and the app shows no history. The server deletes the question after seven days, like every AI task. The question can be spoken: on the device where it can recognize speech, otherwise with the service of the browser or system after the person agreed once. Nothing else listens, there are no voice commands. *(Added by the owner on 2026-12-25.)*
+- **On another device**: step, servings, check marks and changes go along to the other devices of the same person. The recipe page and the list of recipes offer to continue. A dish that nobody touched for a day starts anew. *(Added by the owner on 2026-12-27.)*
 
 ### 5.6 Multi-dish timeline (cook plan)
 
@@ -637,6 +642,8 @@ After cook mode (or manually via "I cooked this"):
 - **Hint about nutrients**: off until a person turns it on, and only that person sees it. It looks at the planned dishes the person eats, three weeks back and six days ahead, and says when they bring little omega 3, fiber, iron or calcium for their calories. It needs ten days with dishes that are known well enough, names foods and recipes that fit the person, can be hidden for four weeks and says that it is no medical advice. Works without AI. *(Added by the owner on 2026-12-26.)*
 - **Plan in a calendar**: every person can create a private link that shows the plan of the household in the calendar of a phone, with day, meal, dish, servings and note. It ends when the person ends it, leaves the household or is locked. *(Added by the owner on 2026-12-26.)*
 - **The evening before**: the plan says what has to begin today for the dishes of tomorrow, because it soaks, rises or rests for longer than the day allows, or lies only in the freezer. A device can also remind of it at a chosen time, off until someone turns it on. Works without AI. *(Added by the owner on 2026-12-26.)*
+- **Wishes**: in a household with several people everyone can wish for a dish. Wishes stand on top with names when a dish is chosen for the plan, until it is planned or cooked. *(Added by the owner on 2026-12-27.)*
+- **Share the week**: all dishes of the week as text, or on one page for the fridge from a browser. *(Added by the owner on 2026-12-27.)*
 
 ### 5.13 Shopping list
 
@@ -647,6 +654,8 @@ After cook mode (or manually via "I cooked this"):
 - Checking an item off optionally adds it to the pantry (default on).
 - Large touch targets; checked items move to a collapsed "done" section.
 - **Send the list**: what is still to buy as text through the share dialog or the clipboard, or on paper from a browser. *(Added by the owner on 2026-12-26.)*
+- **Note on an item**: a few words such as "lactose-free", also typed after a comma. They stand below the name. *(Added by the owner on 2026-12-27.)*
+- **The way through the store**: when things are checked off in another order than that of the list on two trips, the page offers to sort the aisles that way. Nothing changes by itself. *(Added by the owner on 2026-12-27.)*
 
 ### 5.14 Pantry
 

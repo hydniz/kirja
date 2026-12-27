@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { serve } from '@hono/node-server';
+import { api } from '@kirja/contracts';
+import { eq } from 'drizzle-orm';
 import { Device } from '../../app/test/device';
+import { tables } from '../../app/src/data/tables';
+import { wishFor } from '../../app/src/features/plan/wishes';
 import { seedDemo } from '../../../scripts/demo/seed';
 import { importCollections } from '../src/collection/import';
 import { DiskStorage } from '../src/media/storage';
@@ -28,5 +32,35 @@ for (const [locale, displayName] of [
   const email = `demo-${locale}@example.com`;
   const device = await Device.register(app, { email, password: PASSWORD, displayName, locale });
   await seedDemo(device, locale);
+  await addMember(device, locale);
 }
+
+/** Someone who shares the kitchen and has wishes. */
+async function addMember(owner: Device, locale: 'de' | 'en') {
+  await owner.settle();
+  const [library] = await owner.db.orm
+    .select()
+    .from(tables.libraries)
+    .where(eq(tables.libraries.kind, 'household'));
+  const householdId = library!.householdId!;
+  const { code } = await owner.api.call(api.createInvite, { body: { householdId } });
+  const member = await Device.register(app, {
+    email: `member-${locale}@example.com`,
+    password: PASSWORD,
+    displayName: 'Noah',
+    locale,
+    inviteCode: code,
+  });
+  await member.settle();
+  const shared = await member.db.orm
+    .select()
+    .from(tables.recipes)
+    .where(eq(tables.recipes.libraryId, library!.id));
+  for (const { id, titleCache } of shared.slice(0, 2)) {
+    const shopper = { userId: member.userId, householdId, language: locale };
+    await wishFor(member.db, shopper, { id, title: titleCache }, true);
+  }
+  await member.settle();
+}
+
 serve({ fetch: app.fetch, port: Number(process.env.PORT) });

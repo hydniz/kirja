@@ -431,6 +431,27 @@ export const bookmarks = defineEntity('bookmarks', {
   indexes: [['userId']],
 });
 
+export const cookDrafts = defineEntity('cook_drafts', {
+  description: 'How far someone is in cook mode, to go on with it on another device.',
+  scope: 'user',
+  merge: 'row',
+  fields: {
+    userId: f.id('Who is cooking', 'users'),
+    // Not enforced, like the recipe of a timer.
+    recipeId: f.id('The recipe'),
+    variantId: f.id('Variant that is being cooked'),
+    versionId: f.id('Version that is being cooked'),
+    language: f.text('Language the recipe is read in', 35),
+    servings: f.real('Servings that are being cooked'),
+    startedAt: f.timestamp('Start of cook mode'),
+    activeSeconds: f.integer('Time measured so far'),
+    deviations: f.json(z.array(content.deviationSchema), 'What is done differently so far'),
+    checked: f.json(z.array(z.string().max(64)).max(1000), 'Ids of what was checked off'),
+    step: f.integer('Index of the current step, -1 while preparing'),
+  },
+  indexes: [['userId'], ['recipeId']],
+});
+
 export const menus = defineEntity('menus', {
   description: 'Several dishes of the collection that make one meal, for the cooking timeline.',
   scope: 'category',
@@ -471,6 +492,20 @@ export const mealPlanEntries = defineEntity('meal_plan_entries', {
     isLeftoverMeal: f.boolean('Planned to use up leftovers'),
   },
   indexes: [['householdId', 'date']],
+});
+
+export const mealWishes = defineEntity('meal_wishes', {
+  description: 'A dish someone would like to eat. Done once it was planned or cooked.',
+  scope: 'household',
+  merge: 'row',
+  fields: {
+    householdId,
+    userId: f.id('Who wishes for it', 'users'),
+    // Not enforced, so that a wish never keeps anyone from deleting a recipe.
+    recipeId: f.id('The dish'),
+    recipeTitle: f.name('Title, for members who may not see the recipe itself'),
+  },
+  indexes: [['householdId']],
 });
 
 export const shoppingLists = defineEntity('shopping_lists', {
@@ -520,6 +555,8 @@ export const shoppingItems = defineEntity('shopping_items', {
     checkedAt: f.nullable(f.timestamp('When it was checked off')),
     checkedBy: f.nullable(f.id('Who checked it off', 'users')),
     pantryItemId: f.nullable(f.id('Pantry item the purchase was added to')),
+    note: f.nullable(f.text('What to look for, for example "lactose-free"', 200)),
+    storeId: f.nullable(f.id('Store that was chosen when it was checked off')),
   },
   indexes: [['householdId'], ['listId']],
 });
@@ -578,8 +615,10 @@ export const entities = {
   sessionMedia,
   timers,
   bookmarks,
+  cookDrafts,
   menus,
   mealPlanEntries,
+  mealWishes,
   shoppingLists,
   shoppingItems,
   pantryItems,
@@ -613,8 +652,10 @@ export type TasterFeedback = RowOf<'tasterFeedback'>;
 export type SessionMedia = RowOf<'sessionMedia'>;
 export type Timer = RowOf<'timers'>;
 export type Bookmark = RowOf<'bookmarks'>;
+export type CookDraft = RowOf<'cookDrafts'>;
 export type Menu = RowOf<'menus'>;
 export type MealPlanEntry = RowOf<'mealPlanEntries'>;
+export type MealWish = RowOf<'mealWishes'>;
 export type ShoppingList = RowOf<'shoppingLists'>;
 export type ShoppingItem = RowOf<'shoppingItems'>;
 export type PantryItem = RowOf<'pantryItems'>;

@@ -1,6 +1,7 @@
 import type { Library } from '@kirja/contracts';
 import {
   compareRecipes,
+  correctSearch,
   matchesFilter,
   noFilter,
   type RecipeFilter,
@@ -38,6 +39,8 @@ interface LibraryState {
   inLibrary: RecipeSummary[];
   /** What the list shows. */
   recipes: RecipeSummary[];
+  /** Nothing matched the search as it was typed, so the list shows what is spelled like it. */
+  isCorrected: boolean;
   /** Recipes left out only because nobody wrote down how long they take. */
   untimed: number;
   filter: RecipeFilter;
@@ -134,6 +137,18 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     );
     const matches = (recipe: RecipeSummary, wanted: RecipeFilter) =>
       matchesFilter(recipe, wanted, categories.facetOf, now, (id) => needs.get(id));
+    const exact = inLibrary.filter((recipe) => matches(recipe, filter));
+    const corrected =
+      exact.length === 0 && filter.search !== ''
+        ? correctSearch(
+            filter.search,
+            inLibrary.map((recipe) => recipe.searchText),
+          )
+        : null;
+    const found =
+      corrected === null
+        ? exact
+        : inLibrary.filter((recipe) => matches(recipe, { ...filter, search: corrected }));
     const isTimed = filter.minMinutes !== null || filter.maxMinutes !== null;
     const anyTime = { ...filter, minMinutes: null, maxMinutes: null };
     return {
@@ -150,9 +165,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       },
       all: live,
       inLibrary,
-      recipes: inLibrary
-        .filter((recipe) => matches(recipe, filter))
-        .sort(compareRecipes(sort, i18n.language, costs)),
+      isCorrected: corrected !== null && found.length > 0,
+      recipes: [...found].sort(compareRecipes(sort, i18n.language, costs)),
       untimed: isTimed
         ? inLibrary.filter((recipe) => recipe.totalMin === null && matches(recipe, anyTime)).length
         : 0,

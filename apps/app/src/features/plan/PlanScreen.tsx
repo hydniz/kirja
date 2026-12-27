@@ -55,6 +55,7 @@ import { EntrySheet } from './EntrySheet';
 import { ListSheet } from './ListSheet';
 import { energyOfDay, type DayEnergy } from './day-energy';
 import { NutrientHint } from './NutrientHint';
+import { SendWeek } from './SendWeek';
 import { SlotField } from './PlanDishSheet';
 import { changeEntry, planDish, removeEntry, repeatEntry, restoreEntry } from './store';
 import {
@@ -63,9 +64,11 @@ import {
   useMeals,
   useShopper,
   useUsualTasters,
+  useWishes,
   type Conflict,
   type PlannedMeal,
 } from './use-plan';
+import type { Wish } from './wishes';
 
 /** One week of dishes. On wide screens recipes are next to it and can be dragged onto a day. */
 export function PlanScreen() {
@@ -87,9 +90,10 @@ export function PlanScreen() {
   const tasters = useTasters(shopper?.householdId ?? '') ?? [];
   const factsOf = useIngredientFacts();
   const catalog = useCatalog();
+  const wishes = useWishes() ?? [];
   const [adding, setAdding] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'copy' | 'list' | 'calendar' | null>(null);
+  const [sheet, setSheet] = useState<'copy' | 'list' | 'calendar' | 'send' | null>(null);
   const [notCounted, setNotCounted] = useState<string[]>([]);
   const [undo, setUndo] = useState<Undo | null>(null);
   const money = useMoney();
@@ -237,6 +241,13 @@ export function PlanScreen() {
             title={t('plan.title')}
             actions={
               <>
+                <IconButton
+                  icon="share"
+                  label={t('plan.send')}
+                  aria-haspopup="dialog"
+                  disabled={!meals || meals.length === 0}
+                  onPress={() => setSheet('send')}
+                />
                 <Spot name="plan.meal">
                   <IconButton
                     icon="clock"
@@ -354,6 +365,7 @@ export function PlanScreen() {
               <Spot name="plan.drag">
                 <DishPicker
                   recipes={recipes ?? []}
+                  wishes={wishes}
                   onPick={(recipe) => router.push(`/recipe/${recipe.id}`)}
                   before={(recipe) => (
                     <DragHandle item={{ kind: 'recipe', id: recipe.id, title: recipe.title }} />
@@ -373,6 +385,7 @@ export function PlanScreen() {
           <AddDish
             date={adding}
             recipes={recipes ?? []}
+            wishes={wishes}
             onPick={(recipe, slot) => {
               setAdding(null);
               void add(recipe, adding, slot).then(setOpenId);
@@ -396,6 +409,12 @@ export function PlanScreen() {
         }}
       />
       <CalendarSheet open={sheet === 'calendar'} onClose={() => setSheet(null)} />
+      <SendWeek
+        open={sheet === 'send'}
+        onClose={() => setSheet(null)}
+        week={week}
+        meals={meals ?? []}
+      />
       <CopyWeekSheet open={sheet === 'copy'} onClose={() => setSheet(null)} week={week} />
       <ListSheet
         open={sheet === 'list'}
@@ -416,17 +435,19 @@ export function PlanScreen() {
 function AddDish({
   date,
   recipes,
+  wishes,
   onPick,
 }: {
   date: string;
   recipes: readonly RecipeSummary[];
+  wishes: readonly Wish[];
   onPick: (recipe: RecipeSummary, slot: MealSlot) => void;
 }) {
   const [slot, setSlot] = useState<MealSlot>('dinner');
   return (
     <View style={styles.adding}>
       <SlotField dates={[date]} value={slot} onChange={setSlot} />
-      <DishPicker recipes={recipes} onPick={(recipe) => onPick(recipe, slot)} />
+      <DishPicker recipes={recipes} wishes={wishes} onPick={(recipe) => onPick(recipe, slot)} />
     </View>
   );
 }

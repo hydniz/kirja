@@ -20,5 +20,6 @@ export const printCss = `
   #print li { break-inside: avoid; margin-bottom: 6pt; }
   #print .box { display: inline-block; width: 9pt; height: 9pt; border: 0.8pt solid #6B6258; }
   #print .list td:first-child { width: 9mm; padding-right: 0; }
-  #print .list td:last-child { text-align: right; padding-left: 4mm; }
+  #print .list td:last-child, #print .plan td:last-child { text-align: right; padding-left: 4mm; }
+  #print .plan td.blank { height: 7mm; }
 }`;

@@ -309,7 +309,13 @@ export async function deleteAccount(db: Db, userId: string): Promise<string[]> {
       }
       await tx.delete(tableFor('households')).where(inArray(tableFor('households').id!, alone));
     }
-    for (const key of ['userSettings', 'timers', 'bookmarks'] as const) {
+    for (const key of [
+      'userSettings',
+      'timers',
+      'bookmarks',
+      'cookDrafts',
+      'mealWishes',
+    ] as const) {
       await tx.delete(tableFor(key)).where(eq(tableFor(key).userId!, userId));
     }
     await tx.delete(revocations).where(eq(revocations.userId, userId));

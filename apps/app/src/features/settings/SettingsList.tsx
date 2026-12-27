@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { countPending, countRejected } from '@/data/sync-engine';
 import { useLive } from '@/data/use-live';
 import { useActiveHousehold } from '@/features/household/use-household';
+import { loadTrash } from '@/features/recipes/store';
 import { useReminderTime } from '@/features/reminders/reminder-times';
 import { serverHint } from '@/features/server/server-health';
 import { useServerInfo } from '@/features/server/use-server-info';
@@ -32,6 +33,7 @@ function List() {
   const household = useActiveHousehold();
   const reminders = useReminderCount();
   const connection = useConnectionState();
+  const deleted = useLive(['trash'], (orm) => loadTrash(orm))?.length ?? 0;
   return (
     <Screen title={t('settings.title')} before={wide ? null : <BackButton />}>
       <Spot name="settings.you">
@@ -84,6 +86,13 @@ function List() {
             icon="archive"
             label={t('data.title')}
             detail={t('settings.dataDetail')}
+          />
+          <Row
+            to="/settings/trash"
+            icon="trash"
+            label={t('trash.title')}
+            detail={t('settings.trashDetail')}
+            value={deleted > 0 ? String(deleted) : undefined}
           />
         </Group>
       </Spot>

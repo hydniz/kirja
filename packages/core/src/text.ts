@@ -39,6 +39,73 @@ export function containsWords(text: string, search: string): boolean {
     });
 }
 
+/** Shorter words are too often one letter away from something else. */
+const FIXABLE_WORD = 4;
+
+/**
+ * A search with every word that appears nowhere replaced by the most similar one in use, so that
+ * "Zuchini" finds "Zucchini". Null when all words are known or one is like nothing else.
+ */
+export function correctSearch(search: string, texts: readonly string[]): string | null {
+  const wanted = normalize(search).split(' ').filter(Boolean);
+  const isKnown = (word: string) => texts.some((text) => containsWords(text, word));
+  if (wanted.every(isKnown)) return null;
+  const used = new Set(texts.flatMap((text) => text.split(' ')));
+  const words: string[] = [];
+  for (const word of wanted) {
+    // The first letter is rarely the wrong one.
+    const alike = [...used].filter((candidate) => candidate[0] === word[0]);
+    const fixed = isKnown(word) ? word : (nearest(word, alike) ?? nearest(word, used));
+    if (!fixed) return null;
+    words.push(fixed);
+  }
+  return words.join(' ');
+}
+
+/** The word in use, or its beginning, that takes the fewest changes. */
+function nearest(word: string, used: Iterable<string>): string | null {
+  if (word.length < FIXABLE_WORD || /\d/.test(word)) return null;
+  let limit = word.length < 8 ? 1 : 2;
+  let found: string | null = null;
+  for (const candidate of used) {
+    if (candidate.length < FIXABLE_WORD) continue;
+    const { changes, length } = distanceToStart(word, candidate, limit);
+    if (changes > limit) continue;
+    // From now on only something better counts, so that the result does not depend on much.
+    limit = changes - 1;
+    found = candidate.slice(0, length);
+    if (limit < 1) break;
+  }
+  return found;
+}
+
+/**
+ * How many letters have to be changed, added, left out or swapped with their neighbour to get from
+ * `word` to the closest beginning of `candidate`, and how long that beginning is.
+ */
+function distanceToStart(word: string, candidate: string, limit: number) {
+  const end = Math.min(candidate.length, word.length + limit);
+  let before: number[] = [];
+  let last = Array.from({ length: end + 1 }, (_, index) => index);
+  for (let i = 1; i <= word.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= end; j++) {
+      const same = word[i - 1] === candidate[j - 1];
+      let cost = Math.min(last[j]! + 1, row[j - 1]! + 1, last[j - 1]! + (same ? 0 : 1));
+      if (i > 1 && j > 1 && word[i - 1] === candidate[j - 2] && word[i - 2] === candidate[j - 1]) {
+        cost = Math.min(cost, before[j - 2]! + 1);
+      }
+      row.push(cost);
+    }
+    if (Math.min(...row) > limit) return { changes: limit + 1, length: 0 };
+    before = last;
+    last = row;
+  }
+  // Of several beginnings the longest one leaves out the least.
+  const changes = Math.min(...last);
+  return { changes, length: last.lastIndexOf(changes) };
+}
+
 /** Names that contain `text`, those that start with it first. None when it is already complete. */
 export function suggestNames(names: Iterable<string>, text: string, limit: number): string[] {
   const wanted = joined(text);

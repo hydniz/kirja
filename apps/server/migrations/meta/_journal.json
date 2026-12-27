@@ -134,6 +134,13 @@
       "when": 1798321286972,
       "tag": "0018_packages",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798362100607,
+      "tag": "0019_everyday_helpers",
+      "breakpoints": true
     }
   ]
 }

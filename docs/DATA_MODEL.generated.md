@@ -442,6 +442,28 @@ A recipe someone wants to find again, only for that person.
 | `user_id`   | text |      | Who saved it. Links to [users](#users). |
 | `recipe_id` | text |      | The recipe.                             |
 
+## cook_drafts
+
+How far someone is in cook mode, to go on with it on another device.
+
+- Access: user
+- Merge: row, the newest write replaces the row
+- Indexes: `cook_drafts_server_rev`, `cook_drafts_user_id`, `cook_drafts_recipe_id`
+
+| Column           | Type             | Null | Description                                    |
+| ---------------- | ---------------- | ---- | ---------------------------------------------- |
+| `user_id`        | text             |      | Who is cooking. Links to [users](#users).      |
+| `recipe_id`      | text             |      | The recipe.                                    |
+| `variant_id`     | text             |      | Variant that is being cooked.                  |
+| `version_id`     | text             |      | Version that is being cooked.                  |
+| `language`       | text             |      | Language the recipe is read in.                |
+| `servings`       | double precision |      | Servings that are being cooked.                |
+| `started_at`     | bigint           |      | Start of cook mode.                            |
+| `active_seconds` | integer          |      | Time measured so far.                          |
+| `deviations`     | jsonb            |      | What is done differently so far.               |
+| `checked`        | jsonb            |      | Ids of what was checked off.                   |
+| `step`           | integer          |      | Index of the current step, -1 while preparing. |
+
 ## menus
 
 Several dishes of the collection that make one meal, for the cooking timeline.
@@ -481,6 +503,21 @@ A dish on a day of the plan.
 | `taster_ids`       | jsonb            |      | Who eats along.                                                            |
 | `note`             | text             |      | Note.                                                                      |
 | `is_leftover_meal` | boolean          |      | Planned to use up leftovers.                                               |
+
+## meal_wishes
+
+A dish someone would like to eat. Done once it was planned or cooked.
+
+- Access: household
+- Merge: row, the newest write replaces the row
+- Indexes: `meal_wishes_server_rev`, `meal_wishes_household_id`
+
+| Column         | Type | Null | Description                                                    |
+| -------------- | ---- | ---- | -------------------------------------------------------------- |
+| `household_id` | text |      | Household this belongs to. Links to [households](#households). |
+| `user_id`      | text |      | Who wishes for it. Links to [users](#users).                   |
+| `recipe_id`    | text |      | The dish.                                                      |
+| `recipe_title` | text |      | Title, for members who may not see the recipe itself.          |
 
 ## shopping_lists
 
@@ -523,6 +560,8 @@ Something to buy, with exactly the amount the recipes need.
 | `checked_at`      | bigint           | yes  | When it was checked off.                                                                                                                                                                                                                                                                                                                                                  |
 | `checked_by`      | text             | yes  | Who checked it off. Links to [users](#users).                                                                                                                                                                                                                                                                                                                             |
 | `pantry_item_id`  | text             | yes  | Pantry item the purchase was added to.                                                                                                                                                                                                                                                                                                                                    |
+| `note`            | text             | yes  | What to look for, for example "lactose-free".                                                                                                                                                                                                                                                                                                                             |
+| `store_id`        | text             | yes  | Store that was chosen when it was checked off.                                                                                                                                                                                                                                                                                                                            |
 
 ## pantry_items
 

@@ -36,7 +36,7 @@ export class HybridClock {
   private offset = 0;
 
   constructor(
-    private readonly node: string,
+    readonly node: string,
     private readonly now: () => number,
     last?: string | null,
   ) {
