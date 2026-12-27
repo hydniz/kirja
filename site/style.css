@@ -1,0 +1,750 @@
+@font-face {
+  font-family: Newsreader;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/Newsreader_500Medium.woff2) format('woff2');
+}
+@font-face {
+  font-family: Atkinson;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/AtkinsonHyperlegibleNext_400Regular.woff2) format('woff2');
+}
+@font-face {
+  font-family: Atkinson;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/AtkinsonHyperlegibleNext_700Bold.woff2) format('woff2');
+}
+
+/* The colors of the app and of the tablecloths under its dishes. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fffdf9, #161311);
+  --ink: light-dark(#1f1b16, #efe8de);
+  --muted: light-dark(#5f574e, #b3a899);
+  --line: light-dark(#ddd3c4, #3a332d);
+  --accent: light-dark(#b5462e, #e07f66);
+  --button: light-dark(#a83f28, #d9694f);
+  --button-ink: light-dark(#fff, #161311);
+  --cloth: light-dark(#9db0a7, #2c3a35);
+  --cloth-line: light-dark(#93a79d, #31413b);
+  --sand: light-dark(#dccbb6, #3b3026);
+  --slate: light-dark(#3a4648, #242d2f);
+  --herb: light-dark(#d9e3c9, #28321f);
+  --soft: light-dark(#f7eae3, #2e1d18);
+  --night: light-dark(#1f1b16, #0d0b0a);
+  --serif: Newsreader, Georgia, serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: 84px;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    17px/1.55 Atkinson,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(38px, 5.2vw, 66px);
+  line-height: 1.03;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 23px;
+}
+p {
+  margin: 0;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 9;
+  padding: 12px 18px;
+  background: var(--paper);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* Every part of the page reaches both edges, its content does not. */
+.band,
+header,
+footer {
+  --side: max(5vw, 20px, (100vw - 1200px) / 2);
+  padding-inline: var(--side);
+}
+.band {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+.intro {
+  display: grid;
+  gap: 16px;
+  margin-bottom: clamp(28px, 4vw, 52px);
+}
+.muted {
+  color: var(--muted);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px 26px;
+  min-height: 68px;
+  background: var(--cloth);
+}
+header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+header a:hover {
+  text-decoration: underline;
+}
+header .brand {
+  gap: 10px;
+  margin-right: auto;
+  font: 500 25px/1 var(--serif);
+}
+header .brand:hover {
+  text-decoration: none;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.button:hover {
+  filter: brightness(1.08);
+}
+
+/* --- Start: a table with dishes, the phone lies on it ------------------------------------------- */
+.table {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding-block: clamp(20px, 3vw, 40px) clamp(40px, 5vw, 72px);
+  background: repeating-linear-gradient(100deg, var(--cloth) 0 74px, var(--cloth-line) 74px 100px);
+}
+.table > div:first-child {
+  position: relative;
+  display: grid;
+  gap: 24px;
+}
+.table p {
+  max-width: 46ch;
+  font-size: 20px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+}
+.actions a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.table small {
+  font-size: 15px;
+}
+.scene-table {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.scene-table > img {
+  position: absolute;
+  pointer-events: none;
+}
+.scene-table .pasta {
+  width: 470px;
+  max-width: none;
+  right: -210px;
+  top: 34%;
+}
+.scene-table .bun-1 {
+  width: 210px;
+  left: -30px;
+  top: 3%;
+}
+.scene-table .bun-2 {
+  width: 170px;
+  left: -84px;
+  top: 31%;
+  rotate: 80deg;
+}
+
+/* --- The phone that plays pictures of the app ---------------------------------------------------- */
+.phone {
+  position: relative;
+  width: min(296px, 74vw);
+  margin: 0;
+  padding: 9px;
+  border-radius: 46px;
+  background: #1a1715;
+  box-shadow:
+    inset 0 0 0 2px #4a423a,
+    0 26px 50px -18px rgb(30 20 10 / 0.55);
+}
+.screen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 390 / 844;
+  border-radius: 37px;
+  background: #f7f3ec;
+}
+.screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.screen img.on {
+  opacity: 1;
+}
+.js .scene:not(.on) {
+  visibility: hidden;
+}
+.tap {
+  position: absolute;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: rgb(181 70 46 / 0.34);
+  box-shadow: 0 0 0 2px rgb(181 70 46 / 0.85);
+  opacity: 0;
+  scale: 1.7;
+}
+.tap.on {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.2s,
+    scale 0.35s;
+}
+.play {
+  display: none;
+}
+.js .play {
+  display: block;
+  position: relative;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- One dish, five steps ------------------------------------------------------------------------ */
+.week {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 32px clamp(40px, 9vw, 130px);
+  align-items: center;
+}
+.week::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 58%;
+  background: var(--sand);
+}
+.week .soup {
+  position: absolute;
+  width: 380px;
+  max-width: none;
+  right: -170px;
+  bottom: -40px;
+}
+.steps {
+  display: grid;
+}
+.steps article {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.steps h3 button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.steps .on h3 {
+  color: var(--accent);
+}
+.steps i {
+  display: block;
+  height: 3px;
+  margin-top: 12px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+/* --- What others do not have --------------------------------------------------------------------- */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pair article {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  justify-items: center;
+  overflow: hidden;
+  padding: clamp(40px, 5vw, 72px) clamp(20px, 5vw, 80px) 0;
+}
+.pair article > div {
+  display: grid;
+  gap: 14px;
+  max-width: 480px;
+}
+.pair h2 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.slate {
+  background: var(--slate);
+  color: #f7f3ec;
+}
+.herb {
+  background: var(--herb);
+}
+.cut {
+  align-self: end;
+  height: 430px;
+}
+.points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px clamp(28px, 4vw, 56px);
+}
+.points h3 {
+  margin-bottom: 8px;
+}
+
+/* --- AI ------------------------------------------------------------------------------------------ */
+.ai {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 48px;
+  overflow: hidden;
+  padding-bottom: 0;
+  background: var(--soft);
+}
+.ai > div {
+  padding-bottom: clamp(48px, 7vw, 104px);
+}
+.ai ul {
+  display: grid;
+  gap: 14px;
+  max-width: 60ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai .phone {
+  justify-self: center;
+  align-self: end;
+  height: 560px;
+}
+.ai .phone,
+.cut {
+  overflow: hidden;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  padding-bottom: 0;
+}
+
+/* --- Comparison ---------------------------------------------------------------------------------- */
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.4;
+}
+th,
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+thead th {
+  font: 500 21px/1.2 var(--serif);
+}
+tr > :first-child {
+  width: 25%;
+  padding-left: 0;
+}
+td:nth-of-type(1),
+thead th:nth-child(2) {
+  background: var(--herb);
+}
+.none {
+  color: var(--muted);
+}
+.better {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px 48px;
+  margin-top: 48px;
+}
+.better ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.1em;
+}
+.source {
+  margin-top: 20px;
+  max-width: 90ch;
+  font-size: 15px;
+}
+
+/* --- Installation -------------------------------------------------------------------------------- */
+.install {
+  background: var(--night);
+  color: #f7f3ec;
+  --muted: #cfc5b7;
+  --accent: #f0a48f;
+  --line: #4a423a;
+}
+.tabs {
+  display: none;
+}
+.js .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.tabs button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid #6b6258;
+  border-radius: 12px;
+  background: none;
+}
+.tabs [aria-selected='true'] {
+  border-color: #f7f3ec;
+  background: #f7f3ec;
+  color: #1f1b16;
+  font-weight: 700;
+}
+.js .panel > h3 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.panel {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.panel[hidden] {
+  display: none;
+}
+.code {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid #6b6258;
+  border-radius: 14px;
+  background: #0b0908;
+}
+pre {
+  flex: 1;
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code {
+  font:
+    16px/1.5 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+.copy {
+  display: none;
+}
+.js .copy {
+  display: block;
+  flex: none;
+  min-width: 104px;
+  border: 0;
+  border-inline-start: 1px solid #6b6258;
+  border-radius: 0 13px 13px 0;
+  background: #2a2420;
+  font-weight: 700;
+}
+.then {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 44px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.then li {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.then h3 {
+  margin-bottom: 6px;
+}
+.then p {
+  color: var(--muted);
+}
+
+/* --- Questions and end --------------------------------------------------------------------------- */
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px 48px;
+}
+details {
+  border-top: 1px solid var(--line);
+}
+details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  padding: 16px 0;
+  font: 500 21px/1.3 var(--serif);
+  cursor: pointer;
+}
+details p {
+  padding: 0 0 20px;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  align-items: center;
+  padding-block: 36px;
+  background: var(--cloth);
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+footer p {
+  flex-basis: 100%;
+  max-width: none;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  header .wide {
+    display: none;
+  }
+  .table,
+  .week,
+  .ai,
+  .pair,
+  .better,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .week::before {
+    inset: 46% 0 0;
+  }
+  .week .soup {
+    right: -300px;
+    bottom: 40px;
+  }
+  .points {
+    grid-template-columns: 1fr 1fr;
+  }
+  .then {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Only the text of the step that is playing, so that the phone stays in sight. */
+  .js .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .js .steps article {
+    display: contents;
+  }
+  .js .steps h3 {
+    font:
+      700 16px/1 Atkinson,
+      system-ui,
+      sans-serif;
+  }
+  .js .steps h3 button {
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .js .steps .on h3 button {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .js .steps i {
+    display: none;
+  }
+  .js .steps p {
+    order: 1;
+    display: none;
+    min-height: 6.4em;
+    padding-top: 10px;
+  }
+  .js .steps .on p {
+    display: block;
+  }
+}
+@media (max-width: 640px) {
+  header {
+    gap: 4px 18px;
+  }
+  .points {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .scene-table .pasta {
+    width: 340px;
+    right: -190px;
+  }
+  .scene-table .bun-1 {
+    width: 150px;
+    left: -44px;
+  }
+  .scene-table .bun-2 {
+    width: 130px;
+    left: -76px;
+    top: 26%;
+  }
+  .code {
+    display: grid;
+  }
+  .js .copy {
+    min-height: 52px;
+    border-inline-start: 0;
+    border-top: 1px solid #6b6258;
+    border-radius: 0 0 13px 13px;
+  }
+  /* One block for each question, with the name of the app before its answer. */
+  thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  tr {
+    display: grid;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  th,
+  td,
+  tr > :first-child {
+    width: auto;
+    padding: 5px 0;
+    border: 0;
+  }
+  td {
+    display: grid;
+    grid-template-columns: 6.2em minmax(0, 1fr);
+  }
+  td::before {
+    content: attr(data-app);
+    color: var(--muted);
+  }
+  td:nth-of-type(1) {
+    margin-inline: -10px;
+    padding-inline: 10px;
+    border-radius: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .screen img,
+  .tap.on {
+    transition: none;
+  }
+}

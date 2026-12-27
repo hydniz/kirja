@@ -534,3 +534,11 @@ Rows keep their size and code, only the color of their line is transparent. Peop
 ## Hidden row buttons do not take taps
 
 In the editor the buttons of a row are only seen while it is edited or pointed at. Where there is no mouse, a hidden button could be hit by accident and delete an ingredient, so it does not react until it is visible.
+
+## The website is plain files
+
+`site` is served as it is, without a generator. Both languages are written out, because two pages do not justify a build step, and a test compares their structure, files, links and commands. Moving pictures are screenshots of the real app that follow each other, not a video: they stay sharp, weigh less than one megabyte per language and can be stopped. Everything can be read without JavaScript, which also helps search engines and assistants. For those, `install.md` has the commands that ask no questions and says what a person has to decide.
+
+## The comparison says "not found"
+
+Other apps were checked in their guides, websites and open code, not by using each of them for weeks. A plain "no" would claim more than that. The table has a date, names what others do better and links to the place to report mistakes.

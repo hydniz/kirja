@@ -217,6 +217,10 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Tested: the unit tests of plan and history and the browser tests for cooking, everyday use, recipes, pantry, AI, explanations, settings and the simple view
 - AI is turned on or off as a whole or in seven groups, such as importing recipes or the pantry from photos, in the settings and folded in the first setup. The server refuses what a person turned off
 - Tested: unit and server tests of the groups, the browser tests for accounts, AI and the first setup
+- A website in `site`, in English and German: the way of a dish through the app with moving pictures of it, a comparison with Mealie, Tandoor and Paprika that also names what they do better, the installation for each system, and `install.md` and `llms.txt` for assistants. A workflow puts it on GitHub Pages once that is turned on
+- The READMEs are short, settings and development have pages of their own in `docs`
+- Two timers of a step with the same name run apart, and versions are compared in the language of the reader
+- Tested: the website in Chrome at phone, tablet and desktop size, light and dark, without JavaScript and with less motion, tests for its files, links and commands, the browser tests for cooking and recipes. Not tested: other browsers, a screen reader, GitHub Pages
 
 ## Next
 

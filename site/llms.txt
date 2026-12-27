@@ -1,0 +1,25 @@
+# Kirja
+
+> Kirja is a free, open source recipe and cooking journal that people host themselves. It has recipes with versions and variants, a week plan, a shopping list, a pantry, a cook mode with timers and a cook log. One server fits a household or a few friends. The app runs in the browser and speaks German and English.
+
+- Code license: AGPL-3.0
+- Needs: a machine that stays on, with Docker or Podman, on Linux, macOS or Windows with WSL
+- AI is optional and off until the person who runs the server sets up a provider
+- Not there yet: apps in the stores, import from other recipe apps, finished images for ARM
+
+## Installation
+
+- [Install Kirja, step by step for assistants](https://hydniz.github.io/kirja/install.md): commands without questions, how to check the result, what to ask the person first
+- [Install guide for people](https://github.com/hydniz/kirja/blob/main/docs/INSTALL.md): domain and https, NAS, Podman, moving, errors. [In German](https://github.com/hydniz/kirja/blob/main/docs/INSTALL.de.md)
+
+## Documentation
+
+- [Settings](https://github.com/hydniz/kirja/blob/main/docs/CONFIGURATION.md): every environment variable
+- [Running a server](https://github.com/hydniz/kirja/blob/main/docs/SELF_HOSTING.md): proxy, backups, updates, AI
+- [Known issues](https://github.com/hydniz/kirja/blob/main/docs/KNOWN_ISSUES.md): what was not tested
+- [Source code](https://github.com/hydniz/kirja)
+
+## Pages
+
+- [Overview and comparison with Mealie, Tandoor and Paprika](https://hydniz.github.io/kirja/)
+- [The same in German](https://hydniz.github.io/kirja/de/)

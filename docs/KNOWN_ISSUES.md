@@ -9,7 +9,7 @@
 - Names, roles and states of all controls were checked in the browser, but nobody listened to the app with VoiceOver or TalkBack yet.
 - Every AI task except the import of a web page was run once or twice with a real model, `mistral-medium-3.5-128b` at Scaleway, with a short German recipe and drawn pictures of a cookbook page, a receipt, a label and packages. Real photos, handwriting, other languages and other models were not tried. Of the small models tried there, one answered slowly, one not in the right form, and one was less exact.
 - Spoken questions were tested in the browser with an imitated recognition. The part for iOS and Android was not built or tried on a device.
-- Pulling a published image and the notice about new releases were not tried against a real repository, because there is none yet.
+- There is no published image until the first version is tagged. Until then `setup.sh` builds Kirja on the machine, which was tried with the files from GitHub. Pulling an image and the notice about new releases were not tried.
 - A price counts for the amount on the receipt. When a receipt only says "1 pack", recipes in grams cannot use it until someone enters the weight, and the ingredient is listed as missing.
 - The energy of a recipe counts everything in the list except most of the fat for frying. Meat that only flavors a broth counts in full, so a ramen shows far too much. How much fat food takes up while frying is a rough guess. The words for frying are known in German and English only, in other languages the burner of the step decides.
 - Most of the typical energy values of the built-in ingredients were not compared with a source, only a sample.

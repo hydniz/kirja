@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kirja, the cooking journal on your own server</title>
+    <meta
+      name="description"
+      content="Kirja remembers what you cook and how it turned out. Recipes with versions, week plan, shopping list, pantry and cook mode, free, open source and on your own machine."
+    />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <link rel="canonical" href="https://hydniz.github.io/kirja/" />
+    <link rel="alternate" hreflang="en" href="https://hydniz.github.io/kirja/" />
+    <link rel="alternate" hreflang="de" href="https://hydniz.github.io/kirja/de/" />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Installation for AI assistants"
+      href="install.md"
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <meta property="og:title" content="Kirja, the cooking journal on your own server" />
+    <meta
+      property="og:description"
+      content="Kirja remembers what you cook and how it turned out. Recipes with versions, week plan, shopping list, pantry and cook mode, free, open source and on your own machine."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://hydniz.github.io/kirja/images/share.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Kirja",
+        "description": "Kirja remembers what you cook and how it turned out. Recipes with versions, week plan, shopping list, pantry and cook mode, free, open source and on your own machine.",
+        "url": "https://hydniz.github.io/kirja/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "softwareHelp": "https://hydniz.github.io/kirja/install.md",
+        "sameAs": "https://github.com/hydniz/kirja",
+        "inLanguage": ["de", "en"]
+      }
+    </script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="brand" href="#main"><img src="icon.svg" alt="" width="34" height="34" />Kirja</a>
+      <a class="wide" href="#steps">What it does</a>
+      <a class="wide" href="#compare">Comparison</a>
+      <a class="wide" href="#questions">Questions</a>
+      <a href="de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="https://github.com/hydniz/kirja">GitHub</a>
+    </header>
+    <main id="main">
+      <section class="band table">
+        <div>
+          <h1>Kirja remembers what you cook and how it turned out</h1>
+          <p>
+            Recipes, week plan, shopping, pantry and cook mode in one app. It runs on your own
+            machine, for you, your family or the people you live with.
+          </p>
+          <div class="actions">
+            <a class="button" href="#install">Install</a>
+            <a href="#steps">See what it does first</a>
+          </div>
+          <small>Free and open source. Kirja is Finnish for book.</small>
+        </div>
+        <div class="scene-table">
+          <img class="bun-1" src="images/bun.svg" alt="" />
+          <img class="bun-2" src="images/bun.svg" alt="" />
+          <img class="pasta" src="images/pasta.svg" alt="" />
+          <div class="phone">
+            <div class="screen">
+              <div class="scene on">
+                <img
+                  src="images/recipe-en.webp"
+                  alt="Lemon pasta with peas with photo, time and ingredients"
+                  width="600"
+                  height="1298"
+                  data-tap="27.1 48.8"
+                  class="on"
+                />
+                <img
+                  src="images/cook-1-en.webp"
+                  alt="Cook mode, ingredients to get ready"
+                  width="600"
+                  height="1298"
+                  data-tap="73.5 96"
+                />
+                <img
+                  src="images/cook-2-en.webp"
+                  alt="Step 1 in large type with two timers"
+                  width="600"
+                  height="1298"
+                  data-tap="22.9 45.7"
+                />
+                <img
+                  src="images/cook-3-en.webp"
+                  alt="A timer is running"
+                  width="600"
+                  height="1298"
+                />
+              </div>
+              <span class="tap"></span>
+            </div>
+          </div>
+          <button class="play" type="button" data-play="Play" data-stop="Pause">Pause</button>
+        </div>
+      </section>
+
+      <section class="band week" id="steps">
+        <div>
+          <div class="intro">
+            <h2>One dish, from the idea to the next time</h2>
+            <p class="muted">All five steps belong together. You can also use just one of them.</p>
+          </div>
+          <div class="steps">
+            <article>
+              <h3><button type="button">Collect</button></h3>
+              <p>
+                Write a recipe yourself or fetch it from a web page. From photos and PDFs an AI
+                reads it, if you set one up. About 100 recipes are already there.
+              </p>
+              <i></i>
+            </article>
+            <article>
+              <h3><button type="button">Plan</button></h3>
+              <p>
+                Tap a day and choose a dish. Kirja tells you when someone at the table does not eat
+                something in it.
+              </p>
+              <i></i>
+            </article>
+            <article>
+              <h3><button type="button">Shop</button></h3>
+              <p>
+                The plan becomes a list by aisle, without what is still in the cupboard. Two people
+                can check it off at the same time, even without a connection.
+              </p>
+              <i></i>
+            </article>
+            <article>
+              <h3><button type="button">Cook</button></h3>
+              <p>One step at a time in large type, read aloud if you like. A tap starts a timer.</p>
+              <i></i>
+            </article>
+            <article>
+              <h3><button type="button">Remember</button></h3>
+              <p>
+                Note how it was and what to do differently. The next time you cook it, the note is
+                there.
+              </p>
+              <i></i>
+            </article>
+          </div>
+        </div>
+        <div class="stage">
+          <img class="soup" src="images/soup.svg" alt="" loading="lazy" />
+          <div class="phone">
+            <div class="screen">
+              <div class="scene on">
+                <img
+                  src="images/collect-1-en.webp"
+                  alt="The list of recipes"
+                  width="600"
+                  height="1298"
+                  data-tap="72.2 5"
+                  class="on"
+                  loading="lazy"
+                />
+                <img
+                  src="images/collect-2-en.webp"
+                  alt="Choice: write it, from photo, link or text"
+                  width="600"
+                  height="1298"
+                  data-tap="30.5 81"
+                  loading="lazy"
+                />
+                <img
+                  src="images/recipe-en.webp"
+                  alt="Lemon pasta with peas with photo, time and ingredients"
+                  width="600"
+                  height="1298"
+                  data-tap="27.1 48.8"
+                  loading="lazy"
+                />
+              </div>
+              <div class="scene">
+                <img
+                  src="images/plan-1-en.webp"
+                  alt="Next week, Tuesday is still free"
+                  width="600"
+                  height="1298"
+                  data-tap="89.7 35.9"
+                  loading="lazy"
+                />
+                <img
+                  src="images/plan-2-en.webp"
+                  alt="Choosing a dish for Tuesday"
+                  width="600"
+                  height="1298"
+                  data-tap="49.5 94"
+                  loading="lazy"
+                />
+                <img
+                  src="images/plan-3-en.webp"
+                  alt="Fattoush is in the plan on Tuesday"
+                  width="600"
+                  height="1298"
+                  loading="lazy"
+                />
+              </div>
+              <div class="scene">
+                <img
+                  src="images/shop-1-en.webp"
+                  alt="Shopping list, sorted by aisle"
+                  width="600"
+                  height="1298"
+                  data-tap="11.3 15"
+                  loading="lazy"
+                />
+                <img
+                  src="images/shop-2-en.webp"
+                  alt="One ingredient is checked off"
+                  width="600"
+                  height="1298"
+                  data-tap="11.3 22.1"
+                  loading="lazy"
+                />
+                <img
+                  src="images/shop-3-en.webp"
+                  alt="Two ingredients are checked off"
+                  width="600"
+                  height="1298"
+                  loading="lazy"
+                />
+              </div>
+              <div class="scene">
+                <img
+                  src="images/cook-1-en.webp"
+                  alt="Cook mode, ingredients to get ready"
+                  width="600"
+                  height="1298"
+                  data-tap="73.5 96"
+                  loading="lazy"
+                />
+                <img
+                  src="images/cook-2-en.webp"
+                  alt="Step 1 in large type with two timers"
+                  width="600"
+                  height="1298"
+                  data-tap="22.9 45.7"
+                  loading="lazy"
+                />
+                <img
+                  src="images/cook-3-en.webp"
+                  alt="A timer is running"
+                  width="600"
+                  height="1298"
+                  loading="lazy"
+                />
+              </div>
+              <div class="scene">
+                <img
+                  src="images/log-1-en.webp"
+                  alt="Cook log after the meal"
+                  width="600"
+                  height="1298"
+                  data-tap="89.7 31.4"
+                  loading="lazy"
+                />
+                <img
+                  src="images/log-2-en.webp"
+                  alt="Rated, with the note: More lemon"
+                  width="600"
+                  height="1298"
+                  data-tap="87 5"
+                  loading="lazy"
+                />
+                <img
+                  src="images/log-3-en.webp"
+                  alt="History: what was on the table on which day"
+                  width="600"
+                  height="1298"
+                  loading="lazy"
+                />
+              </div>
+              <span class="tap"></span>
+            </div>
+          </div>
+          <button class="play" type="button" data-play="Play" data-stop="Pause">Pause</button>
+        </div>
+      </section>
+
+      <section class="pair">
+        <article class="slate">
+          <div>
+            <h2>Recipes that get better</h2>
+            <p>
+              More milk, less sugar: every change becomes a version. You see what was different and
+              bring an older one back with a tap. A vegan or gluten-free variant stands next to the
+              original.
+            </p>
+          </div>
+          <div class="phone cut">
+            <div class="screen">
+              <img
+                class="on"
+                src="images/versions-en.webp"
+                alt="Three versions of Korvapuusti, with old amounts crossed out"
+                width="600"
+                height="1298"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </article>
+        <article class="herb">
+          <div>
+            <h2>Everything on the table at once</h2>
+            <p>
+              You say what there is and when you want to eat. Kirja counts back to when each step
+              starts, and keeps your burners and the oven in mind.
+            </p>
+          </div>
+          <div class="phone cut">
+            <div class="screen">
+              <img
+                class="on"
+                src="images/meal-en.webp"
+                alt="Cook plan for three dishes, ready at 7 pm"
+                width="600"
+                height="1298"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="band">
+        <div class="points">
+          <div>
+            <h3>Without a connection</h3>
+            <p>
+              Everything is on the device. You read, plan and change things in the basement of the
+              supermarket too, and it syncs later.
+            </p>
+          </div>
+          <div>
+            <h3>Use up soon</h3>
+            <p>The pantry shows what has to go first and finds dishes for it.</p>
+          </div>
+          <div>
+            <h3>Easy to read</h3>
+            <p>Large type and a simple view for everyone who finds many buttons too much.</p>
+          </div>
+          <div>
+            <h3>Everyone in their language</h3>
+            <p>A recipe can exist in several languages. The app speaks German and English.</p>
+          </div>
+          <div>
+            <h3>Cost and calories</h3>
+            <p>Both are calculated from the ingredients. What is missing is named.</p>
+          </div>
+          <div>
+            <h3>Yours to take along</h3>
+            <p>Everyone can download their recipes and photos as one file.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band ai" id="ai">
+        <div>
+          <div class="intro">
+            <h2>AI only where you want it</h2>
+            <p>
+              Kirja is complete without AI. If you want it, connect a provider of your own or a
+              model on your own machine. Until then there is not a single button for it.
+            </p>
+          </div>
+          <ul>
+            <li>
+              Everyone turns it on and off for themselves, all of it or in seven groups, such as
+              importing recipes or the pantry from photos.
+            </li>
+            <li>
+              Only what the task needs is sent, for example the photo you choose. Kirja adds details
+              such as the calories of new ingredients by itself, and that can be turned off too.
+            </li>
+            <li>
+              What the AI makes of your recipes is a draft. It is saved only after you have seen it.
+            </li>
+            <li>The admin sees roughly what it costs and can set limits.</li>
+          </ul>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <img
+              class="on"
+              src="images/ai-en.webp"
+              alt="Settings with a switch for each group of AI features"
+              width="600"
+              height="1298"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="compare">
+        <div class="intro">
+          <h2>Kirja next to other recipe apps</h2>
+          <p class="muted">
+            All four are similar in most basics. This is where they differ, also where others are
+            ahead.
+          </p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">Kirja</th>
+              <th scope="col">Mealie</th>
+              <th scope="col">Tandoor</th>
+              <th scope="col">Paprika</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Runs on your machine</th>
+              <td data-app="Kirja">Yes</td>
+              <td data-app="Mealie">Yes</td>
+              <td data-app="Tandoor">Yes</td>
+              <td data-app="Paprika">No, cloud of the maker</td>
+            </tr>
+            <tr>
+              <th scope="row">Price</th>
+              <td data-app="Kirja">Free</td>
+              <td data-app="Mealie">Free</td>
+              <td data-app="Tandoor">Free, paid hosting if you want</td>
+              <td data-app="Paprika">50 recipes free, a subscription beyond that</td>
+            </tr>
+            <tr>
+              <th scope="row">Every change becomes a version</th>
+              <td data-app="Kirja">Yes, to compare and bring back</td>
+              <td data-app="Mealie" class="none">Not found</td>
+              <td data-app="Tandoor" class="none">Not found</td>
+              <td data-app="Paprika" class="none">Not found</td>
+            </tr>
+            <tr>
+              <th scope="row">Several dishes ready at the same time</th>
+              <td data-app="Kirja">Yes, with one schedule for all steps</td>
+              <td data-app="Mealie" class="none">Not found</td>
+              <td data-app="Tandoor" class="none">Not found</td>
+              <td data-app="Paprika" class="none">Not found</td>
+            </tr>
+            <tr>
+              <th scope="row">Cook log</th>
+              <td data-app="Kirja">Rating, who ate, photos and what to change</td>
+              <td data-app="Mealie">Timeline with comment and photo</td>
+              <td data-app="Tandoor">Rating, comment, servings</td>
+              <td data-app="Paprika" class="none">Not found</td>
+            </tr>
+            <tr>
+              <th scope="row">Timers in the steps</th>
+              <td data-app="Kirja">Yes</td>
+              <td data-app="Mealie" class="none">Not found</td>
+              <td data-app="Tandoor">Yes</td>
+              <td data-app="Paprika">Yes, also by voice</td>
+            </tr>
+            <tr>
+              <th scope="row">Pantry with expiry dates</th>
+              <td data-app="Kirja">Yes</td>
+              <td data-app="Mealie" class="none">Not found</td>
+              <td data-app="Tandoor">Yes</td>
+              <td data-app="Paprika">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Without a connection</th>
+              <td data-app="Kirja">Everything, changes too</td>
+              <td data-app="Mealie">Shopping list</td>
+              <td data-app="Tandoor">Recently opened recipes and the shopping list</td>
+              <td data-app="Paprika">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Apps from the stores</th>
+              <td data-app="Kirja">No, in the browser or built yourself</td>
+              <td data-app="Mealie">No, in the browser</td>
+              <td data-app="Tandoor">Unofficial ones only, otherwise in the browser</td>
+              <td data-app="Paprika">iPhone, iPad, Mac, Android, Windows</td>
+            </tr>
+            <tr>
+              <th scope="row">Bring recipes from other apps</th>
+              <td data-app="Kirja">No</td>
+              <td data-app="Mealie">Yes, from nine</td>
+              <td data-app="Tandoor">Yes, from more than 20</td>
+              <td data-app="Paprika">From a file (YAML)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted source">
+          As of December 2026, from the guides, websites and open code of the projects. "Not found"
+          means that we did not see it there, not that it certainly does not exist.
+          <a href="https://github.com/hydniz/kirja/issues">Report a mistake</a>
+        </p>
+        <div class="better">
+          <h3>Better take something else if</h3>
+          <ul>
+            <li>
+              You want to bring a collection from another recipe app:
+              <a href="https://mealie.io/">Mealie</a> and
+              <a href="https://tandoor.dev/">Tandoor</a> read many formats, Kirja none yet.
+            </li>
+            <li>
+              You do not want to install anything and prefer a finished app from the store:
+              <a href="https://www.paprikaapp.com/">Paprika</a>.
+            </li>
+            <li>
+              You are looking for something proven over years. Kirja is new, its first version is
+              0.1.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band install" id="install">
+        <div class="intro">
+          <h2>Install with one command</h2>
+          <p>
+            You need a machine with Docker or Podman. If neither is there, the script helps with it.
+          </p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Your system">
+          <button role="tab" type="button" id="tab-unix" aria-controls="panel-unix">
+            Linux and Mac
+          </button>
+          <button role="tab" type="button" id="tab-windows" aria-controls="panel-windows">
+            Windows
+          </button>
+          <button role="tab" type="button" id="tab-ai" aria-controls="panel-ai">By an AI</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-unix" aria-labelledby="tab-unix">
+          <h3>Linux and Mac</h3>
+          <p>Paste this into the terminal. It puts Kirja into the folder kirja.</p>
+          <div class="code">
+            <pre><code>sh -c "$(curl -fsSL https://raw.githubusercontent.com/hydniz/kirja/main/install.sh)"</code></pre>
+            <button class="copy" type="button" data-done="Copied">Copy</button>
+          </div>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+          <h3>Windows</h3>
+          <p>
+            Paste this into PowerShell. After asking you, it also installs WSL and Docker Desktop.
+            It has not been tried much on a real Windows yet.
+          </p>
+          <div class="code">
+            <pre><code>irm https://raw.githubusercontent.com/hydniz/kirja/main/install.ps1 | iex</code></pre>
+            <button class="copy" type="button" data-done="Copied">Copy</button>
+          </div>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-ai" aria-labelledby="tab-ai">
+          <h3>By an AI</h3>
+          <p>
+            Give this to an assistant that may run commands on your machine. The page behind it is
+            written for it.
+          </p>
+          <div class="code">
+            <pre><code>Install Kirja on this machine. First read https://hydniz.github.io/kirja/install.md and follow it. Ask me before you make anything reachable from the internet.</code></pre>
+            <button class="copy" type="button" data-done="Copied">Copy</button>
+          </div>
+          <p><a href="install.md">install.md</a></p>
+        </div>
+        <ol class="then">
+          <li>
+            <h3>Answer three questions</h3>
+            <p>Address, certificate and AI. To try it on this machine, press Enter each time.</p>
+          </li>
+          <li>
+            <h3>Wait a moment</h3>
+            <p>Kirja is built on your machine. The first time this takes a few minutes.</p>
+          </li>
+          <li>
+            <h3>Create the first account</h3>
+            <p>
+              Open http://localhost:3000. The first account becomes the admin and invites the
+              others.
+            </p>
+          </li>
+        </ol>
+        <p class="source">
+          <a href="https://github.com/hydniz/kirja/blob/main/docs/INSTALL.md">Full guide</a> with
+          your own domain, NAS, Podman, moving and help with errors. You can read the scripts first:
+          <a href="https://github.com/hydniz/kirja/blob/main/install.sh">install.sh</a>,
+          <a href="https://github.com/hydniz/kirja/blob/main/install.ps1">install.ps1</a>
+        </p>
+      </section>
+
+      <section class="band questions" id="questions">
+        <h2>Questions before you start</h2>
+        <div>
+          <details open>
+            <summary>What does self-hosting mean?</summary>
+            <p>
+              Kirja runs on a machine that you own or rent, for example an old laptop, a NAS or a
+              small server. Your phones only talk to that machine. In return you take care of
+              updates and backups yourself, each is one command.
+            </p>
+          </details>
+          <details>
+            <summary>What do I need?</summary>
+            <p>
+              A machine that stays on, with Docker or Podman. If neither is there, the script offers
+              to install one. For phones on the go you also need an address with https, so a domain
+              or a VPN.
+            </p>
+          </details>
+          <details>
+            <summary>Where does my data go?</summary>
+            <p>
+              To your server and to the devices you are signed in on. Kirja measures nothing and
+              reports nothing home. The server asks other services only for what you use: AI,
+              reading a web page, barcodes, exchange rates for prices in another currency, messages
+              and updates.
+            </p>
+          </details>
+          <details>
+            <summary>How do I get Kirja on my phone?</summary>
+            <p>
+              Open the address of your server in the browser and add it to the home screen. Kirja is
+              not in the stores yet. You can build the apps for Android and iOS yourself, nobody has
+              tried the one for iOS yet.
+            </p>
+          </details>
+          <details>
+            <summary>What if the machine breaks?</summary>
+            <p>
+              With <code>./kirja.sh schedule</code> Kirja makes a backup every night and checks that
+              it can be restored. With <code>./kirja.sh copy</code> it is also on a second disk or a
+              second machine.
+            </p>
+          </details>
+          <details>
+            <summary>How do I get rid of it?</summary>
+            <p>
+              <code>./kirja.sh remove</code> removes Kirja and leaves recipes and photos in place.
+              The guide says how to delete those too.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/hydniz/kirja">GitHub</a>
+      <a href="https://github.com/hydniz/kirja/blob/main/docs/INSTALL.md">Guide</a>
+      <a href="https://github.com/hydniz/kirja/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/hydniz/kirja/issues">Report a problem</a>
+      <a href="llms.txt">For AI assistants</a>
+      <p>
+        Code under AGPL-3.0, recipe collection under CC BY 4.0. This page counts nobody and loads
+        nothing from other servers.
+      </p>
+    </footer>
+  </body>
+</html>

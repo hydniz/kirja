@@ -26,6 +26,23 @@ export default tseslint.config(
     },
   },
   {
+    // Runs in the browser as it is.
+    files: ['site/*.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          'clearTimeout',
+          'document',
+          'getSelection',
+          'IntersectionObserver',
+          'matchMedia',
+          'navigator',
+          'setTimeout',
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
+  },
+  {
     files: ['packages/core/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {

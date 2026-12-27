@@ -25,6 +25,7 @@ const documents = [
     .map((file) => path.join(root, file))
     .filter((file) => existsSync(file)),
   ...listFiles('collection', /\.md$/),
+  ...listFiles('site', /\.(md|txt)$/).filter((file) => !file.includes('fonts')),
 ];
 for (const file of documents) {
   readFileSync(file, 'utf8')
@@ -33,6 +34,15 @@ for (const file of documents) {
       const character = findBannedCharacter(line, { allowExclamation: true });
       if (character) report(`${path.relative(root, file)}:${index + 1}`, character);
     });
+}
+
+// The website without its markup, but with texts such as alt and title.
+for (const file of listFiles('site', /\.html$/)) {
+  const text = readFileSync(file, 'utf8').replace(/<!doctype html>/i, '');
+  text.split('\n').forEach((line, index) => {
+    const character = findBannedCharacter(line);
+    if (character) report(`${path.relative(root, file)}:${index + 1}`, character);
+  });
 }
 
 // Recipe texts are app copy, without exclamation marks.

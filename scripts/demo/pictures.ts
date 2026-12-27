@@ -30,7 +30,7 @@ const cloth = (color: string) =>
   ).join('');
 
 /** A swirl of dough with cinnamon, seen from above. */
-function bun(x: number, y: number, size: number, turn: number): string {
+export function bun(x: number, y: number, size: number, turn: number): string {
   const spiral = Array.from({ length: 90 }, (_, i) => {
     const angle = (i / 90) * Math.PI * 5 + turn;
     const r = size * 0.86 * (i / 90);
@@ -47,7 +47,7 @@ function bun(x: number, y: number, size: number, turn: number): string {
 }
 
 /** A filled bowl or plate from above. */
-function dish(
+export function dish(
   rim: string,
   base: string,
   seed: number,

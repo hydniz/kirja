@@ -1,5 +1,7 @@
 # Contributing
 
+[Development](docs/DEVELOPMENT.md) explains how to start and where things are.
+
 - `pnpm install`, then `pnpm lint && pnpm typecheck && pnpm test` before you open a pull request.
 - Domain logic belongs into `packages/core`, without I/O and with tests.
 - Every text a person sees goes into both `en.json` and `de.json` in `apps/app/src/i18n`.
