@@ -4,7 +4,7 @@ import { CurrencyField } from '@/features/totals/CurrencyField';
 import { useCurrency } from '@/features/totals/use-money';
 import { SoundChoice } from '@/features/timers/SoundChoice';
 import { space } from '@/theme/tokens';
-import { Field, Section, Stepper, Tabs } from '@/ui';
+import { Field, ListRow, Section, Stepper, Tabs } from '@/ui';
 import { useChangeSettings, useSettings } from './use-settings';
 
 const ovenModes = ['top_bottom', 'fan'] as const;
@@ -36,19 +36,23 @@ export function CookingPreferences() {
       <Section title={t('settings.kitchen')} help={t('settings.kitchenHelp')}>
         <View style={styles.form}>
           {settings ? (
-            <View style={styles.kitchen}>
-              {kitchen.map(({ key, min, max }) => (
-                <Stepper
-                  key={key}
-                  value={settings[key]}
-                  min={min}
-                  max={max}
-                  text={t(`settings.${key}`, { count: settings[key] })}
-                  decreaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.fewer')}`}
-                  increaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.more')}`}
-                  onChange={(value) => void change({ [key]: value })}
-                />
-              ))}
+            <View>
+              {kitchen.map(({ key, min, max }) => {
+                const label = t(`settings.${key}`);
+                return (
+                  <ListRow key={key} label={label}>
+                    <Stepper
+                      value={settings[key]}
+                      min={min}
+                      max={max}
+                      text={String(settings[key])}
+                      decreaseLabel={`${label}: ${t('settings.fewer')}`}
+                      increaseLabel={`${label}: ${t('settings.more')}`}
+                      onChange={(value) => void change({ [key]: value })}
+                    />
+                  </ListRow>
+                );
+              })}
             </View>
           ) : null}
           <OvenField />
@@ -98,5 +102,4 @@ export function OvenField() {
 
 const styles = StyleSheet.create({
   form: { gap: space.lg, maxWidth: 420 },
-  kitchen: { alignItems: 'flex-start', gap: space.sm },
 });

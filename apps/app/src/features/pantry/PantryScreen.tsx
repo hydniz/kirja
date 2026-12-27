@@ -1,4 +1,5 @@
 import type { PantryItem } from '@kirja/contracts';
+import { dayOf } from '@kirja/core';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +16,6 @@ import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
 import {
   Button,
-  Chip,
   IconButton,
   ListRow,
   Screen,
@@ -32,6 +32,8 @@ import { ReviewSheet, type Removed } from './ReviewSheet';
 import { Staples } from './Staples';
 import { locations, removePantryItems, restorePantryItems } from './store';
 import { urgentOf, usePantry, type StoredItem } from './use-pantry';
+
+const WHEN_WIDTH = 132;
 
 /** What is at home, by the place it is kept in. */
 export function PantryScreen() {
@@ -105,13 +107,12 @@ export function PantryScreen() {
             title={t('pantry.soon')}
             action={<Button label={t('pantry.cook')} onPress={() => router.push('/pantry/cook')} />}
           >
-            <View style={styles.chips}>
-              {urgent.map(({ item }) => (
-                <Chip
-                  key={item.id}
-                  label={item.text}
-                  selected={false}
-                  onPress={() => setTarget({ kind: 'item', item })}
+            <View>
+              {urgent.map((entry) => (
+                <UrgentRow
+                  key={entry.item.id}
+                  entry={entry}
+                  onPress={() => setTarget({ kind: 'item', item: entry.item })}
                 />
               ))}
             </View>
@@ -190,18 +191,60 @@ export function PantryScreen() {
   );
 }
 
+function useExpiryText() {
+  const { t } = useTranslation();
+  return ({ item, daysLeft }: StoredItem): string | null => {
+    if (!item.expiresOn || daysLeft === null) return null;
+    const isGuess = Boolean(item.expiresIsGuess);
+    if (daysLeft < 0) return t(isGuess ? 'pantry.guessExpired' : 'pantry.expired');
+    if (daysLeft === 0) return t(isGuess ? 'pantry.guessToday' : 'pantry.today');
+    if (daysLeft <= 7) {
+      return t(isGuess ? 'pantry.guessDaysLeft' : 'pantry.daysLeft', { count: daysLeft });
+    }
+    return t(isGuess ? 'pantry.guessUntil' : 'pantry.until', {
+      date: formatDateOnly(item.expiresOn),
+    });
+  };
+}
+
+/** How long something keeps comes first, because that is what the list is about. */
+function UrgentRow({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { colors, scale } = useTheme();
+  const amountText = useAmountText();
+  const expiryText = useExpiryText();
+  const { item, product } = entry;
+  const since = formatDateOnly(item.openedOn ?? dayOf(item.createdAt));
+  const when =
+    expiryText(entry) ??
+    t(item.openedOn ? 'pantry.openedSince' : 'pantry.hereSince', { date: since });
+  return (
+    <Pressable
+      role="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.urgent,
+        { borderBottomColor: colors.rowLine },
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text variant="bodyBold" color="danger" style={{ width: WHEN_WIDTH * scale }}>
+        {when}
+      </Text>
+      <Text style={styles.name}>{item.text}</Text>
+      <Text variant="small" color="inkMuted">
+        {amountText(item, product)}
+      </Text>
+    </Pressable>
+  );
+}
+
 function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const amountText = useAmountText();
+  const expiry = useExpiryText()(entry);
   const { item, product, daysLeft } = entry;
-  function expiryText(date: string, days: number) {
-    const isGuess = Boolean(item.expiresIsGuess);
-    if (days < 0) return t(isGuess ? 'pantry.guessExpired' : 'pantry.expired');
-    if (days === 0) return t(isGuess ? 'pantry.guessToday' : 'pantry.today');
-    if (days <= 7) return t(isGuess ? 'pantry.guessDaysLeft' : 'pantry.daysLeft', { count: days });
-    return t(isGuess ? 'pantry.guessUntil' : 'pantry.until', { date: formatDateOnly(date) });
-  }
   return (
     <Pressable
       role="button"
@@ -216,9 +259,9 @@ function Row({ entry, onPress }: { entry: StoredItem; onPress: () => void }) {
         <Text>{item.text}</Text>
         {item.expiresOn || item.openedOn ? (
           <View style={styles.meta}>
-            {daysLeft !== null && item.expiresOn ? (
+            {expiry && daysLeft !== null ? (
               <Text variant="meta" color={daysLeft <= 3 ? 'danger' : 'inkMuted'}>
-                {expiryText(item.expiresOn, daysLeft)}
+                {expiry}
               </Text>
             ) : null}
             {item.openedOn ? (
@@ -249,6 +292,15 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderTopWidth: 1,
   },
+  urgent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 44,
+    paddingVertical: space.xs,
+    borderBottomWidth: 1,
+  },
+  name: { flexShrink: 1 },
   pressed: { opacity: 0.6 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md },
 });

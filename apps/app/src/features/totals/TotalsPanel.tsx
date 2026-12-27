@@ -52,6 +52,18 @@ export function TotalsPanel({ content, factor }: TotalsPanelProps) {
         ]
       : []),
   ];
+  const notes = [
+    hasPrice && price.missing.length > 0
+      ? t('totals.noPrice', { names: price.missing.join(', ') })
+      : null,
+    hasEnergy && energy.missing.length > 0
+      ? t('totals.noKcal', { names: energy.missing.join(', ') })
+      : null,
+    energy.isEstimate ? t('totals.estimated') : null,
+    hasPrice && price.isConverted && rates.day
+      ? t('totals.converted', { day: formatDateOnly(rates.day) })
+      : null,
+  ].filter(Boolean);
   return (
     <Section
       title={t('totals.title')}
@@ -73,24 +85,9 @@ export function TotalsPanel({ content, factor }: TotalsPanelProps) {
           ))}
         </View>
       ) : null}
-      {hasPrice && price.isConverted && rates.day ? (
+      {notes.length > 0 ? (
         <Text variant="small" color="inkMuted">
-          {t('totals.converted', { day: formatDateOnly(rates.day) })}
-        </Text>
-      ) : null}
-      {hasPrice && price.missing.length > 0 ? (
-        <Text variant="small" color="inkMuted">
-          {t('totals.noPrice', { names: price.missing.join(', ') })}
-        </Text>
-      ) : null}
-      {hasEnergy && energy.missing.length > 0 ? (
-        <Text variant="small" color="inkMuted">
-          {t('totals.noKcal', { names: energy.missing.join(', ') })}
-        </Text>
-      ) : null}
-      {energy.isEstimate ? (
-        <Text variant="small" color="inkMuted">
-          {t('totals.estimated')}
+          {notes.join('. ')}
         </Text>
       ) : null}
       <Sheet

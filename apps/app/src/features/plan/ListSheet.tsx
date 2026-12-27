@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useApp } from '@/features/session/AppProvider';
 import { addPlanToList } from '@/features/shopping/store';
-import { formatDay } from '@/lib/format';
+import { formatDayLong } from '@/lib/format';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Sheet, Text } from '@/ui';
+import { Button, CheckRow, Sheet, Text } from '@/ui';
 import { useMeals, useShopper } from './use-plan';
 
 const DAYS = 14;
@@ -43,23 +43,24 @@ function Days({ from, onDone }: Pick<ListSheetProps, 'from' | 'onDone'>) {
   const chosen = meals.filter(({ entry }) => !without.has(entry.date));
   return (
     <View style={styles.form}>
-      <Field label={t('plan.days')}>
-        <View style={styles.chips}>
-          {days.map((date) => (
-            <Chip
-              key={date}
-              label={formatDay(date)}
-              selected={!without.has(date)}
-              onPress={() => {
-                const next = new Set(without);
-                if (!next.delete(date)) next.add(date);
-                setWithout(next);
-              }}
-            />
-          ))}
-        </View>
-      </Field>
-      <Text color="inkMuted">{chosen.map(({ entry }) => entry.recipeTitle).join(', ')}</Text>
+      <View role="group" aria-label={t('plan.days')}>
+        {days.map((date) => (
+          <CheckRow
+            key={date}
+            label={formatDayLong(date)}
+            detail={meals
+              .filter(({ entry }) => entry.date === date)
+              .map(({ entry }) => entry.recipeTitle)
+              .join(', ')}
+            isChecked={!without.has(date)}
+            onPress={() => {
+              const next = new Set(without);
+              if (!next.delete(date)) next.add(date);
+              setWithout(next);
+            }}
+          />
+        ))}
+      </View>
       <Button
         size="large"
         kind="primary"
@@ -83,5 +84,4 @@ function Days({ from, onDone }: Pick<ListSheetProps, 'from' | 'onDone'>) {
 
 const styles = StyleSheet.create({
   form: { gap: space.lg, paddingTop: space.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

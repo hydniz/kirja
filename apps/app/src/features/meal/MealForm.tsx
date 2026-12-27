@@ -230,7 +230,6 @@ function Form({ meal, wanted, day, time: wantedTime }: FormProps) {
               .map((menu) => (
                 <ListRow
                   key={menu.id}
-                  icon="recipes"
                   label={nameOf(menu)}
                   value={menu.serveAt}
                   onPress={() => takeMenu(menu)}

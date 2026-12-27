@@ -23,7 +23,7 @@ async function photograph(page: Page, subject: string) {
 test('adds something to the pantry', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await newItem(page);
-  await expect(page.getByRole('button', { name: 'From photos' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Photos', exact: true })).toBeHidden();
   await page.getByRole('dialog').getByRole('textbox').first().fill('Rice');
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -38,7 +38,7 @@ test('offers photos in the form for new items when the server has AI', async ({ 
   await expect(page.getByRole('button', { name: 'Receipt' })).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/screens/pantry-form-ai.png' });
-  await page.getByRole('button', { name: 'From photos' }).click();
+  await page.getByRole('button', { name: 'Photos', exact: true }).click();
   await expect(page).toHaveURL(/scan/);
   await expect(page.getByRole('radio', { name: 'Freezer' })).toBeChecked();
   await page.screenshot({ path: 'test-results/screens/pantry-scan.png' });

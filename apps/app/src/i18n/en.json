@@ -304,7 +304,13 @@
     "guessUntil": "until about {{date}}",
     "guessOver": "estimated to keep until {{date}}",
     "bought": "Groceries",
-    "datesHint": "Dates on packages were taken over where they could be read. Without one, Kirja estimates how long it keeps."
+    "datesHint": "Dates on packages were taken over where they could be read. Without one, Kirja estimates how long it keeps.",
+    "hereSince": "here since {{date}}",
+    "uses": "At home: {{names}}",
+    "choose": "Choose",
+    "nothingChosen": "Nothing chosen.",
+    "photosShort": "Photos",
+    "receiptShort": "Receipt"
   },
   "settings": {
     "title": "Settings",
@@ -318,12 +324,6 @@
     "imperial": "Imperial",
     "oven": "Oven",
     "kitchen": "Kitchen",
-    "cooks_one": "{{count}} person cooks",
-    "cooks_other": "{{count}} people cook",
-    "burners_one": "{{count}} burner",
-    "burners_other": "{{count}} burners",
-    "ovens_one": "{{count}} oven",
-    "ovens_other": "{{count}} ovens",
     "fewer": "Fewer",
     "more": "More",
     "timerSound": "Timer sound",
@@ -353,7 +353,10 @@
     "ovenHelp": "Recipes show the temperature for this setting. A fan oven needs about 20 °C less than top and bottom heat, Kirja converts it.",
     "timerSoundHelp": "This is how a finished timer sounds. When you choose a sound, it plays once.",
     "trashDetail": "Bring back deleted recipes",
-    "aiDetail": "On, off and what they are for"
+    "aiDetail": "On, off and what they are for",
+    "cooks": "People cooking",
+    "burners": "Burners",
+    "ovens": "Ovens"
   },
   "notFound": {
     "title": "Page not found",
@@ -647,7 +650,8 @@
     "fromWords": "Turn into filters",
     "reading": "Setting filters",
     "set": "Set: {{what}}",
-    "nothingFound": "No filter could be made of this. Try other words, for example a time or ingredients."
+    "nothingFound": "No filter could be made of this. Try other words, for example a time or ingredients.",
+    "noTime": "0 min"
   },
   "sort": {
     "added": "Newest first",
@@ -1185,8 +1189,8 @@
     "variantWithout": "Rule: the variant is without {{item}}.",
     "disliked": "{{name}} did not like the dish, says the cook log.",
     "inName": "The name {{ingredient}} contains {{item}}.",
-    "catalog": "{{ingredient}} is in the ingredient catalog as {{what}}.",
-    "catalogAs": "{{ingredient}} counts as {{entry}} in the ingredient catalog, listed as {{what}}.",
+    "catalog": "{{ingredient}} is listed in your ingredients as {{what}}.",
+    "catalogAs": "{{ingredient}} counts as {{entry}} in your ingredients, listed as {{what}}.",
     "builtIn": "The entry is built into Kirja.",
     "byAi": "The entry was described by AI.",
     "change": "Change rule",
@@ -1205,7 +1209,7 @@
     "byHousehold": "The entry belongs to your household."
   },
   "catalog": {
-    "title": "Ingredient catalog",
+    "title": "Ingredients",
     "add": "Ingredient",
     "new": "New ingredient",
     "search": "Search ingredients",
@@ -1544,7 +1548,7 @@
     "leftovers": {
       "what": {
         "title": "What needs using up?",
-        "text": "Everything selected is taken into account. Tap what you want to keep."
+        "text": "Kirja counts on everything that is left. Use Choose to take out what you want to keep."
       },
       "fits": {
         "title": "Dishes that fit",

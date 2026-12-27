@@ -2,7 +2,7 @@ import { addDays, FITS_WELL, leftoversOf, rankForLeftovers, type MealSlot } from
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { DayField } from '@/features/plan/DayPicker';
 import { SlotField, TasterChips } from '@/features/plan/PlanDishSheet';
 import { planDish } from '@/features/plan/store';
@@ -10,8 +10,7 @@ import { useShopper, useUsualTasters } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { useProductText } from '@/lib/amount';
 import { useToday } from '@/lib/week';
-import { space } from '@/theme/tokens';
-import { Spot, BackButton, Chip, Screen, Section, Text } from '@/ui';
+import { Spot, BackButton, Button, CheckRow, Screen, Section, Text } from '@/ui';
 import { DishCard } from './DishCard';
 import { NewRecipeButton } from './NewRecipeButton';
 import { useCandidates, useStockAndPlan, type DishCandidate } from './use-pantry';
@@ -35,6 +34,7 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
   const isSuitable = useSuitable(tasterIds);
   const candidates = useCandidates();
   const [without, setWithout] = useState<ReadonlySet<string>>(new Set());
+  const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const data = useStockAndPlan(addDays(date, -1));
@@ -45,6 +45,7 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
   const shown = (leftovers ?? [])
     .filter((item) => item.product.aisle !== 'spices')
     .slice(0, SHOWN_LEFTOVERS);
+  const kept = shown.filter((item) => !without.has(item.product.key));
   const used = (leftovers ?? []).filter((item) => !without.has(item.product.key));
   const ranked = candidates
     ? bestVariants(rankForLeftovers(candidates.filter(isSuitable), used, candidates.length)).slice(
@@ -80,24 +81,39 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
       ) : null}
       {shown.length > 0 ? (
         <Spot name="leftovers.what">
-          <Section title={t('pantry.what')}>
-            <View style={styles.chips}>
-              {shown.map((item, index) => {
-                const { key } = item.product;
-                return (
-                  <Chip
-                    key={index}
-                    label={productText(item)}
-                    selected={!without.has(key)}
-                    onPress={() => {
-                      const next = new Set(without);
-                      if (!next.delete(key)) next.add(key);
-                      setWithout(next);
-                    }}
-                  />
-                );
-              })}
-            </View>
+          <Section
+            title={t('pantry.what')}
+            action={
+              <Button
+                label={t(choosing ? 'common.done' : 'pantry.choose')}
+                aria-expanded={choosing}
+                onPress={() => setChoosing(!choosing)}
+              />
+            }
+          >
+            {choosing ? (
+              <View>
+                {shown.map((item, index) => {
+                  const { key } = item.product;
+                  return (
+                    <CheckRow
+                      key={index}
+                      label={productText(item)}
+                      isChecked={!without.has(key)}
+                      onPress={() => {
+                        const next = new Set(without);
+                        if (!next.delete(key)) next.add(key);
+                        setWithout(next);
+                      }}
+                    />
+                  );
+                })}
+              </View>
+            ) : (
+              <Text color={kept.length > 0 ? 'ink' : 'inkMuted'}>
+                {kept.length > 0 ? kept.map(productText).join(', ') : t('pantry.nothingChosen')}
+              </Text>
+            )}
           </Section>
         </Spot>
       ) : null}
@@ -122,7 +138,3 @@ export function LeftoverScreen({ initial }: { initial: string | null }) {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-});

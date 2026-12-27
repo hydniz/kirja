@@ -79,7 +79,7 @@ export default function CategoriesScreen() {
                     <ListRow
                       key={category.id}
                       label={name}
-                      value={String(countOf(category.id))}
+                      value={countOf(category.id) > 0 ? String(countOf(category.id)) : undefined}
                       onPress={() => open(category)}
                     />
                   );

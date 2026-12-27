@@ -259,12 +259,12 @@ function Form(props: FormProps) {
             <>
               <Button
                 icon="camera"
-                label={t('pantry.fromPhotos')}
+                label={t('pantry.photosShort')}
                 onPress={() => onPhotos(draft.location)}
               />
               <Button
                 icon="document"
-                label={t('pantry.receipt')}
+                label={t('pantry.receiptShort')}
                 onPress={() => onPhotos('receipt')}
               />
             </>

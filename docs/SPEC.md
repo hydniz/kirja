@@ -670,6 +670,7 @@ After cook mode (or manually via "I cooked this"):
 
 - Items with quantity, location, optional expiry/opened date. Quick add with parser.
 - Fridge, freezer and cupboard stand next to each other where there is room. *(Added by the owner on 2026-12-27.)*
+- What should be used up soon is a list that starts with the time that is left. *(Added by the owner on 2026-12-27.)*
 - After a cook session: "Deduct used ingredients from pantry?" (shows list, one tap).
 - **"What can I cook?"**: ranks own recipes by how much of the needed ingredients are available and how many perishable items they use; then (if AI enabled) offers to draft a new recipe from what is there.
 - Expiring soon hints (high perishability, near expiry) feed into the leftover ranking.
@@ -893,6 +894,7 @@ warning       #D9A441
 ```
 - Contrast WCAG AA at minimum for all text, with every accent; verify with a script.
 - **One accent button per page or sheet**, the most important one. All others are light. Black marks what is chosen in a group. *(Added by the owner on 2026-12-27.)*
+- **Small filled boxes are only for choosing.** Things that open a page or a form are rows, and things that are only read are text. Several things that are all chosen at first are rows with a check box. *(Added by the owner on 2026-12-27.)*
 - **Space separates the rows of a list, not lines.** Lines stay between days, around cards and above fixed bars, and return with stronger contrast. *(Added by the owner on 2026-12-27.)*
 - Spacing on a 4-pt scale. Radii small and consistent: 6 px (controls), 10 px (sheets, images). Not everything rounded.
 - Elevation: prefer hairlines (`line`) and background shifts over shadows. At most one subtle shadow level for floating elements (timer dock, sheets).

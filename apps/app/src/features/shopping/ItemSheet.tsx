@@ -7,7 +7,7 @@ import { useShopper } from '@/features/plan/use-plan';
 import { useApp } from '@/features/session/AppProvider';
 import { readAmount, useAmountText, type CountedAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, ListRow, Sheet, Switch } from '@/ui';
+import { Button, Field, Input, ListRow, Sheet, Switch, Select } from '@/ui';
 import { boughtOf, changeAmount, changeBought, setAisle, setIgnorePantry, setNote } from './store';
 import type { ListedItem } from './use-shopping';
 
@@ -86,19 +86,12 @@ function Details({ entry, onClose, onRemove }: ItemSheetProps & { entry: ListedI
           onChange={(value) => void setIgnorePantry(db, item.id, !value)}
         />
       )}
-      <Field label={t('shopping.aisle')}>
-        <View role="radiogroup" aria-label={t('shopping.aisle')} style={styles.chips}>
-          {aisles.map((name) => (
-            <Chip
-              key={name}
-              single
-              label={t(`aisles.${name}`)}
-              selected={name === aisle}
-              onPress={() => shopper && void setAisle(db, shopper, item, name)}
-            />
-          ))}
-        </View>
-      </Field>
+      <Select
+        label={t('shopping.aisle')}
+        value={aisle}
+        options={aisles.map((name) => ({ value: name, label: t(`aisles.${name}`) }))}
+        onChange={(name) => shopper && void setAisle(db, shopper, item, name)}
+      />
       <Button size="large" icon="trash" label={t('common.remove')} onPress={onRemove} />
     </View>
   );
@@ -161,5 +154,4 @@ export function AmountField({
 
 const styles = StyleSheet.create({
   form: { gap: space.lg, paddingTop: space.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

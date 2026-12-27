@@ -311,7 +311,8 @@ export function CookLogForm({ data, view, draft, known, backToHistory }: CookLog
                 selected={isOtherDay}
                 onPress={() => setOtherDay(true)}
               />
-              <View style={styles.grow} />
+            </View>
+            <View style={styles.row}>
               <Stepper
                 value={servings}
                 min={stepFor(servings, -1)}

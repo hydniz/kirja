@@ -10,7 +10,7 @@ import { useAuthor, useRecipe, useVariantName } from '@/features/recipes/use-rec
 import { useApp } from '@/features/session/AppProvider';
 import { formatDayLong } from '@/lib/format';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, Notice, Sheet, Text } from '@/ui';
+import { Button, Chip, Field, Input, Notice, Sheet, Text, ListRow } from '@/ui';
 import { Conflicts } from './Conflicts';
 import { DayPicker } from './DayPicker';
 import { ServingsStepper, SlotField, TasterChips } from './PlanDishSheet';
@@ -81,7 +81,6 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
             {formatDayLong(entry.date)}
           </Text>
           <Button icon="plan" label={t('plan.move')} onPress={() => setMode('move')} />
-          <Button icon="copy" label={t('plan.repeat')} onPress={() => setMode('repeat')} />
         </View>
       </Field>
       <SlotField
@@ -106,6 +105,9 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
         </Field>
       ) : null}
       <TasterChips value={entry.tasterIds} onChange={(tasterIds) => change({ tasterIds })} />
+      <View style={styles.end}>
+        <ServingsStepper value={entry.servings} onChange={(servings) => change({ servings })} />
+      </View>
       <Input
         label={t('plan.note')}
         value={note}
@@ -115,9 +117,6 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
         }}
         maxLength={500}
       />
-      <View style={styles.end}>
-        <ServingsStepper value={entry.servings} onChange={(servings) => change({ servings })} />
-      </View>
       <Button
         size="large"
         kind={meal.isListed ? 'outline' : 'primary'}
@@ -126,9 +125,10 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
         disabled={!meal.isListed && !meal.version}
         onPress={on.onToggleList}
       />
-      <View style={styles.end}>
+      <View>
         {recipe ? (
-          <Button
+          <ListRow
+            icon="recipes"
             label={t('plan.open')}
             onPress={() => {
               onClose();
@@ -143,7 +143,8 @@ function Entry({ meal, conflicts, onClose, ...on }: EntrySheetProps & { meal: Pl
             }}
           />
         ) : null}
-        <Button icon="trash" label={t('common.remove')} onPress={on.onRemove} />
+        <ListRow icon="copy" label={t('plan.repeat')} onPress={() => setMode('repeat')} />
+        <ListRow icon="trash" label={t('common.remove')} onPress={on.onRemove} />
       </View>
     </View>
   );

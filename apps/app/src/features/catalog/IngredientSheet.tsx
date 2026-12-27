@@ -28,7 +28,7 @@ import { useCatalog } from '@/features/plan/use-plan';
 import { formatAmountPrice } from './format-finds';
 import { readAmount } from '@/lib/amount';
 import { space } from '@/theme/tokens';
-import { Button, Chip, Field, Input, ListRow, Sheet, Tabs, Tag } from '@/ui';
+import { Button, Chip, Field, Input, ListRow, Sheet, Tabs, Tag, Select } from '@/ui';
 import {
   addIngredient,
   changeIngredient,
@@ -343,19 +343,12 @@ function Form({ target, own, onDone, onRemove, onFinds }: FormProps) {
         </View>
       ) : null}
       <AiStatus task={task} done={found ? t('catalog.filled') : null} />
-      <Field label={t('shopping.aisle')}>
-        <View role="radiogroup" aria-label={t('shopping.aisle')} style={styles.row}>
-          {aisles.map((aisle) => (
-            <Chip
-              key={aisle}
-              single
-              label={t(`aisles.${aisle}`)}
-              selected={aisle === draft.aisle}
-              onPress={() => change({ aisle })}
-            />
-          ))}
-        </View>
-      </Field>
+      <Select
+        label={t('shopping.aisle')}
+        value={draft.aisle}
+        options={aisles.map((aisle) => ({ value: aisle, label: t(`aisles.${aisle}`) }))}
+        onChange={(aisle) => change({ aisle })}
+      />
       <Field label={t('catalog.flags')}>
         <View style={styles.row}>
           {ingredientFlags.map((flag) => {

@@ -6,10 +6,11 @@ import { Photo } from '@/features/photos/Photo';
 import { useProductText } from '@/lib/amount';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
-import { Button, Tag, Text } from '@/ui';
+import { Button, Text } from '@/ui';
 import type { DishCandidate } from './use-pantry';
 
-const CHIPS = 6;
+/** Enough to see why a dish was suggested. */
+const NAMED = 6;
 
 /** A dish that fits what is at home: what it uses, and what is missing. */
 export function DishCard({
@@ -20,10 +21,12 @@ export function DishCard({
   onPlan: () => void;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scale } = useTheme();
   const productText = useProductText();
   return (
-    <View style={[styles.card, { borderBottomColor: colors.rowLine }]}>
+    <View
+      style={[styles.card, scale > 1 && styles.wrapping, { borderBottomColor: colors.rowLine }]}
+    >
       <Pressable
         role="link"
         onPress={() =>
@@ -32,7 +35,7 @@ export function DishCard({
             params: { id: dish.recipeId, variant: dish.variantId },
           })
         }
-        style={({ pressed }) => [styles.head, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.head, scale > 1 && styles.wide, pressed && styles.pressed]}
       >
         <Photo
           mediaId={dish.recipe.coverMediaId}
@@ -41,39 +44,43 @@ export function DishCard({
           letterSize={20}
           style={styles.photo}
         />
-        <Text variant="listTitle" style={styles.grow}>
-          {dish.title}
-        </Text>
-      </Pressable>
-      {uses.length > 0 ? (
-        <View style={styles.chips}>
-          {uses.slice(0, CHIPS).map((item, index) => (
-            <Tag key={index} label={productText(item)} />
-          ))}
+        <View style={styles.text}>
+          <Text variant="listTitle">{dish.title}</Text>
+          {missing.length === 0 ? (
+            <Text variant="small" color="positive">
+              {t('pantry.allThere')}
+            </Text>
+          ) : null}
+          {uses.length > 0 ? (
+            <Text variant="small">
+              {t('pantry.uses', { names: uses.slice(0, NAMED).map(productText).join(', ') })}
+            </Text>
+          ) : null}
+          {missing.length > 0 ? (
+            <Text variant="small" color="inkMuted">
+              {t('pantry.missing', { names: missing.map(productText).join(', ') })}
+            </Text>
+          ) : null}
         </View>
-      ) : null}
-      <View style={styles.foot}>
-        <Text
-          variant="small"
-          color={missing.length === 0 ? 'positive' : 'inkMuted'}
-          style={styles.grow}
-        >
-          {missing.length === 0
-            ? t('pantry.allThere')
-            : t('pantry.missing', { names: missing.map(productText).join(', ') })}
-        </Text>
-        <Button label={t('plan.add')} onPress={onPlan} />
-      </View>
+      </Pressable>
+      <Button label={t('plan.add')} onPress={onPlan} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm, paddingVertical: space.md, borderBottomWidth: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space.md,
+    paddingVertical: space.md,
+    borderBottomWidth: 1,
+  },
+  wrapping: { flexWrap: 'wrap', justifyContent: 'flex-end' },
+  head: { flexGrow: 1, flexShrink: 1, flexBasis: 200, flexDirection: 'row', gap: space.md },
+  // Large type needs the whole width of a phone, the button goes below.
+  wide: { flexBasis: 260 },
   pressed: { opacity: 0.6 },
-  photo: { width: 48, height: 48, borderRadius: radius.control },
-  grow: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  foot: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  photo: { width: 56, height: 56, borderRadius: radius.control },
+  text: { flex: 1, gap: space.xs },
 });

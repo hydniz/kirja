@@ -60,7 +60,11 @@ function Filters({ onClose }: { onClose: () => void }) {
   const high = Math.max(low + 1, stopIndex(filter.maxMinutes, last));
   const duration = (stop: number) => formatDuration(minuteStops[stop]! * 60, i18n.language);
   const stopText = (stop: number) =>
-    stop === last ? t('filter.orLonger', { time: duration(stop) }) : duration(stop);
+    stop === 0
+      ? t('filter.noTime')
+      : stop === last
+        ? t('filter.orLonger', { time: duration(stop) })
+        : duration(stop);
   const timeText =
     low === 0 && high === last
       ? t('filter.any')
