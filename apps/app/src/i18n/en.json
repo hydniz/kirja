@@ -26,7 +26,8 @@
     "check": "Check",
     "copy": "Copy",
     "less": "Less",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "helpFor": "Help with {{name}}"
   },
   "nav": {
     "label": "Main navigation",
@@ -302,7 +303,32 @@
     "ovens_other": "{{count}} ovens",
     "fewer": "Fewer",
     "more": "More",
-    "timerSound": "Timer sound"
+    "timerSound": "Timer sound",
+    "display": "Display",
+    "displayDetail": "Language, light or dark, recipe languages",
+    "cooking": "Cooking",
+    "cookingDetail": "Units, currency, kitchen, timer sound",
+    "remindersDetail": "Expiring food, the evening before, nutrients",
+    "shared": "Shared",
+    "householdDetail": "Household with members and eaters",
+    "catalogDetail": "Your own ingredients, prices and properties",
+    "dataGroup": "Data",
+    "connection": "Connection",
+    "connectionDetail": "Sync and what the server offers",
+    "dataDetail": "Everything as one file",
+    "administration": "Administration",
+    "usersDetail": "People, rights, forgotten passwords",
+    "serverDetail": "Health, backups, access and AI",
+    "support": "More",
+    "helpDetail": "Common questions and all explanations",
+    "amounts": "Amounts and prices",
+    "languageHelp": "The language of buttons and texts on this device. System takes the language the device is set to.",
+    "themeHelp": "System switches between light and dark together with your device. The choice only counts on this device.",
+    "unitsHelp": "Recipes show amounts and temperatures in these units. The recipes themselves stay as they are.",
+    "currencyHelp": "Is already chosen for new prices. For sums, Kirja converts prices in other currencies into this one.",
+    "kitchenHelp": "Kirja plans with this when you cook several dishes at once: what can happen together and what has to wait.",
+    "ovenHelp": "Recipes show the temperature for this setting. A fan oven needs about 20 °C less than top and bottom heat, Kirja converts it.",
+    "timerSoundHelp": "This is how a finished timer sounds. When you choose a sound, it plays once."
   },
   "notFound": {
     "title": "Page not found",
@@ -335,7 +361,8 @@
     "updateServer": "The server is too old for this app.",
     "loseLocal": "The data of this server will be removed from the device.",
     "losePending": "Changes that were not sent are lost if the server cannot be reached.",
-    "openInApp": "Open in the app"
+    "openInApp": "Open in the app",
+    "help": "The app is connected to this server. When you change it, you sign in again there."
   },
   "account": {
     "mode": "Account",
@@ -359,7 +386,11 @@
     "wrongPassword": "The password is not correct.",
     "passwordChanged": "Saved. Other devices were signed out.",
     "endedElsewhere": "This device was signed out from another one. The data on it is deleted.",
-    "forgotten": "Forgot your password? Whoever runs your server can give you a link to choose a new one."
+    "forgotten": "Forgot your password? Whoever runs your server can give you a link to choose a new one.",
+    "devices": "Signed-in devices",
+    "devicesHelp": "Signing out removes your data from this device, it stays on the server. Signing out everywhere also clears your other devices, for example when you lost one.",
+    "passwordHelp": "Afterwards your other devices have to sign in again.",
+    "end": "End the account"
   },
   "setup": {
     "title": "Your kitchen",
@@ -388,7 +419,9 @@
     "removeText": "This person will no longer see the plan, shopping and shared recipes.",
     "others": "Other households",
     "join": "Join",
-    "create": "New household"
+    "create": "New household",
+    "membersHelp": "Members have an account and share the plan, shopping, pantry and the recipes of the household. Owners can invite and remove others and change the name.",
+    "othersHelp": "You can be in several households, for example at home and in a holiday home. Plan, shopping and pantry always show the one with the check mark."
   },
   "invites": {
     "title": "Invite",
@@ -409,7 +442,8 @@
     "name": "Name",
     "diet": "Diet",
     "avoid": "Avoids",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "help": "Everyone who eats along, also without an account. Enter diets and dislikes, and Kirja warns you when a dish does not fit."
   },
   "diet": {
     "vegetarian": "Vegetarian",
@@ -431,7 +465,8 @@
     "block": "Block",
     "unblock": "Unblock",
     "makeAdmin": "Make admin",
-    "removeAdmin": "Remove admin rights"
+    "removeAdmin": "Remove admin rights",
+    "help": "Admins see all accounts and look after the server. Tap a person to give them a link for a new password, make them an admin or block them."
   },
   "sync": {
     "title": "Sync",
@@ -465,7 +500,11 @@
       "pantry": "Pantry",
       "household": "Household",
       "settings": "Settings"
-    }
+    },
+    "help": "What you change is on this device first and then goes to the server and your other devices by itself. You only need the button when it has to be right now.",
+    "rejectedShort": "Changes refused",
+    "offlineShort": "Offline",
+    "failedShort": "Not synced"
   },
   "errors": {
     "offline": "No connection to the server.",
@@ -761,7 +800,8 @@
   },
   "languages": {
     "title": "Recipe languages",
-    "add": "Language"
+    "add": "Language",
+    "help": "When a recipe exists in several languages, you see it in the first one of this list that it has. Drag the languages by their handle into your order."
   },
   "stepField": {
     "timers": "Timer changed",
@@ -998,7 +1038,8 @@
     "corrections": "Corrections",
     "soon": "Usually takes a few seconds.",
     "slow": "Takes longer than usual. You can go on meanwhile.",
-    "waitsForServer": "No connection. It goes on once the server answers."
+    "waitsForServer": "No connection. It goes on once the server answers.",
+    "help": "AI reads recipes from photos, for example. What counts are the tasks you started in the last 24 hours. Whoever runs the server sets the limit."
   },
   "nutrition": {
     "title": "Nutrition per serving",
@@ -1141,7 +1182,8 @@
     "noDuplicates": "No duplicates found",
     "merged_one": "{{count}} ingredient merged",
     "merged_other": "{{count}} ingredients merged",
-    "filled": "Properties are filled in. Check them before you save."
+    "filled": "Properties are filled in. Check them before you save.",
+    "help": "Kirja already knows many ingredients. Tap one to add its price, nutrition or aisle. That counts for the whole household."
   },
   "history": {
     "title": "History",
@@ -1154,7 +1196,7 @@
     "removeText": "With its ratings and notes."
   },
   "data": {
-    "title": "Data",
+    "title": "Export and import",
     "export": "Export",
     "import": "Import",
     "importText": "Adds what is missing. Shared things go to {{name}}. What is there stays as it is.",
@@ -1165,7 +1207,11 @@
     "failed_one": "{{count}} entry could not be imported.",
     "failed_other": "{{count}} entries could not be imported.",
     "wrongFile": "This is not an export of Kirja.",
-    "importing": "An import is already running."
+    "importing": "An import is already running.",
+    "takeAlong": "Take along",
+    "bringBack": "Bring back",
+    "exportHelp": "One file with your recipes, plans and photos. Keep it or import it on another Kirja server.",
+    "importHelp": "Takes a file that Kirja exported. What is missing is added. What is already there stays as it is."
   },
   "serverAdmin": {
     "title": "Server admin",
@@ -1226,7 +1272,22 @@
     },
     "backupChecked": "Restored as a test: {{time}}, {{recipes}} recipes and {{photos}} picture files.",
     "backupCopied": "Second copy: {{time}}",
-    "backupSecond": "Copy every backup of the night to another disk or machine too, for example:"
+    "backupSecond": "Copy every backup of the night to another disk or machine too, for example:",
+    "help": "On the right you see how things are going. What has a colored background needs a look. You type commands on the server, Kirja starts nothing there by itself.",
+    "operation": "Operation",
+    "access": "Access",
+    "accessTitle": "Name and new accounts",
+    "aiTitle": "Model and test",
+    "off": "Off",
+    "free": "{{free}} free",
+    "hasProblems": "Look at errors",
+    "healthHelp": "Errors count since the last start, with kind and number and never with contents. Kirja warns below 2 GB of free space.",
+    "backupHelp": "A backup holds the database, photos and the file .env. Every backup of the night is restored as a test. You bring one back on the server with ./kirja.sh restore.",
+    "nameHelp": "Is shown in the app when someone connects to this server.",
+    "registrationHelp": "Invite: only with a code from you. Everyone: anyone who knows the address. Nobody: codes do not work for new accounts then either.",
+    "checkUpdatesHelp": "The server asks GitHub at most twice a day. Nothing is installed by itself.",
+    "aiHelp": "Provider, key and model are only on the server. The test asks the model one short question and sends no recipes.",
+    "check": "Check"
   },
   "totals": {
     "title": "Price and kcal",
@@ -1557,31 +1618,39 @@
       }
     },
     "settings": {
-      "cooking": {
-        "title": "Your kitchen",
-        "text": "Units, oven and how many burners you have. Recipes and schedules follow it."
-      },
       "data": {
         "title": "Your data",
-        "text": "Download everything here or bring recipes back from such a file."
+        "text": "See whether everything has reached the server, and take your recipes along as a file."
       },
       "help": {
         "title": "Help",
         "text": "Answers to common questions, and every explanation again."
+      },
+      "you": {
+        "title": "Sorted by topic",
+        "text": "What only counts for you is at the top. Below each name you see what you find there."
+      },
+      "hints": {
+        "title": "Help at a tap",
+        "text": "On the pages, many settings have a question mark next to them. Tap it, and Kirja explains right there what they do."
+      },
+      "admin": {
+        "title": "Only for admins",
+        "text": "Accounts and server. When something needs a look, such as the backup, it says so here."
       }
     },
     "server": {
       "health": {
         "title": "Health",
-        "text": "How much space is left, how large everything is and whether something went wrong lately."
+        "text": "How much space is left stands right here. Tap it to see more, also whether something went wrong."
       },
       "backup": {
         "title": "Backups",
-        "text": "Once turned on, the server backs up everything each night. Here you see when that last worked."
+        "text": "Here you see when the last backup was made. Behind it you find how the server does that every night by itself."
       },
       "ai": {
-        "title": "Check AI",
-        "text": "A test shows whether the key and the model work. No recipes are sent."
+        "title": "AI",
+        "text": "Which model runs, whether it answers and what it costs."
       }
     },
     "count": "{{number}} of {{count}}",
@@ -1616,12 +1685,17 @@
     "keys": "Keyboard shortcuts",
     "keySteps": "Steps in cook mode",
     "arrowKeys": "Arrow keys",
-    "server": "Server",
-    "serverAnswer": "Health, backups, updates and a test for AI are in the server administration.",
+    "server": "Where do I see whether the server is healthy?",
+    "serverAnswer": "The server administration says next to every part how it is going, for example when the last backup was made. What needs a look has a colored background and also shows up in the settings.",
     "about": "About Kirja",
     "createdBy": "Kirja was created by {{name}}. The code is open, under the AGPL-3.0 license.",
     "creator": "{{name}} on GitHub",
-    "code": "View the code"
+    "code": "View the code",
+    "toursHelp": "Every page explains itself when you open it for the first time. Tap one to see that again. For a recipe and cook mode it comes when you open the next one.",
+    "settings": "What does a setting do?",
+    "settingsAnswer": "Tap the question mark next to its name. The text appears right below and goes away when you tap again.",
+    "takeAlong": "How do I take my recipes along?",
+    "takeAlongAnswer": "Export everything as one file. On another Kirja server you import it again, with photos and versions."
   },
   "calendar": {
     "button": "In calendar",
@@ -1634,8 +1708,6 @@
   "reminders": {
     "title": "Reminders",
     "expiry": "Remind me before something expires",
-    "expiryHint": "In the morning on this device, two days before and on the last day. Only for things in the pantry with a date.",
-    "expiryWeb": "In the morning, two days before and on the last day. In the browser this only works while Kirja is open. The apps remind you even when Kirja is closed.",
     "blocked": "This device does not allow notifications from Kirja. You can change that in its settings.",
     "time": "Time",
     "earlier": "Earlier",
@@ -1644,15 +1716,19 @@
     "expiryToday": "Last day today: {{names}}.",
     "expirySoon": "Two days left: {{names}}.",
     "nutrients": "Tell me when nutrients are lacking",
-    "nutrientsHint": "Kirja looks at your planned dishes of the last three weeks and the next days. If they bring little omega 3, fiber, iron or calcium, the plan says so. Only you see it.",
     "ahead": "Remind on the evening before",
-    "aheadHint": "On this device, when something for a dish planned for tomorrow has to soak, rest or thaw. The plan always shows it.",
-    "aheadWeb": "When something for a dish planned for tomorrow has to soak, rest or thaw. In the browser this only works while Kirja is open. The plan always shows it.",
     "aheadTitle": "Today for tomorrow",
     "aheadFor": "Today for {{title}} tomorrow: {{text}}",
     "thaw": "Thaw: {{names}}.",
     "aheadDone": "Done",
-    "toRecipe": "Open recipe"
+    "toRecipe": "Open recipe",
+    "count_one": "{{count}} on",
+    "count_other": "{{count}} on",
+    "help": "Everything is off until you turn it on. The first two only count for this device, the hint about nutrients for you on all devices.",
+    "webOnly": "In the browser this only works while Kirja is open. The apps remind you even when Kirja is closed.",
+    "expiryHelp": "Comes two days before and on the last day. Counts for everything in the pantry that has a date.",
+    "aheadHelp": "Comes when something for a dish planned for tomorrow has to soak, rest or thaw. The plan always shows it.",
+    "nutrientsHelp": "Kirja looks at your planned dishes of the last three weeks and the next days. If they bring little omega 3, fiber, iron or calcium, the plan says so. Only you see it."
   },
   "nutrients": {
     "names": {
@@ -1759,7 +1835,8 @@
     "problems": "Errors",
     "noProblems": "There were no errors this month.",
     "times_one": "{{count}} time",
-    "times_other": "{{count}} times"
+    "times_other": "{{count}} times",
+    "help": "Kirja keeps count every month, without names and without recipes. When a service for messages is set up, the report arrives there too."
   },
   "barcode": {
     "scan": "Barcode",

@@ -11,7 +11,7 @@ export function SoundChoice() {
   const change = useChangeSettings();
   const player = useAudioPlayer(null);
   return (
-    <Field label={t('settings.timerSound')}>
+    <Field label={t('settings.timerSound')} help={t('settings.timerSoundHelp')}>
       <Tabs
         label={t('settings.timerSound')}
         value={soundOf(settings?.timerSound)}

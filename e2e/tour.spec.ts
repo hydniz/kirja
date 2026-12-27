@@ -199,8 +199,13 @@ test('an admin sees the health of the server and how to back it up', async ({ pa
   await page.getByRole('button', { name: 'Anmelden' }).click();
   await readTour(page, 'tour-wide');
   await page.goto('/settings/server');
-  await expect(page.getByText('./kirja.sh schedule')).toBeAttached();
+  await expect(page.getByRole('button', { name: /^Backup/ })).toBeAttached();
+  // The list of the settings stands next to it and explains itself as well.
   await readTour(page, 'tour-server');
+  await readTour(page);
+  await page.goto('/settings/server/backup');
+  await expect(page.getByText('./kirja.sh schedule')).toBeVisible();
+  await page.goto('/settings/server/health');
   await expect(page.getByText('Freier Speicher')).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/server-health.png' });
 });

@@ -14,20 +14,10 @@ import { useLive } from '@/data/use-live';
 import { useServerFeatures } from '@/features/ai/features';
 import { useActiveHousehold } from '@/features/household/use-household';
 import { useApp } from '@/features/session/AppProvider';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
-import {
-  Spot,
-  BackButton,
-  Button,
-  Input,
-  Screen,
-  Section,
-  Tag,
-  Text,
-  UndoBar,
-  type Undo,
-} from '@/ui';
+import { Spot, Button, Input, Section, Tag, Text, UndoBar, type Undo } from '@/ui';
 import { DuplicatesSheet } from './DuplicatesSheet';
 import { FindsSheet } from './FindsSheet';
 import { IngredientSheet, type CatalogTarget } from './IngredientSheet';
@@ -80,9 +70,9 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
   }
   return (
     <View style={styles.page}>
-      <Screen
+      <SettingsPage
         title={t('catalog.title')}
-        before={<BackButton fallback="/settings" />}
+        help={t('catalog.help')}
         actions={
           <Spot name="catalog.own">
             <Button
@@ -154,7 +144,7 @@ export function CatalogScreen({ initialSearch }: { initialSearch: string }) {
             />
           ) : null}
         </Section>
-      </Screen>
+      </SettingsPage>
       <UndoBar undo={undo} undoLabel={t('common.undo')} onDone={clearUndo} />
       <IngredientSheet
         target={target}

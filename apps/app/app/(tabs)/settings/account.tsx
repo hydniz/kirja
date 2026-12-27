@@ -5,9 +5,10 @@ import { StyleSheet, View } from 'react-native';
 import { countPending } from '@/data/sync-engine';
 import { useLive } from '@/data/use-live';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, Confirm, Input, Screen, Section, Text } from '@/ui';
+import { Button, Confirm, Input, Section, Text } from '@/ui';
 
 type Dialog = 'signOut' | 'signOutAll' | 'delete' | null;
 
@@ -34,16 +35,20 @@ export default function AccountScreen() {
   }
 
   return (
-    <Screen title={user.displayName} before={<BackButton fallback="/settings" />}>
+    <SettingsPage title={user.displayName}>
       <Text color="inkMuted">{user.email}</Text>
-      <View style={styles.buttons}>
-        <Button label={t('account.signOut')} onPress={() => open('signOut')} />
-        <Button label={t('account.signOutAll')} onPress={() => open('signOutAll')} />
-      </View>
+      <Section title={t('account.devices')} help={t('account.devicesHelp')}>
+        <View style={styles.buttons}>
+          <Button label={t('account.signOut')} onPress={() => open('signOut')} />
+          <Button label={t('account.signOutAll')} onPress={() => open('signOutAll')} />
+        </View>
+      </Section>
       <PasswordSection />
-      <View style={styles.buttons}>
-        <Button label={t('account.delete')} onPress={() => open('delete')} />
-      </View>
+      <Section title={t('account.end')} help={t('account.deleteText')}>
+        <View style={styles.buttons}>
+          <Button label={t('account.delete')} onPress={() => open('delete')} />
+        </View>
+      </Section>
 
       <Confirm
         open={dialog === 'signOut'}
@@ -96,7 +101,7 @@ export default function AccountScreen() {
           error={error}
         />
       </Confirm>
-    </Screen>
+    </SettingsPage>
   );
 }
 
@@ -122,7 +127,7 @@ function PasswordSection() {
   }
 
   return (
-    <Section title={t('account.password')}>
+    <Section title={t('account.password')} help={t('account.passwordHelp')}>
       <View style={styles.form}>
         <Input
           label={t('account.currentPassword')}

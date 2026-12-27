@@ -72,7 +72,13 @@ export const tours = {
   scan: [{ id: 'subject' }, { id: 'photos' }],
   catalog: [{ id: 'own' }],
   household: [{ id: 'invite' }, { id: 'tasters' }],
-  settings: [{ id: 'cooking' }, { id: 'data' }, { id: 'help' }],
+  settings: [
+    { id: 'you' },
+    { id: 'hints', spot: null },
+    { id: 'data' },
+    { id: 'admin', needs: 'admin' },
+    { id: 'help' },
+  ],
   server: [
     { id: 'health', needs: 'admin' },
     { id: 'backup', needs: 'admin' },

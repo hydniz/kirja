@@ -199,6 +199,8 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - Things in the pantry get an expected date. Photos of groceries and of the pantry bring the dates printed on packages, and packages can be scanned
 - The plan says what has to begin the evening before, a device can remind of it. Recipes are read from PDF files
 - Tested: unit, server and script tests of the new parts, their browser tests at phone size, scanning with a filmed barcode in Chrome. Not tested: a real ntfy, Gotify, Discord or Slack, a second place over ssh, the scripts with a running Postgres container, the image with the PDF programs, phones, the native apps, the complete browser round
+- The settings are sorted by topic, each with its own page, and stay next to the open page on wide screens. The server page is a list that says how each part is going. A question mark explains a setting in place, explanations and help page follow the new order
+- Tested: the browser tests that touch the settings, in German and English, at phone size and on a wide screen. Not tested: phones, the native apps, the complete browser round
 
 ## Next
 

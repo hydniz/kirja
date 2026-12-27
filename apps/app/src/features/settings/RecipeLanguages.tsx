@@ -19,6 +19,7 @@ export function RecipeLanguages() {
   return (
     <Section
       title={t('languages.title')}
+      help={t('languages.help')}
       action={<Button icon="plus" label={t('languages.add')} onPress={() => setAdding(true)} />}
     >
       <SortableList

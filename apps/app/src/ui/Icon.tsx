@@ -13,6 +13,7 @@ const icons = {
   ),
   back: <Path d="m15 6-6 6 6 6" />,
   barcode: <Path d="M4 6v12M7.5 6v12M10 6v12M13.5 6v12M17 6v12M20 6v12" />,
+  bell: <Path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4" />,
   bookmark: <Path d="M6.5 4h11v16L12 16l-5.5 4z" />,
   camera: (
     <>
@@ -77,6 +78,12 @@ const icons = {
       <Rect x="13" y="13" width="7" height="7" rx="1" />
     </>
   ),
+  contrast: (
+    <>
+      <Circle cx="12" cy="12" r="8" />
+      <Path d="M12 4v16M12 8h3.8M12 12h8M12 16h6.9" />
+    </>
+  ),
   grip: <Path d="M5 9h14M5 15h14" />,
   heart: <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   thumbUp: (
@@ -122,6 +129,9 @@ const icons = {
   ),
   chevronDown: <Path d="m6 9 6 6 6-6" />,
   close: <Path d="M6 6l12 12M18 6 6 18" />,
+  pot: (
+    <Path d="M5 10.5h14V17a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17zM3 10.5h18M9.5 7.5v-3M14.5 7.5v-3" />
+  ),
   pantry: (
     <>
       <Rect x="5" y="3" width="14" height="18" rx="1.5" />

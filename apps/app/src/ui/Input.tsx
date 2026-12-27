@@ -23,6 +23,7 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   alignEnd?: boolean;
   /** Filled in by a draft with little certainty. */
   check?: boolean;
+  help?: string;
 }
 
 export function Input({
@@ -36,6 +37,7 @@ export function Input({
   need,
   check,
   alignEnd,
+  help,
   ...props
 }: InputProps) {
   const { t } = useTranslation();
@@ -45,7 +47,7 @@ export function Input({
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      {hideLabel ? null : <Label text={label} need={need} check={check} />}
+      {hideLabel ? null : <Label text={label} need={need} check={check} help={help} />}
       <View
         style={[
           styles.box,

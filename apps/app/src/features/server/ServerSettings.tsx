@@ -22,6 +22,7 @@ export function ServerSettings({ info, change }: ServerSettingsProps) {
     <View style={styles.form}>
       <Input
         label={t('serverAdmin.name')}
+        help={t('serverAdmin.nameHelp')}
         value={name}
         maxLength={60}
         onChangeText={setName}
@@ -30,7 +31,7 @@ export function ServerSettings({ info, change }: ServerSettingsProps) {
           else if (trimmed !== info.name) void run(() => change({ name: trimmed }));
         }}
       />
-      <Field label={t('serverAdmin.registration')}>
+      <Field label={t('serverAdmin.registration')} help={t('serverAdmin.registrationHelp')}>
         <Tabs
           label={t('serverAdmin.registration')}
           value={info.registration}
@@ -44,6 +45,7 @@ export function ServerSettings({ info, change }: ServerSettingsProps) {
       {info.canCheckUpdates ? (
         <Switch
           label={t('serverAdmin.checkUpdates')}
+          help={t('serverAdmin.checkUpdatesHelp')}
           value={info.checkUpdates}
           onChange={(checkUpdates) => {
             if (!busy) void run(() => change({ checkUpdates }));
@@ -59,4 +61,4 @@ export function ServerSettings({ info, change }: ServerSettingsProps) {
   );
 }
 
-const styles = StyleSheet.create({ form: { gap: space.lg } });
+const styles = StyleSheet.create({ form: { gap: space.lg, maxWidth: 480 } });

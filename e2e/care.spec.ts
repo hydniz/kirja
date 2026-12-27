@@ -256,7 +256,7 @@ test('the plan says what has to begin the evening before', async ({ page }) => {
   await picture(page, 'plan-ahead');
   await button(page, 'Done').click();
   await expect(hint).toBeHidden();
-  await page.goto('/settings');
+  await page.goto('/settings/reminders');
   await page.getByRole('switch', { name: 'Remind on the evening before' }).click();
   await page.getByRole('switch', { name: 'Remind on the evening before' }).scrollIntoViewIfNeeded();
   await picture(page, 'settings-ahead');

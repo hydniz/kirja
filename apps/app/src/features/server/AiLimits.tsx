@@ -27,7 +27,7 @@ export function AiLimits({ usage, change }: AiLimitsProps) {
   const unpriced = models.filter(({ price, isInUse }) => isInUse && price === null);
   const hasLimit = limits.perPerson !== null || limits.server !== null;
   return (
-    <Section title={t('aiUsage.limits')}>
+    <Section title={t('aiUsage.limits')} help={t('aiUsage.limitHint')}>
       <View style={styles.form}>
         <Field label={t('aiUsage.limitIn')}>
           <Tabs
@@ -59,9 +59,6 @@ export function AiLimits({ usage, change }: AiLimitsProps) {
             })}
           />
         ) : null}
-        <Text variant="small" color="inkMuted">
-          {t('aiUsage.limitHint')}
-        </Text>
         {error ? (
           <Text color="accent" role="alert">
             {error}

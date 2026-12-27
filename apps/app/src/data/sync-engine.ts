@@ -16,7 +16,7 @@ import { RequestError, type ApiClient, type FailureCode } from './api-client';
 import { groupBy } from '@/lib/group-by';
 import { UNSENT, type LocalDatabase, type Writer } from './database';
 import type { MediaQueue } from './media-queue';
-import { outbox } from './schema';
+import { outbox, rejectedChanges } from './schema';
 import { tableFor } from './tables';
 
 export interface SyncStatus {
@@ -290,6 +290,12 @@ async function forgetScope(
     await forget(key, await idsWhere(key, 'householdId', [id]));
   }
   await forget('households', [id]);
+}
+
+/** How many changes the server refused and nobody has looked at. */
+export async function countRejected(orm: LocalDatabase['orm']): Promise<number> {
+  const [row] = await orm.select({ count: sql<number>`count(*)` }).from(rejectedChanges);
+  return Number(row?.count ?? 0);
 }
 
 /** How many changes still wait to be sent. */

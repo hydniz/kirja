@@ -44,9 +44,8 @@ export function AiPrices({ usage, change }: AiPricesProps) {
   const isWrong = prices.some(({ price }) => price === undefined);
   const isChanged = currency !== usage.currency || Object.keys(typed).length > 0;
   return (
-    <Section title={t('aiUsage.prices')}>
+    <Section title={t('aiUsage.prices')} help={t('aiUsage.pricesHint')}>
       <View style={styles.form}>
-        <Text>{t('aiUsage.pricesHint')}</Text>
         <CurrencyField value={currency} onChange={setCurrency} />
         {rows.map(({ model, text }) => (
           <View key={model} role="group" aria-label={model} style={styles.model}>

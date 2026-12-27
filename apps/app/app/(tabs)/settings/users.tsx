@@ -5,10 +5,11 @@ import { StyleSheet, View } from 'react-native';
 import { InviteSheet } from '@/features/household/InviteSheet';
 import { PasswordLink } from '@/features/household/PasswordLink';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import { failureText, toFailure, type Failure } from '@/lib/failure-text';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
-import { BackButton, Button, ListRow, LoadFailed, Screen, Sheet, Text } from '@/ui';
+import { Button, ListRow, LoadFailed, Sheet, Text } from '@/ui';
 
 type Account = User & { createdAt: number; disabledAt: number | null };
 
@@ -48,9 +49,9 @@ export default function UsersScreen() {
   };
 
   return (
-    <Screen
+    <SettingsPage
       title={t('users.title')}
-      before={<BackButton fallback="/settings" />}
+      help={t('users.help')}
       actions={<Button icon="plus" label={t('invites.create')} onPress={() => setInviting(true)} />}
     >
       {failure ? <LoadFailed text={failureText(t, failure)} onRetry={() => void load()} /> : null}
@@ -92,7 +93,7 @@ export default function UsersScreen() {
           />
         </View>
       </Sheet>
-    </Screen>
+    </SettingsPage>
   );
 }
 

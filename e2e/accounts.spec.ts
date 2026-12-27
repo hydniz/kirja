@@ -17,8 +17,9 @@ test('register, set up the kitchen, find everything again after a reload', async
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.getByRole('heading', { name: 'Meine Rezepte' })).toBeVisible();
 
-  await page.goto('/settings');
+  await page.goto('/settings/cooking');
   await expect(page.getByRole('radio', { name: 'Umluft' })).toBeChecked();
+  await page.goto('/settings');
   await page.getByRole('button', { name: /Altbau/ }).click();
   await expect(page.getByRole('button', { name: /Oma/ })).toBeVisible();
 });
@@ -70,11 +71,12 @@ test('an invited person joins by link and sees the changes of the other', async 
   await page.getByLabel('Name des Haushalts').fill('Kim und Lou');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByRole('heading', { name: 'Kim und Lou' })).toBeVisible();
-  await guest.goto('/settings');
   await expect(async () => {
+    await guest.goto('/settings/connection');
     await guest.getByRole('button', { name: 'Synchronisieren' }).click();
+    await guest.goto('/settings');
     await expect(guest.getByRole('button', { name: /Kim und Lou/ })).toBeVisible({
-      timeout: 1000,
+      timeout: 3000,
     });
   }).toPass();
   await other.close();
@@ -83,14 +85,17 @@ test('an invited person joins by link and sees the changes of the other', async 
 test('changes made offline are sent once the network is back', async ({ page, context }) => {
   await signUp(page, 'Off');
   await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('button', { name: /^Kochen/ }).click();
   await context.setOffline(true);
   await page.getByRole('radio', { name: 'Imperial' }).click();
-  await expect(page.getByText('1 Änderung wartet')).toBeVisible();
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await page.getByRole('button', { name: /^Verbindung/ }).click();
+  await expect(page.getByText('1 Änderung wartet').filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Synchronisieren' }).click();
   await expect(page.getByText('Offline. Änderungen werden später synchronisiert.')).toBeVisible();
   await context.setOffline(false);
   await expect(page.getByText('1 Änderung wartet')).toBeHidden();
-  await expect(page.getByText(/^Zuletzt \d\d:\d\d$/)).toBeVisible();
+  await expect(page.getByText(/^Zuletzt \d{1,2}:\d\d$/)).toBeVisible();
 });
 
 test('a second tab asks before it takes over', async ({ page, context }) => {
@@ -141,7 +146,7 @@ test('an admin blocks an account and invites to the server', async ({ page, brow
   await expect(admin.getByRole('button', { name: 'Link kopieren' })).toBeVisible();
   await other.close();
 
-  await page.goto('/settings');
+  await page.goto('/settings/connection');
   await page.getByRole('button', { name: 'Synchronisieren' }).click();
   await expect(page.getByText(/^Sitzung abgelaufen/).first()).toBeVisible();
 });

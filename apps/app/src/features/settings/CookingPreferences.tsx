@@ -4,7 +4,7 @@ import { CurrencyField } from '@/features/totals/CurrencyField';
 import { useCurrency } from '@/features/totals/use-money';
 import { SoundChoice } from '@/features/timers/SoundChoice';
 import { space } from '@/theme/tokens';
-import { Field, Stepper, Tabs } from '@/ui';
+import { Field, Section, Stepper, Tabs } from '@/ui';
 import { useChangeSettings, useSettings } from './use-settings';
 
 const ovenModes = ['top_bottom', 'fan'] as const;
@@ -15,6 +15,7 @@ const kitchen = [
   { key: 'ovens', min: 0, max: 4 },
 ] as const;
 
+/** What recipes, prices and cook plans follow. */
 export function CookingPreferences() {
   const { t } = useTranslation();
   const settings = useSettings();
@@ -22,49 +23,60 @@ export function CookingPreferences() {
   const currency = useCurrency();
   return (
     <>
-      <Field label={t('settings.units')}>
-        <Tabs
-          label={t('settings.units')}
-          value={settings?.units ?? null}
-          options={[
-            { value: 'metric', label: t('settings.metric') },
-            { value: 'imperial', label: t('settings.imperial') },
-          ]}
-          onChange={(units) => void change({ units })}
-        />
-      </Field>
-      <CurrencyField value={currency} onChange={(code) => void change({ currency: code })} />
-      <Field label={t('settings.oven')}>
-        <Tabs
-          label={t('settings.oven')}
-          value={ovenModes.find((mode) => mode === settings?.ovenMode) ?? null}
-          options={ovenModes.map((mode) => ({ value: mode, label: t(`oven.${mode}`) }))}
-          onChange={(ovenMode) => void change({ ovenMode })}
-        />
-      </Field>
-      <SoundChoice />
-      {settings ? (
-        <Field label={t('settings.kitchen')}>
-          <View style={styles.kitchen}>
-            {kitchen.map(({ key, min, max }) => (
-              <Stepper
-                key={key}
-                value={settings[key]}
-                min={min}
-                max={max}
-                text={t(`settings.${key}`, { count: settings[key] })}
-                decreaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.fewer')}`}
-                increaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.more')}`}
-                onChange={(value) => void change({ [key]: value })}
-              />
-            ))}
-          </View>
-        </Field>
-      ) : null}
+      <Section title={t('settings.amounts')}>
+        <View style={styles.form}>
+          <Field label={t('settings.units')} help={t('settings.unitsHelp')}>
+            <Tabs
+              label={t('settings.units')}
+              value={settings?.units ?? null}
+              options={[
+                { value: 'metric', label: t('settings.metric') },
+                { value: 'imperial', label: t('settings.imperial') },
+              ]}
+              onChange={(units) => void change({ units })}
+            />
+          </Field>
+          <CurrencyField
+            value={currency}
+            help={t('settings.currencyHelp')}
+            onChange={(code) => void change({ currency: code })}
+          />
+        </View>
+      </Section>
+      <Section title={t('settings.kitchen')} help={t('settings.kitchenHelp')}>
+        <View style={styles.form}>
+          {settings ? (
+            <View style={styles.kitchen}>
+              {kitchen.map(({ key, min, max }) => (
+                <Stepper
+                  key={key}
+                  value={settings[key]}
+                  min={min}
+                  max={max}
+                  text={t(`settings.${key}`, { count: settings[key] })}
+                  decreaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.fewer')}`}
+                  increaseLabel={`${t(`settings.${key}`, { count: settings[key] })}: ${t('settings.more')}`}
+                  onChange={(value) => void change({ [key]: value })}
+                />
+              ))}
+            </View>
+          ) : null}
+          <Field label={t('settings.oven')} help={t('settings.ovenHelp')}>
+            <Tabs
+              label={t('settings.oven')}
+              value={ovenModes.find((mode) => mode === settings?.ovenMode) ?? null}
+              options={ovenModes.map((mode) => ({ value: mode, label: t(`oven.${mode}`) }))}
+              onChange={(ovenMode) => void change({ ovenMode })}
+            />
+          </Field>
+          <SoundChoice />
+        </View>
+      </Section>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  form: { gap: space.lg, maxWidth: 420 },
   kitchen: { alignItems: 'flex-start', gap: space.sm },
 });

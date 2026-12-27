@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space } from '@/theme/tokens';
+import { useHelp } from './Help';
 import { useSpotScroller } from './Spot';
 import { Text } from './Text';
 
@@ -9,11 +10,14 @@ export interface ScreenProps {
   title: string;
   before?: ReactNode;
   actions?: ReactNode;
+  /** Explains the page when someone asks for it. */
+  help?: string;
   children?: ReactNode;
 }
 
-export function Screen({ title, before, actions, children }: ScreenProps) {
+export function Screen({ title, before, actions, help, children }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const explained = useHelp(title, help);
   return (
     <ScrollView
       ref={useSpotScroller()}
@@ -25,11 +29,15 @@ export function Screen({ title, before, actions, children }: ScreenProps) {
     >
       <View style={styles.header}>
         {before}
-        <Text variant="title" style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
+        <View style={styles.title}>
+          <Text variant="title" style={styles.text} numberOfLines={2}>
+            {title}
+          </Text>
+          {explained.button}
+        </View>
         {actions}
       </View>
+      {explained.text}
       {children}
     </ScrollView>
   );
@@ -46,5 +54,6 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44 },
   // The serif sits high in its line, this centers it next to buttons.
-  title: { flex: 1, paddingTop: 4 },
+  text: { flexShrink: 1, paddingTop: 4 },
+  title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

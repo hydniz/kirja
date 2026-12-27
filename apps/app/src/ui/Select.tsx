@@ -12,6 +12,7 @@ export interface SelectProps<T extends string | null> {
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+  help?: string;
 }
 
 /** Shows half of the next row, so that it is clear that there are more. */
@@ -23,6 +24,7 @@ export function Select<T extends string | null>({
   value,
   options,
   onChange,
+  help,
 }: SelectProps<T>) {
   const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
@@ -63,7 +65,7 @@ export function Select<T extends string | null>({
       // @ts-expect-error onKeyUp exists on the web only
       onKeyUp={onKeyUp}
     >
-      <Label text={label} />
+      <Label text={label} help={help} />
       <Pressable
         ref={box}
         role="button"

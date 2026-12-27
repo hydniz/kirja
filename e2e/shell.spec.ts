@@ -7,18 +7,18 @@ test('moves between the four areas with real URLs', async ({ page }) => {
   await page.getByRole('link', { name: 'Einkauf' }).click();
   await expect(page).toHaveURL(/\/shopping$/);
   await page.getByRole('link', { name: 'Vorrat' }).click();
-  await expect(page.getByRole('heading', { name: 'Vorrat' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vorrat', exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/\/pantry$/);
 });
 
 test('keeps the chosen language and theme after a reload', async ({ page }) => {
   await signUp(page, 'Prefs');
-  await page.goto('/settings');
+  await page.goto('/settings/display');
   await page.getByRole('radio', { name: 'English' }).click();
   await page.getByRole('radio', { name: 'Dark' }).click();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Display' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

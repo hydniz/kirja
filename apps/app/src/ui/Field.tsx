@@ -8,16 +8,18 @@ export function Field({
   label,
   need,
   check,
+  help,
   children,
 }: {
   label: string;
   need?: Need;
   check?: boolean;
+  help?: string;
   children: ReactNode;
 }) {
   return (
     <View style={styles.field}>
-      <Label text={label} need={need} check={check} />
+      <Label text={label} need={need} check={check} help={help} />
       {children}
     </View>
   );

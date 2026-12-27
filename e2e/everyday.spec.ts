@@ -65,7 +65,7 @@ test('shows the plan in a calendar and reminds of what expires', async ({ page, 
   expect((await request.get(address!)).status()).toBe(404);
   await page.keyboard.press('Escape');
 
-  await page.goto('/settings');
+  await page.goto('/settings/reminders');
   const reminder = page.getByRole('switch', { name: 'Remind me before something expires' });
   await reminder.click();
   await expect(reminder).toBeChecked();
@@ -103,7 +103,7 @@ test('counts the kcal of a day and says what the plan lacks, only when asked', a
   await expect(page.getByText(/^about \d+ kcal per person$/)).toHaveCount(7);
   await expect(page.getByText(/^Your planned dishes/)).toBeHidden();
 
-  await page.goto('/settings');
+  await page.goto('/settings/reminders');
   const hints = page.getByRole('switch', { name: 'Tell me when nutrients are lacking' });
   await hints.click();
   await expect(hints).toBeChecked();

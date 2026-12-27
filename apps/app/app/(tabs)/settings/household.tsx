@@ -14,36 +14,24 @@ import {
   type Member,
 } from '@/features/household/use-household';
 import { useApp, useUser } from '@/features/session/AppProvider';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import { useChangeSettings } from '@/features/settings/use-settings';
 import { formatDate } from '@/lib/format';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
-import {
-  Spot,
-  BackButton,
-  Button,
-  Confirm,
-  Input,
-  ListRow,
-  Screen,
-  Section,
-  Sheet,
-  Tabs,
-  Text,
-} from '@/ui';
+import { Spot, Button, Confirm, Input, ListRow, Section, Sheet, Tabs, Text } from '@/ui';
 
 export default withTour('household', HouseholdScreen);
 
 function HouseholdScreen() {
   const { t } = useTranslation();
   const household = useActiveHousehold();
-  const back = <BackButton fallback="/settings" />;
-  if (!household) return <Screen title={t('household.title')} before={back} />;
+  if (!household) return <SettingsPage title={t('household.title')} />;
   return (
-    <Screen title={household.name} before={back}>
+    <SettingsPage title={household.name}>
       <Details key={household.id} household={household} />
       <OtherHouseholds active={household} />
-    </Screen>
+    </SettingsPage>
   );
 }
 
@@ -82,6 +70,7 @@ function Details({ household }: { household: Household }) {
       ) : null}
       <Section
         title={t('household.members')}
+        help={t('household.membersHelp')}
         action={
           isOwner ? (
             <Spot name="household.invite">
@@ -103,7 +92,7 @@ function Details({ household }: { household: Household }) {
         {isOwner ? <OpenInvites key={String(inviting)} householdId={household.id} /> : null}
       </Section>
       <Spot name="household.tasters">
-        <Section title={t('tasters.title')}>
+        <Section title={t('tasters.title')} help={t('tasters.help')}>
           <TasterList householdId={household.id} />
         </Section>
       </Spot>
@@ -275,7 +264,7 @@ function OtherHouseholds({ active }: { active: Household }) {
     });
 
   return (
-    <Section title={t('household.others')}>
+    <Section title={t('household.others')} help={t('household.othersHelp')}>
       {households && households.length > 1 ? (
         <View>
           {households.map((household) => (

@@ -39,7 +39,7 @@ test('the first admin is led through the server', async ({ page }) => {
 
   const next = page.getByRole('button', { name: 'Weiter' });
   await expect(page.getByRole('heading', { name: 'Dein Server' })).toBeVisible();
-  await page.getByLabel('Name des Servers').fill('Gartenweg');
+  await page.getByRole('textbox', { name: 'Name des Servers' }).fill('Gartenweg');
   await page.getByRole('radio', { name: 'Niemand' }).click();
   await expect(page.getByRole('radio', { name: 'Niemand' })).toBeChecked();
   await next.click();
@@ -59,7 +59,8 @@ test('an admin finds the settings of the server', async ({ page }) => {
   await signInAsAdmin(page);
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Serververwaltung' }).click();
-  await expect(page.getByLabel('Name des Servers')).toHaveValue('Kirja');
+  await page.getByRole('button', { name: 'Name und neue Konten' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name des Servers' })).toHaveValue('Kirja');
   await expect(page.getByRole('radio', { name: 'Alle' })).toBeChecked();
 });
 
@@ -216,14 +217,16 @@ test('an admin sees how backups went and reads the report of a month', async ({ 
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Serververwaltung' })).toContainText('Backup');
   await page.goto('/settings/server');
+  await page.getByRole('button', { name: /^Backup/ }).click();
   await expect(page.getByText('nicht am zweiten Ort')).toBeVisible();
   await expect(page.getByText('132 Rezepte')).toBeVisible();
-  await expect(page.getByText('./setup.sh messages')).toBeVisible();
-  await expect(page.getByText('Mia hat 100 Prozent')).toBeVisible();
-  await page.getByText('nicht am zweiten Ort').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/screens/server-backup.png' });
-  await page.getByText('./setup.sh messages').scrollIntoViewIfNeeded();
+  await page.goto('/settings/server/ai');
+  await expect(page.getByText('Mia hat 100 Prozent')).toBeVisible();
+  await page.goto('/settings/server/messages');
+  await expect(page.getByText('./setup.sh messages')).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/server-messages.png' });
+  await page.goto('/settings/server');
   await page.getByRole('button', { name: 'Monatsbericht' }).click();
   await expect(page).toHaveURL(/report/);
   await expect(page.getByText('November 2026').last()).toBeVisible();

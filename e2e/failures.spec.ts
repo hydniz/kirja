@@ -60,7 +60,7 @@ test('a refused change says what it was about and why', async ({ page }) => {
   // The device goes back to what the server has.
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByText('Rice')).toBeHidden();
-  await page.goto('/settings');
+  await page.goto('/settings/connection');
   await page.getByRole('button', { name: 'Show', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('You are not allowed to do this.').first()).toBeVisible();

@@ -5,7 +5,7 @@ import { useChangeSettings, useSettings } from '@/features/settings/use-settings
 import { askForNotifications } from '@/features/timers/notify';
 import { isWeb } from '@/lib/platform';
 import { space } from '@/theme/tokens';
-import { Notice, Section, Switch, Text, TimeField } from '@/ui';
+import { Notice, Switch, Text, TimeField } from '@/ui';
 import {
   setReminderTime,
   turnOnReminder,
@@ -19,39 +19,28 @@ export function Reminders() {
   const settings = useSettings();
   const change = useChangeSettings();
   return (
-    <Section title={t('reminders.title')}>
-      <View style={styles.content}>
-        <Reminder
-          kind="expiry"
-          label={t('reminders.expiry')}
-          hint={t(isWeb ? 'reminders.expiryWeb' : 'reminders.expiryHint')}
-        />
-        <Reminder
-          kind="ahead"
-          label={t('reminders.ahead')}
-          hint={t(isWeb ? 'reminders.aheadWeb' : 'reminders.aheadHint')}
-        />
-        <Switch
-          label={t('reminders.nutrients')}
-          value={settings?.nutrientHints ?? false}
-          onChange={(nutrientHints) => void change({ nutrientHints })}
-        />
-        <Text variant="small" color="inkMuted">
-          {t('reminders.nutrientsHint')}
-        </Text>
-      </View>
-    </Section>
+    <View style={styles.content}>
+      <Reminder kind="expiry" label={t('reminders.expiry')} help={t('reminders.expiryHelp')} />
+      <Reminder kind="ahead" label={t('reminders.ahead')} help={t('reminders.aheadHelp')} />
+      <Switch
+        label={t('reminders.nutrients')}
+        help={t('reminders.nutrientsHelp')}
+        value={settings?.nutrientHints ?? false}
+        onChange={(nutrientHints) => void change({ nutrientHints })}
+      />
+    </View>
   );
 }
 
-function Reminder({ kind, label, hint }: { kind: ReminderKind; label: string; hint: string }) {
+function Reminder({ kind, label, help }: { kind: ReminderKind; label: string; help: string }) {
   const { t } = useTranslation();
   const time = useReminderTime(kind);
   const [isBlocked, setBlocked] = useState(false);
   return (
-    <>
+    <View style={styles.reminder}>
       <Switch
         label={label}
+        help={help}
         value={time !== null}
         onChange={(on) => {
           setBlocked(false);
@@ -60,10 +49,12 @@ function Reminder({ kind, label, hint }: { kind: ReminderKind; label: string; hi
           void askForNotifications().then((granted) => setBlocked(!granted));
         }}
       />
-      <Text variant="small" color="inkMuted">
-        {hint}
-      </Text>
       {isBlocked ? <Notice text={t('reminders.blocked')} /> : null}
+      {time !== null && isWeb ? (
+        <Text variant="small" color="inkMuted">
+          {t('reminders.webOnly')}
+        </Text>
+      ) : null}
       {time === null ? null : (
         <TimeField
           label={t('reminders.time')}
@@ -73,8 +64,11 @@ function Reminder({ kind, label, hint }: { kind: ReminderKind; label: string; hi
           laterLabel={t('reminders.later')}
         />
       )}
-    </>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({ content: { gap: space.md, maxWidth: 420 } });
+const styles = StyleSheet.create({
+  content: { gap: space.lg, maxWidth: 480 },
+  reminder: { gap: space.sm },
+});

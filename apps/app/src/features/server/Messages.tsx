@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useApp } from '@/features/session/AppProvider';
 import { useAction } from '@/lib/use-action';
 import { space } from '@/theme/tokens';
-import { Button, Section, Text } from '@/ui';
+import { Button, Text } from '@/ui';
 import { Command } from './Command';
 
 const SETUP = './setup.sh messages';
@@ -17,8 +17,7 @@ export function Messages({ host }: { host: string | null }) {
   const { run, busy, error } = useAction();
   const [sent, setSent] = useState<boolean | null>(null);
   return (
-    <Section title={t('messages.title')}>
-      <Text>{t('messages.about')}</Text>
+    <>
       {host ? (
         <>
           <Text color="inkMuted">{t('messages.on', { host })}</Text>
@@ -48,7 +47,7 @@ export function Messages({ host }: { host: string | null }) {
           <Command text={SETUP} />
         </>
       )}
-    </Section>
+    </>
   );
 }
 

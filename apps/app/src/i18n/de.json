@@ -26,7 +26,8 @@
     "check": "Prüfen",
     "copy": "Kopieren",
     "less": "Weniger",
-    "clearSearch": "Suche leeren"
+    "clearSearch": "Suche leeren",
+    "helpFor": "Hilfe zu {{name}}"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -302,7 +303,32 @@
     "ovens_other": "{{count}} Öfen",
     "fewer": "Weniger",
     "more": "Mehr",
-    "timerSound": "Timerton"
+    "timerSound": "Timerton",
+    "display": "Anzeige",
+    "displayDetail": "Sprache, hell oder dunkel, Rezeptsprachen",
+    "cooking": "Kochen",
+    "cookingDetail": "Einheiten, Währung, Küche, Timerton",
+    "remindersDetail": "Ablaufende Vorräte, Vorabend, Nährstoffe",
+    "shared": "Gemeinsam",
+    "householdDetail": "Haushalt mit Mitgliedern und Mitessern",
+    "catalogDetail": "Eigene Zutaten, Preise und Eigenschaften",
+    "dataGroup": "Daten",
+    "connection": "Verbindung",
+    "connectionDetail": "Synchronisierung und was der Server bietet",
+    "dataDetail": "Alles als eine Datei",
+    "administration": "Verwaltung",
+    "usersDetail": "Personen, Rechte, vergessene Passwörter",
+    "serverDetail": "Zustand, Backups, Zugang und KI",
+    "support": "Mehr",
+    "helpDetail": "Häufige Fragen und alle Erklärungen",
+    "amounts": "Mengen und Preise",
+    "languageHelp": "Die Sprache der Knöpfe und Texte auf diesem Gerät. System nimmt die Sprache, die im Gerät eingestellt ist.",
+    "themeHelp": "System wechselt zusammen mit deinem Gerät zwischen Hell und Dunkel. Die Auswahl gilt nur auf diesem Gerät.",
+    "unitsHelp": "Rezepte zeigen Mengen und Temperaturen in diesen Einheiten. Die Rezepte selbst bleiben, wie sie sind.",
+    "currencyHelp": "Ist bei neuen Preisen schon ausgewählt. Preise in anderen Währungen rechnet Kirja für Summen in diese um.",
+    "kitchenHelp": "Damit plant Kirja, wenn du mehrere Gerichte auf einmal kochst: was gleichzeitig geht und was warten muss.",
+    "ovenHelp": "Rezepte zeigen die Temperatur für diese Einstellung. Umluft braucht etwa 20 °C weniger als Ober-/Unterhitze, das rechnet Kirja um.",
+    "timerSoundHelp": "So klingt ein Timer, der abgelaufen ist. Wählst du einen Ton aus, hörst du ihn einmal."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -335,7 +361,8 @@
     "updateServer": "Der Server ist zu alt für diese App.",
     "loseLocal": "Die Daten dieses Servers werden vom Gerät entfernt.",
     "losePending": "Nicht gesendete Änderungen gehen verloren, wenn der Server nicht erreichbar ist.",
-    "openInApp": "In der App öffnen"
+    "openInApp": "In der App öffnen",
+    "help": "Mit diesem Server ist die App verbunden. Wechselst du ihn, meldest du dich dort neu an."
   },
   "account": {
     "mode": "Konto",
@@ -359,7 +386,11 @@
     "wrongPassword": "Das Passwort stimmt nicht.",
     "passwordChanged": "Gespeichert. Andere Geräte wurden abgemeldet.",
     "endedElsewhere": "Dieses Gerät wurde von einem anderen aus abgemeldet. Die Daten hier sind gelöscht.",
-    "forgotten": "Passwort vergessen? Wer euren Server verwaltet, kann dir einen Link für ein neues geben."
+    "forgotten": "Passwort vergessen? Wer euren Server verwaltet, kann dir einen Link für ein neues geben.",
+    "devices": "Angemeldete Geräte",
+    "devicesHelp": "Abmelden entfernt deine Daten von diesem Gerät, auf dem Server bleiben sie. Überall abmelden räumt auch deine anderen Geräte auf, zum Beispiel wenn du eins verloren hast.",
+    "passwordHelp": "Danach müssen sich deine anderen Geräte neu anmelden.",
+    "end": "Konto beenden"
   },
   "setup": {
     "title": "Deine Küche",
@@ -388,7 +419,9 @@
     "removeText": "Die Person sieht Plan, Einkauf und geteilte Rezepte nicht mehr.",
     "others": "Weitere Haushalte",
     "join": "Beitreten",
-    "create": "Neuer Haushalt"
+    "create": "Neuer Haushalt",
+    "membersHelp": "Mitglieder haben ein Konto und teilen Plan, Einkauf, Vorrat und die Rezepte des Haushalts. Wer ihn verwaltet, kann andere einladen, entfernen und den Namen ändern.",
+    "othersHelp": "Du kannst in mehreren Haushalten sein, zum Beispiel zu Hause und im Ferienhaus. Plan, Einkauf und Vorrat zeigen immer den mit dem Haken."
   },
   "invites": {
     "title": "Einladung",
@@ -409,7 +442,8 @@
     "name": "Name",
     "diet": "Ernährung",
     "avoid": "Meidet",
-    "preferences": "Vorlieben"
+    "preferences": "Vorlieben",
+    "help": "Alle, die mitessen, auch ohne Konto. Trag Ernährung und Abneigungen ein, dann warnt Kirja, wenn ein Gericht nicht passt."
   },
   "diet": {
     "vegetarian": "Vegetarisch",
@@ -431,7 +465,8 @@
     "block": "Sperren",
     "unblock": "Entsperren",
     "makeAdmin": "Zum Admin machen",
-    "removeAdmin": "Adminrechte entziehen"
+    "removeAdmin": "Adminrechte entziehen",
+    "help": "Admins sehen alle Konten und verwalten den Server. Tipp eine Person an, um ihr einen Link für ein neues Passwort zu geben, sie zum Admin zu machen oder zu sperren."
   },
   "sync": {
     "title": "Synchronisierung",
@@ -465,7 +500,11 @@
       "pantry": "Vorrat",
       "household": "Haushalt",
       "settings": "Einstellungen"
-    }
+    },
+    "help": "Was du änderst, liegt zuerst auf diesem Gerät und geht dann von selbst an den Server und deine anderen Geräte. Den Knopf brauchst du nur, wenn es sofort sein soll.",
+    "rejectedShort": "Änderungen abgelehnt",
+    "offlineShort": "Offline",
+    "failedShort": "Nicht synchronisiert"
   },
   "errors": {
     "offline": "Keine Verbindung zum Server.",
@@ -761,7 +800,8 @@
   },
   "languages": {
     "title": "Rezeptsprachen",
-    "add": "Sprache"
+    "add": "Sprache",
+    "help": "Gibt es ein Rezept in mehreren Sprachen, siehst du es in der obersten, die es hat. Zieh die Sprachen am Griff in deine Reihenfolge."
   },
   "stepField": {
     "timers": "Timer geändert",
@@ -998,7 +1038,8 @@
     "corrections": "Korrekturen",
     "soon": "Dauert meist nur ein paar Sekunden.",
     "slow": "Dauert länger als sonst. Du kannst solange weitermachen.",
-    "waitsForServer": "Keine Verbindung. Es geht weiter, sobald der Server antwortet."
+    "waitsForServer": "Keine Verbindung. Es geht weiter, sobald der Server antwortet.",
+    "help": "KI liest zum Beispiel Rezepte aus Fotos. Gezählt werden die Aufgaben, die du in den letzten 24 Stunden gestartet hast. Das Limit legt fest, wer den Server betreibt."
   },
   "nutrition": {
     "title": "Nährwerte pro Portion",
@@ -1141,7 +1182,8 @@
     "noDuplicates": "Nichts Doppeltes gefunden",
     "merged_one": "{{count}} Zutat zusammengelegt",
     "merged_other": "{{count}} Zutaten zusammengelegt",
-    "filled": "Eigenschaften sind ausgefüllt. Prüf sie vor dem Speichern."
+    "filled": "Eigenschaften sind ausgefüllt. Prüf sie vor dem Speichern.",
+    "help": "Kirja kennt viele Zutaten schon. Tipp eine an, um Preis, Nährwerte oder Regal zu ergänzen. Das gilt für den ganzen Haushalt."
   },
   "history": {
     "title": "Verlauf",
@@ -1154,7 +1196,7 @@
     "removeText": "Mit Bewertungen und Notizen."
   },
   "data": {
-    "title": "Daten",
+    "title": "Export und Import",
     "export": "Exportieren",
     "import": "Importieren",
     "importText": "Was fehlt, kommt dazu. Gemeinsames landet bei {{name}}. Vorhandenes bleibt, wie es ist.",
@@ -1165,7 +1207,11 @@
     "failed_one": "{{count}} Eintrag ließ sich nicht übernehmen.",
     "failed_other": "{{count}} Einträge ließen sich nicht übernehmen.",
     "wrongFile": "Das ist kein Export von Kirja.",
-    "importing": "Es läuft schon ein Import."
+    "importing": "Es läuft schon ein Import.",
+    "takeAlong": "Mitnehmen",
+    "bringBack": "Zurückholen",
+    "exportHelp": "Eine Datei mit deinen Rezepten, Plänen und Fotos. Heb sie auf oder importier sie auf einem anderen Kirja-Server.",
+    "importHelp": "Nimmt eine Datei, die Kirja exportiert hat. Was fehlt, kommt dazu. Was schon da ist, bleibt unverändert."
   },
   "serverAdmin": {
     "title": "Serververwaltung",
@@ -1226,7 +1272,22 @@
     },
     "backupChecked": "Zur Probe eingespielt: {{time}}, {{recipes}} Rezepte und {{photos}} Bilddateien.",
     "backupCopied": "Zweite Kopie: {{time}}",
-    "backupSecond": "Jedes nächtliche Backup auch auf eine andere Platte oder einen anderen Rechner kopieren, zum Beispiel:"
+    "backupSecond": "Jedes nächtliche Backup auch auf eine andere Platte oder einen anderen Rechner kopieren, zum Beispiel:",
+    "help": "Rechts steht, wie es gerade läuft. Was farbig hinterlegt ist, braucht einen Blick. Befehle gibst du auf dem Server ein, Kirja startet dort nichts selbst.",
+    "operation": "Betrieb",
+    "access": "Zugang",
+    "accessTitle": "Name und neue Konten",
+    "aiTitle": "Modell und Test",
+    "off": "Aus",
+    "free": "{{free}} frei",
+    "hasProblems": "Fehler ansehen",
+    "healthHelp": "Fehler zählen seit dem letzten Start, mit Art und Anzahl und nie mit Inhalten. Bei weniger als 2 GB freiem Speicher warnt Kirja.",
+    "backupHelp": "Ein Backup enthält Datenbank, Fotos und die Datei .env. Nachts wird jedes zur Probe eingespielt. Zurückholen kannst du es auf dem Server mit ./kirja.sh restore.",
+    "nameHelp": "Steht in der App, wenn sich jemand mit diesem Server verbindet.",
+    "registrationHelp": "Einladung: nur mit einem Code von euch. Alle: jeder, der die Adresse kennt. Niemand: auch Codes gelten dann nicht für neue Konten.",
+    "checkUpdatesHelp": "Der Server fragt höchstens zweimal am Tag bei GitHub nach. Eingespielt wird nichts von selbst.",
+    "aiHelp": "Anbieter, Schlüssel und Modell stehen nur auf dem Server. Der Test stellt dem Modell eine kurze Frage und schickt keine Rezepte mit.",
+    "check": "Prüfen"
   },
   "totals": {
     "title": "Preis und kcal",
@@ -1557,31 +1618,39 @@
       }
     },
     "settings": {
-      "cooking": {
-        "title": "Deine Küche",
-        "text": "Einheiten, Backofen und wie viele Platten du hast. Rezepte und Zeitpläne richten sich danach."
-      },
       "data": {
         "title": "Deine Daten",
-        "text": "Hier lädst du alles herunter oder holst Rezepte aus einer solchen Datei zurück."
+        "text": "Hier siehst du, ob alles beim Server angekommen ist, und nimmst deine Rezepte als Datei mit."
       },
       "help": {
         "title": "Hilfe",
         "text": "Antworten auf häufige Fragen, und jede Erklärung noch einmal."
+      },
+      "you": {
+        "title": "Nach Themen sortiert",
+        "text": "Ganz oben steht, was nur für dich gilt. Unter jedem Namen siehst du, was du dort findest."
+      },
+      "hints": {
+        "title": "Hilfe auf Knopfdruck",
+        "text": "Auf den Seiten steht neben vielen Einstellungen ein Fragezeichen. Tipp darauf, und Kirja erklärt dir gleich dort, was sie bewirken."
+      },
+      "admin": {
+        "title": "Nur für Admins",
+        "text": "Konten und Server. Braucht etwas einen Blick, zum Beispiel das Backup, steht es hier."
       }
     },
     "server": {
       "health": {
         "title": "Zustand",
-        "text": "Wie viel Platz noch ist, wie groß alles ist und ob in letzter Zeit etwas schiefging."
+        "text": "Wie viel Platz noch ist, steht gleich hier. Tipp darauf, um mehr zu sehen, auch ob etwas schiefging."
       },
       "backup": {
         "title": "Backups",
-        "text": "Einmal eingeschaltet sichert der Server jede Nacht alles. Hier siehst du, wann das zuletzt geklappt hat."
+        "text": "Hier siehst du, wann zuletzt gesichert wurde. Dahinter steht, wie der Server das jede Nacht von selbst macht."
       },
       "ai": {
-        "title": "KI prüfen",
-        "text": "Ein Test zeigt, ob Schlüssel und Modell funktionieren. Es werden keine Rezepte mitgeschickt."
+        "title": "KI",
+        "text": "Welches Modell läuft, ob es antwortet und was es kostet."
       }
     },
     "count": "{{number}} von {{count}}",
@@ -1616,12 +1685,17 @@
     "keys": "Tastenkürzel",
     "keySteps": "Schritte im Kochmodus",
     "arrowKeys": "Pfeiltasten",
-    "server": "Server",
-    "serverAnswer": "Zustand, Backups, Updates und ein Test für die KI stehen in der Serververwaltung.",
+    "server": "Wo sehe ich, ob der Server gesund ist?",
+    "serverAnswer": "In der Serververwaltung steht neben jedem Bereich, wie es läuft, zum Beispiel wann das letzte Backup entstand. Was einen Blick braucht, ist farbig hinterlegt und steht auch in den Einstellungen.",
     "about": "Über Kirja",
     "createdBy": "Kirja wurde von {{name}} erstellt. Der Code ist offen, unter der Lizenz AGPL-3.0.",
     "creator": "{{name}} auf GitHub",
-    "code": "Quellcode ansehen"
+    "code": "Quellcode ansehen",
+    "toursHelp": "Jede Seite erklärt sich beim ersten Öffnen selbst. Tipp eine an, um das noch einmal zu sehen. Bei Rezept und Kochmodus kommt es, sobald du das nächste öffnest.",
+    "settings": "Was bewirkt eine Einstellung?",
+    "settingsAnswer": "Tipp auf das Fragezeichen neben ihrem Namen. Der Text erscheint direkt darunter und verschwindet, wenn du noch einmal tippst.",
+    "takeAlong": "Wie nehme ich meine Rezepte mit?",
+    "takeAlongAnswer": "Exportier alles als eine Datei. Auf einem anderen Kirja-Server importierst du sie wieder, mit Fotos und Versionen."
   },
   "calendar": {
     "button": "Im Kalender",
@@ -1632,10 +1706,8 @@
     "google": "Für Google Kalender: Link kopieren und am Computer unter Weitere Kalender, Per URL hinzufügen eintragen. Dafür muss der Server aus dem Internet erreichbar sein. Wie oft neu geladen wird, bestimmt der Kalender."
   },
   "reminders": {
-    "title": "Hinweise",
+    "title": "Erinnerungen",
     "expiry": "Erinnern, bevor etwas abläuft",
-    "expiryHint": "Morgens auf diesem Gerät, zwei Tage vorher und am letzten Tag. Nur für Vorräte mit Datum.",
-    "expiryWeb": "Morgens, zwei Tage vorher und am letzten Tag. Im Browser klappt das nur, solange Kirja offen ist. In den Apps kommt die Erinnerung auch, wenn Kirja zu ist.",
     "blocked": "Dieses Gerät erlaubt Kirja keine Benachrichtigungen. Du kannst das in seinen Einstellungen ändern.",
     "time": "Uhrzeit",
     "earlier": "Früher",
@@ -1644,15 +1716,19 @@
     "expiryToday": "Heute zuletzt: {{names}}.",
     "expirySoon": "Noch zwei Tage: {{names}}.",
     "nutrients": "Hinweis, wenn Nährstoffe fehlen",
-    "nutrientsHint": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es.",
     "ahead": "Am Vorabend erinnern",
-    "aheadHint": "Auf diesem Gerät, wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Plan steht der Hinweis immer.",
-    "aheadWeb": "Wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Browser klappt das nur, solange Kirja offen ist. Im Plan steht der Hinweis immer.",
     "aheadTitle": "Heute schon für morgen",
     "aheadFor": "Heute schon für {{title}} morgen: {{text}}",
     "thaw": "Auftauen: {{names}}.",
     "aheadDone": "Erledigt",
-    "toRecipe": "Zum Rezept"
+    "toRecipe": "Zum Rezept",
+    "count_one": "{{count}} an",
+    "count_other": "{{count}} an",
+    "help": "Alles ist aus, bis du es einschaltest. Die ersten beiden gelten nur für dieses Gerät, der Hinweis zu Nährstoffen für dich auf allen Geräten.",
+    "webOnly": "Im Browser klappt das nur, solange Kirja offen ist. Die Apps erinnern dich auch, wenn Kirja zu ist.",
+    "expiryHelp": "Kommt zwei Tage vorher und am letzten Tag. Zählt für alles im Vorrat, das ein Datum hat.",
+    "aheadHelp": "Kommt, wenn für ein geplantes Gericht von morgen etwas einweichen, ruhen oder auftauen muss. Im Plan steht der Hinweis immer.",
+    "nutrientsHelp": "Kirja schaut auf deine geplanten Gerichte der letzten drei Wochen und der nächsten Tage. Steckt darin wenig Omega 3, Ballaststoffe, Eisen oder Calcium, steht das im Plan. Nur du siehst es."
   },
   "nutrients": {
     "names": {
@@ -1667,7 +1743,7 @@
     "title": "Wenig im Plan",
     "explained": "Geschätzt aus den Zutaten der Gerichte, bei denen du mitisst, im Verhältnis zu ihren Kalorien. Was du sonst isst, kennt Kirja nicht.",
     "sources": "Gute Quellen: {{names}}",
-    "noAdvice": "Das ist ein grober Hinweis und kein ärztlicher Rat. Ausschalten kannst du ihn in den Einstellungen unter Hinweise.",
+    "noAdvice": "Das ist ein grober Hinweis und kein ärztlicher Rat. Ausschalten kannst du ihn in den Einstellungen unter Erinnerungen.",
     "titles": {
       "omega3": "Omega 3",
       "fiber": "Ballaststoffe",
@@ -1759,7 +1835,8 @@
     "problems": "Fehler",
     "noProblems": "In diesem Monat gab es keine Fehler.",
     "times_one": "{{count}}-mal",
-    "times_other": "{{count}}-mal"
+    "times_other": "{{count}}-mal",
+    "help": "Kirja zählt jeden Monat mit, ohne Namen und ohne Rezepte. Ist ein Dienst für Meldungen eingerichtet, kommt der Bericht auch dort an."
   },
   "barcode": {
     "scan": "Strichcode",

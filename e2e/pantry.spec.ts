@@ -147,7 +147,7 @@ test('prices are shown in the chosen currency', async ({ page }) => {
   await signUp(page, 'Cook', 'en');
   await writePancakes(page);
   const recipe = page.url();
-  await page.goto('/settings');
+  await page.goto('/settings/cooking');
   await page.getByRole('button', { name: /^Currency/ }).click();
   await page.screenshot({ path: 'test-results/screens/currency.png', fullPage: true });
   await page.getByRole('option', { name: 'Euro (EUR)' }).click();
@@ -178,7 +178,7 @@ test('prices are shown in the chosen currency', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeHidden();
 
-  await page.goto('/settings');
+  await page.goto('/settings/cooking');
   await page.getByRole('button', { name: /^Currency/ }).click();
   await page.getByRole('option', { name: 'Swiss Franc (CHF)' }).click();
   await expect(page.getByRole('button', { name: 'Currency, Swiss Franc' })).toBeVisible();

@@ -35,7 +35,11 @@ export default function ReportScreen() {
   useEffect(() => void load(), [load]);
 
   return (
-    <Screen title={t('report.title')} before={<BackButton fallback="/settings/server" />}>
+    <Screen
+      title={t('report.title')}
+      help={t('report.help')}
+      before={<BackButton fallback="/settings/server" />}
+    >
       {failure ? <LoadFailed text={failureText(t, failure)} onRetry={() => void load()} /> : null}
       {report ? (
         <>

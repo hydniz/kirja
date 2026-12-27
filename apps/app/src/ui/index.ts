@@ -3,6 +3,7 @@ export * from './Button';
 export * from './Chip';
 export * from './Confirm';
 export * from './Field';
+export * from './Help';
 export * from './Icon';
 export * from './Input';
 export * from './ListRow';

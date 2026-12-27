@@ -10,7 +10,7 @@ import { Button, Confirm, Notice, Section, Text } from '@/ui';
 import { chooseFile, exportData, importData, type ChosenFile } from './files';
 
 /** Takes all recipes, plans and photos along, as one file. */
-export function DataSection() {
+export function DataTransfer() {
   const { t } = useTranslation();
   const { api, sync } = useApp();
   const household = useActiveHousehold();
@@ -20,30 +20,36 @@ export function DataSection() {
   const [isImporting, setImporting] = useState(false);
 
   return (
-    <Section title={t('data.title')}>
-      <View style={styles.buttons}>
-        <Button
-          label={t('data.export')}
-          disabled={busy}
-          onPress={() => {
-            setResult(null);
-            void run(async () => {
-              // The file is made on the server and should not miss the latest changes.
-              await sync.run();
-              await exportData(api);
-            });
-          }}
-        />
-        <Button
-          label={t('data.import')}
-          disabled={busy || !household}
-          onPress={async () => {
-            setResult(null);
-            const chosen = await chooseFile();
-            if (chosen) setFile(chosen);
-          }}
-        />
-      </View>
+    <View style={styles.parts}>
+      <Section title={t('data.takeAlong')} help={t('data.exportHelp')}>
+        <View style={styles.buttons}>
+          <Button
+            label={t('data.export')}
+            disabled={busy}
+            onPress={() => {
+              setResult(null);
+              void run(async () => {
+                // The file is made on the server and should not miss the latest changes.
+                await sync.run();
+                await exportData(api);
+              });
+            }}
+          />
+        </View>
+      </Section>
+      <Section title={t('data.bringBack')} help={t('data.importHelp')}>
+        <View style={styles.buttons}>
+          <Button
+            label={t('data.import')}
+            disabled={busy || !household}
+            onPress={async () => {
+              setResult(null);
+              const chosen = await chooseFile();
+              if (chosen) setFile(chosen);
+            }}
+          />
+        </View>
+      </Section>
       {isImporting ? (
         <Text color="inkMuted" role="status">
           {t('data.running')}
@@ -86,10 +92,11 @@ export function DataSection() {
           }).finally(() => setImporting(false));
         }}
       />
-    </Section>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  parts: { gap: space.lg },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
 });
