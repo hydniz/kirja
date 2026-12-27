@@ -34,7 +34,7 @@ Das Skript fragt nach drei Dingen:
 
 1. **Die Adresse.** Zum Ausprobieren reicht Enter für `http://localhost:3000`. Für Handys und andere Rechner siehe [Welche Adresse](#welche-adresse).
 2. **Das Zertifikat**, bei einer Adresse mit https.
-3. **KI.** Enter heißt ohne. `./setup.sh ai` fragt später noch einmal.
+3. **KI.** Tipp die Zahl eines Anbieters ein, Enter heißt ohne. `./setup.sh ai` fragt später noch einmal.
 
 Danach erzeugt es die Schlüssel, holt das Image, startet alles und wartet, bis Kirja antwortet. Öffne die Adresse und leg gleich das erste Konto an, denn es wird Admin.
 

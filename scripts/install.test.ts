@@ -314,6 +314,61 @@ test.each([
   20_000,
 );
 
+test('the setup is answered with numbers, and a key never goes to another provider', () => {
+  const kirja = sandbox();
+  cpSync(path.join(root, 'setup.sh'), path.join(kirja.folder, 'setup.sh'));
+  const answer = (part: string, ...answers: string[]) => {
+    const output = execFileSync('./setup.sh', [part, '--no-start'], {
+      cwd: kirja.folder,
+      env: kirja.env,
+      input: `${answers.join('\n')}\n`,
+      encoding: 'utf8',
+    });
+    const file = readFileSync(path.join(kirja.folder, '.env'), 'utf8');
+    const values = Object.fromEntries(
+      [...file.matchAll(/^((?:AI|NOTIFY)_\w+)='(.*)'$/gm)].map((line) => [line[1], line[2]]),
+    );
+    return { output, values };
+  };
+
+  // Scaleway, after two answers that are no choice.
+  const first = answer('ai', 'openai', '9', '4', '5', 'first-key', '');
+  expect(first.output).toContain('A number from 1 to 4.');
+  expect(first.values).toMatchObject({
+    AI_PROVIDER: 'openai-compatible',
+    AI_BASE_URL: 'https://api.scaleway.ai/v1',
+    AI_API_KEY: 'first-key',
+    AI_MODEL: 'mistral-medium-3.5-128b',
+  });
+  // Enter keeps everything.
+  expect(answer('ai', '', '', '', '').values).toEqual(first.values);
+
+  expect(
+    answer('ai', '', '8', 'llm.example.com', 'http://llm.example.com/v1', '', 'one').values,
+  ).toMatchObject({ AI_BASE_URL: 'http://llm.example.com/v1', AI_API_KEY: '', AI_MODEL: 'one' });
+  // A key that is needed is asked for until it is there.
+  expect(answer('ai', '3', '', 'second-key', 'two').values).toMatchObject({
+    AI_PROVIDER: 'openai',
+    AI_BASE_URL: '',
+    AI_API_KEY: 'second-key',
+    AI_MODEL: 'two',
+  });
+  // Ollama needs no key.
+  expect(answer('ai', '4', '1', 'three').values).toMatchObject({
+    AI_BASE_URL: expect.stringMatching(/^http:\/\/[\w.]+:11434\/v1$/),
+    AI_API_KEY: '',
+    AI_MODEL: 'three',
+  });
+  expect(answer('ai', '1').values).toMatchObject({ AI_PROVIDER: 'none', AI_BASE_URL: '' });
+
+  const messages = answer('messages', '4', 'https://discord.example.com/hook').values;
+  expect(messages).toMatchObject({
+    NOTIFY_SERVICE: 'discord',
+    NOTIFY_URL: 'https://discord.example.com/hook',
+  });
+  expect(answer('messages', '1').values).toMatchObject({ NOTIFY_URL: '' });
+}, 20_000);
+
 test('the script for Windows survives Windows PowerShell 5', () => {
   const script = read('install.ps1');
   // Without a mark at the beginning, other characters are read wrong.

@@ -34,7 +34,7 @@ The script asks for three things:
 
 1. **The address.** To try it, press Enter for `http://localhost:3000`. For phones and other computers see [Which address](#which-address).
 2. **The certificate**, for an address with https.
-3. **AI.** Press Enter for none. `./setup.sh ai` asks again later.
+3. **AI.** Type the number of a provider, or press Enter for none. `./setup.sh ai` asks again later.
 
 Then it creates the secrets, gets the image, starts everything and waits until Kirja answers. Open the address and create the first account right away, because it becomes the admin.
 

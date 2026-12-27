@@ -159,34 +159,111 @@ check_low_ports() {
   confirm "Erledigt?" "Done?" yes || start=no
 }
 
+# Where a program on this machine is found from inside the container of Kirja.
+this_machine() {
+  case ${engine:-$(value KIRJA_ENGINE)} in podman | compose) echo host.containers.internal; return ;; esac
+  if is_mac || is_windows; then echo host.docker.internal; return; fi
+  gateway=$(docker network inspect bridge -f '{{(index .IPAM.Config 0).Gateway}}' 2> /dev/null || true)
+  case $gateway in *.*.*.*) ;; *) gateway=172.17.0.1 ;; esac
+  echo "$gateway"
+}
+
+# Sets $base, and in $wants_key whether a key is needed: yes, maybe or no.
+ask_model_server() {
+  ollama=http://$(this_machine):11434/v1
+  openrouter=https://openrouter.ai/api/v1
+  gemini=https://generativelanguage.googleapis.com/v1beta/openai
+  mistral=https://api.mistral.ai/v1
+  scaleway=https://api.scaleway.ai/v1
+  ionos=https://openai.inference.de-txl.ionos.com/v1
+  ovh=https://oai.endpoints.kepler.ai.cloud.ovh.net/v1
+  case $base in
+    '' | "$ollama") preset=1 ;;
+    "$openrouter") preset=2 ;;
+    "$gemini") preset=3 ;;
+    "$mistral") preset=4 ;;
+    "$scaleway") preset=5 ;;
+    "$ionos") preset=6 ;;
+    "$ovh") preset=7 ;;
+    *) preset=8 ;;
+  esac
+  choose "Welcher Anbieter?" "Which provider?" $preset \
+    "$(text "Ollama auf diesem Rechner, ohne Schlüssel" "Ollama on this machine, without a key")" \
+    OpenRouter "Google Gemini" Mistral Scaleway IONOS OVHcloud \
+    "$(text "Andere Adresse" "Another address")"
+  before=$base
+  wants_key=yes
+  case $answer in
+    1)
+      base=$ollama
+      wants_key=no
+      is_mac || is_windows ||
+        say "Ollama muss dafür mit OLLAMA_HOST=0.0.0.0 laufen, sonst erreicht Kirja es nicht. Sperr Port 11434 dann in der Firewall für andere, Ollama fragt nach keinem Passwort." \
+          "Ollama has to run with OLLAMA_HOST=0.0.0.0 for this, otherwise Kirja cannot reach it. Then close port 11434 to others in the firewall, Ollama asks for no password." ;;
+    2) base=$openrouter ;;
+    3) base=$gemini ;;
+    4) base=$mistral ;;
+    5) base=$scaleway ;;
+    6) base=$ionos ;;
+    7) base=$ovh ;;
+    8)
+      wants_key=maybe
+      while :; do
+        ask "Adresse des Modellservers, meist mit /v1 am Ende" \
+          "Address of the model server, mostly with /v1 at the end" "$base"
+        case $answer in *' '*) ;; http://?* | https://?*) break ;; esac
+        say "Bitte mit http:// oder https:// beginnen." "Please start with http:// or https://."
+      done
+      base=$answer ;;
+  esac
+  # The key of one provider must never reach another.
+  if [ "$base" != "$before" ]; then key=; model=; store AI_MODEL_FAST ''; fi
+  # The one Kirja was tested with there.
+  [ "$base" != "$scaleway" ] || model=${model:-mistral-medium-3.5-128b}
+}
+
 ask_ai() {
-  while :; do
-    current=$(value AI_PROVIDER)
-    ask "KI: none, anthropic, openai oder openai-compatible" \
-      "AI: none, anthropic, openai or openai-compatible" "${current:-none}"
-    case $answer in none | anthropic | openai | openai-compatible) break ;; esac
-  done
-  provider=$answer
+  current=$(value AI_PROVIDER)
+  case $current in
+    anthropic) preset=2 ;;
+    openai) preset=3 ;;
+    openai-compatible) preset=4 ;;
+    *) preset=1 ;;
+  esac
+  choose "Welche KI soll Kirja benutzen?" "Which AI should Kirja use?" $preset \
+    "$(text Keine None)" "Claude (Anthropic)" OpenAI \
+    "$(text "Anderer Anbieter oder eigener Modellserver" "Another provider or a model server of your own")"
+  case $answer in
+    1) provider=none ;;
+    2) provider=anthropic ;;
+    3) provider=openai ;;
+    4) provider=openai-compatible ;;
+  esac
   key=$(value AI_API_KEY)
   base=$(value AI_BASE_URL)
   model=$(value AI_MODEL)
   # Models and addresses of one provider mean nothing to another.
   if [ "$provider" != "$current" ]; then key=; base=; model=; store AI_MODEL_FAST ''; fi
-  if [ "$provider" = openai-compatible ]; then
-    ask "Adresse des Modellservers" "Address of the model server" "${base:-http://ollama:11434/v1}"
-    base=$answer
-  fi
-  if [ "$provider" != none ]; then
-    while :; do
-      ask_secret "Schlüssel" "Key" "$key"
-      key=$answer
-      [ -n "$key" ] || [ "$provider" = openai-compatible ] || continue
-      break
-    done
-  fi
+  case $provider in
+    none) wants_key=no ;;
+    openai-compatible) ask_model_server ;;
+    *) wants_key=yes ;;
+  esac
+  case $wants_key in
+    yes)
+      while :; do
+        ask_secret "Schlüssel" "Key" "$key"
+        key=$answer
+        [ -z "$key" ] || break
+      done ;;
+    maybe)
+      ask_secret "Schlüssel, leer ohne" "Key, empty for none" "$key"
+      key=$answer ;;
+  esac
   case $provider in openai*)
     while :; do
-      ask "Modell" "Model" "$model"
+      ask "Name des Modells, es muss Bilder lesen können" \
+        "Name of the model, it has to read pictures" "$model"
       model=$answer
       [ -z "$model" ] || break
     done ;;
@@ -198,14 +275,25 @@ ask_ai() {
 }
 
 ask_messages() {
-  while :; do
-    current=$(value NOTIFY_SERVICE)
-    [ -n "$(value NOTIFY_URL)" ] || current=none
-    ask "Meldungen bei Problemen: none, ntfy, gotify, discord oder slack" \
-      "Messages about problems: none, ntfy, gotify, discord or slack" "${current:-ntfy}"
-    case $answer in none | ntfy | gotify | discord | slack) break ;; esac
-  done
-  service=$answer
+  current=$(value NOTIFY_SERVICE)
+  current=${current:-ntfy}
+  [ -n "$(value NOTIFY_URL)" ] || current=none
+  case $current in
+    none) preset=1 ;;
+    gotify) preset=3 ;;
+    discord) preset=4 ;;
+    slack) preset=5 ;;
+    *) preset=2 ;;
+  esac
+  choose "Wohin gehen Meldungen bei Problemen?" "Where do messages about problems go?" $preset \
+    "$(text Nirgends Nowhere)" ntfy Gotify Discord Slack
+  case $answer in
+    1) service=none ;;
+    2) service=ntfy ;;
+    3) service=gotify ;;
+    4) service=discord ;;
+    5) service=slack ;;
+  esac
   url=$(value NOTIFY_URL)
   token=$(value NOTIFY_TOKEN)
   if [ "$service" != "$current" ]; then url=; token=; fi

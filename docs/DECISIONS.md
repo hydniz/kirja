@@ -287,7 +287,7 @@ Name, registration and the update check can be changed by admins. They live in `
 
 ## Setup script
 
-`setup.sh` is plain shell, because a machine that only runs Docker has no Node. It changes single lines of `.env` and keeps comments and everything it does not ask about. Secrets are created once, since a new database password would lock Kirja out of its own database.
+`setup.sh` is plain shell, because a machine that only runs Docker has no Node. It changes single lines of `.env` and keeps comments and everything it does not ask about. Secrets are created once, since a new database password would lock Kirja out of its own database. Choices are answered with a number. For AI it lists the addresses of common providers, so that nobody has to look them up; changing the provider forgets the key, because it must not reach another one.
 
 Docker runs through compose. Podman runs through Quadlet, units for systemd that Podman brings along, because compose for Podman is an extra program and its containers do not come back after a restart of the machine. Both use the same volumes, so changing between them keeps the data. A test compares the settings both pass on. The setup never installs Docker or Podman and never uses `sudo`, it prints the command instead.
 

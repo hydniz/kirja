@@ -50,6 +50,23 @@ confirm() {
   done
 }
 
+# choose "German" "English" "default number" option..., the number is in $answer
+choose() {
+  say "$1" "$2"
+  preset=$3
+  shift 3
+  number=0
+  for option; do
+    number=$((number + 1))
+    echo "  $number  $option"
+  done
+  while :; do
+    ask "Zahl" "Number" "$preset"
+    case $answer in [1-9]) [ "$answer" -gt $number ] || return 0 ;; esac
+    say "Eine Zahl von 1 bis $number." "A number from 1 to $number."
+  done
+}
+
 # --- What runs the containers ---------------------------------------------------------------------
 # docker   Docker with compose
 # podman   Podman, started by systemd through Quadlet, without compose

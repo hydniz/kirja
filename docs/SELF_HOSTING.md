@@ -42,11 +42,11 @@ Without AI Kirja is complete; recipes still come in from links with recipe data 
 
 - Claude: `AI_PROVIDER=anthropic` and `AI_API_KEY`. The models default to `claude-sonnet-5-5` and `claude-haiku-5-5` for small tasks.
 - OpenAI: `AI_PROVIDER=openai`, `AI_API_KEY` and `AI_MODEL`, a model that reads images for photo imports.
-- A local model, for example with Ollama: `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://ollama:11434/v1` and `AI_MODEL`. No key needed. Small local models read photos less reliably.
+- A local model, for example with Ollama: `AI_PROVIDER=openai-compatible`, `AI_BASE_URL` and `AI_MODEL`. No key needed. For Ollama on the same machine, `./setup.sh ai` enters the address that leads out of the container. Ollama has to run with `OLLAMA_HOST=0.0.0.0` for that, except on macOS and Windows; close port 11434 to others in the firewall, since Ollama asks for no password. Small local models read photos less reliably.
 
 `AI_MAX_REQUESTS_PER_USER_PER_DAY` limits the tasks per person, 100 by default. Limits per month, in money or tokens, for each person and for the whole server, are set in the app under Server, AI usage and limits. That page also shows which tasks, people and models used how many tokens and estimates the cost from the prices an admin enters. Answers that depend only on their input, such as nutrition, are reused and not counted. `./setup.sh ai` asks for these values and restarts Kirja. The key stays on the server; recipes and photos go to the provider only when someone starts a task.
 
-Other providers with the same interface work with `openai-compatible` too, for example Scaleway: `AI_BASE_URL=https://api.scaleway.ai/v1` and `AI_MODEL=mistral-medium-3.5-128b`, which was used for testing. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
+Other providers with the same interface work with `openai-compatible` too. `./setup.sh ai` knows the addresses of OpenRouter, Google Gemini, Mistral, Scaleway, IONOS and OVHcloud and takes any other. Kirja was tested with Scaleway and `AI_MODEL=mistral-medium-3.5-128b`, the others were not tried with a key. The model has to understand pictures. The button "Test AI" in the server administration tells whether key and model work.
 
 ## Backups
 
