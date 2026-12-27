@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -249,7 +250,8 @@ case $script in *Get-ScheduledTask*) grep -q Register "${log}" ;; esac`,
   expect(() =>
     execFileSync('./kirja.sh', ['schedule'], { cwd: kirja.folder, env: kirja.env }),
   ).toThrow('quotes');
-  const plain = path.join(path.dirname(kirja.folder), 'my kirja');
+  // The script names its real folder, on a Mac the one for temporary files is a link.
+  const plain = path.join(realpathSync(path.dirname(kirja.folder)), 'my kirja');
   cpSync(kirja.folder, plain, { recursive: true });
   const run = (...command: string[]) =>
     execFileSync('./kirja.sh', command, { cwd: plain, env: kirja.env, encoding: 'utf8' });

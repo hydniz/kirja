@@ -1,13 +1,13 @@
 import type { RecipeVersion } from '@kirja/contracts';
-import { applyTranslation, diffContent } from '@kirja/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { changesBetween } from '@/features/recipes/changes';
 import { ChangeList } from '@/features/recipes/ChangeList';
 import type { RecipeData } from '@/features/recipes/queries';
-import { contentOf } from '@/features/recipes/store';
 import { useRecipe, useVariantName } from '@/features/recipes/use-recipe';
+import { useSettings } from '@/features/settings/use-settings';
 import { formatDate } from '@/lib/format';
 import { space } from '@/theme/tokens';
 import { BackButton, Button, Field, ListRow, Screen, Section, Sheet, Text } from '@/ui';
@@ -19,6 +19,7 @@ export default function CompareScreen() {
   const { id, from, to } = useLocalSearchParams<Params>();
   const data = useRecipe(id);
   const nameOf = useVariantName(data);
+  const languages = useSettings()?.recipeLanguages ?? [];
   const [choosing, setChoosing] = useState<'from' | 'to' | null>(null);
   if (!data) return null;
   const { versions, variants } = data;
@@ -31,7 +32,7 @@ export default function CompareScreen() {
     const name = variant && variants.length > 1 ? nameOf(variant) : null;
     return [name, `V${version.number}`].filter(Boolean).join(' ');
   };
-  const changes = diffContent(inLanguage(data, before, after.language), contentOf(after));
+  const { changes, language } = changesBetween(data, before, after, languages);
   const sections = [
     ['compare.other', changes.filter(({ target }) => target !== 'ingredient' && target !== 'step')],
     ['recipe.ingredients', changes.filter(({ target }) => target === 'ingredient')],
@@ -52,7 +53,7 @@ export default function CompareScreen() {
       {sections.map(([title, list]) =>
         list.length === 0 ? null : (
           <Section key={title} title={t(title)}>
-            <ChangeList changes={list} language={after.language} />
+            <ChangeList changes={list} language={language} />
           </Section>
         ),
       )}
@@ -83,15 +84,6 @@ export default function CompareScreen() {
 
 const position = ({ variants }: RecipeData, version: RecipeVersion) =>
   variants.findIndex((row) => row.id === version.variantId);
-
-/** A version in the given language where it has that translation, so that texts are comparable. */
-function inLanguage({ translations }: RecipeData, version: RecipeVersion, language: string) {
-  const content = contentOf(version);
-  const translation = translations.find(
-    (row) => row.versionId === version.id && row.language === language,
-  );
-  return translation ? applyTranslation(content, translation) : content;
-}
 
 const styles = StyleSheet.create({
   pickers: { flexDirection: 'row', gap: space.xl, flexWrap: 'wrap' },

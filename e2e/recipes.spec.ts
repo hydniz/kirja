@@ -253,6 +253,8 @@ test('reads the collection and edits a recipe of it as an own copy', async ({ pa
   await expect(page.getByText('AI', { exact: true }).last()).toBeVisible();
   await expect(shown(page, '4 servings')).toBeVisible();
 
+  // The dialog that chose the library may still be on its way out, it has such a button too.
+  await expect(sheet(page)).toHaveCount(0);
   await button(page, 'Edit').click();
   await page.getByLabel('Amount', { exact: true }).first().fill('2');
   await button(page, 'Save').click();

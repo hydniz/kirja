@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { OriginTag } from '@/features/library/RecipeRow';
 import { isWritable } from '@/features/library/use-libraries';
+import { changesBetween } from '@/features/recipes/changes';
 import { ChangeList } from '@/features/recipes/ChangeList';
 import { setBestVersion } from '@/features/recipes/store';
 import { useRecipe, useVariantName } from '@/features/recipes/use-recipe';
 import { useApp } from '@/features/session/AppProvider';
+import { useSettings } from '@/features/settings/use-settings';
 import { formatDate } from '@/lib/format';
 import { useTheme } from '@/theme/theme';
 import { space } from '@/theme/tokens';
@@ -23,12 +25,19 @@ function VersionsScreen() {
   const { id, variant: variantId } = useLocalSearchParams<{ id: string; variant?: string }>();
   const data = useRecipe(id);
   const nameOf = useVariantName(data);
+  const languages = useSettings()?.recipeLanguages ?? [];
   const variant =
     data?.variants.find((row) => row.id === variantId) ??
     data?.variants.find((row) => row.id === data.recipe.defaultVariantId);
   if (!data || !variant) return null;
   const versions = data.versions.filter((row) => row.variantId === variant.id);
   const best = shownVersion(variant, versions);
+  const changesOf = (version: RecipeVersion) => {
+    const parent = data.versions.find((row) => row.id === version.parentVersionId);
+    return parent
+      ? changesBetween(data, parent, version, languages)
+      : { changes: version.changeSummary, language: version.language };
+  };
   return (
     <Screen
       title={t('recipe.versions')}
@@ -68,6 +77,7 @@ function VersionsScreen() {
             key={version.id}
             isFirst={index === 0}
             version={version}
+            changed={changesOf(version)}
             isBest={version.id === best?.id}
             onOpen={() =>
               router.dismissTo({
@@ -90,12 +100,14 @@ function VersionsScreen() {
 function VersionRow({
   isFirst,
   version,
+  changed,
   isBest,
   onOpen,
   onPin,
 }: {
   isFirst: boolean;
   version: RecipeVersion;
+  changed: ReturnType<typeof changesBetween>;
   isBest: boolean;
   onOpen: () => void;
   onPin?: () => void;
@@ -124,8 +136,8 @@ function VersionRow({
           <OriginTag origin={version.origin} />
         </View>
         {version.changeNote ? <Text color="inkMuted">{version.changeNote}</Text> : null}
-        {version.changeSummary.length > 0 ? (
-          <ChangeList changes={version.changeSummary} language={version.language} />
+        {changed.changes.length > 0 ? (
+          <ChangeList {...changed} />
         ) : version.parentVersionId === null ? (
           <Text color="inkMuted">{t('compare.first')}</Text>
         ) : null}

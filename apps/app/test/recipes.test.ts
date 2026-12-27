@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { localMedia } from '@/data/schema';
 import { tables } from '@/data/tables';
+import { changesBetween } from '@/features/recipes/changes';
 import { loadRecipe, loadSummaries, viewRecipe } from '@/features/recipes/queries';
 import * as store from '@/features/recipes/store';
 import { createTestServer, type Device, type Server, signUp } from './support';
@@ -130,6 +131,33 @@ describe('editing in a translation', () => {
     });
     const shown = viewRecipe(data, { language: 'en' }, ['en'])!;
     expect(shown).toMatchObject({ missing: 0, content: { title: 'Finnish buns' } });
+  });
+
+  test('versions are compared in the language of the reader, where both have it', async () => {
+    const { recipeId, versionId } = await start();
+    const content = store.contentOf((await load(anna, recipeId)).versions[0]!);
+    await store.saveVersion(anna.db, author, versionId, {
+      content: {
+        ...content,
+        ingredientGroups: [
+          { name: null, items: [line('f', 'Mehl', 450), line('b', 'Butter', 75)] },
+        ],
+      },
+      isMinor: false,
+      changeNote: null,
+    });
+    const data = await load(anna, recipeId);
+    const [after, before] = data.versions;
+    const read = (languages: string[]) => changesBetween(data, before!, after!, languages);
+    expect(read(['en', 'de'])).toMatchObject({
+      language: 'en',
+      changes: expect.arrayContaining([
+        expect.objectContaining({ from: expect.objectContaining({ displayName: 'Flour' }) }),
+        expect.objectContaining({ from: expect.objectContaining({ displayName: 'Milk' }) }),
+      ]),
+    });
+    expect(read(['fi'])).toMatchObject({ language: 'de' });
+    expect(read(['de']).changes).toHaveLength(2);
   });
 
   test('can become the new original, the old one turns into a translation', async () => {

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, signUp, test, writePancakes } from './support';
+import { expect, PASSWORD, signUp, test, writePancakes } from './support';
 
 test.use({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
 
@@ -50,6 +50,20 @@ test('two timers go on after a reload, the cooked dish is in the history', async
   await expect(page.getByRole('heading', { name: 'Cook log' })).toBeHidden();
   await page.goto('/plan/history');
   await expect(page.getByText('Tzatziki').first()).toBeVisible();
+});
+
+test('two timers of a step with the same name run apart', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Email', { exact: true }).fill('demo-en@example.com');
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Lemon pasta with peas' }).last().click();
+  await button(page, 'Cook').first().click();
+  await button(page, 'Start').click();
+  await button(page, /9:00/).click();
+  await expect(button(page, /8:\d\d/)).toBeVisible();
+  await button(page, /3:00/).click();
+  await expect(button(page, /2:\d\d/)).toBeVisible();
 });
 
 test('the menu of cook mode has the rest, the cook log asks for more only when wanted', async ({

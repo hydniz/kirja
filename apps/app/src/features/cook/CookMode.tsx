@@ -110,12 +110,12 @@ export function CookMode({ data, view, initial, basis }: CookModeProps) {
     }),
   );
 
-  /** Two timers of a step without names are told apart by a number. */
+  /** Two timers of a step with the same name, or none, are told apart by a number. */
   function timerName(timer: StepTimer, from: Step) {
-    if (timer.label) return timer.label;
-    const unnamed = from.timers.filter((other) => !other.label);
-    const place = unnamed.findIndex((other) => other.id === timer.id);
-    return unnamed.length > 1 ? `${content.title} ${place + 1}` : content.title;
+    const name = timer.label || content.title;
+    const same = from.timers.filter((other) => (other.label || content.title) === name);
+    const place = same.findIndex((other) => other.id === timer.id);
+    return same.length > 1 ? `${name} ${place + 1}` : name;
   }
   function startTimer(timer: StepTimer, from: Step) {
     void start({
