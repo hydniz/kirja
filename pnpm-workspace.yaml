@@ -13,3 +13,5 @@ allowBuilds:
 # Can go once `pnpm audit --audit-level high` is clean without it.
 overrides:
   domutils: ^4.1.0
+  # Expo's command line signs development builds with it, nothing of it reaches the app or the server.
+  node-forge: ^1.5.0
