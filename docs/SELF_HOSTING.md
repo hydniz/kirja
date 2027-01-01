@@ -67,6 +67,10 @@ docker compose cp app:/data/media ./media-backup
 
 A recipe can get a public page under `/share/`. Only people who can reach the server can open it. When Kirja is only available in a VPN, the proxy can publish that one path (and `/assets/` for the typefaces) and keep everything else private.
 
+## API for other programs
+
+Everyone with an account can create keys in the settings, with which other programs read what that person sees, never more. Nothing can be changed with them. `/api/docs` on your server explains it, the same text is in [API.md](API.md). Keys can be limited to addresses, which only works behind a proxy when `TRUST_PROXY=true` is set. Programs need to reach `/api/v1/`, so in a VPN they have to be in it too.
+
 ## Moving one person's data
 
 In the settings everyone can export what they see: recipes, plans, lists, pantry, logs and photos, as one zip file. Importing it on another server, or on the same one, adds what is missing and changes nothing that exists. The file is no replacement for a backup, accounts and memberships are not in it.

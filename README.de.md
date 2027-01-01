@@ -12,6 +12,7 @@ Kirja (finnisch für „Buch“) merkt sich, was ihr kocht und wie es geworden i
 - **Auch ohne Netz.** Alles liegt auf dem Gerät und wird später abgeglichen.
 - **KI nur, wenn du willst.** Bis du einen Anbieter oder ein lokales Modell verbindest, ist nichts davon zu sehen, und du schaltest sie in Gruppen ein und aus.
 - **Deine Daten bleiben deine.** Keine Telemetrie, und eine Datei nimmt alles mit.
+- **Offen für andere Programme.** Eine [API](docs/API.de.md) zum Lesen, mit Schlüsseln, die nur lesen, was du auswählst.
 
 ## Installieren
 
@@ -33,7 +34,7 @@ Das kann auch ein KI-Assistent übernehmen, für ihn gibt es [site/install.md](s
 
 ## Mehr
 
-Auf Deutsch gibt es die [Anleitung zur Installation](docs/INSTALL.de.md), alles andere auf Englisch.
+Auf Deutsch gibt es die [Anleitung zur Installation](docs/INSTALL.de.md) und die zur [API](docs/API.de.md), alles andere auf Englisch.
 
 | Für alle, die einen Server betreiben      | Zum Mitentwickeln                      |
 | ----------------------------------------- | -------------------------------------- |
@@ -42,6 +43,7 @@ Auf Deutsch gibt es die [Anleitung zur Installation](docs/INSTALL.de.md), alles 
 | [Betrieb](docs/SELF_HOSTING.md)           | [Apps bauen](docs/BUILDING_APPS.md)    |
 | [Bekannte Probleme](docs/KNOWN_ISSUES.md) | [Entscheidungen](docs/DECISIONS.md)    |
 | [Sicherheit](SECURITY.md)                 | [Rezeptsammlung](collection/README.md) |
+|                                           | [API](docs/API.de.md)                  |
 
 In den Stores gibt es noch keine Apps. Öffne Kirja im Browser des Handys und leg es auf den Startbildschirm, oder [bau die Apps](docs/BUILDING_APPS.md) selbst.
 

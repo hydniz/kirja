@@ -1,10 +1,9 @@
 import { api, mediaVariantSchema, type UploadResponse } from '@kirja/contracts';
-import { eq } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { mediaFiles } from '../db/schema';
 import { ApiError, errorJson } from '../errors';
 import { identify, requireSameOrigin } from '../http';
+import { loadPhoto } from '../media/load-photo';
 import { findPage } from '../media/page-edges';
 import { storePhoto } from '../media/store-photo';
 import { canSee, loadAccess } from '../policy';
@@ -16,11 +15,6 @@ const MEGABYTE = 1024 * 1024;
 export function mediaRoutes(app: Hono, deps: RouteDeps) {
   const { db, config, sessions, storage, notifier, handle } = deps;
   const maxFile = config.MAX_UPLOAD_MB * MEGABYTE;
-
-  async function loadPhoto(mediaId: string, name: string): Promise<Uint8Array | null> {
-    const [file] = await db.select().from(mediaFiles).where(eq(mediaFiles.mediaId, mediaId));
-    return file ? storage.get(file.fileKey, name) : null;
-  }
 
   app.post(
     '/api/media',
@@ -62,7 +56,7 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
   handle(api.photoPage, async ({ userId, params }) => {
     const photo =
       (await canSee(db, await loadAccess(db, userId), 'media', params.id)) &&
-      (await loadPhoto(params.id, '960.jpg'));
+      (await loadPhoto(db, storage, params.id, '960.jpg'));
     if (!photo) throw new ApiError('not_found', 'No such photo');
     return { crop: await findPage(photo) };
   });
@@ -75,7 +69,7 @@ export function mediaRoutes(app: Hono, deps: RouteDeps) {
       throw new ApiError('not_found', 'No such photo');
     }
     const webp = c.req.header('Accept')?.includes('image/webp') ?? false;
-    const data = await loadPhoto(id, `${variant.data}.${webp ? 'webp' : 'jpg'}`);
+    const data = await loadPhoto(db, storage, id, `${variant.data}.${webp ? 'webp' : 'jpg'}`);
     if (!data) throw new ApiError('not_found', 'No such photo');
     return c.body(new Uint8Array(data), 200, {
       'Content-Type': webp ? 'image/webp' : 'image/jpeg',

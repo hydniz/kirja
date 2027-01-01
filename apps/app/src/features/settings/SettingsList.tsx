@@ -114,6 +114,14 @@ function List() {
             label={t('data.title')}
             detail={t('settings.dataDetail')}
           />
+          {offer?.apiKeys ? (
+            <Row
+              to="/settings/api-keys"
+              icon="lock"
+              label={t('apiKeys.title')}
+              detail={t('settings.apiKeysDetail')}
+            />
+          ) : null}
           <Row
             to="/settings/trash"
             icon="trash"

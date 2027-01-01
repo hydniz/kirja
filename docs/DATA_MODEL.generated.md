@@ -684,6 +684,26 @@ Public pages of recipes. Whoever has the address can read one, until the row is 
 | `created_by_user_id` | text   |      | Who created it, the link ends when this person may no longer edit the recipe. Links to [users](#users). |
 | `created_at`         | bigint |      | Milliseconds since 1970.                                                                                |
 
+## api_keys
+
+Keys people made for the public API. The keys themselves are not stored, only their hash.
+
+| Column              | Type    | Null | Description                                                                            |
+| ------------------- | ------- | ---- | -------------------------------------------------------------------------------------- |
+| `id`                | text    |      | UUIDv7.                                                                                |
+| `user_id`           | text    |      | Who made it. The key never reads more than this person sees. Links to [users](#users). |
+| `name`              | text    |      | What it is for, in the words of the person.                                            |
+| `key_hash`          | text    |      | SHA-256 of the key.                                                                    |
+| `hint`              | text    |      | Last characters of the key, to tell keys apart.                                        |
+| `permissions`       | jsonb   |      | What it may do, for example `recipes:read`.                                            |
+| `household_ids`     | jsonb   | yes  | Households it is limited to, null for all.                                             |
+| `library_ids`       | jsonb   | yes  | Libraries it is limited to, null for all.                                              |
+| `allowed_addresses` | jsonb   | yes  | Addresses and ranges requests may come from, null for everywhere.                      |
+| `expires_at`        | bigint  | yes  | When it stops working, null for never.                                                 |
+| `is_paused`         | boolean |      | The person switched it off for now.                                                    |
+| `created_at`        | bigint  |      | Milliseconds since 1970.                                                               |
+| `last_used_at`      | bigint  | yes  | Last request, accurate to a minute.                                                    |
+
 ## calendar_links
 
 | Column         | Type   | Null | Description                                                                                    |

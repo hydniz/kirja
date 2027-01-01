@@ -11,6 +11,8 @@ import { ApiError } from './errors';
 export interface Access {
   userId: string;
   roles: ReadonlyMap<string, 'owner' | 'member'>;
+  /** Set for keys that are limited to some of the libraries the person sees. */
+  libraryIds?: readonly string[];
 }
 
 type AnyRow = Record<string, unknown>;
@@ -45,11 +47,12 @@ function inHouseholds(column: SQL | Parameters<typeof eq>[0], access: Access): S
 }
 
 function visibleLibraries(access: Access): SQL {
-  return or(
+  const all = or(
     eq(libraries.kind, 'collection'),
     and(eq(libraries.kind, 'personal'), eq(libraries.ownerUserId, access.userId)),
     and(eq(libraries.kind, 'household'), inHouseholds(libraries.householdId, access)),
   )!;
+  return access.libraryIds ? and(all, inArray(libraries.id, [...access.libraryIds]))! : all;
 }
 
 function visibleRecipeIds(access: Access): SQL {

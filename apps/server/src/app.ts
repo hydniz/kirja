@@ -19,12 +19,14 @@ import { openApiDocument } from './openapi';
 import { canReadPdf } from './media/pdf';
 import { ProductSource } from './product-source';
 import { aiRoutes } from './routes/ai';
+import { apiKeyRoutes } from './routes/api-keys';
 import { authRoutes } from './routes/auth';
 import { calendarRoutes } from './routes/calendar';
 import type { RouteDeps } from './routes/deps';
 import { householdRoutes } from './routes/households';
 import { mediaRoutes } from './routes/media';
 import { pdfRoutes } from './routes/pdf';
+import { publicApiRoutes } from './routes/public-api';
 import { productRoutes } from './routes/products';
 import { serverRoutes } from './routes/server';
 import { shareRoutes } from './routes/share';
@@ -98,6 +100,7 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
         aiNutrition: ai,
         urlImport: true,
         registration: isFresh ? 'open' : settings.registration,
+        apiKeys: true,
       },
       minClientVersion: MIN_CLIENT_VERSION,
     };
@@ -130,6 +133,8 @@ export function createApp({ config, db, storage, aiProvider }: AppDeps) {
   aiRoutes(deps, jobs);
   shareRoutes(app, deps);
   calendarRoutes(app, deps);
+  apiKeyRoutes(deps);
+  publicApiRoutes(app, deps, SERVER_VERSION);
 
   const document = openApiDocument(SERVER_VERSION);
   app.get('/api/openapi.json', (c) => c.json(document));

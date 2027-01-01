@@ -17,6 +17,7 @@
 - [Settings](https://github.com/hydniz/kirja/blob/main/docs/CONFIGURATION.md): every environment variable
 - [Running a server](https://github.com/hydniz/kirja/blob/main/docs/SELF_HOSTING.md): proxy, backups, updates, AI
 - [Known issues](https://github.com/hydniz/kirja/blob/main/docs/KNOWN_ISSUES.md): what was not tested
+- [API](https://github.com/hydniz/kirja/blob/main/docs/API.md): read-only, with keys a person limits to some data, households, libraries and addresses. [In German](https://github.com/hydniz/kirja/blob/main/docs/API.de.md)
 - [Source code](https://github.com/hydniz/kirja)
 
 ## Pages

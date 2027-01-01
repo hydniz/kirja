@@ -221,6 +221,9 @@ To resume: read this file and `docs/SPEC.md`, then continue with "Next". Answers
 - The READMEs are short, settings and development have pages of their own in `docs`
 - Two timers of a step with the same name run apart, and versions are compared in the language of the reader
 - Tested: the website in Chrome at phone, tablet and desktop size, light and dark, without JavaScript and with less motion, tests for its files, links and commands, the browser tests for cooking and recipes. Not tested: other browsers, a screen reader, GitHub Pages
+- The setup is answered with numbers, knows the addresses of common AI providers and offers the models the chosen one has
+- An API for other programs that only reads: `/api/v1` with 19 addresses, keys that every person limits to kinds of data, households, libraries, a date and IP addresses, and documentation in German and English on the server and in `docs`
+- Tested: server tests for every address, limits and keys, a browser run from creating a key to deleting it, the documentation at phone size. Not tested: real smart home programs, the page for keys in the native apps
 
 ## Next
 

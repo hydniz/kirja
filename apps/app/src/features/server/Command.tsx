@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
   },
   text: {
     flex: 1,
+    paddingVertical: space.sm,
     fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     fontSize: 14,
   },

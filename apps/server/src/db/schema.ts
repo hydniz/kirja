@@ -168,6 +168,42 @@ export const shareLinks = pgTable(
   ],
 );
 
+/** Keys people made for the public API. The keys themselves are not stored, only their hash. */
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    /** UUIDv7 */
+    id: text('id').primaryKey(),
+    /** Who made it. The key never reads more than this person sees */
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id),
+    /** What it is for, in the words of the person */
+    name: text('name').notNull(),
+    /** SHA-256 of the key */
+    keyHash: text('key_hash').notNull(),
+    /** Last characters of the key, to tell keys apart */
+    hint: text('hint').notNull(),
+    /** What it may do, for example `recipes:read` */
+    permissions: jsonb('permissions').$type<string[]>().notNull(),
+    /** Households it is limited to, null for all */
+    householdIds: jsonb('household_ids').$type<string[]>(),
+    /** Libraries it is limited to, null for all */
+    libraryIds: jsonb('library_ids').$type<string[]>(),
+    /** Addresses and ranges requests may come from, null for everywhere */
+    allowedAddresses: jsonb('allowed_addresses').$type<string[]>(),
+    /** When it stops working, null for never */
+    expiresAt: millis('expires_at'),
+    /** The person switched it off for now */
+    isPaused: boolean('is_paused').notNull().default(false),
+    /** Milliseconds since 1970 */
+    createdAt: millis('created_at').notNull(),
+    /** Last request, accurate to a minute */
+    lastUsedAt: millis('last_used_at'),
+  },
+  (t) => [uniqueIndex('api_keys_hash').on(t.keyHash), index('api_keys_user').on(t.userId)],
+);
+
 export const calendarLinks = pgTable(
   'calendar_links',
   {

@@ -542,3 +542,23 @@ In the editor the buttons of a row are only seen while it is edited or pointed a
 ## The comparison says "not found"
 
 Other apps were checked in their guides, websites and open code, not by using each of them for weeks. A plain "no" would claim more than that. The table has a date, names what others do better and links to the place to report mistakes.
+
+## The API for other programs is separate from that of the app
+
+The app talks to `/api`, and its answers change with every version. Other programs get `/api/v1`, described on its own, so the app stays free to change and a script from today keeps working. Both use the same rules for who may see what.
+
+## A key narrows, it never grants
+
+What a key reads is worked out with every request: what its owner sees at that moment, reduced to what was chosen for the key. Leaving a household therefore ends the access at once, and no list of rights can become outdated. Keys have permissions such as `recipes:read` with the action in the name. When writing is added, it gets permissions of its own, and no key of today has them.
+
+## A new password does not end keys
+
+Ending them would silently stop a display in the kitchen that has nothing to do with the password. The documentation says so, and every key can be paused or deleted.
+
+## Unknown parameters are an error
+
+A misspelled filter that is ignored returns everything, which looks right and is wrong. The API says which parameter it does not know.
+
+## No browser pages of others may call the API
+
+Answers carry no permission for other websites, so a key does not end up in the source of a page where everyone can read it. Programs and servers are not affected.

@@ -21,6 +21,10 @@ pnpm lint && pnpm typecheck && pnpm test
 
 [Data model](DATA_MODEL.md), [sync](SYNC.md), [decisions](DECISIONS.md) and [known issues](KNOWN_ISSUES.md) explain how it works inside. [Contributing](../CONTRIBUTING.md) also covers recipes for the collection.
 
+## The API for other programs
+
+`packages/contracts/src/public-api` describes every address under `/api/v1`: parameters, answer, example and texts in both languages. The routes in `apps/server/src/routes/public-api.ts`, the page at `/api/docs`, the OpenAPI file and [API.md](API.md) all come from it. After a change run `pnpm docs:api`, CI fails when the files are out of date. Only add to `/api/v1`: a field that programs read must not change its meaning or disappear. What the app itself uses under `/api` is private and may change at any time.
+
 ## The website
 
 `site` holds the page at <https://hydniz.github.io/kirja/> as it is served, in English and in `de` in German. Both have the same parts in the same order, a test compares them. `install.md` and `llms.txt` are for assistants. `python3 -m http.server -d site` shows the page on this machine.

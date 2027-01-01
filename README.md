@@ -12,6 +12,7 @@ Kirja (Finnish for "book") remembers what you cook and how it turned out. Recipe
 - **Works offline.** Everything is on the device and syncs later.
 - **AI only if you want it.** Nothing of it shows up until you connect a provider or a local model, and you turn it on and off in groups.
 - **Your data stays yours.** No telemetry, and one file takes everything along.
+- **Open for other programs.** A read-only [API](docs/API.md), with keys that only read what you choose.
 
 ## Install
 
@@ -40,6 +41,7 @@ An assistant can do this too, [site/install.md](site/install.md) is written for 
 | [Running a server](docs/SELF_HOSTING.md) | [Building the apps](docs/BUILDING_APPS.md) |
 | [Known issues](docs/KNOWN_ISSUES.md)     | [Decisions](docs/DECISIONS.md)             |
 | [Security](SECURITY.md)                  | [Recipe collection](collection/README.md)  |
+|                                          | [API](docs/API.md)                         |
 
 There are no apps in the stores yet. Open Kirja in the browser of the phone and add it to the home screen, or [build the apps](docs/BUILDING_APPS.md) yourself.
 

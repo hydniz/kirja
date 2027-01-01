@@ -45,9 +45,9 @@ const texts = {
 
 // Colors as in apps/app/src/theme/tokens.ts.
 const css = (fonts: WebFonts) => `
-${face('Newsreader', 500, fonts.heading)}
-${face('Atkinson', 400, fonts.text)}
-${face('Atkinson', 700, fonts.bold)}
+${fontFace('Newsreader', 500, fonts.heading)}
+${fontFace('Atkinson', 400, fonts.text)}
+${fontFace('Atkinson', 700, fonts.bold)}
 :root { color-scheme: light dark; --bg: #F7F3EC; --ink: #1F1B16; --muted: #6B6258; --line: #E4DCCF; --accent: #B5462E; --chip: #EFE7DA; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161311; --ink: #EFE8DE; --muted: #A39889; --line: #2E2823; --accent: #D9694F; --chip: #2A2420; }
@@ -80,7 +80,7 @@ figcaption { color: var(--muted); font-size: 14px; }
 @media print { nav, .gallery { display: none; } }
 `;
 
-const face = (family: string, weight: number, address: string | undefined) =>
+export const fontFace = (family: string, weight: number, address: string | undefined) =>
   address
     ? `@font-face { font-family: ${family}; font-weight: ${weight}; font-display: swap; src: url("${address}"); }`
     : '';

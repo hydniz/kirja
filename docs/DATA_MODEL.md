@@ -517,6 +517,7 @@ These never reach a device. Their columns are in the reference.
 - **invites**: codes to join the server or a household, stored as hashes, with uses and expiry.
 - **share_links**: public pages of recipes, one per variant. Deleting the row ends the link.
 - **calendar_links**: private links to the plan, one per person and household. Deleting the row ends the link.
+- **api_keys**: keys with which other programs read, stored as hashes, with the permissions, households, libraries and addresses they are limited to. Empty limits mean all. Deleting the row ends the key.
 - **ai_usage**: tokens of the AI model, added up by day, person, task and model, kept for 13 months. Deleted accounts share the empty person. The cost is not stored, it comes from `ai_prices` in **server_settings**, next to the monthly limits in `ai_limits`.
 - **server_months**: numbers of a month for the report, such as good and failed backups, kept without names. What was reported already is in `told` of **server_settings**.
 - **password_links**: links to choose a new password, stored as hashes, one per person, valid once and for a day.

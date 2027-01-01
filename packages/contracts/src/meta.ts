@@ -18,6 +18,7 @@ export const featuresSchema = z.object({
     .boolean()
     .describe('Recipes can be read from web pages. Without AI only from pages with recipe data'),
   registration: registrationModeSchema,
+  apiKeys: z.boolean().optional().describe('People can make keys for the public API'),
 });
 
 export const metaResponseSchema = z.object({

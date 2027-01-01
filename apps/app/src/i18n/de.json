@@ -366,7 +366,8 @@
     "aiDetail": "Ein, aus und wofür sie da sind",
     "cooks": "Personen am Herd",
     "burners": "Herdplatten",
-    "ovens": "Backöfen"
+    "ovens": "Backöfen",
+    "apiKeysDetail": "Andere Programme in Kirja lesen lassen"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -1793,7 +1794,9 @@
     "takeAlong": "Wie nehme ich meine Rezepte mit?",
     "takeAlongAnswer": "Exportier alles als eine Datei. Auf einem anderen Kirja-Server importierst du sie wieder, mit Fotos und Versionen.",
     "easier": "Wie richte ich Kirja für jemanden ein, der wenig Übung hat?",
-    "easierAnswer": "Öffne den Haushalt und tipp auf Für jemanden einrichten. Du wählst große Schrift und die einfache Ansicht, die andere Person scannt den Code und ist angemeldet. Auf deinem eigenen Gerät findest du dieselben Schalter unter Anzeige."
+    "easierAnswer": "Öffne den Haushalt und tipp auf Für jemanden einrichten. Du wählst große Schrift und die einfache Ansicht, die andere Person scannt den Code und ist angemeldet. Auf deinem eigenen Gerät findest du dieselben Schalter unter Anzeige.",
+    "programs": "Können andere Programme Kirja lesen?",
+    "programsAnswer": "Ja, über die API. Leg dafür einen Schlüssel an und wähl aus, was er lesen darf. Dort findest du auch die Anleitung für Entwickler."
   },
   "calendar": {
     "button": "Im Kalender",
@@ -2019,5 +2022,112 @@
     "open": "Kirja öffnen",
     "askForCode": "Dein Konto hat kein Passwort. Lass dir von der Person, die es eingerichtet hat, einen neuen Code zeigen und scanne ihn.",
     "noEmail": "Ohne E-Mail-Adresse"
+  },
+  "apiKeys": {
+    "title": "API-Schlüssel",
+    "new": "Neuer Schlüssel",
+    "newTitle": "Neuer Schlüssel",
+    "create": "Schlüssel anlegen",
+    "help": "Mit einem Schlüssel liest ein anderes Programm über die API, was du hier siehst. Du bestimmst für jeden Schlüssel, was er lesen darf, und kannst ihn jederzeit ändern, anhalten oder löschen.",
+    "intro": "Mit einem Schlüssel kann ein anderes Programm lesen, was in Kirja steht, zum Beispiel ein Display in der Küche oder dein Smart Home. Du bestimmst, worauf er Zugriff hat.",
+    "expired": "Abgelaufen",
+    "paused": "Angehalten",
+    "neverUsed": "Nie benutzt",
+    "used": "Zuletzt {{when}}",
+    "docs": "Dokumentation",
+    "docsText": "Alle Adressen der API mit Beispielen. Die Seite gehört zu deinem Server.",
+    "openDocs": "Dokumentation öffnen",
+    "nameHelp": "Wofür der Schlüssel da ist. Daran erkennst du ihn später wieder.",
+    "accessTitle": "Zugriff",
+    "accessHelp": "Gib jedem Programm nur, was es braucht. Was du hier nicht auswählst, kann der Schlüssel nicht lesen.",
+    "onlyReads": "Schlüssel können nur lesen und nichts ändern.",
+    "all": "Alles auswählen",
+    "none": "Nichts auswählen",
+    "group": {
+      "recipes": "Rezepte",
+      "kitchen": "Küche",
+      "people": "Personen"
+    },
+    "households": "Haushalte",
+    "householdsHelp": "Gilt für Plan, Einkauf, Vorrat, Zutaten, Personen und die Bibliotheken eines Haushalts. Alle heißt auch: die, denen du später beitrittst.",
+    "librariesHelp": "Gilt für Rezepte, ihre Fotos und den Kochverlauf. Alle heißt auch: deine privaten Rezepte, die Sammlung und was später dazukommt.",
+    "allOf": "Alle",
+    "someOf": "Ausgewählte",
+    "limits": "Grenzen",
+    "end": "Läuft ab",
+    "endHelp": "Nach diesem Tag gilt der Schlüssel nicht mehr. Du kannst das Datum später ändern.",
+    "never": "Nie",
+    "term": {
+      "30": "In 30 Tagen",
+      "90": "In 90 Tagen",
+      "365": "In einem Jahr"
+    },
+    "lastDay": "Letzter Tag",
+    "addresses": "Erlaubte IP-Adressen",
+    "addressesHelp": "Eine Adresse oder ein Bereich pro Zeile, zum Beispiel 192.168.1.20 oder 192.168.1.0/24. Ohne Angabe gilt der Schlüssel überall. Deine eigene Adresse unter dem Feld ist die, mit der dich der Server gerade sieht.",
+    "everywhere": "Überall",
+    "addOwn": "{{address}} eintragen",
+    "problem": {
+      "name": "Gib dem Schlüssel einen Namen.",
+      "access": "Wähl mindestens eins aus.",
+      "households": "Wähl mindestens einen Haushalt aus.",
+      "libraries": "Wähl mindestens eine Bibliothek aus.",
+      "addresses": "{{address}} ist keine IP-Adresse."
+    },
+    "incomplete": "Oben fehlt noch etwas.",
+    "manage": "Verwalten",
+    "about": "Endet auf {{hint}}, angelegt am {{date}}",
+    "pause": "Anhalten",
+    "resume": "Fortsetzen",
+    "replace": "Ersetzen",
+    "replaceTitle": "Schlüssel ersetzen?",
+    "replaceText": "Du bekommst einen neuen Schlüssel mit denselben Einstellungen. Der bisherige gilt sofort nicht mehr.",
+    "removeTitle": "{{name}} löschen?",
+    "removeText": "Programme mit diesem Schlüssel können sofort nichts mehr lesen.",
+    "secretTitle": "Dein Schlüssel",
+    "secretText": "Kopier den Schlüssel jetzt. Kirja zeigt ihn nur dieses eine Mal. Behandle ihn wie ein Passwort.",
+    "try": "Ausprobieren",
+    "access": {
+      "recipes": {
+        "title": "Rezepte",
+        "detail": "Rezepte mit Varianten, Versionen, Übersetzungen und Nährwerten, Bibliotheken und Kategorien"
+      },
+      "photos": {
+        "title": "Fotos",
+        "detail": "Bilder von Rezepten und Gekochtem"
+      },
+      "cookLog": {
+        "title": "Kochverlauf",
+        "detail": "Was wann gekocht wurde, mit Bewertungen und Notizen"
+      },
+      "plan": {
+        "title": "Essensplan",
+        "detail": "Geplante Gerichte und Wünsche"
+      },
+      "shopping": {
+        "title": "Einkauf",
+        "detail": "Einkaufslisten und Läden"
+      },
+      "pantry": {
+        "title": "Vorrat",
+        "detail": "Was zu Hause ist und wie lange es hält"
+      },
+      "ingredients": {
+        "title": "Zutaten",
+        "detail": "Eigene Zutaten mit Preisen, Nährwerten und Grundvorrat"
+      },
+      "households": {
+        "title": "Haushalte",
+        "detail": "Namen und Mitglieder"
+      },
+      "tasters": {
+        "title": "Mitesser",
+        "detail": "Wer mitisst, mit Ernährung, Abneigungen und Urteilen über Gerichte"
+      },
+      "profile": {
+        "title": "Profil",
+        "detail": "Eigener Name, E-Mail-Adresse, Sprachen und Einheiten"
+      }
+    }
   }
 }

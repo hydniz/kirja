@@ -801,6 +801,8 @@ When an item is checked off, the user may enter the amount actually bought (defa
 - Routes (non-exhaustive): `GET /api/health`, `GET /api/meta`, `POST /api/auth/register|login|refresh|logout`, `POST /api/invites`, `POST /api/invites/redeem`, `GET /api/sync/pull`, `POST /api/sync/push`, `POST /api/media` (multipart), `GET /api/media/:id/:variant`, `POST /api/ai/jobs`, `GET /api/ai/jobs/:id`, `GET /api/export`, `POST /api/import`, admin routes for users/settings.
 - Errors as `{ code, message, details? }` with stable codes; clients translate codes, never show raw server messages.
 
+- **Public API** under `/api/v1` for other programs, read-only for now and built so that writing can follow. Everyone creates keys in the settings and chooses for each one what it may read: kinds of data, households, libraries, until when and from which IP addresses. Keys can be changed, paused, replaced and deleted, are shown once and stored as a hash. A key never reads more than its owner sees. Documentation in German and English at `/api/docs` and in `docs/API.md` and `docs/API.de.md`, with examples and an OpenAPI file, all from the same descriptions as the routes. *(Added by the owner on 2027-01-01.)*
+
 ### 8.2 Auth
 
 - Email + password, argon2id. Short-lived access token + rotating refresh token. Native: tokens in `expo-secure-store`. Web: httpOnly, Secure, SameSite cookies.

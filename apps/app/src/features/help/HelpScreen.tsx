@@ -102,6 +102,17 @@ export function HelpScreen() {
           <Question title={t(features?.ai ? 'help.ai' : 'help.noAi')}>
             <Text>{t(features?.ai ? 'help.aiAnswer' : 'help.noAiAnswer')}</Text>
           </Question>
+          {features?.apiKeys ? (
+            <Question title={t('help.programs')}>
+              <Text>{t('help.programsAnswer')}</Text>
+              <View style={styles.row}>
+                <Button
+                  label={t('apiKeys.title')}
+                  onPress={() => router.push('/settings/api-keys')}
+                />
+              </View>
+            </Question>
+          ) : null}
           {isAdmin ? (
             <Question title={t('help.server')}>
               <Text>{t('help.serverAnswer')}</Text>

@@ -366,7 +366,8 @@
     "aiDetail": "On, off and what they are for",
     "cooks": "People cooking",
     "burners": "Burners",
-    "ovens": "Ovens"
+    "ovens": "Ovens",
+    "apiKeysDetail": "Let other programs read from Kirja"
   },
   "notFound": {
     "title": "Page not found",
@@ -1793,7 +1794,9 @@
     "takeAlong": "How do I take my recipes along?",
     "takeAlongAnswer": "Export everything as one file. On another Kirja server you import it again, with photos and versions.",
     "easier": "How do I set up Kirja for someone with little practice?",
-    "easierAnswer": "Open the household and tap Set up for someone. You choose large type and the simple view, the other person scans the code and is signed in. On your own device the same switches are under Display."
+    "easierAnswer": "Open the household and tap Set up for someone. You choose large type and the simple view, the other person scans the code and is signed in. On your own device the same switches are under Display.",
+    "programs": "Can other programs read from Kirja?",
+    "programsAnswer": "Yes, through the API. Create a key for it and choose what it may read. The guide for developers is there as well."
   },
   "calendar": {
     "button": "In calendar",
@@ -2019,5 +2022,112 @@
     "open": "Open Kirja",
     "askForCode": "Your account has no password. Ask the person who set it up for a new code and scan it.",
     "noEmail": "No e-mail address"
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "new": "New key",
+    "newTitle": "New key",
+    "create": "Create key",
+    "help": "With a key another program reads what you see here through the API. You decide for every key what it may read, and can change, pause or delete it at any time.",
+    "intro": "With a key another program can read what is in Kirja, for example a display in the kitchen or your smart home. You decide what it has access to.",
+    "expired": "Expired",
+    "paused": "Paused",
+    "neverUsed": "Never used",
+    "used": "Last used {{when}}",
+    "docs": "Documentation",
+    "docsText": "All addresses of the API with examples. The page is part of your server.",
+    "openDocs": "Open documentation",
+    "nameHelp": "What the key is for. You recognize it by this later.",
+    "accessTitle": "Access",
+    "accessHelp": "Give every program only what it needs. What you do not choose here, the key cannot read.",
+    "onlyReads": "Keys can only read, they cannot change anything.",
+    "all": "Select all",
+    "none": "Select none",
+    "group": {
+      "recipes": "Recipes",
+      "kitchen": "Kitchen",
+      "people": "People"
+    },
+    "households": "Households",
+    "householdsHelp": "Applies to plan, shopping, pantry, ingredients, people and the libraries of a household. All includes those you join later.",
+    "librariesHelp": "Applies to recipes, their photos and the cook log. All includes your private recipes, the collection and what is added later.",
+    "allOf": "All",
+    "someOf": "Selected",
+    "limits": "Limits",
+    "end": "Expires",
+    "endHelp": "After this day the key stops working. You can change the date later.",
+    "never": "Never",
+    "term": {
+      "30": "In 30 days",
+      "90": "In 90 days",
+      "365": "In a year"
+    },
+    "lastDay": "Last day",
+    "addresses": "Allowed IP addresses",
+    "addressesHelp": "One address or range per line, for example 192.168.1.20 or 192.168.1.0/24. Without any the key works everywhere. Your own address below the field is the one the server sees you with right now.",
+    "everywhere": "Everywhere",
+    "addOwn": "Add {{address}}",
+    "problem": {
+      "name": "Give the key a name.",
+      "access": "Choose at least one.",
+      "households": "Choose at least one household.",
+      "libraries": "Choose at least one library.",
+      "addresses": "{{address}} is not an IP address."
+    },
+    "incomplete": "Something is missing above.",
+    "manage": "Manage",
+    "about": "Ends with {{hint}}, created on {{date}}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "replace": "Replace",
+    "replaceTitle": "Replace the key?",
+    "replaceText": "You get a new key with the same settings. The one before stops working at once.",
+    "removeTitle": "Delete {{name}}?",
+    "removeText": "Programs with this key can no longer read anything from now on.",
+    "secretTitle": "Your key",
+    "secretText": "Copy the key now. Kirja shows it only this once. Treat it like a password.",
+    "try": "Try it",
+    "access": {
+      "recipes": {
+        "title": "Recipes",
+        "detail": "Recipes with variants, versions, translations and nutrition, libraries and categories"
+      },
+      "photos": {
+        "title": "Photos",
+        "detail": "Pictures of recipes and cooked dishes"
+      },
+      "cookLog": {
+        "title": "Cook log",
+        "detail": "What was cooked when, with ratings and notes"
+      },
+      "plan": {
+        "title": "Meal plan",
+        "detail": "Planned dishes and wishes"
+      },
+      "shopping": {
+        "title": "Shopping",
+        "detail": "Shopping lists and stores"
+      },
+      "pantry": {
+        "title": "Pantry",
+        "detail": "What is at home and how long it keeps"
+      },
+      "ingredients": {
+        "title": "Ingredients",
+        "detail": "Own ingredients with prices, nutrition and staples"
+      },
+      "households": {
+        "title": "Households",
+        "detail": "Names and members"
+      },
+      "tasters": {
+        "title": "People who eat along",
+        "detail": "Who eats along, with diets, dislikes and verdicts on dishes"
+      },
+      "profile": {
+        "title": "Profile",
+        "detail": "Own name, email address, languages and units"
+      }
+    }
   }
 }

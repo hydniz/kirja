@@ -43,7 +43,11 @@ export function errorJson(c: Context, code: ErrorCode, message: string, details?
 }
 
 export function handleError(error: Error, c: Context) {
-  if (error instanceof ApiError) return errorJson(c, error.code, error.message, error.details);
+  if (error instanceof ApiError) {
+    const { retryAfter } = (error.details ?? {}) as { retryAfter?: number };
+    if (retryAfter) c.header('Retry-After', String(retryAfter));
+    return errorJson(c, error.code, error.message, error.details);
+  }
   if (error instanceof HTTPException && error.status < 500) {
     return errorJson(c, 'bad_request', error.message);
   }

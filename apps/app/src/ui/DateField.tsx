@@ -16,7 +16,8 @@ export interface DateFieldProps {
   value: string | null;
   /** Shown while there is no date. */
   emptyText: string;
-  /** The last day that can be chosen. */
+  /** The first and the last day that can be chosen. */
+  min?: string;
   max?: string;
   /** The date can be changed, but not taken away. */
   isRequired?: boolean;
@@ -24,7 +25,15 @@ export interface DateFieldProps {
 }
 
 /** A date that is picked in a small calendar, which opens below. */
-export function DateField({ label, value, emptyText, max, isRequired, onChange }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  emptyText,
+  min,
+  max,
+  isRequired,
+  onChange,
+}: DateFieldProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [isOpen, setOpen] = useState(false);
@@ -59,6 +68,7 @@ export function DateField({ label, value, emptyText, max, isRequired, onChange }
       {isOpen ? (
         <Calendar
           value={value}
+          min={min}
           max={max}
           onChange={(date) => {
             onChange(date);
@@ -72,10 +82,12 @@ export function DateField({ label, value, emptyText, max, isRequired, onChange }
 
 function Calendar({
   value,
+  min,
   max,
   onChange,
 }: {
   value: string | null;
+  min: string | undefined;
   max: string | undefined;
   onChange: (date: string) => void;
 }) {
@@ -113,20 +125,20 @@ function Calendar({
         ))}
         {monthGrid(month, first).map((date) => {
           const selected = date === value;
-          const isLate = max !== undefined && date > max;
+          const isOutside = (min !== undefined && date < min) || (max !== undefined && date > max);
           return (
             <Pressable
               key={date}
               role="button"
               aria-label={formatDayLong(date)}
               aria-selected={selected}
-              disabled={isLate}
+              disabled={isOutside}
               onPress={() => onChange(date)}
               style={[
                 styles.cell,
                 styles.day,
                 selected && { backgroundColor: colors.ink },
-                isLate && styles.late,
+                isOutside && styles.outside,
               ]}
             >
               <Text
@@ -166,6 +178,6 @@ const styles = StyleSheet.create({
   month: { flex: 1, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, minHeight: 28, alignItems: 'center', justifyContent: 'center' },
-  late: { opacity: 0.4 },
+  outside: { opacity: 0.4 },
   day: { minHeight: 40, borderRadius: radius.control },
 });

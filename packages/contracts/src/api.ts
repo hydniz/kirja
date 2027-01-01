@@ -7,6 +7,7 @@ import {
   serverReportQuerySchema,
   serverReportSchema,
 } from './server-report';
+import { apiKeyChangeSchema, apiKeySchema, newApiKeySchema } from './api-keys';
 import { aiJobSchema, pageCropSchema, startAiJobSchema } from './ai';
 import { aiUsageChangeSchema, aiUsageOverviewSchema, aiUsageQuerySchema } from './ai-usage';
 import { displaySchema } from './display';
@@ -379,6 +380,49 @@ export const api = define({
     method: 'DELETE',
     path: '/api/households/:id/calendar',
     summary: 'End the address, calendars that use it stop getting the plan',
+    access: 'user',
+    params: byId,
+    response: ok,
+  },
+  apiKeys: {
+    method: 'GET',
+    path: '/api/keys',
+    summary: 'Keys the user made for the public API, without the keys themselves',
+    access: 'user',
+    response: z.object({
+      keys: z.array(apiKeySchema),
+      address: z.string().nullable().describe('Where this request came from, as a suggestion'),
+    }),
+  },
+  createApiKey: {
+    method: 'POST',
+    path: '/api/keys',
+    summary: 'Make a key for the public API. It is returned once and cannot be read again',
+    access: 'user',
+    body: newApiKeySchema,
+    response: z.object({ key: apiKeySchema, secret: z.string() }),
+  },
+  updateApiKey: {
+    method: 'PATCH',
+    path: '/api/keys/:id',
+    summary: 'Change what a key may read, or pause it',
+    access: 'user',
+    params: byId,
+    body: apiKeyChangeSchema,
+    response: apiKeySchema,
+  },
+  replaceApiKey: {
+    method: 'POST',
+    path: '/api/keys/:id/replace',
+    summary: 'Give a key a new secret. The one before stops working at once',
+    access: 'user',
+    params: byId,
+    response: z.object({ key: apiKeySchema, secret: z.string() }),
+  },
+  removeApiKey: {
+    method: 'DELETE',
+    path: '/api/keys/:id',
+    summary: 'Delete a key, it stops working at once',
     access: 'user',
     params: byId,
     response: ok,
